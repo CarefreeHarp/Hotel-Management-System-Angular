@@ -1167,6 +1167,7 @@
     "loadingTotal": "正在加载总数…",
     "manage": "管理{{ section }}",
     "cards": {
+      "accounting": "财务总额、预订统计和按期间生成的报告。",
       "reservations": "所有住客预订、日期、客房分配和预订详情。",
       "services": "住客目录中展示的餐饮、康体和礼宾服务。",
       "roomTypes": "套房类别、每晚价格、容纳人数和照片图库。",

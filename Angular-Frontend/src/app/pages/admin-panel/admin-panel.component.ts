@@ -14,7 +14,8 @@ import { errorPageCode, showErrorPage } from '../../utils/error-page';
 
 // Las propiedades terminadas en Key guardan claves de traducción.
 interface PanelCard {
-  key: keyof PanelCounts;
+  // Contabilidad enlaza a informes y no tiene un total de registros en PanelCounts.
+  key?: keyof PanelCounts;
   titleKey: string;
   descriptionKey: string;
   path: string;
@@ -42,17 +43,22 @@ export class AdminPanelComponent implements OnInit {
 
   readonly cards: PanelCard[] = [
     {
+      key: 'clients',
+      titleKey: 'adminHeader.sections.clients',
+      descriptionKey: 'adminPanel.cards.clients',
+      path: 'clients',
+      createLabelKey: 'adminPanel.create.client',
+    },
+    {
       key: 'reservations',
       titleKey: 'adminHeader.sections.reservations',
       descriptionKey: 'adminPanel.cards.reservations',
       path: 'reservations',
     },
     {
-      key: 'services',
-      titleKey: 'adminHeader.sections.services',
-      descriptionKey: 'adminPanel.cards.services',
-      path: 'services',
-      createLabelKey: 'adminPanel.create.service',
+      titleKey: 'adminHeader.sections.accounting',
+      descriptionKey: 'adminPanel.cards.accounting',
+      path: 'accounting',
     },
     {
       key: 'roomTypes',
@@ -69,11 +75,11 @@ export class AdminPanelComponent implements OnInit {
       createLabelKey: 'adminPanel.create.room',
     },
     {
-      key: 'clients',
-      titleKey: 'adminHeader.sections.clients',
-      descriptionKey: 'adminPanel.cards.clients',
-      path: 'clients',
-      createLabelKey: 'adminPanel.create.client',
+      key: 'services',
+      titleKey: 'adminHeader.sections.services',
+      descriptionKey: 'adminPanel.cards.services',
+      path: 'services',
+      createLabelKey: 'adminPanel.create.service',
     },
     {
       key: 'administrators',

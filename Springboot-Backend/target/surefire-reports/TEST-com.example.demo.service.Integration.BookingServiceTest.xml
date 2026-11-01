@@ -1,0 +1,759 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.demo.service.Integration.BookingServiceTest" time="0.054" tests="3" errors="0" skipped="0" failures="0" flakes="0">
+  <properties>
+    <property name="java.specification.version" value="17"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/home/legion-5080-monster/Documents/JAVERIANA/2026/Semestre6/Web/Proyecto/Angular-Version/Hotel-Management-System-Angular/Springboot-Backend/target/test-classes:/home/legion-5080-monster/Documents/JAVERIANA/2026/Semestre6/Web/Proyecto/Angular-Version/Hotel-Management-System-Angular/Springboot-Backend/target/classes:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-test/4.1.0/spring-boot-starter-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter/4.1.0/spring-boot-starter-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-logging/4.1.0/spring-boot-starter-logging-4.1.0.jar:/home/legion-5080-monster/.m2/repository/ch/qos/logback/logback-classic/1.5.34/logback-classic-1.5.34.jar:/home/legion-5080-monster/.m2/repository/ch/qos/logback/logback-core/1.5.34/logback-core-1.5.34.jar:/home/legion-5080-monster/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.25.4/log4j-to-slf4j-2.25.4.jar:/home/legion-5080-monster/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.4/log4j-api-2.25.4.jar:/home/legion-5080-monster/.m2/repository/org/slf4j/jul-to-slf4j/2.0.18/jul-to-slf4j-2.0.18.jar:/home/legion-5080-monster/.m2/repository/jakarta/annotation/jakarta.annotation-api/3.0.0/jakarta.annotation-api-3.0.0.jar:/home/legion-5080-monster/.m2/repository/org/yaml/snakeyaml/2.6/snakeyaml-2.6.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-test/4.1.0/spring-boot-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/4.1.0/spring-boot-test-autoconfigure-4.1.0.jar:/home/legion-5080-monster/.m2/repository/com/jayway/jsonpath/json-path/2.10.0/json-path-2.10.0.jar:/home/legion-5080-monster/.m2/repository/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar:/home/legion-5080-monster/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.5/jakarta.xml.bind-api-4.0.5.jar:/home/legion-5080-monster/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/home/legion-5080-monster/.m2/repository/net/minidev/json-smart/2.6.0/json-smart-2.6.0.jar:/home/legion-5080-monster/.m2/repository/net/minidev/accessors-smart/2.6.0/accessors-smart-2.6.0.jar:/home/legion-5080-monster/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/legion-5080-monster/.m2/repository/org/assertj/assertj-core/3.27.7/assertj-core-3.27.7.jar:/home/legion-5080-monster/.m2/repository/net/bytebuddy/byte-buddy/1.18.10/byte-buddy-1.18.10.jar:/home/legion-5080-monster/.m2/repository/org/awaitility/awaitility/4.3.0/awaitility-4.3.0.jar:/home/legion-5080-monster/.m2/repository/org/hamcrest/hamcrest/3.0/hamcrest-3.0.jar:/home/legion-5080-monster/.m2/repository/org/junit/jupiter/junit-jupiter/6.0.3/junit-jupiter-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/junit/jupiter/junit-jupiter-api/6.0.3/junit-jupiter-api-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/legion-5080-monster/.m2/repository/org/junit/platform/junit-platform-commons/6.0.3/junit-platform-commons-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/legion-5080-monster/.m2/repository/org/junit/jupiter/junit-jupiter-params/6.0.3/junit-jupiter-params-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/junit/jupiter/junit-jupiter-engine/6.0.3/junit-jupiter-engine-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/junit/platform/junit-platform-engine/6.0.3/junit-platform-engine-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/mockito/mockito-core/5.23.0/mockito-core-5.23.0.jar:/home/legion-5080-monster/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.10/byte-buddy-agent-1.18.10.jar:/home/legion-5080-monster/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/legion-5080-monster/.m2/repository/org/mockito/mockito-junit-jupiter/5.23.0/mockito-junit-jupiter-5.23.0.jar:/home/legion-5080-monster/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/legion-5080-monster/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-core/7.0.8/spring-core-7.0.8.jar:/home/legion-5080-monster/.m2/repository/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/home/legion-5080-monster/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-test/7.0.8/spring-test-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/xmlunit/xmlunit-core/2.11.0/xmlunit-core-2.11.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa-test/4.1.0/spring-boot-starter-data-jpa-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc-test/4.1.0/spring-boot-starter-jdbc-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-jdbc-test/4.1.0/spring-boot-jdbc-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-data-jpa-test/4.1.0/spring-boot-data-jpa-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-jpa-test/4.1.0/spring-boot-jpa-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-jpa/4.1.0/spring-boot-jpa-4.1.0.jar:/home/legion-5080-monster/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.2.0/jakarta.persistence-api-3.2.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-webmvc/4.1.0/spring-boot-starter-webmvc-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-jackson/4.1.0/spring-boot-starter-jackson-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-jackson/4.1.0/spring-boot-jackson-4.1.0.jar:/home/legion-5080-monster/.m2/repository/tools/jackson/core/jackson-databind/3.1.4/jackson-databind-3.1.4.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar:/home/legion-5080-monster/.m2/repository/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/4.1.0/spring-boot-starter-tomcat-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat-runtime/4.1.0/spring-boot-starter-tomcat-runtime-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/11.0.22/tomcat-embed-core-11.0.22.jar:/home/legion-5080-monster/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/11.0.22/tomcat-embed-websocket-11.0.22.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-tomcat/4.1.0/spring-boot-tomcat-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-http-converter/4.1.0/spring-boot-http-converter-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-web/7.0.8/spring-web-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-beans/7.0.8/spring-beans-7.0.8.jar:/home/legion-5080-monster/.m2/repository/io/micrometer/micrometer-observation/1.17.0/micrometer-observation-1.17.0.jar:/home/legion-5080-monster/.m2/repository/io/micrometer/micrometer-commons/1.17.0/micrometer-commons-1.17.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-webmvc/4.1.0/spring-boot-webmvc-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-servlet/4.1.0/spring-boot-servlet-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-webmvc/7.0.8/spring-webmvc-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-aop/7.0.8/spring-aop-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-expression/7.0.8/spring-expression-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-validation/4.1.0/spring-boot-starter-validation-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-validation/4.1.0/spring-boot-validation-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/11.0.22/tomcat-embed-el-11.0.22.jar:/home/legion-5080-monster/.m2/repository/org/hibernate/validator/hibernate-validator/9.1.0.Final/hibernate-validator-9.1.0.Final.jar:/home/legion-5080-monster/.m2/repository/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/home/legion-5080-monster/.m2/repository/org/jboss/logging/jboss-logging/3.6.3.Final/jboss-logging-3.6.3.Final.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/classmate/1.7.3/classmate-1.7.3.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot/4.1.0/spring-boot-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-context/7.0.8/spring-context-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/4.1.0/spring-boot-autoconfigure-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar:/home/legion-5080-monster/.m2/repository/org/springdoc/springdoc-openapi-starter-webmvc-ui/3.1.1/springdoc-openapi-starter-webmvc-ui-3.1.1.jar:/home/legion-5080-monster/.m2/repository/org/springdoc/springdoc-openapi-starter-webmvc-api/3.1.1/springdoc-openapi-starter-webmvc-api-3.1.1.jar:/home/legion-5080-monster/.m2/repository/org/springdoc/springdoc-openapi-starter-common/3.1.1/springdoc-openapi-starter-common-3.1.1.jar:/home/legion-5080-monster/.m2/repository/io/swagger/core/v3/swagger-core-jakarta/2.2.55/swagger-core-jakarta-2.2.55.jar:/home/legion-5080-monster/.m2/repository/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar:/home/legion-5080-monster/.m2/repository/io/swagger/core/v3/swagger-annotations-jakarta/2.2.55/swagger-annotations-jakarta-2.2.55.jar:/home/legion-5080-monster/.m2/repository/io/swagger/core/v3/swagger-models-jakarta/2.2.55/swagger-models-jakarta-2.2.55.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.21.4/jackson-databind-2.21.4.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.21.4/jackson-core-2.21.4.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.21.4/jackson-dataformat-yaml-2.21.4.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.21.4/jackson-datatype-jsr310-2.21.4.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-web-server/4.1.0/spring-boot-web-server-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/webjars/swagger-ui/5.32.14/swagger-ui-5.32.14.jar:/home/legion-5080-monster/.m2/repository/org/webjars/webjars-locator-lite/1.1.3/webjars-locator-lite-1.1.3.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/4.1.0/spring-boot-starter-data-jpa-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/4.1.0/spring-boot-starter-jdbc-4.1.0.jar:/home/legion-5080-monster/.m2/repository/com/zaxxer/HikariCP/7.0.2/HikariCP-7.0.2.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-data-jpa/4.1.0/spring-boot-data-jpa-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-data-commons/4.1.0/spring-boot-data-commons-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-persistence/4.1.0/spring-boot-persistence-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/data/spring-data-commons/4.1.0/spring-data-commons-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-hibernate/4.1.0/spring-boot-hibernate-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/hibernate/orm/hibernate-core/7.4.1.Final/hibernate-core-7.4.1.Final.jar:/home/legion-5080-monster/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/legion-5080-monster/.m2/repository/org/hibernate/models/hibernate-models/1.1.1/hibernate-models-1.1.1.jar:/home/legion-5080-monster/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.9/jaxb-runtime-4.0.9.jar:/home/legion-5080-monster/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.9/jaxb-core-4.0.9.jar:/home/legion-5080-monster/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/home/legion-5080-monster/.m2/repository/org/glassfish/jaxb/txw2/4.0.9/txw2-4.0.9.jar:/home/legion-5080-monster/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/legion-5080-monster/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-orm/7.0.8/spring-orm-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/data/spring-data-jpa/4.1.0/spring-data-jpa-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-tx/7.0.8/spring-tx-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-aspects/7.0.8/spring-aspects-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/aspectj/aspectjweaver/1.9.25.1/aspectjweaver-1.9.25.1.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-jdbc/4.1.0/spring-boot-jdbc-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-sql/4.1.0/spring-boot-sql-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-transaction/4.1.0/spring-boot-transaction-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-jdbc/7.0.8/spring-jdbc-7.0.8.jar:/home/legion-5080-monster/.m2/repository/com/h2database/h2/2.4.240/h2-2.4.240.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-h2console/4.1.0/spring-boot-h2console-4.1.0.jar:/home/legion-5080-monster/.m2/repository/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar:"/>
+    <property name="java.vm.vendor" value="Ubuntu"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://ubuntu.com/"/>
+    <property name="user.timezone" value="America/Bogota"/>
+    <property name="org.jboss.logging.provider" value="slf4j"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="17"/>
+    <property name="APPLICATION_NAME" value="atlan-suites-testdb"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/java-17-openjdk-amd64/lib"/>
+    <property name="sun.java.command" value="/home/legion-5080-monster/Documents/JAVERIANA/2026/Semestre6/Web/Proyecto/Angular-Version/Hotel-Management-System-Angular/Springboot-Backend/target/surefire/surefirebooter-20261101181832731_3.jar /home/legion-5080-monster/Documents/JAVERIANA/2026/Semestre6/Web/Proyecto/Angular-Version/Hotel-Management-System-Angular/Springboot-Backend/target/surefire 2026-11-01T18-18-32_671-jvmRun1 surefire-20261101181832731_1tmp surefire_0-20261101181832731_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/home/legion-5080-monster/Documents/JAVERIANA/2026/Semestre6/Web/Proyecto/Angular-Version/Hotel-Management-System-Angular/Springboot-Backend/target/test-classes:/home/legion-5080-monster/Documents/JAVERIANA/2026/Semestre6/Web/Proyecto/Angular-Version/Hotel-Management-System-Angular/Springboot-Backend/target/classes:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-test/4.1.0/spring-boot-starter-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter/4.1.0/spring-boot-starter-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-logging/4.1.0/spring-boot-starter-logging-4.1.0.jar:/home/legion-5080-monster/.m2/repository/ch/qos/logback/logback-classic/1.5.34/logback-classic-1.5.34.jar:/home/legion-5080-monster/.m2/repository/ch/qos/logback/logback-core/1.5.34/logback-core-1.5.34.jar:/home/legion-5080-monster/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.25.4/log4j-to-slf4j-2.25.4.jar:/home/legion-5080-monster/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.4/log4j-api-2.25.4.jar:/home/legion-5080-monster/.m2/repository/org/slf4j/jul-to-slf4j/2.0.18/jul-to-slf4j-2.0.18.jar:/home/legion-5080-monster/.m2/repository/jakarta/annotation/jakarta.annotation-api/3.0.0/jakarta.annotation-api-3.0.0.jar:/home/legion-5080-monster/.m2/repository/org/yaml/snakeyaml/2.6/snakeyaml-2.6.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-test/4.1.0/spring-boot-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/4.1.0/spring-boot-test-autoconfigure-4.1.0.jar:/home/legion-5080-monster/.m2/repository/com/jayway/jsonpath/json-path/2.10.0/json-path-2.10.0.jar:/home/legion-5080-monster/.m2/repository/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar:/home/legion-5080-monster/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.5/jakarta.xml.bind-api-4.0.5.jar:/home/legion-5080-monster/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/home/legion-5080-monster/.m2/repository/net/minidev/json-smart/2.6.0/json-smart-2.6.0.jar:/home/legion-5080-monster/.m2/repository/net/minidev/accessors-smart/2.6.0/accessors-smart-2.6.0.jar:/home/legion-5080-monster/.m2/repository/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar:/home/legion-5080-monster/.m2/repository/org/assertj/assertj-core/3.27.7/assertj-core-3.27.7.jar:/home/legion-5080-monster/.m2/repository/net/bytebuddy/byte-buddy/1.18.10/byte-buddy-1.18.10.jar:/home/legion-5080-monster/.m2/repository/org/awaitility/awaitility/4.3.0/awaitility-4.3.0.jar:/home/legion-5080-monster/.m2/repository/org/hamcrest/hamcrest/3.0/hamcrest-3.0.jar:/home/legion-5080-monster/.m2/repository/org/junit/jupiter/junit-jupiter/6.0.3/junit-jupiter-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/junit/jupiter/junit-jupiter-api/6.0.3/junit-jupiter-api-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/legion-5080-monster/.m2/repository/org/junit/platform/junit-platform-commons/6.0.3/junit-platform-commons-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/legion-5080-monster/.m2/repository/org/junit/jupiter/junit-jupiter-params/6.0.3/junit-jupiter-params-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/junit/jupiter/junit-jupiter-engine/6.0.3/junit-jupiter-engine-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/junit/platform/junit-platform-engine/6.0.3/junit-platform-engine-6.0.3.jar:/home/legion-5080-monster/.m2/repository/org/mockito/mockito-core/5.23.0/mockito-core-5.23.0.jar:/home/legion-5080-monster/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.10/byte-buddy-agent-1.18.10.jar:/home/legion-5080-monster/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/legion-5080-monster/.m2/repository/org/mockito/mockito-junit-jupiter/5.23.0/mockito-junit-jupiter-5.23.0.jar:/home/legion-5080-monster/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/legion-5080-monster/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-core/7.0.8/spring-core-7.0.8.jar:/home/legion-5080-monster/.m2/repository/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/home/legion-5080-monster/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-test/7.0.8/spring-test-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/xmlunit/xmlunit-core/2.11.0/xmlunit-core-2.11.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa-test/4.1.0/spring-boot-starter-data-jpa-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc-test/4.1.0/spring-boot-starter-jdbc-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-jdbc-test/4.1.0/spring-boot-jdbc-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-data-jpa-test/4.1.0/spring-boot-data-jpa-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-jpa-test/4.1.0/spring-boot-jpa-test-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-jpa/4.1.0/spring-boot-jpa-4.1.0.jar:/home/legion-5080-monster/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.2.0/jakarta.persistence-api-3.2.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-webmvc/4.1.0/spring-boot-starter-webmvc-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-jackson/4.1.0/spring-boot-starter-jackson-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-jackson/4.1.0/spring-boot-jackson-4.1.0.jar:/home/legion-5080-monster/.m2/repository/tools/jackson/core/jackson-databind/3.1.4/jackson-databind-3.1.4.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar:/home/legion-5080-monster/.m2/repository/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/4.1.0/spring-boot-starter-tomcat-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat-runtime/4.1.0/spring-boot-starter-tomcat-runtime-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/11.0.22/tomcat-embed-core-11.0.22.jar:/home/legion-5080-monster/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/11.0.22/tomcat-embed-websocket-11.0.22.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-tomcat/4.1.0/spring-boot-tomcat-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-http-converter/4.1.0/spring-boot-http-converter-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-web/7.0.8/spring-web-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-beans/7.0.8/spring-beans-7.0.8.jar:/home/legion-5080-monster/.m2/repository/io/micrometer/micrometer-observation/1.17.0/micrometer-observation-1.17.0.jar:/home/legion-5080-monster/.m2/repository/io/micrometer/micrometer-commons/1.17.0/micrometer-commons-1.17.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-webmvc/4.1.0/spring-boot-webmvc-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-servlet/4.1.0/spring-boot-servlet-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-webmvc/7.0.8/spring-webmvc-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-aop/7.0.8/spring-aop-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-expression/7.0.8/spring-expression-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-validation/4.1.0/spring-boot-starter-validation-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-validation/4.1.0/spring-boot-validation-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/11.0.22/tomcat-embed-el-11.0.22.jar:/home/legion-5080-monster/.m2/repository/org/hibernate/validator/hibernate-validator/9.1.0.Final/hibernate-validator-9.1.0.Final.jar:/home/legion-5080-monster/.m2/repository/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/home/legion-5080-monster/.m2/repository/org/jboss/logging/jboss-logging/3.6.3.Final/jboss-logging-3.6.3.Final.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/classmate/1.7.3/classmate-1.7.3.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot/4.1.0/spring-boot-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-context/7.0.8/spring-context-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/4.1.0/spring-boot-autoconfigure-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar:/home/legion-5080-monster/.m2/repository/org/springdoc/springdoc-openapi-starter-webmvc-ui/3.1.1/springdoc-openapi-starter-webmvc-ui-3.1.1.jar:/home/legion-5080-monster/.m2/repository/org/springdoc/springdoc-openapi-starter-webmvc-api/3.1.1/springdoc-openapi-starter-webmvc-api-3.1.1.jar:/home/legion-5080-monster/.m2/repository/org/springdoc/springdoc-openapi-starter-common/3.1.1/springdoc-openapi-starter-common-3.1.1.jar:/home/legion-5080-monster/.m2/repository/io/swagger/core/v3/swagger-core-jakarta/2.2.55/swagger-core-jakarta-2.2.55.jar:/home/legion-5080-monster/.m2/repository/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar:/home/legion-5080-monster/.m2/repository/io/swagger/core/v3/swagger-annotations-jakarta/2.2.55/swagger-annotations-jakarta-2.2.55.jar:/home/legion-5080-monster/.m2/repository/io/swagger/core/v3/swagger-models-jakarta/2.2.55/swagger-models-jakarta-2.2.55.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.21.4/jackson-databind-2.21.4.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.21.4/jackson-core-2.21.4.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.21.4/jackson-dataformat-yaml-2.21.4.jar:/home/legion-5080-monster/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.21.4/jackson-datatype-jsr310-2.21.4.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-web-server/4.1.0/spring-boot-web-server-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/webjars/swagger-ui/5.32.14/swagger-ui-5.32.14.jar:/home/legion-5080-monster/.m2/repository/org/webjars/webjars-locator-lite/1.1.3/webjars-locator-lite-1.1.3.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/4.1.0/spring-boot-starter-data-jpa-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/4.1.0/spring-boot-starter-jdbc-4.1.0.jar:/home/legion-5080-monster/.m2/repository/com/zaxxer/HikariCP/7.0.2/HikariCP-7.0.2.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-data-jpa/4.1.0/spring-boot-data-jpa-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-data-commons/4.1.0/spring-boot-data-commons-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-persistence/4.1.0/spring-boot-persistence-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/data/spring-data-commons/4.1.0/spring-data-commons-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-hibernate/4.1.0/spring-boot-hibernate-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/hibernate/orm/hibernate-core/7.4.1.Final/hibernate-core-7.4.1.Final.jar:/home/legion-5080-monster/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/legion-5080-monster/.m2/repository/org/hibernate/models/hibernate-models/1.1.1/hibernate-models-1.1.1.jar:/home/legion-5080-monster/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.9/jaxb-runtime-4.0.9.jar:/home/legion-5080-monster/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.9/jaxb-core-4.0.9.jar:/home/legion-5080-monster/.m2/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/home/legion-5080-monster/.m2/repository/org/glassfish/jaxb/txw2/4.0.9/txw2-4.0.9.jar:/home/legion-5080-monster/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/legion-5080-monster/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-orm/7.0.8/spring-orm-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/springframework/data/spring-data-jpa/4.1.0/spring-data-jpa-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-tx/7.0.8/spring-tx-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-aspects/7.0.8/spring-aspects-7.0.8.jar:/home/legion-5080-monster/.m2/repository/org/aspectj/aspectjweaver/1.9.25.1/aspectjweaver-1.9.25.1.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-jdbc/4.1.0/spring-boot-jdbc-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-sql/4.1.0/spring-boot-sql-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-transaction/4.1.0/spring-boot-transaction-4.1.0.jar:/home/legion-5080-monster/.m2/repository/org/springframework/spring-jdbc/7.0.8/spring-jdbc-7.0.8.jar:/home/legion-5080-monster/.m2/repository/com/h2database/h2/2.4.240/h2-2.4.240.jar:/home/legion-5080-monster/.m2/repository/org/springframework/boot/spring-boot-h2console/4.1.0/spring-boot-h2console-4.1.0.jar:/home/legion-5080-monster/.m2/repository/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar:"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/home/legion-5080-monster"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-08-18"/>
+    <property name="java.home" value="/usr/lib/jvm/java-17-openjdk-amd64"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/home/legion-5080-monster/Documents/JAVERIANA/2026/Semestre6/Web/Proyecto/Angular-Version/Hotel-Management-System-Angular/Springboot-Backend"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="FILE_LOG_CHARSET" value="UTF-8"/>
+    <property name="java.awt.headless" value="true"/>
+    <property name="surefire.real.class.path" value="/home/legion-5080-monster/Documents/JAVERIANA/2026/Semestre6/Web/Proyecto/Angular-Version/Hotel-Management-System-Angular/Springboot-Backend/target/surefire/surefirebooter-20261101181832731_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="17.0.20.1+1-1-24.04-Ubuntu"/>
+    <property name="user.name" value="legion-5080-monster"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="7.0.0-38-generic"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="localRepository" value="/home/legion-5080-monster/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://bugs.launchpad.net/ubuntu/+source/openjdk-17"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="com.zaxxer.hikari.pool_number" value="2"/>
+    <property name="java.version" value="17.0.20.1"/>
+    <property name="user.dir" value="/home/legion-5080-monster/Documents/JAVERIANA/2026/Semestre6/Web/Proyecto/Angular-Version/Hotel-Management-System-Angular/Springboot-Backend"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="PID" value="237"/>
+    <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/home/legion-5080-monster/FDS/FDS6/bin/intelmpi/lib:/usr/lib64:/usr/java/packages/lib:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="java.vendor" value="Ubuntu"/>
+    <property name="java.vm.version" value="17.0.20.1+1-1-24.04-Ubuntu"/>
+    <property name="java.specification.maintenance.version" value="1"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="61.0"/>
+    <property name="LOGGED_APPLICATION_NAME" value="[atlan-suites-testdb] "/>
+  </properties>
+  <testcase name="BookingService_createReservation_AvailableRoomCreatesReservationAndFolio" classname="com.example.demo.service.Integration.BookingServiceTest" time="0.029">
+    <system-out><![CDATA[2026-11-01T18:18:36.870-05:00  INFO 237 --- [atlan-suites-testdb] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.demo.service.Integration.BookingServiceTest]: BookingServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-01T18:18:36.870-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] .b.t.c.SpringBootTestContextBootstrapper : Using ContextCustomizerFactory implementations for test class [BookingServiceTest]: [ImportsContextCustomizerFactory, PropertyMappingContextCustomizerFactory, ExcludeFilterContextCustomizerFactory, TypeExcludeFiltersContextCustomizerFactory, DisableReactorResourceFactoryGlobalResourcesContextCustomizerFactory, DuplicateJsonObjectContextCustomizerFactory, OnFailureConditionReportContextCustomizerFactory, OverrideAutoConfigurationContextCustomizerFactory, BeanOverrideContextCustomizerFactory, MockServerContainerContextCustomizerFactory, DynamicPropertiesContextCustomizerFactory, SpringBootTestRandomPortContextCustomizerFactory]
+2026-11-01T18:18:36.870-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] .b.t.c.SpringBootTestContextBootstrapper : Using ContextCustomizers for test class [BookingServiceTest]: [PropertyMappingContextCustomizer, ExcludeFilterContextCustomizer, DuplicateJsonObjectContextCustomizer, OnFailureConditionReportContextCustomizer, DynamicPropertiesContextCustomizer, SpringBootTestRandomPortContextCustomizer]
+2026-11-01T18:18:36.870-05:00  INFO 237 --- [atlan-suites-testdb] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.demo.DemoApplication for test class com.example.demo.service.Integration.BookingServiceTest
+2026-11-01T18:18:36.871-05:00  INFO 237 --- [atlan-suites-testdb] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.demo.service.Integration.BookingServiceTest]: BookingServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-01T18:18:36.871-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] .b.t.c.SpringBootTestContextBootstrapper : Using ContextCustomizerFactory implementations for test class [BookingServiceTest]: [ImportsContextCustomizerFactory, PropertyMappingContextCustomizerFactory, ExcludeFilterContextCustomizerFactory, TypeExcludeFiltersContextCustomizerFactory, DisableReactorResourceFactoryGlobalResourcesContextCustomizerFactory, DuplicateJsonObjectContextCustomizerFactory, OnFailureConditionReportContextCustomizerFactory, OverrideAutoConfigurationContextCustomizerFactory, BeanOverrideContextCustomizerFactory, MockServerContainerContextCustomizerFactory, DynamicPropertiesContextCustomizerFactory, SpringBootTestRandomPortContextCustomizerFactory]
+2026-11-01T18:18:36.871-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] .b.t.c.SpringBootTestContextBootstrapper : Using ContextCustomizers for test class [BookingServiceTest]: [PropertyMappingContextCustomizer, ExcludeFilterContextCustomizer, DuplicateJsonObjectContextCustomizer, OnFailureConditionReportContextCustomizer, DynamicPropertiesContextCustomizer, SpringBootTestRandomPortContextCustomizer]
+2026-11-01T18:18:36.871-05:00  INFO 237 --- [atlan-suites-testdb] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.demo.DemoApplication for test class com.example.demo.service.Integration.BookingServiceTest
+2026-11-01T18:18:36.871-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] .b.t.c.SpringBootTestContextBootstrapper : Neither @ContextConfiguration nor @ContextHierarchy found for test class [BookingServiceTest]: using SpringBootContextLoader
+2026-11-01T18:18:36.871-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] .b.t.c.SpringBootTestContextBootstrapper : Using TestExecutionListeners for test class [BookingServiceTest]: [ServletTestExecutionListener, DirtiesContextBeforeModesTestExecutionListener, ApplicationEventsTestExecutionListener, BeanOverrideTestExecutionListener, DependencyInjectionTestExecutionListener, DirtiesContextTestExecutionListener, CommonCachesTestExecutionListener, TransactionalTestExecutionListener, SqlScriptsTestExecutionListener, EventPublishingTestExecutionListener, MockitoResetTestExecutionListener]
+2026-11-01T18:18:36.873-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        client
+        (email, last_name, name, national_id, password, phone, profile_photo, client_id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.873-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        room_type
+        (description, main_photo, max_capacity, name, nightly_price, room_type_id) 
+    values
+        (?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.873-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        room
+        (activation_status, floor, room_number, room_type_id, status, room_id) 
+    values
+        (?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.873-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        room
+        (activation_status, floor, room_number, room_type_id, status, room_id) 
+    values
+        (?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.874-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        c1_0.client_id,
+        c1_0.email,
+        c1_0.last_name,
+        c1_0.name,
+        c1_0.national_id,
+        c1_0.password,
+        c1_0.phone,
+        c1_0.profile_photo 
+    from
+        client c1_0 
+    where
+        c1_0.client_id=?
+2026-11-01T18:18:36.878-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price 
+    from
+        room_type rt1_0 
+    where
+        rt1_0.room_type_id=? 
+    for
+        update
+2026-11-01T18:18:36.882-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.room_id,
+        r1_0.activation_status,
+        r1_0.floor,
+        r1_0.room_number,
+        r1_0.room_type_id,
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price,
+        r1_0.status 
+    from
+        room r1_0 
+    join
+        room_type rt1_0 
+            on rt1_0.room_type_id=r1_0.room_type_id 
+    where
+        r1_0.activation_status='ACTIVE' 
+        and r1_0.status<>'MAINTENANCE' 
+        and rt1_0.max_capacity>=? 
+        and not exists(select
+            r2_0.reservation_id from reservation r2_0 
+        where
+            r2_0.room_id=r1_0.room_id 
+            and (? is null 
+            or r2_0.reservation_id<>?) 
+            and r2_0.status<>'CANCELLED' 
+            and r2_0.check_in_date<? 
+            and r2_0.check_out_date>?) 
+    order by
+        r1_0.room_number
+2026-11-01T18:18:36.884-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        reservation
+        (check_in_date, check_out_date, client_id, created_at, guest_count, nightly_price, reservation_code, room_id, status, reservation_id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.884-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        folio
+        (issued_at, reservation_id, status, folio_id) 
+    values
+        (?, ?, ?, default)
+2026-11-01T18:18:36.886-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        f1_0.folio_id,
+        f1_0.issued_at,
+        f1_0.reservation_id,
+        f1_0.status 
+    from
+        folio f1_0 
+    where
+        f1_0.reservation_id=?
+2026-11-01T18:18:36.889-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        fi1_0.folio_item_id,
+        fi1_0.charged_at,
+        fi1_0.concept,
+        fi1_0.folio_id,
+        fi1_0.quantity,
+        fi1_0.service_id,
+        fi1_0.unit_price 
+    from
+        folio_item fi1_0 
+    where
+        fi1_0.folio_id=? 
+    order by
+        fi1_0.charged_at
+2026-11-01T18:18:36.890-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        p1_0.payment_id,
+        p1_0.amount,
+        p1_0.folio_id,
+        p1_0.operator_id,
+        p1_0.paid_at,
+        p1_0.payment_method,
+        p1_0.status 
+    from
+        payment p1_0 
+    where
+        p1_0.folio_id=? 
+    order by
+        p1_0.paid_at
+2026-11-01T18:18:36.892-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.refund_id,
+        r1_0.amount,
+        r1_0.folio_id,
+        r1_0.notes,
+        r1_0.operator_id,
+        r1_0.reason,
+        r1_0.refund_method,
+        r1_0.refunded_at,
+        r1_0.status 
+    from
+        refund r1_0 
+    where
+        r1_0.folio_id=? 
+    order by
+        r1_0.refunded_at
+2026-11-01T18:18:36.893-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.reservation_id,
+        r1_0.check_in_date,
+        r1_0.check_out_date,
+        c1_0.client_id,
+        c1_0.email,
+        c1_0.last_name,
+        c1_0.name,
+        c1_0.national_id,
+        c1_0.password,
+        c1_0.phone,
+        c1_0.profile_photo,
+        r1_0.created_at,
+        r1_0.guest_count,
+        r1_0.nightly_price,
+        r1_0.reservation_code,
+        r2_0.room_id,
+        r2_0.activation_status,
+        r2_0.floor,
+        r2_0.room_number,
+        r2_0.room_type_id,
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price,
+        r2_0.status,
+        r1_0.status 
+    from
+        reservation r1_0 
+    left join
+        client c1_0 
+            on c1_0.client_id=r1_0.client_id 
+    left join
+        room r2_0 
+            on r2_0.room_id=r1_0.room_id 
+    left join
+        room_type rt1_0 
+            on rt1_0.room_type_id=r2_0.room_type_id 
+    where
+        r1_0.reservation_id=?
+2026-11-01T18:18:36.897-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        count(*) 
+    from
+        reservation r1_0
+2026-11-01T18:18:36.898-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        f1_0.folio_id,
+        f1_0.issued_at,
+        f1_0.reservation_id,
+        f1_0.status 
+    from
+        folio f1_0 
+    where
+        f1_0.reservation_id=?
+2026-11-01T18:18:36.899-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        count(*) 
+    from
+        folio f1_0
+]]></system-out>
+  </testcase>
+  <testcase name="BookingService_createReservation_NoAvailableRoomsThrowsConflict" classname="com.example.demo.service.Integration.BookingServiceTest" time="0.011">
+    <system-out><![CDATA[2026-11-01T18:18:36.903-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        client
+        (email, last_name, name, national_id, password, phone, profile_photo, client_id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.903-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        room_type
+        (description, main_photo, max_capacity, name, nightly_price, room_type_id) 
+    values
+        (?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.904-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        room
+        (activation_status, floor, room_number, room_type_id, status, room_id) 
+    values
+        (?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.904-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        room
+        (activation_status, floor, room_number, room_type_id, status, room_id) 
+    values
+        (?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.905-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        reservation
+        (check_in_date, check_out_date, client_id, created_at, guest_count, nightly_price, reservation_code, room_id, status, reservation_id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.906-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        reservation
+        (check_in_date, check_out_date, client_id, created_at, guest_count, nightly_price, reservation_code, room_id, status, reservation_id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.908-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        c1_0.client_id,
+        c1_0.email,
+        c1_0.last_name,
+        c1_0.name,
+        c1_0.national_id,
+        c1_0.password,
+        c1_0.phone,
+        c1_0.profile_photo 
+    from
+        client c1_0 
+    where
+        c1_0.client_id=?
+2026-11-01T18:18:36.909-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price 
+    from
+        room_type rt1_0 
+    where
+        rt1_0.room_type_id=? 
+    for
+        update
+2026-11-01T18:18:36.909-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.room_id,
+        r1_0.activation_status,
+        r1_0.floor,
+        r1_0.room_number,
+        r1_0.room_type_id,
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price,
+        r1_0.status 
+    from
+        room r1_0 
+    join
+        room_type rt1_0 
+            on rt1_0.room_type_id=r1_0.room_type_id 
+    where
+        r1_0.activation_status='ACTIVE' 
+        and r1_0.status<>'MAINTENANCE' 
+        and rt1_0.max_capacity>=? 
+        and not exists(select
+            r2_0.reservation_id from reservation r2_0 
+        where
+            r2_0.room_id=r1_0.room_id 
+            and (? is null 
+            or r2_0.reservation_id<>?) 
+            and r2_0.status<>'CANCELLED' 
+            and r2_0.check_in_date<? 
+            and r2_0.check_out_date>?) 
+    order by
+        r1_0.room_number
+2026-11-01T18:18:36.911-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.reservation_id,
+        r1_0.check_in_date,
+        r1_0.check_out_date,
+        r1_0.client_id,
+        r1_0.created_at,
+        r1_0.guest_count,
+        r1_0.nightly_price,
+        r1_0.reservation_code,
+        r1_0.room_id,
+        r1_0.status 
+    from
+        reservation r1_0
+2026-11-01T18:18:36.911-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        c1_0.client_id,
+        c1_0.email,
+        c1_0.last_name,
+        c1_0.name,
+        c1_0.national_id,
+        c1_0.password,
+        c1_0.phone,
+        c1_0.profile_photo 
+    from
+        client c1_0 
+    where
+        c1_0.client_id=?
+2026-11-01T18:18:36.911-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.room_id,
+        r1_0.activation_status,
+        r1_0.floor,
+        r1_0.room_number,
+        r1_0.room_type_id,
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price,
+        r1_0.status 
+    from
+        room r1_0 
+    join
+        room_type rt1_0 
+            on rt1_0.room_type_id=r1_0.room_type_id 
+    where
+        r1_0.room_id=?
+2026-11-01T18:18:36.912-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.room_id,
+        r1_0.activation_status,
+        r1_0.floor,
+        r1_0.room_number,
+        r1_0.room_type_id,
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price,
+        r1_0.status 
+    from
+        room r1_0 
+    join
+        room_type rt1_0 
+            on rt1_0.room_type_id=r1_0.room_type_id 
+    where
+        r1_0.room_id=?
+2026-11-01T18:18:36.912-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        count(*) 
+    from
+        folio f1_0
+]]></system-out>
+  </testcase>
+  <testcase name="BookingService_createReservation_OverlappingReservationUsesAnotherRoom" classname="com.example.demo.service.Integration.BookingServiceTest" time="0.009">
+    <system-out><![CDATA[2026-11-01T18:18:36.915-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        client
+        (email, last_name, name, national_id, password, phone, profile_photo, client_id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.915-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        room_type
+        (description, main_photo, max_capacity, name, nightly_price, room_type_id) 
+    values
+        (?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.916-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        room
+        (activation_status, floor, room_number, room_type_id, status, room_id) 
+    values
+        (?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.916-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        room
+        (activation_status, floor, room_number, room_type_id, status, room_id) 
+    values
+        (?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.916-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        reservation
+        (check_in_date, check_out_date, client_id, created_at, guest_count, nightly_price, reservation_code, room_id, status, reservation_id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.916-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        c1_0.client_id,
+        c1_0.email,
+        c1_0.last_name,
+        c1_0.name,
+        c1_0.national_id,
+        c1_0.password,
+        c1_0.phone,
+        c1_0.profile_photo 
+    from
+        client c1_0 
+    where
+        c1_0.client_id=?
+2026-11-01T18:18:36.917-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price 
+    from
+        room_type rt1_0 
+    where
+        rt1_0.room_type_id=? 
+    for
+        update
+2026-11-01T18:18:36.917-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.room_id,
+        r1_0.activation_status,
+        r1_0.floor,
+        r1_0.room_number,
+        r1_0.room_type_id,
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price,
+        r1_0.status 
+    from
+        room r1_0 
+    join
+        room_type rt1_0 
+            on rt1_0.room_type_id=r1_0.room_type_id 
+    where
+        r1_0.activation_status='ACTIVE' 
+        and r1_0.status<>'MAINTENANCE' 
+        and rt1_0.max_capacity>=? 
+        and not exists(select
+            r2_0.reservation_id from reservation r2_0 
+        where
+            r2_0.room_id=r1_0.room_id 
+            and (? is null 
+            or r2_0.reservation_id<>?) 
+            and r2_0.status<>'CANCELLED' 
+            and r2_0.check_in_date<? 
+            and r2_0.check_out_date>?) 
+    order by
+        r1_0.room_number
+2026-11-01T18:18:36.918-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        reservation
+        (check_in_date, check_out_date, client_id, created_at, guest_count, nightly_price, reservation_code, room_id, status, reservation_id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, default)
+2026-11-01T18:18:36.918-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    insert 
+    into
+        folio
+        (issued_at, reservation_id, status, folio_id) 
+    values
+        (?, ?, ?, default)
+2026-11-01T18:18:36.919-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        f1_0.folio_id,
+        f1_0.issued_at,
+        f1_0.reservation_id,
+        f1_0.status 
+    from
+        folio f1_0 
+    where
+        f1_0.reservation_id=?
+2026-11-01T18:18:36.919-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        fi1_0.folio_item_id,
+        fi1_0.charged_at,
+        fi1_0.concept,
+        fi1_0.folio_id,
+        fi1_0.quantity,
+        fi1_0.service_id,
+        fi1_0.unit_price 
+    from
+        folio_item fi1_0 
+    where
+        fi1_0.folio_id=? 
+    order by
+        fi1_0.charged_at
+2026-11-01T18:18:36.920-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        p1_0.payment_id,
+        p1_0.amount,
+        p1_0.folio_id,
+        p1_0.operator_id,
+        p1_0.paid_at,
+        p1_0.payment_method,
+        p1_0.status 
+    from
+        payment p1_0 
+    where
+        p1_0.folio_id=? 
+    order by
+        p1_0.paid_at
+2026-11-01T18:18:36.920-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.refund_id,
+        r1_0.amount,
+        r1_0.folio_id,
+        r1_0.notes,
+        r1_0.operator_id,
+        r1_0.reason,
+        r1_0.refund_method,
+        r1_0.refunded_at,
+        r1_0.status 
+    from
+        refund r1_0 
+    where
+        r1_0.folio_id=? 
+    order by
+        r1_0.refunded_at
+2026-11-01T18:18:36.920-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.reservation_id,
+        r1_0.check_in_date,
+        r1_0.check_out_date,
+        c1_0.client_id,
+        c1_0.email,
+        c1_0.last_name,
+        c1_0.name,
+        c1_0.national_id,
+        c1_0.password,
+        c1_0.phone,
+        c1_0.profile_photo,
+        r1_0.created_at,
+        r1_0.guest_count,
+        r1_0.nightly_price,
+        r1_0.reservation_code,
+        r2_0.room_id,
+        r2_0.activation_status,
+        r2_0.floor,
+        r2_0.room_number,
+        r2_0.room_type_id,
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price,
+        r2_0.status,
+        r1_0.status 
+    from
+        reservation r1_0 
+    left join
+        client c1_0 
+            on c1_0.client_id=r1_0.client_id 
+    left join
+        room r2_0 
+            on r2_0.room_id=r1_0.room_id 
+    left join
+        room_type rt1_0 
+            on rt1_0.room_type_id=r2_0.room_type_id 
+    where
+        r1_0.reservation_id=?
+2026-11-01T18:18:36.921-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        r1_0.reservation_id,
+        r1_0.check_in_date,
+        r1_0.check_out_date,
+        c1_0.client_id,
+        c1_0.email,
+        c1_0.last_name,
+        c1_0.name,
+        c1_0.national_id,
+        c1_0.password,
+        c1_0.phone,
+        c1_0.profile_photo,
+        r1_0.created_at,
+        r1_0.guest_count,
+        r1_0.nightly_price,
+        r1_0.reservation_code,
+        r2_0.room_id,
+        r2_0.activation_status,
+        r2_0.floor,
+        r2_0.room_number,
+        r2_0.room_type_id,
+        rt1_0.room_type_id,
+        rt1_0.description,
+        rt1_0.main_photo,
+        rt1_0.max_capacity,
+        rt1_0.name,
+        rt1_0.nightly_price,
+        r2_0.status,
+        r1_0.status 
+    from
+        reservation r1_0 
+    left join
+        client c1_0 
+            on c1_0.client_id=r1_0.client_id 
+    left join
+        room r2_0 
+            on r2_0.room_id=r1_0.room_id 
+    left join
+        room_type rt1_0 
+            on rt1_0.room_type_id=r2_0.room_type_id 
+    where
+        r1_0.reservation_id=?
+2026-11-01T18:18:36.921-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        count(*) 
+    from
+        reservation r1_0
+2026-11-01T18:18:36.922-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        f1_0.folio_id,
+        f1_0.issued_at,
+        f1_0.reservation_id,
+        f1_0.status 
+    from
+        folio f1_0 
+    where
+        f1_0.reservation_id=?
+2026-11-01T18:18:36.922-05:00 DEBUG 237 --- [atlan-suites-testdb] [           main] org.hibernate.SQL                        : 
+    select
+        count(*) 
+    from
+        folio f1_0
+]]></system-out>
+  </testcase>
+</testsuite>

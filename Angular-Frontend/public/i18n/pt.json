@@ -1167,6 +1167,7 @@
     "loadingTotal": "Carregando total…",
     "manage": "Gerenciar {{ section }}",
     "cards": {
+      "accounting": "Totais financeiros, estatísticas de reservas e relatórios por período.",
       "reservations": "Todas as reservas dos hóspedes: datas, quartos atribuídos e detalhes.",
       "services": "Serviços de gastronomia, bem-estar e concierge exibidos no catálogo para hóspedes.",
       "roomTypes": "Categorias de suítes, tarifas por noite, capacidade e galerias de fotos.",

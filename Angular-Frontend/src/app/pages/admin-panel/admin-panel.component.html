@@ -20,17 +20,19 @@
     }
 
     <section class="panel-grid" [attr.aria-label]="'adminPanel.sectionsLabel' | transloco">
-      @for (card of cards; track card.key) {
+      @for (card of cards; track card.path) {
         <article class="panel-card">
           <div class="panel-card__top">
             <h2 class="panel-card__title">{{ card.titleKey | transloco }}</h2>
-            <span class="panel-card__count">
-              @if (loading) {
-                <app-skeleton variant="stat" [label]="'adminPanel.loadingTotal' | transloco" />
-              } @else {
-                {{ counts?.[card.key] ?? "–" }}
-              }
-            </span>
+            @if (card.key; as countKey) {
+              <span class="panel-card__count">
+                @if (loading) {
+                  <app-skeleton variant="stat" [label]="'adminPanel.loadingTotal' | transloco" />
+                } @else {
+                  {{ counts?.[countKey] ?? "–" }}
+                }
+              </span>
+            }
           </div>
           <p class="panel-card__desc">{{ card.descriptionKey | transloco }}</p>
           <div class="panel-card__actions">

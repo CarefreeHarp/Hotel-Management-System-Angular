@@ -1,0 +1,6 @@
+com/example/demo/service/Integration/BookingServiceTest.class
+com/example/demo/repository/Integration/ClientRepositoryTest.class
+com/example/demo/DemoApplicationTests.class
+com/example/demo/service/Integration/ReservationServiceTest.class
+com/example/demo/service/Mock/ReservationServiceTestMock.class
+com/example/demo/service/Mock/BookingServiceTestMock.class

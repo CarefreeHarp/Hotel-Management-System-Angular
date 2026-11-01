@@ -33,9 +33,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+// Los datos de demostración solo se cargan en el perfil normal, nunca en las pruebas.
 @Component
+@Profile("default")
 @Transactional
 public class DataLoader implements CommandLineRunner {
 

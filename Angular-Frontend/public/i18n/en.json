@@ -1167,6 +1167,7 @@
     "loadingTotal": "Loading total…",
     "manage": "Manage {{ section }}",
     "cards": {
+      "accounting": "Financial totals, reservation statistics and reports by period.",
       "reservations": "All guest bookings, dates, room assignments and reservation details.",
       "services": "Dining, wellness and concierge services shown in the guest catalog.",
       "roomTypes": "Suite categories, nightly rates, capacity and photo galleries.",

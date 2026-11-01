@@ -1,6 +1,7 @@
-package com.example.demo.repository;
+package com.example.demo.repository.Integration;
 
 import com.example.demo.entities.Client;
+import com.example.demo.repository.ClientRepository;
 import java.util.List;
 import java.util.Optional;
 import org.assertj.core.api.Assertions;
@@ -11,28 +12,37 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.context.ActiveProfiles;
 
 /**
- * Pruebas de integración del CRUD de clientes: crear, leer, actualizar y eliminar con los métodos
- * que ClientRepository hereda de JpaRepository. Las consultas propias del repositorio
- * (findByEmailIgnoreCase, findByNationalId y findAllForList) no se prueban aquí.
+ * Pruebas de integración del CRUD de clientes: crear, leer, actualizar y
+ * eliminar con los métodos
+ * que ClientRepository hereda de JpaRepository, junto con las búsquedas por
+ * correo sin distinguir
+ * mayúsculas y por cédula. La proyección findAllForList no se prueba aquí.
  *
- * Las pruebas nunca usan ni modifican la base de datos real (data/atlan-suites):
- * - @AutoConfigureTestDatabase(replace = ANY) cambia la conexión de application.properties por una
- *   base H2 en memoria, creada solo para las pruebas, que desaparece al terminar.
- * - @DataJpaTest carga solo la capa JPA (entidades y repositorios). El DataLoader no se ejecuta,
- *   así que la base empieza vacía, sin los datos de demostración.
- * - @DataJpaTest abre una transacción por prueba y la revierte al final: lo que guarda una prueba
- *   no lo ve la siguiente.
+ * Las pruebas nunca usan ni modifican la base de datos real
+ * (data/atlan-suites):
+ * - @ActiveProfiles("test") selecciona la base H2 en memoria testdb de
+ * application.properties.
+ * Replace.NONE conserva esa conexión, sin sustituirla por otra base de pruebas.
+ * - @DataJpaTest carga solo la capa JPA (entidades y repositorios). El
+ * DataLoader no se ejecuta,
+ * así que la base empieza vacía, sin los datos de demostración.
+ * - @DataJpaTest abre una transacción por prueba y la revierte al final: lo que
+ * guarda una prueba
+ * no lo ve la siguiente.
  */
 @DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
+@ActiveProfiles("test")
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class ClientRepositoryTest {
 
     @Autowired
     private ClientRepository clientRepository;
 
-    // Envía los cambios a la base de datos y vacía la caché de JPA (ver flushAndClear).
+    // Envía los cambios a la base de datos y vacía la caché de JPA (ver
+    // flushAndClear).
     @Autowired
     private TestEntityManager entityManager;
 
@@ -43,8 +53,10 @@ public class ClientRepositoryTest {
 
     @BeforeEach
     public void setUp() {
-        // Los ids se toman de lo que devuelve save. La base no reinicia el contador al revertir
-        // cada prueba, así que no se puede suponer que el primer cliente guardado tiene el id 1.
+        // Los ids se toman de lo que devuelve save. La base no reinicia el contador al
+        // revertir
+        // cada prueba, así que no se puede suponer que el primer cliente guardado tiene
+        // el id 1.
         ana = clientRepository.save(newClient("Ana", "Gómez", "1000000001", "3000000001", "ana.gomez@test.com"));
         luis = clientRepository.save(newClient("Luis", "Pérez", "1000000002", "3000000002", "luis.perez@test.com"));
         sofia = clientRepository.save(newClient("Sofía", "Rojas", "1000000003", "3000000003", "sofia.rojas@test.com"));
@@ -87,7 +99,8 @@ public class ClientRepositoryTest {
         Client client = newClient("Pedro", "Díaz", ana.getNationalId(), "3000000005", "pedro.diaz@test.com");
 
         // act
-        // saveAndFlush envía el INSERT en ese momento y captura el error que devuelve la base de datos.
+        // saveAndFlush envía el INSERT en ese momento y captura el error que devuelve
+        // la base de datos.
         Throwable thrown = Assertions.catchThrowable(() -> clientRepository.saveAndFlush(client));
 
         // assert
@@ -140,6 +153,71 @@ public class ClientRepositoryTest {
     }
 
     @Test
+    public void ClientRepository_findByEmailIgnoreCase_ReturnsClientIgnoringCase() {
+        // arrange
+        // El correo mezcla mayúsculas y minúsculas, a diferencia del guardado por
+        // setUp.
+        String email = "AnA.GoMeZ@TeSt.CoM";
+
+        // act
+        Optional<Client> client = clientRepository.findByEmailIgnoreCase(email);
+
+        // assert
+        // Debe recuperar a Ana y conservar el correo original almacenado en la base de
+        // datos.
+        Assertions.assertThat(client).isPresent();
+        Assertions.assertThat(client.get().getClientId()).isEqualTo(ana.getClientId());
+        Assertions.assertThat(client.get().getName()).isEqualTo("Ana");
+        Assertions.assertThat(client.get().getEmail()).isEqualTo("ana.gomez@test.com");
+    }
+
+    @Test
+    public void ClientRepository_findByEmailIgnoreCase_UnknownEmailReturnsEmpty() {
+        // arrange
+        // Este correo no pertenece a ninguno de los clientes guardados por setUp.
+        String email = "unknown@test.com";
+
+        // act
+        Optional<Client> client = clientRepository.findByEmailIgnoreCase(email);
+
+        // assert
+        // Una búsqueda sin coincidencias no debe devolver otro cliente.
+        Assertions.assertThat(client).isEmpty();
+    }
+
+    @Test
+    public void ClientRepository_findByNationalId_ReturnsClient() {
+        // arrange
+        // La cédula identifica a Luis entre los tres clientes guardados por setUp.
+        String nationalId = luis.getNationalId();
+
+        // act
+        Optional<Client> client = clientRepository.findByNationalId(nationalId);
+
+        // assert
+        // La coincidencia debe corresponder a Luis, con su identificador y cédula
+        // persistidos.
+        Assertions.assertThat(client).isPresent();
+        Assertions.assertThat(client.get().getClientId()).isEqualTo(luis.getClientId());
+        Assertions.assertThat(client.get().getName()).isEqualTo("Luis");
+        Assertions.assertThat(client.get().getNationalId()).isEqualTo(nationalId);
+    }
+
+    @Test
+    public void ClientRepository_findByNationalId_UnknownNationalIdReturnsEmpty() {
+        // arrange
+        // Ningún cliente de setUp tiene esta cédula.
+        String nationalId = "9999999999";
+
+        // act
+        Optional<Client> client = clientRepository.findByNationalId(nationalId);
+
+        // assert
+        // La ausencia se representa con Optional vacío, sin devolver otro cliente.
+        Assertions.assertThat(client).isEmpty();
+    }
+
+    @Test
     public void ClientRepository_findAll_NotEmptyList() {
         // arrange
         // Dos clientes más, además de los tres de setUp.
@@ -178,12 +256,14 @@ public class ClientRepositoryTest {
         client.setEmail("luis.nuevo@test.com");
 
         // act
-        // save con un cliente que ya tiene id lo actualiza. flushAndClear envía el UPDATE.
+        // save con un cliente que ya tiene id lo actualiza. flushAndClear envía el
+        // UPDATE.
         clientRepository.save(client);
         flushAndClear();
 
         // assert
-        // Al leerlo de la base de datos tiene los datos nuevos y conserva los que no cambiaron.
+        // Al leerlo de la base de datos tiene los datos nuevos y conserva los que no
+        // cambiaron.
         Client updatedClient = clientRepository.findById(luis.getClientId()).orElseThrow();
         Assertions.assertThat(updatedClient.getLastName()).isEqualTo("Pérez Gómez");
         Assertions.assertThat(updatedClient.getPhone()).isEqualTo("3009999999");
@@ -232,7 +312,10 @@ public class ClientRepositoryTest {
 
     // ---------- Utilidades ----------
 
-    /** Cliente nuevo, sin id, con datos válidos. La contraseña es la misma en todas las pruebas. */
+    /**
+     * Cliente nuevo, sin id, con datos válidos. La contraseña es la misma en todas
+     * las pruebas.
+     */
     private Client newClient(String name, String lastName, String nationalId, String phone, String email) {
         return Client.builder()
                 .name(name)
@@ -245,8 +328,10 @@ public class ClientRepositoryTest {
     }
 
     /**
-     * Envía a la base de datos los cambios pendientes y vacía la caché de JPA. Sin esto, JPA
-     * devolvería el objeto que ya tiene en memoria y el INSERT, UPDATE o DELETE no llegaría a
+     * Envía a la base de datos los cambios pendientes y vacía la caché de JPA. Sin
+     * esto, JPA
+     * devolvería el objeto que ya tiene en memoria y el INSERT, UPDATE o DELETE no
+     * llegaría a
      * ejecutarse antes de que la transacción se revierta.
      */
     private void flushAndClear() {

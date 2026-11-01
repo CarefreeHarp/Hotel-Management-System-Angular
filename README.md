@@ -44,6 +44,17 @@ Springboot-Backend/
     exception/                      Structured API error handling
   src/main/resources/
     application.properties          Server, persistence and API configuration
+  src/test/java/com/example/demo/
+    DemoApplicationTests.java       Application-wide startup verification
+    controller/
+      Integration/                  Controller integration tests
+      Mock/                         Controller unit tests with Mockito
+    repository/
+      Integration/                  ClientRepositoryTest and future repository integration tests
+      Mock/                         Repository unit tests with Mockito
+    service/
+      Integration/                  ReservationServiceTest and BookingServiceTest with real JPA/H2
+      Mock/                         ReservationServiceTestMock and BookingServiceTestMock with Mockito
 readme-assets/                      README images and PlantUML diagram source
 ```
 
@@ -151,7 +162,7 @@ When an edit reduces the total below net paid, the difference is recorded as an 
 
 An operator can choose **Receive cash payment** on a reservation's detail page. `POST /reservations/{id}/cash-payments?operatorId=...` validates the operator and the current balance under the same reservation lock, then records an approved `CASH` payment with that operator. It applies the same amount limits and accepts the exact remaining balance when below COP 100,000. The API sets the method, status and operator from server-side data; values supplied for those fields in the request body are ignored. Card and cash payments share the folio and reduce one balance. If a later edit or cancellation requires a refund, cash paid is returned as `CASH` first and any remainder as `CARD`, with both methods recorded in `REFUND`.
 
-Verification uses strict frontend type and template checks, translation checks, builds and focused runtime checks. No automated test sources or test-only dependencies are retained.
+Verification uses strict frontend type and template checks, translation checks, builds and focused runtime checks. Backend automated tests cover application startup and client repository CRUD and lookups by case-insensitive email and national ID with an isolated H2 database.
 
 Cancellation preserves the reservation, folio, prices, charges and payments. In the same locked transaction, approved payments minus existing approved refunds determine the amount to refund. Client cancellation and staff edits that set the status to `CANCELLED` share the same refund operation. It records approved `CANCELLATION` refunds with no operator and empty notes, returning cash first and then card payments as described above. Staff edits retain their existing charge reconciliation before refunding. Repeated cancellation does not create duplicate refunds. Permanent staff deletion is a separate operation that removes the associated financial records.
 
@@ -178,7 +189,7 @@ Each stay includes its balance, computed like the reservation detail: contracted
 
 Check-in and check-out lock the reservation like the other reservation changes. Rooms being cleaned remain bookable; only `MAINTENANCE` excludes a room from availability. Pending arrivals and departures with a balance link to the reservation detail with `?from=front-desk`, where the operator can receive a cash payment and return to the board. The board reloads after every action, so changes made by other operators appear and stale actions show the server's reason.
 
-The staff reservation form still changes the status manually without touching the room status; administrators adjust rooms from **Rooms** when needed. `DataLoader` adds reservations ATL-2026-0014 to ATL-2026-0019 with dates relative to the startup day, so the board always shows arrivals, in-house guests, departures with and without a balance and a room being cleaned before an arrival. `FrontDeskTest` covers the lists and the three actions.
+The staff reservation form still changes the status manually without touching the room status; administrators adjust rooms from **Rooms** when needed. `DataLoader` adds reservations ATL-2026-0014 to ATL-2026-0019 with dates relative to the startup day, so the board always shows arrivals, in-house guests, departures with and without a balance and a room being cleaned before an arrival.
 
 ## Reporting and Apache ECharts
 
@@ -206,7 +217,9 @@ The diagram source is [`entity-relationship.puml`](readme-assets/entity-relation
 java -jar plantuml.jar -tpng readme-assets/entity-relationship.puml
 ```
 
-The development datasource is `jdbc:h2:file:./data/atlan-suites`, relative to `Springboot-Backend/`, with username `sa` and an empty password. The current `hibernate.ddl-auto=create-drop` configuration recreates the schema for the application lifecycle; the file datasource does not imply durable data across restarts. `DataLoader` supplies demonstration data. The H2 console is exposed at `/h2`.
+The development datasource is `jdbc:h2:file:./data/atlan-suites`, relative to `Springboot-Backend/`, with username `sa` and an empty password. The current `hibernate.ddl-auto=create-drop` configuration recreates the schema for the application lifecycle; the file datasource does not imply durable data across restarts. `DataLoader` supplies demonstration data only under `@Profile("default")`. The H2 console is exposed at `/h2` in that profile.
+
+`application.properties` defines two complete, independent `default` and `test` profile sections without shared properties with Spring Boot's `#---` document separators and `spring.config.activate.on-profile`. Without an active profile, Spring uses `default`. Both test classes activate `test` with `@ActiveProfiles("test")`, selecting `jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1`. Both profiles retain the same persistence, logging and API settings. The test profile changes the application name to `atlan-suites-testdb`, the datasource to the isolated memory database, and the enabled H2 console path to `/testdb` (available when running a web server with that profile). The test database exists only in the test JVM and never opens the application database file. Repository tests use `@AutoConfigureTestDatabase(replace = NONE)` to retain the profile datasource, and `@DataJpaTest` rolls back each test transaction. The full-context test verifies the memory database URL and the absence of `DataLoader`.
 
 ## Visual assets
 
@@ -233,9 +246,9 @@ The frontend Makefile installs locked dependencies with `npm ci` when needed. Th
 | Command | Verification |
 | --- | --- |
 | `make -C Angular-Frontend check` | TypeScript checking, translation check and production build. |
-| `make -C Springboot-Backend check` | Maven clean verification lifecycle, including compilation and packaging. |
+| `make -C Springboot-Backend check` | Maven clean verification lifecycle, including compilation, backend tests with the `test` profile and packaging. |
 
-Neither application retains automated test sources or test-only dependencies. The frontend defaults to port `4200` and the backend to `8080`; `SERVER_PORT` overrides the backend port, while frontend HTTP service URLs currently target `http://localhost:8080`.
+Run only the backend tests with `./mvnw test` from `Springboot-Backend/`. Test packages mirror the `controller`, `repository` and `service` folders, each split into `Integration` and `Mock`. Empty test folders contain `.gitkeep`. The reservation service suites cover the same 12 scenarios each: listing all reservations, listing by client, counting by room and service, unlinking a client, and reading a reservation summary. Integration tests use real Spring services and H2 with transaction rollback. Mockito tests instantiate the service with simulated collaborators and assert returned results and exceptions without a database or explicit mock interaction checks. MockitoExtension manages the mocks, so these cases do not need an `@AfterEach` method. BookingService has three matching cases per suite: creating with an available room, assigning another room when one overlaps, and rejecting creation when all rooms of the selected type overlap. The integration suite checks real overlap filtering and persisted reservations and folios. The Mockito suite simulates availability and billing results. No additional boundary-date case is included. Together with the 13 client repository cases and the startup case, the backend runs 44 tests. Surefire retains its default naming patterns and also discovers `*TestMock` classes. Its test JVM loads the Mockito agent explicitly from the Maven-managed dependency, avoiding runtime self-attachment. The frontend does not retain automated test sources or test-only dependencies. The frontend defaults to port `4200` and the backend to `8080`; `SERVER_PORT` overrides the backend port, while frontend HTTP service URLs currently target `http://localhost:8080`.
 
 - [Application](http://localhost:4200)
 - [Swagger UI](http://localhost:8080/swagger-ui/index.html)

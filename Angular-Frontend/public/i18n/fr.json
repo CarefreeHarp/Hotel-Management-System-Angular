@@ -1167,6 +1167,7 @@
     "loadingTotal": "Chargement du total…",
     "manage": "Gérer : {{ section }}",
     "cards": {
+      "accounting": "Totaux financiers, statistiques de réservation et rapports par période.",
       "reservations": "Toutes les réservations des clients : dates, attribution des chambres et détails.",
       "services": "Services de restauration, bien-être et conciergerie affichés dans le catalogue client.",
       "roomTypes": "Catégories de suites, tarifs par nuit, capacité et galeries de photos.",
