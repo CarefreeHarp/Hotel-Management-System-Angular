@@ -10,3 +10,5 @@ graph.json
 graph.html
 graph.svg
 graph.graphml
+
+target/
