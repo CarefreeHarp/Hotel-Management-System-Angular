@@ -60,8 +60,9 @@ public class ReservationController {
     @GetMapping("/quote")
     public BookingQuote readReservationQuote(@RequestParam Integer roomTypeId,
             @RequestParam LocalDate checkIn, @RequestParam LocalDate checkOut,
-            @RequestParam Integer guests, @RequestParam(required = false) List<Integer> serviceIds) {
-        return bookingService.quoteReservation(roomTypeId, checkIn, checkOut, guests, serviceIds);
+            @RequestParam Integer guests, @RequestParam(required = false) List<Integer> serviceIds,
+            @RequestParam(required = false) Integer clientId) {
+        return bookingService.quoteReservation(roomTypeId, checkIn, checkOut, guests, serviceIds, clientId);
     }
 
     @PostMapping

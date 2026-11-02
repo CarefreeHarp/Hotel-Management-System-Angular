@@ -14,7 +14,7 @@ import { errorPageCode, showErrorPage } from '../../utils/error-page';
 
 // Las propiedades terminadas en Key guardan claves de traducción.
 interface PanelCard {
-  // Contabilidad enlaza a informes y no tiene un total de registros en PanelCounts.
+  // Contabilidad y reloj no tienen un total de registros en PanelCounts.
   key?: keyof PanelCounts;
   titleKey: string;
   descriptionKey: string;
@@ -61,6 +61,11 @@ export class AdminPanelComponent implements OnInit {
       path: 'accounting',
     },
     {
+      titleKey: 'adminHeader.sections.controlTime',
+      descriptionKey: 'adminPanel.cards.controlTime',
+      path: 'control-time',
+    },
+    {
       key: 'roomTypes',
       titleKey: 'adminHeader.sections.roomTypes',
       descriptionKey: 'adminPanel.cards.roomTypes',
@@ -103,6 +108,7 @@ export class AdminPanelComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.pipe(
+      // Si cambia el administrador de la ruta, switchMap descarta su lectura pendiente antes de mostrar el nuevo panel.
       switchMap((params) => {
         const id = Number(params.get('adminId'));
         this.loading = true;

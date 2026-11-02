@@ -10,19 +10,23 @@
     </button>
   }
   <header class="booking-intro">
-    <p class="eyebrow">
-      {{
-        additionalPayment
-          ? ('reservationContent.eyebrow' | transloco)
-          : ('booking.stepOf' | transloco: { step: 4, total: 4 })
-      }}
+    <p class="eyebrow" [class.plan-brand]="fixedAmount > 0">
+      @if (fixedAmount) {
+        <bdi class="atlan-plan-name" dir="ltr">{{ 'atlanPlus.name' | transloco }}</bdi>
+      } @else {
+        {{
+          additionalPayment
+            ? ('reservationContent.eyebrow' | transloco)
+            : ('booking.stepOf' | transloco: { step: 4, total: 4 })
+        }}
+      }
     </p>
     @if (additionalPayment) {
-      <h2>{{ 'reservations.detail.addCardPayment' | transloco }}</h2>
+      <h2>{{ (fixedAmount ? 'atlanPlus.paymentTitle' : 'reservations.detail.addCardPayment') | transloco }}</h2>
     } @else {
       <h1>{{ 'booking.steps.payment' | transloco }}</h1>
     }
-    <p>{{ (additionalPayment ? 'booking.payment.introAdditional' : 'booking.payment.intro') | transloco }}</p>
+    <p>{{ (fixedAmount ? 'atlanPlus.paymentIntro' : (additionalPayment ? 'booking.payment.introAdditional' : 'booking.payment.intro')) | transloco }}</p>
   </header>
   <div class="payment-layout" [class.payment-layout--additional]="additionalPayment">
     <form
@@ -36,10 +40,12 @@
         <div class="payment-fields">
           <label
             >{{ 'booking.payment.amountToday' | transloco }}
-            <span class="amount-hint"
-              >{{ 'booking.payment.amountHint' | transloco }}</span
-            ><input
+            @if (!fixedAmount) {
+              <span class="amount-hint">{{ 'booking.payment.amountHint' | transloco }}</span>
+            }
+            <input
               type="number"
+              [readonly]="fixedAmount > 0"
               name="amount"
               [(ngModel)]="amount"
               (ngModelChange)="clearError('amount')"
@@ -55,12 +61,14 @@
             }
           </label>
         </div>
+        @if (!fixedAmount) {
         <p class="payment-security">
           {{
             (additionalPayment ? 'booking.payment.partialBalance' : 'booking.payment.partialTotal')
               | transloco: { minimum: (minimumPayment | currency: 'COP' : 'symbol' : '1.0-2') }
           }}
         </p>
+        }
       </section>
       <section>
         <h2>{{ 'booking.payment.cardDetails' | transloco }}</h2>
@@ -90,7 +98,7 @@
               "
               (blur)="touch('cardNumber')"
               inputmode="numeric"
-              maxlength="23"
+              maxlength="19"
               autocomplete="cc-number"
               placeholder="0000 0000 0000 0000"
               [attr.aria-invalid]="!!errorFor('cardNumber')"
@@ -129,7 +137,7 @@
               (blur)="touch('securityCode')"
               type="text"
               inputmode="numeric"
-              maxlength="4"
+              maxlength="3"
               autocomplete="cc-csc"
               [placeholder]="'booking.payment.securityPlaceholder' | transloco"
               [attr.aria-invalid]="!!errorFor('securityCode')"

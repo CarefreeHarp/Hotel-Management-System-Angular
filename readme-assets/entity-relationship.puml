@@ -43,6 +43,14 @@ entity "CLIENT" as client {
   profile_photo : VARCHAR(500) [NULLABLE]
 }
 
+entity "SUBSCRIPTIONS" as subscription {
+  * subscription_id : INT <<PK, auto_increment>>
+  --
+  * client_id : INT <<FK>> [NOT NULL, UNIQUE]
+  * renewal_date : DATE [NOT NULL] -- vencimiento a medianoche
+  * status : VARCHAR(20) [NOT NULL] -- UP_TO_DATE, DELAYED
+}
+
 ' ───────────── Alojamiento ─────────────
 entity "ROOM_TYPE" as room_type {
   * room_type_id : INT <<PK, auto_increment>>
@@ -102,6 +110,9 @@ entity "RESERVATION" as reservation {
   * check_out_date : DATE [NOT NULL]
   * guest_count : INT [NOT NULL]
   * nightly_price : DECIMAL(10,2) [NOT NULL]
+  * discount_applied : BOOLEAN [NOT NULL]
+  * original_total : DECIMAL(14,2) [NOT NULL]
+  * total : DECIMAL(14,2) [NOT NULL]
   * status : VARCHAR(20) [NOT NULL] -- PENDING, CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED
   * created_at : DATETIME [NOT NULL]
   client_id : INT <<FK>> [NULLABLE] -- [ON DELETE SET NULL]
@@ -126,7 +137,12 @@ entity "RATING" as rating {
 entity "FOLIO" as folio {
   * folio_id : INT <<PK, auto_increment>>
   --
-  * reservation_id : INT <<FK, UNIQUE>> [NOT NULL] -- [ON DELETE CASCADE]
+  reservation_id : INT <<FK, UNIQUE>> [NULLABLE] -- [ON DELETE CASCADE]
+  subscription_id : INT <<FK>> [NULLABLE] -- se desvincula al cancelar
+  billing_client_id : INT [NULLABLE] -- referencia histórica sin FK
+  * concept : VARCHAR(20) [NOT NULL] -- SUBSCRIPTION, RESERVATION
+  billing_date : DATE [NULLABLE] -- fecha de cobro correspondiente al período
+  * total : DECIMAL(14,2) [NOT NULL] -- reserva o mensualidad contratada
   * status : VARCHAR(20) [NOT NULL] -- PENDING, PAID, CANCELLED
   * issued_at : DATETIME [NOT NULL]
 }
@@ -176,7 +192,9 @@ reservation ||-right-o| rating : "rated with [ON DELETE CASCADE]"
 reservation ||--o{ reservation_service : "includes [ON DELETE CASCADE]"
 service ||-left-o{ reservation_service : "contracted in [ON DELETE RESTRICT]"
 service ||--o{ service_image : "has [ON DELETE CASCADE]"
-reservation ||--|| folio : "generates [ON DELETE CASCADE]"
+reservation |o--o| folio : "generates [ON DELETE CASCADE]"
+client ||--o| subscription : "subscribes [ON DELETE RESTRICT]"
+subscription |o--o{ folio : "billed every 30 days"
 folio ||--o{ folio_item : "contains [ON DELETE CASCADE]"
 service |o--o{ folio_item : "billed as [ON DELETE RESTRICT]"
 folio ||--o{ payment : "settled with [ON DELETE CASCADE]"
@@ -184,6 +202,7 @@ operator |o--o{ payment : "processes [ON DELETE SET NULL]"
 folio ||--o{ refund : "refunded with [ON DELETE CASCADE]"
 operator |o--o{ refund : "processes [ON DELETE SET NULL]"
 
+' Los folios de suscripción sobreviven a su baja con referencias históricas.
 ' Orden horizontal: solo ubica las tablas, no son relaciones.
 folio -[hidden]right- reservation_service
 payment -[hidden]right- refund

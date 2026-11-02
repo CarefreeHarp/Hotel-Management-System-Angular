@@ -79,6 +79,7 @@ export class AnalyticsChartComponent
     this.zone.runOutsideAngular(() => {
       this.chart = init(element, undefined, { renderer: 'svg', locale: this.chartLocale });
       this.render();
+      // ResizeObserver detecta cambios del contenedor, no solo de la ventana, y adapta el gráfico a su nuevo espacio.
       this.observer = new ResizeObserver(() => this.chart?.resize());
       this.observer.observe(element);
     });
@@ -96,12 +97,14 @@ export class AnalyticsChartComponent
           animation: !window.matchMedia('(prefers-reduced-motion: reduce)')
             .matches,
         },
+        // Reemplaza las opciones previas para no conservar series o etiquetas de filtros anteriores.
         { notMerge: true },
       );
     }
   }
 
   ngOnDestroy(): void {
+    // El observador y ECharts son recursos externos a Angular. Hay que desconectarlos al abandonar la página.
     this.observer?.disconnect();
     this.chart?.dispose();
   }

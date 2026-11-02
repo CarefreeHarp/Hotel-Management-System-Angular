@@ -113,8 +113,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Intege
             """)
     List<Reservation> findInHouse();
 
+    // Modifying ejecuta el UPDATE en la BD y devuelve las filas afectadas. Conserva las reservas y no refresca entidades ya cargadas.
     @Modifying
-    // Desvincula al cliente y conserva sus reservas.
     @Query("""
             UPDATE Reservation reservation
             SET reservation.client = null

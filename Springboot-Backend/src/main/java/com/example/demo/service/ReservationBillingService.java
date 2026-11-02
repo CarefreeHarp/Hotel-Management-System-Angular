@@ -4,6 +4,7 @@ import com.example.demo.dto.ReservationDTO;
 import com.example.demo.dto.ReservationDetailDTO;
 import com.example.demo.entities.Folio;
 import com.example.demo.entities.FolioItem;
+import com.example.demo.entities.enums.FolioConcept;
 import com.example.demo.entities.Operator;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Refund;
@@ -31,15 +32,17 @@ import org.springframework.transaction.annotation.Transactional;
 @org.springframework.stereotype.Service
 @Transactional
 public class ReservationBillingService {
+    private final TimeService timeService;
     private final FolioRepository folioRepository;
     private final FolioItemRepository folioItemRepository;
     private final PaymentRepository paymentRepository;
     private final RefundRepository refundRepository;
     private final BookingPaymentValidator paymentValidator;
 
-    public ReservationBillingService(FolioRepository folioRepository,
+    public ReservationBillingService(TimeService timeService, FolioRepository folioRepository,
             FolioItemRepository folioItemRepository, PaymentRepository paymentRepository,
             RefundRepository refundRepository, BookingPaymentValidator paymentValidator) {
+        this.timeService = timeService;
         this.folioRepository = folioRepository;
         this.folioItemRepository = folioItemRepository;
         this.paymentRepository = paymentRepository;
@@ -51,7 +54,12 @@ public class ReservationBillingService {
     public void createFolio(Reservation reservation, Payment initialPayment, BigDecimal total) {
         LocalDateTime createdAt = reservation.getCreatedAt();
         Folio folio = folioRepository.save(Folio.builder()
-                .reservation(reservation).issuedAt(createdAt).status(FolioStatus.PENDING).build());
+                .reservation(reservation)
+                .concept(FolioConcept.RESERVATION)
+                .total(total)
+                .issuedAt(createdAt)
+                .status(FolioStatus.PENDING)
+                .build());
         for (Service service : reservation.getServices()) {
             folioItemRepository.save(serviceCharge(folio, service, createdAt));
         }
@@ -76,14 +84,21 @@ public class ReservationBillingService {
         Folio folio = folioRepository.findByReservation_ReservationId(current.getReservationId()).orElse(null);
         if (folio == null) {
             folio = folioRepository.save(Folio.builder().reservation(current)
-                    .issuedAt(current.getCreatedAt()).status(FolioStatus.PENDING).build());
+                    .concept(FolioConcept.RESERVATION)
+                    .total(current.getTotal())
+                    .issuedAt(current.getCreatedAt())
+                    .status(FolioStatus.PENDING)
+                    .build());
         }
         List<FolioItem> charges = new ArrayList<>(charges(folio));
         List<FolioItem> removed = removedServiceCharges(charges, selectedServices);
         charges.removeAll(removed);
         addNewServiceCharges(folio, charges, selectedServices);
 
-        BigDecimal total = stayTotal(input, nightlyPrice).add(chargesTotal(charges));
+        // La reserva conserva su bandera histórica, incluso si el cliente canceló AtlanPlus+.
+        current.updateTotals(stayTotal(input, nightlyPrice).add(chargesTotal(charges)));
+        BigDecimal total = current.getTotal();
+        folio.setTotal(total);
         BigDecimal paid = previous.paidTotal();
         checkBalance(input.getStatus(), total, paid);
         ReservationStatus status = input.getStatus();
@@ -139,7 +154,7 @@ public class ReservationBillingService {
                 }
             }
             if (!alreadyCharged) {
-                charges.add(serviceCharge(folio, service, LocalDateTime.now()));
+                charges.add(serviceCharge(folio, service, timeService.getCurrentDateTime()));
             }
         }
     }
@@ -188,9 +203,10 @@ public class ReservationBillingService {
         }
         // Cada abono crea una fila. los pagos y reembolsos anteriores se conservan.
         paymentRepository.save(Payment.builder().folio(folio).operator(operator).amount(amount)
-                .paymentMethod(method).status(PaymentStatus.APPROVED).paidAt(LocalDateTime.now()).build());
+                .paymentMethod(method).status(PaymentStatus.APPROVED).paidAt(timeService.getCurrentDateTime()).build());
         BigDecimal paid = previous.paidTotal().add(amount);
         folio.setStatus(folioStatus(reservation.getStatus(), previous.total(), paid));
+        // compareTo compara el importe sin exigir la misma escala. 100.0 y 100.00 satisfacen el mismo total.
         if (reservation.getStatus() == ReservationStatus.PENDING && previous.total().compareTo(paid) == 0) {
             reservation.setStatus(ReservationStatus.CONFIRMED);
         }
@@ -223,7 +239,7 @@ public class ReservationBillingService {
     /** PAYMENT queda intacto. cada método de devolución se registra en REFUND. */
     private void saveRefundRow(Folio folio, BigDecimal amount, String method, RefundReason reason) {
         refundRepository.save(Refund.builder().folio(folio).operator(null).amount(amount).refundMethod(method)
-                .reason(reason).status(PaymentStatus.APPROVED).notes("").refundedAt(LocalDateTime.now()).build());
+                .reason(reason).status(PaymentStatus.APPROVED).notes("").refundedAt(timeService.getCurrentDateTime()).build());
     }
 
     public void deleteFolio(Integer reservationId) {
@@ -235,6 +251,7 @@ public class ReservationBillingService {
         paymentRepository.deleteAll(payments(folio));
         folioItemRepository.deleteAll(charges(folio));
         folioRepository.delete(folio);
+        // Ejecuta los borrados pendientes para detectar restricciones aquí. flush no equivale a commit.
         folioRepository.flush();
     }
 
@@ -246,21 +263,20 @@ public class ReservationBillingService {
         List<Refund> refunds = refunds(folio);
         long nights = ChronoUnit.DAYS.between(reservation.getCheckInDate(), reservation.getCheckOutDate());
         // Las reservas de demostración sin folio aún toman sus cargos de los servicios asociados.
-        BigDecimal servicesTotal = BigDecimal.ZERO;
         List<ReservationDetailDTO.Charge> chargeViews = new ArrayList<>();
         if (folio == null) {
             for (Service service : reservation.getServices()) {
-                servicesTotal = servicesTotal.add(service.getPrice());
                 chargeViews.add(legacyChargeView(service));
             }
         } else {
-            servicesTotal = chargesTotal(charges);
             for (FolioItem item : charges) {
                 chargeViews.add(chargeView(item));
             }
         }
-        BigDecimal total = stayTotal(reservation, reservation.getNightlyPrice()).add(servicesTotal);
+        BigDecimal original = reservation.getOriginalTotal();
+        BigDecimal total = folio == null ? reservation.getTotal() : folio.getTotal();
         BigDecimal refunded = approvedRefundsTotal(refunds);
+        // Pagado es lo aprobado menos lo devuelto. Se conservan ambos movimientos para no perder el historial.
         BigDecimal paid = approvedPaymentsTotal(payments).subtract(refunded);
         List<ReservationDetailDTO.PaymentView> paymentViews = new ArrayList<>();
         for (Payment payment : payments) {
@@ -280,9 +296,9 @@ public class ReservationBillingService {
                 room == null ? null : room.getRoomType().getMaxCapacity(),
                 reservation.getCreatedAt(), reservation.getNightlyPrice(), nights,
                 folio == null ? null : folio.getFolioId(), folio == null ? null : folio.getStatus().name(),
-                folio == null ? null : folio.getIssuedAt(), total, total, paid, refunded, balance,
+                folio == null ? null : folio.getIssuedAt(), original, total, paid, refunded, balance,
                 chargeViews, paymentViews, refundViews,
-                room == null ? null : room.getRoomType().getMainPhoto());
+                room == null ? null : room.getRoomType().getMainPhoto(), reservation.isDiscountApplied());
     }
 
     private void checkBalance(ReservationStatus status, BigDecimal total, BigDecimal paid) {
@@ -343,6 +359,7 @@ public class ReservationBillingService {
                 refund.getNotes() == null ? "" : refund.getNotes(), refund.getRefundedAt(), operatorName);
     }
 
+    // DAYS cuenta noches entre las fechas sin incluir la salida, no horas transcurridas entre dos instantes.
     private BigDecimal stayTotal(Reservation reservation, BigDecimal nightlyPrice) {
         long nights = ChronoUnit.DAYS.between(reservation.getCheckInDate(), reservation.getCheckOutDate());
         return nightlyPrice.multiply(BigDecimal.valueOf(nights));

@@ -1,0 +1,38 @@
+main {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 8.25rem 1.5rem 3rem;
+}
+
+form {
+  display: grid;
+  gap: .8rem;
+  margin: 2rem 0;
+}
+
+input, button {
+  padding: .8rem;
+  font: inherit;
+}
+
+button:disabled {
+  opacity: 1;
+  background: #e4e9e5;
+  border-color: #a4b0a7;
+  color: #47564c;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 2px solid #263b32;
+  outline-offset: 3px;
+}
+
+progress {
+  width: 100%;
+  accent-color: #263b32;
+}
+
+[role="alert"] {
+  color: #8b2f2f;
+}

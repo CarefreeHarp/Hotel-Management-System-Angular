@@ -139,6 +139,7 @@ export class RoomTypeFormPageComponent {
       }
       this.roomType = roomType;
       this.form.patchValue(roomType);
+      // patchValue no crea controles para una galería de tamaño distinto. Se reconstruye el FormArray con los datos cargados.
       this.form.controls.secondaryPhotos.clear();
       for (const photo of roomType.secondaryPhotos) {
         this.addPhoto(photo);

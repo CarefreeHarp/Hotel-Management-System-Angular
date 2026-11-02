@@ -18,6 +18,7 @@
         <p class="saved-alert" role="status">{{ 'profile.saved' | transloco }}</p>
       }
       <app-client-info [client]="client" />
+      <app-subscription-status [clientId]="client.clientId" />
       <a class="payments-link" routerLink="/profile/payments" [queryParams]="authParams">
         {{ 'profile.paymentsLink' | transloco }} <span aria-hidden="true">→</span>
       </a>

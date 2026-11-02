@@ -9,7 +9,7 @@ public record AccountingDashboard(LocalDate from, LocalDate to,
         FinancialSummary financial, StaySummary stays, List<StatusCount> statuses,
         List<TrendPoint> trend, List<RoomRanking> roomTypes, List<ServiceRanking> services) {
     public record FinancialSummary(BigDecimal payments, BigDecimal refunds,
-            BigDecimal netCollected, BigDecimal outstanding) { }
+            BigDecimal netCollected, BigDecimal outstanding, BigDecimal reservationPayments, BigDecimal subscriptionPayments) { }
 
     public record StaySummary(double averageNights, double averageGuests) { }
 

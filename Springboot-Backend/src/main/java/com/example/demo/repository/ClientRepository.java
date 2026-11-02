@@ -5,6 +5,9 @@ import com.example.demo.entities.Client;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.repository.query.Param;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -12,13 +15,22 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ClientRepository extends JpaRepository<Client, Integer> {
 
+    // Serializa contratación, renovación, cancelación y baja del mismo cliente.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT client
+            FROM Client client
+            WHERE client.clientId = :id
+            """)
+    Optional<Client> lockForSubscription(@Param("id") Integer id);
+
     /* Busca un cliente por correo electrónico sin distinguir mayúsculas de minúsculas. */
     Optional<Client> findByEmailIgnoreCase(String email);
 
     /* Busca un cliente por su número de identificación nacional. */
     Optional<Client> findByNationalId(String nationalId);
 
-    // Clientes del panel, sin foto ni contraseña.
+    // LEFT JOIN conserva los clientes sin plan. La suscripción única cuenta incluso en DELAYED.
     @Query("""
             SELECT new com.example.demo.dto.ClientListDTO(
                 client.clientId,
@@ -26,9 +38,11 @@ public interface ClientRepository extends JpaRepository<Client, Integer> {
                 client.lastName,
                 client.nationalId,
                 client.email,
-                client.phone
+                client.phone,
+                CASE WHEN subscription.subscriptionId IS NOT NULL THEN true ELSE false END
             )
             FROM Client client
+            LEFT JOIN Subscription subscription ON subscription.client = client
             ORDER BY client.clientId
             """)
     List<ClientListDTO> findAllForList();

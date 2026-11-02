@@ -57,6 +57,7 @@ export class HeaderComponent {
   isScrolled = false;
 
   constructor() {
+    // fromEvent convierte eventos del navegador en flujos. takeUntilDestroyed retira sus listeners al destruir el encabezado.
     fromEvent(window, 'scroll').pipe(takeUntilDestroyed()).subscribe(() => this.updateScroll());
     fromEvent(window, 'resize').pipe(takeUntilDestroyed()).subscribe(() => this.updateHeaderLayout());
   }

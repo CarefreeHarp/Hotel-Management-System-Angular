@@ -1,0 +1,9 @@
+@if (applied) {
+  <p class="benefit">
+    <span class="original-price">
+      <span class="original-label">{{ 'atlanPlus.originalTotal' | transloco }}</span>
+      <del>{{ originalTotal | currency: 'COP' : 'symbol' : '1.0-2' }}</del>
+    </span>
+    <span class="benefit-label atlan-plan-name">{{ labelKey | transloco }}</span>
+  </p>
+}

@@ -1,0 +1,48 @@
+dialog {
+  box-sizing: border-box;
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #b88c5a66;
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #1e2c38, #141e28);
+  color: var(--color-text-light);
+  box-shadow: 0 1.5rem 5rem #0008;
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+dialog::backdrop {
+  background: #050a10bd;
+  backdrop-filter: blur(4px);
+}
+
+.plan-name {
+  margin: 0 0 .75rem;
+  color: var(--color-gold);
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font: 500 clamp(1.8rem, 5vw, 2.3rem)/1.15 var(--font-display);
+}
+
+.plan-price {
+  color: var(--color-mist);
+  font-weight: 600;
+}
+
+footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+
+footer [appButton] {
+  font-size: .9rem;
+}

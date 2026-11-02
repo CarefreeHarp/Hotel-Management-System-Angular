@@ -15,6 +15,7 @@
       "close": "关闭",
       "tryAgain": "重试",
       "refresh": "刷新",
+      "back": "返回",
       "backToList": "返回列表"
     },
     "closeNotification": "关闭通知",
@@ -68,6 +69,10 @@
     "staffEmailHint": "不能被其他员工账户使用。"
   },
   "enums": {
+    "folioConcept": {
+      "SUBSCRIPTION": "订阅",
+      "RESERVATION": "预订"
+    },
     "reservationStatus": {
       "PENDING": "待确认",
       "CONFIRMED": "已确认",
@@ -386,7 +391,8 @@
       "rooms": "客房",
       "services": "服务",
       "administrators": "管理员",
-      "operators": "操作员"
+      "operators": "操作员",
+      "controlTime": "时间控制"
     }
   },
   "clients": {
@@ -1108,7 +1114,9 @@
       "payments": "已批准付款",
       "refunds": "已批准退款",
       "net": "净收款",
-      "outstanding": "未付余额"
+      "outstanding": "未付余额",
+      "reservationPayments": "预订收款",
+      "subscriptionPayments": "AtlanPlus+ 收款"
     },
     "stays": {
       "title": "住宿统计",
@@ -1174,7 +1182,8 @@
       "rooms": "实际客房及其楼层、状态和所属房型。",
       "clients": "已注册的住客账户及其联系信息。",
       "administrators": "拥有本面板全部权限的员工账户。",
-      "operators": "前台员工及其负责的管理员。"
+      "operators": "前台员工及其负责的管理员。",
+      "controlTime": "将应用时钟向未来推进，按顺序处理期间的续费和到期事件。重启将恢复真实时间和演示数据。"
     },
     "create": {
       "service": "新建服务",
@@ -1392,7 +1401,7 @@
       },
       "cardNumber": {
         "required": "请输入卡号。",
-        "length": "卡号必须为 13 到 19 位数字。"
+        "length": "卡号必须为 16 位数字。"
       },
       "expiryDate": {
         "required": "请输入有效期。",
@@ -1402,7 +1411,7 @@
       },
       "securityCode": {
         "required": "请输入安全码。",
-        "length": "安全码必须为 3 或 4 位数字。"
+        "length": "安全码必须为 3 位数字。"
       }
     }
   },
@@ -1415,5 +1424,57 @@
     "notFound": "所请求的记录不存在或已被删除。",
     "conflict": "此更改与现有信息冲突。",
     "createdNotFound": "记录已保存，但无法重新加载。请刷新列表查看。"
+  },
+  "atlanPlus": {
+    "name": "AtlanPlus+",
+    "subscriber": "AtlanPlus+ 订阅客户",
+    "headline": "让下一次入住更出众。",
+    "lead": "更多礼遇，新预订享八折。",
+    "period": "每30天",
+    "profileOffer": "下一次预订享八折优惠。",
+    "subscribe": "订阅 AtlanPlus+",
+    "cancel": "取消订阅",
+    "confirmCancel": "取消 AtlanPlus+？已享优惠的预订将保留权益。",
+    "resolve": "补缴费用",
+    "upToDate": "您的 AtlanPlus+ 订阅已缴清。",
+    "delayed": "您的 AtlanPlus+ 付款已逾期。",
+    "renewal": "下次付款：",
+    "deadline": "付款截止：",
+    "back": "返回个人资料",
+    "history": "AtlanPlus+ 付款记录",
+    "loading": "正在加载订阅…",
+    "error": "无法完成请求，请检查信息和当前订阅状态后重试。",
+    "paymentTitle": "支付 AtlanPlus+",
+    "paymentIntro": "使用银行卡全额支付，银行卡信息不会保存。",
+    "policiesTitle": "权益与规则，一目了然。",
+    "policyDiscount": "订阅记录存在期间，所有新预订总额享八折，含72小时宽限期。",
+    "policyHistory": "旧预订不变。已享优惠的预订在订阅结束后仍保留折扣，包括之后添加的服务。",
+    "policyRenewal": "现在支付首期费用，此后每30天于午夜自动续费。",
+    "policyGrace": "续费失败后仍保留权益72小时。补缴当期费用，或等待订阅自动取消。",
+    "policyCancel": "缴清时可直接取消。逾期时不能手动取消，不付款则72小时后自动结束。",
+    "originalTotal": "折前总额",
+    "benefit": "您的 AtlanPlus+ 订阅优惠 −20%",
+    "profileBenefit": "AtlanPlus+ 权益",
+    "offerBadge": "您的 AtlanPlus+ 订阅优惠 −20%",
+    "offerBadgeWithoutSubscription": "订阅 AtlanPlus+ 可享 −20% 优惠",
+    "discountLabel": "AtlanPlus+ 优惠（20%）",
+    "offerTitle": "想订阅 AtlanPlus+ 吗？",
+    "offerDescription": "在订阅有效期间创建的预订可享 20% 优惠。",
+    "offerSkip": "不订阅，继续预订",
+    "offerAction": "了解 AtlanPlus+"
+  },
+  "controlTime": {
+    "title": "时间控制",
+    "description": "将应用时钟向未来推进，按顺序处理期间的续费和到期事件。重启将恢复真实时间和演示数据。",
+    "current": "应用时间：",
+    "destination": "未来日期和时间",
+    "advance": "推进时间",
+    "target": "目标：",
+    "progress": "时间推进进度",
+    "running": "正在推进并处理事件…",
+    "finished": "推进完成，时钟恢复正常速度。",
+    "error": "请选择未来时间，并等待当前推进结束。",
+    "processingError": "某事件无法保存，处理已停止，请重试。",
+    "unavailable": "应用时钟不可用。"
   }
 }

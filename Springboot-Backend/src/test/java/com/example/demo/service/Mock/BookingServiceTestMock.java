@@ -12,6 +12,7 @@ import com.example.demo.entities.RoomType;
 import com.example.demo.entities.enums.ReservationStatus;
 import com.example.demo.entities.enums.RoomStatus;
 import com.example.demo.repository.ClientRepository;
+import com.example.demo.repository.SubscriptionRepository;
 import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.RoomRepository;
 import com.example.demo.repository.RoomTypeRepository;
@@ -30,6 +31,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
+import com.example.demo.service.TimeService;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -48,6 +51,10 @@ public class BookingServiceTestMock {
     private static final Integer ROOM_TYPE_ID = 20;
     private static final BigDecimal NIGHTLY_PRICE = new BigDecimal("250000.00");
     private static final BigDecimal STAY_TOTAL = new BigDecimal("500000.00");
+
+    // Mock crea colaboradores simulados. Sin configurar esta consulta booleana, Mockito responde false y no aplica el plan.
+    @Mock
+    private SubscriptionRepository subscriptions;
 
     @Mock
     private RoomRepository roomRepository;
@@ -70,6 +77,11 @@ public class BookingServiceTestMock {
     @Mock
     private BookingPaymentValidator paymentValidator;
 
+    // Spy usa los métodos reales de este reloj salvo los que la prueba configure explícitamente.
+    @Spy
+    private TimeService timeService = new TimeService();
+
+    // InjectMocks construye el servicio real con los colaboradores anteriores, sin arrancar Spring.
     @InjectMocks
     private BookingService bookingService;
 
@@ -214,6 +226,7 @@ public class BookingServiceTestMock {
      * El detalle financiero es una respuesta simulada del colaborador, no un folio generado en H2.
      */
     private void prepareSuccessfulCreation() {
+        // any acepta cualquier Reservation y thenAnswer calcula la respuesta usando el argumento real de esa llamada.
         when(reservationRepository.save(any(Reservation.class))).thenAnswer(invocation -> {
             Reservation saved = invocation.getArgument(0, Reservation.class);
             saved.setReservationId(100);
@@ -225,7 +238,7 @@ public class BookingServiceTestMock {
             return new ReservationDetailDTO(ReservationDTO.from(saved), CLIENT_ID, 1, 2,
                     saved.getCreatedAt(), NIGHTLY_PRICE, 2L, 200, "PENDING", saved.getCreatedAt(),
                     STAY_TOTAL, STAY_TOTAL, BigDecimal.ZERO, BigDecimal.ZERO, STAY_TOTAL,
-                    List.of(), List.of(), List.of(), roomType.getMainPhoto());
+                    List.of(), List.of(), List.of(), roomType.getMainPhoto(), false);
         });
     }
 }

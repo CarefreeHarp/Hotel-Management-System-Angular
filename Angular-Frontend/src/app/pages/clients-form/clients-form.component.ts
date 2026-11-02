@@ -156,6 +156,7 @@ export class ClientsFormComponent implements OnInit {
       return;
     }
     this.route.paramMap.pipe(
+      // Cambiar de registro sustituye la lectura anterior para que su respuesta no sobrescriba el formulario actual.
       switchMap((params) => {
         const idParam = params.get('id');
         this.isCreateMode = idParam === null;

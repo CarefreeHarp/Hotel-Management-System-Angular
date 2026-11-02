@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// import.meta.url ubica este script. Resolver su carpeta padre evita depender del directorio desde el que se ejecuta.
 const root = fileURLToPath(new URL('..', import.meta.url));
 const i18nDir = join(root, 'public', 'i18n');
 const appDir = join(root, 'src', 'app');
@@ -30,6 +31,7 @@ const ALLOWED_TEXT = new Set(['Atlan Suites', 'COP']);
 const LANGUAGE_NEUTRAL = /^(https?:\/\/\S+|\S+@\S+\.\S+)$/;
 const problems = [];
 
+// Sustituye caracteres sin cambiar longitud ni saltos de línea para conservar los índices de los diagnósticos.
 const blank = (text) => text.replace(/[^\n]/g, ' ');
 const hasLetters = (text) => /\p{L}/u.test(text) && !LANGUAGE_NEUTRAL.test(text.trim());
 
@@ -106,6 +108,7 @@ for (const file of sourceFiles(join(appDir, 'models', 'enums'), '.ts')) {
 // 3. Texto escrito a mano en las plantillas.
 // Quita las expresiones de control (@if (...), @for (...), @let x = ...) y deja solo el texto.
 function removeControlFlow(text) {
+  // Equilibra paréntesis y respeta comillas para separar control de Angular y texto visible sin evaluar la plantilla.
   let result = text.replace(/@let\s[^;]*;/g, blank);
   const keyword = /@(?:else\s+if|if|for|switch|case|defer|else|empty|default|placeholder|loading|error)\b\s*/g;
   let match;
@@ -166,6 +169,11 @@ function checkTag(file, content, tag, offset) {
     // Clases y estilos no son texto visible.
     if (/^(class|ngClass|style|ngStyle)(\.|$)/.test(textName)) continue;
     if (!open) {
+      // Los atributos terminados en Key entregan claves al componente, no expresiones de Angular como items.length.
+      // También se validan aquí para detectar textos inexistentes en diálogos y otros componentes reutilizables.
+      if (name.endsWith('Key') && !english.has(value)) {
+        report(file, content, valueOffset, `unknown translation key "${value}"`);
+      }
       if (TEXT_ATTRIBUTES.includes(textName) && hasLetters(value) && !ALLOWED_TEXT.has(value.trim())) {
         report(file, content, valueOffset, `hardcoded ${textName} "${value}"`);
       }

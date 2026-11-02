@@ -15,6 +15,7 @@
       "close": "Fermer",
       "tryAgain": "Réessayer",
       "refresh": "Actualiser",
+      "back": "Retour",
       "backToList": "Retour à la liste"
     },
     "closeNotification": "Fermer la notification",
@@ -68,6 +69,10 @@
     "staffEmailHint": "Ne doit pas être utilisée par un autre compte du personnel."
   },
   "enums": {
+    "folioConcept": {
+      "SUBSCRIPTION": "Abonnement",
+      "RESERVATION": "Réservation"
+    },
     "reservationStatus": {
       "PENDING": "En attente",
       "CONFIRMED": "Confirmée",
@@ -386,7 +391,8 @@
       "rooms": "Chambres",
       "services": "Services",
       "administrators": "Administrateurs",
-      "operators": "Opérateurs"
+      "operators": "Opérateurs",
+      "controlTime": "Contrôler le temps"
     }
   },
   "clients": {
@@ -1108,7 +1114,9 @@
       "payments": "Paiements approuvés",
       "refunds": "Remboursements approuvés",
       "net": "Encaissement net",
-      "outstanding": "Solde restant"
+      "outstanding": "Solde restant",
+      "reservationPayments": "Paiements des réservations",
+      "subscriptionPayments": "Paiements AtlanPlus+"
     },
     "stays": {
       "title": "Statistiques des séjours",
@@ -1174,7 +1182,8 @@
       "rooms": "Chambres physiques avec leur étage, leur état et leur type de chambre.",
       "clients": "Comptes clients enregistrés et leurs coordonnées.",
       "administrators": "Comptes du personnel avec accès complet à ce panneau.",
-      "operators": "Personnel de réception et administrateur responsable de chacun."
+      "operators": "Personnel de réception et administrateur responsable de chacun.",
+      "controlTime": "Avancez l’horloge de l’application. Renouvellements et expirations sont traités dans l’ordre. Un redémarrage rétablit l’heure réelle et les données de démonstration."
     },
     "create": {
       "service": "Nouveau service",
@@ -1392,7 +1401,7 @@
       },
       "cardNumber": {
         "required": "Saisissez le numéro de carte.",
-        "length": "Le numéro de carte doit contenir entre 13 et 19 chiffres."
+        "length": "Le numéro de carte doit contenir 16 chiffres."
       },
       "expiryDate": {
         "required": "Saisissez la date d'expiration.",
@@ -1402,7 +1411,7 @@
       },
       "securityCode": {
         "required": "Saisissez le code de sécurité.",
-        "length": "Le code de sécurité doit contenir 3 ou 4 chiffres."
+        "length": "Le code de sécurité doit contenir 3 chiffres."
       }
     }
   },
@@ -1415,5 +1424,57 @@
     "notFound": "L'enregistrement demandé n'existe pas ou a été supprimé.",
     "conflict": "La modification est en conflit avec des informations existantes.",
     "createdNotFound": "L'enregistrement a été sauvegardé, mais n'a pas pu être rechargé. Actualisez la liste pour le voir."
+  },
+  "atlanPlus": {
+    "name": "AtlanPlus+",
+    "subscriber": "Client abonné à AtlanPlus+",
+    "headline": "Votre prochain séjour, sublimé.",
+    "lead": "Plus de privilèges. 20 % de réduction sur vos nouvelles réservations.",
+    "period": "tous les 30 jours",
+    "profileOffer": "Profitez de 20 % sur vos prochaines réservations.",
+    "subscribe": "Souscrire à AtlanPlus+",
+    "cancel": "Résilier l’abonnement",
+    "confirmCancel": "Résilier AtlanPlus+ ? Vos réservations remisées conserveront leur avantage.",
+    "resolve": "Régler le paiement",
+    "upToDate": "Votre abonnement AtlanPlus+ est à jour.",
+    "delayed": "Votre paiement AtlanPlus+ est en retard.",
+    "renewal": "Prochain paiement :",
+    "deadline": "Payez avant le :",
+    "back": "Retour à mon profil",
+    "history": "Historique des paiements AtlanPlus+",
+    "loading": "Chargement de votre abonnement…",
+    "error": "Impossible de terminer la demande. Vérifiez vos données et l’état de l’abonnement, puis réessayez.",
+    "paymentTitle": "Payer AtlanPlus+",
+    "paymentIntro": "Payez le montant intégral par carte. Ses données ne sont jamais enregistrées.",
+    "policiesTitle": "Vos avantages, en bref.",
+    "policyDiscount": "20 % sur toute nouvelle réservation tant que l’abonnement existe, y compris pendant les 72 heures de grâce.",
+    "policyHistory": "Les réservations antérieures restent inchangées. Les réservations remisées gardent leur avantage après résiliation, même pour les services ajoutés ensuite.",
+    "policyRenewal": "Payez la première période aujourd’hui. Le renouvellement est facturé tous les 30 jours à minuit.",
+    "policyGrace": "En cas d’échec, l’avantage reste valable 72 heures. Réglez la période due ou laissez l’abonnement expirer automatiquement.",
+    "policyCancel": "Résiliation directe si vous êtes à jour. En retard, laissez le paiement impayé pour une résiliation automatique après 72 heures.",
+    "originalTotal": "Total sans réduction",
+    "benefit": "−20 % avec votre abonnement AtlanPlus+",
+    "profileBenefit": "Avantage AtlanPlus+",
+    "offerBadge": "−20 % avec votre abonnement AtlanPlus+",
+    "offerBadgeWithoutSubscription": "−20 % avec un abonnement AtlanPlus+",
+    "discountLabel": "Réduction AtlanPlus+ (20 %)",
+    "offerTitle": "Souhaitez-vous souscrire à AtlanPlus+ ?",
+    "offerDescription": "Profitez de 20 % de réduction sur les réservations créées pendant votre abonnement.",
+    "offerSkip": "Continuer sans abonnement",
+    "offerAction": "Découvrir AtlanPlus+"
+  },
+  "controlTime": {
+    "title": "Contrôler le temps",
+    "description": "Avancez l’horloge de l’application. Renouvellements et expirations sont traités dans l’ordre. Un redémarrage rétablit l’heure réelle et les données de démonstration.",
+    "current": "Heure de l’application :",
+    "destination": "Date et heure futures",
+    "advance": "Avancer le temps",
+    "target": "Destination :",
+    "progress": "Progression du temps",
+    "running": "Avance et traitement des événements…",
+    "finished": "Avance terminée. L’horloge continue à vitesse normale.",
+    "error": "Choisissez une date future et attendez la fin de l’avance en cours.",
+    "processingError": "Traitement arrêté : un événement n’a pas pu être enregistré. Réessayez.",
+    "unavailable": "L’horloge de l’application est indisponible."
   }
 }

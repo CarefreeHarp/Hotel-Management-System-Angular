@@ -24,12 +24,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class FrontDeskServiceImpl implements FrontDeskService {
+    private final TimeService timeService;
     private final ReservationRepository reservationRepository;
     private final RoomRepository roomRepository;
     private final ReservationBillingService billingService;
 
-    public FrontDeskServiceImpl(ReservationRepository reservationRepository, RoomRepository roomRepository,
+    public FrontDeskServiceImpl(TimeService timeService, ReservationRepository reservationRepository, RoomRepository roomRepository,
             ReservationBillingService billingService) {
+        this.timeService = timeService;
         this.reservationRepository = reservationRepository;
         this.roomRepository = roomRepository;
         this.billingService = billingService;
@@ -37,7 +39,7 @@ public class FrontDeskServiceImpl implements FrontDeskService {
 
     @Override
     public FrontDeskBoard readBoard() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = timeService.getCurrentDate();
         List<Stay> arrivals = new ArrayList<>();
         Set<Integer> arrivalRooms = new HashSet<>();
         for (Reservation reservation : reservationRepository.findArrivals(today)) {

@@ -7,6 +7,8 @@ import { ActivationStatus } from '../../models/enums/activation-status';
 export interface RecordCard {
   id: number;
   title: string;
+  // Una clave presente añade una estrella dorada con su descripción accesible al título.
+  titleStarLabelKey?: string;
   image?: string;
   // labelKey es una clave de traducción. value, el dato ya formateado o traducido.
   details: { labelKey: string; value: string }[];

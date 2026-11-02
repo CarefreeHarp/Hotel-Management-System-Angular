@@ -20,10 +20,11 @@ import { ReservationDetails } from '../../models/booking';
 import { ClientDetailDTO } from '../../models/dto/client-detail-dto';
 import { ClientService } from '../../services/client.service';
 import { ReservationService } from '../../services/reservation.service';
+import { SubscriptionService } from '../../services/subscription.service';
 import { basePath } from '../../utils/base-path';
 import { catchErrorPage, showErrorPage } from '../../utils/error-page';
 
-/** Carga el perfil del cliente y su historial para el personal del hotel. */
+/** Carga el perfil, la afiliación a AtlanPlus+ y el historial del cliente para el personal del hotel. */
 @Component({
   selector: 'app-clients-detail',
   imports: [
@@ -48,6 +49,8 @@ export class ClientsDetailComponent implements OnInit {
     return basePath(this.route);
   }
   private readonly reservationsService = inject(ReservationService);
+  private readonly subscriptionService = inject(SubscriptionService);
+  hasSubscription = false;
   reservations: ReservationDetails[] = [];
   historyError = '';
   historyLoading = true;
@@ -63,6 +66,7 @@ export class ClientsDetailComponent implements OnInit {
           const id = Number(params.get('id'));
           this.saved = query.get('saved') === 'true';
           this.client = undefined;
+          this.hasSubscription = false;
           this.reservations = [];
           this.historyError = '';
           this.isLoading = true;
@@ -75,6 +79,8 @@ export class ClientsDetailComponent implements OnInit {
           // forkJoin espera que terminen todas estas consultas y entrega sus resultados juntos.
           return forkJoin({
             client: this.service.getById(id),
+            // La existencia del plan cuenta también en DELAYED. Se consulta al abrir el detalle, sin sondeo.
+            subscription: this.subscriptionService.read(id),
             // El historial es secundario: si falla, se avisa en la página y el cliente se muestra igual.
             reservations: this.reservationsService.history(id).pipe(
               catchError(() => {
@@ -88,6 +94,7 @@ export class ClientsDetailComponent implements OnInit {
       )
       .subscribe((data) => {
         this.client = data?.client;
+        this.hasSubscription = data?.subscription !== undefined;
         this.reservations = data?.reservations ?? [];
         this.isLoading = false;
         this.historyLoading = false;

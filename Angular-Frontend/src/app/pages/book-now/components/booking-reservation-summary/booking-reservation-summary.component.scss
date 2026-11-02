@@ -93,6 +93,15 @@
   font-size: 1.1rem;
 }
 
+.summary-total dt {
+  flex-shrink: 0;
+}
+.summary-total dd {
+  flex: 1;
+  min-width: 0;
+  text-align: end;
+}
+
 .reservation-summary {
   height: 100%;
 }

@@ -64,6 +64,7 @@ export class HeaderMenuComponent implements OnDestroy {
     }
     this.previousOverflow = this.document.body.style.overflow;
     this.document.body.style.overflow = 'hidden';
+    // showModal abre el dialog en la capa superior y restringe el foco al menú mientras permanece abierto.
     dialog.showModal();
     this.isOpen = true;
   }
@@ -120,6 +121,7 @@ export class HeaderMenuComponent implements OnDestroy {
   }
 
   closeFromBackdrop(event: MouseEvent): void {
+    // El fondo pertenece al dialog, por lo que se compara el clic con sus límites para distinguir exterior e interior.
     const bounds = this.drawer?.nativeElement.getBoundingClientRect();
     if (
       bounds &&

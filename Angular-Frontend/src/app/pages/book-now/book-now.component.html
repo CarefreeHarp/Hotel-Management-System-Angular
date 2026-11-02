@@ -55,6 +55,7 @@
             <app-booking-room-types
               [types]="types"
               [stay]="stay"
+              [hasSubscription]="hasSubscription"
               (changeDates)="go('dates')"
               (selected)="chooseType($event)"
             />
@@ -113,3 +114,8 @@
     }
   </div>
 </main>
+@if (showPlanOffer) {
+  @if (authParams.auth; as authId) {
+    <app-atlan-plus-offer-dialog [clientId]="authId" (dismissed)="showPlanOffer = false" />
+  }
+}

@@ -214,6 +214,7 @@ export class AuthPageComponent implements OnInit {
         this.successMessage = translate('auth.success.registered', { name: createdClient.name });
 
       }),
+      // concatMap espera un segundo después del registro para mostrar su resultado antes de navegar al perfil.
       concatMap((createdClient) => timer(1000).pipe(tap(() => {
         void this.router.navigate(['/profile'], {
           queryParams: { auth: createdClient.clientId },
@@ -257,6 +258,7 @@ export class AuthPageComponent implements OnInit {
         this.successMessage = translate('auth.success.staff', { role, name: staff.name });
 
       }),
+      // La navegación espera el aviso de acceso exitoso. La espera pertenece al flujo y termina al destruir la página.
       concatMap((staff) => timer(800).pipe(tap(() => {
         this.router.navigate(
           staff.role === 'ADMINISTRATOR'

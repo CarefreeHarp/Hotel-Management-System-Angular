@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.benefit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  margin: .75rem 0;
+  white-space: normal;
+}
+
+.original-price {
+  display: grid;
+  gap: .15rem;
+  text-align: end;
+}
+
+.original-label {
+  font-family: var(--font-body);
+  font-size: var(--original-price-label-size, .85rem);
+  font-weight: 500;
+}
+
+del {
+  position: relative;
+  display: inline-block;
+  justify-self: end;
+  color: inherit;
+  // Hereda la tipografía de los importes de cada sección y conserva el tamaño ampliado del precio original.
+  font-family: inherit;
+  font-weight: inherit;
+  font-size: var(--original-price-size, 1.25rem);
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+del::after {
+  // Traza una diagonal ascendente sobre el importe sin reducir su tamaño ni su contraste.
+  content: '';
+  position: absolute;
+  inset: .25em -.1em;
+  background: linear-gradient(to bottom right, transparent calc(50% - 1px), currentColor 50%, transparent calc(50% + 1px));
+  pointer-events: none;
+}
+
+.benefit-label {
+  padding: .25rem .5rem;
+  border-radius: .35rem;
+  color: var(--color-ink);
+  background: var(--color-mist);
+  border: 1px solid var(--color-gold);
+  font-size: 1.15rem;
+  line-height: 1.35;
+}

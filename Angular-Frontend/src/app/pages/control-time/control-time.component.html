@@ -1,0 +1,24 @@
+<app-admin-header />
+<main>
+  <h1>{{ 'controlTime.title' | transloco }}</h1>
+  <p>{{ 'controlTime.description' | transloco }}</p>
+  @if (state$ | async; as state) {
+    <p>{{ 'controlTime.current' | transloco }} <strong>{{ state.currentDateTime | date: 'medium' }}</strong></p>
+    <form (ngSubmit)="advance()">
+      <label for="destination">{{ 'controlTime.destination' | transloco }}</label>
+      <input id="destination" type="datetime-local" name="destination" [(ngModel)]="destination"
+        [min]="state.currentDateTime.slice(0, 16)" required [disabled]="state.advancing || busy" />
+      <button appButton type="submit" [disabled]="state.advancing || busy || !destination">{{ 'controlTime.advance' | transloco }}</button>
+    </form>
+    @if (state.targetDateTime) {
+      <p>{{ 'controlTime.target' | transloco }} {{ state.targetDateTime | date: 'medium' }}</p>
+      <progress max="100" [value]="state.progress" [attr.aria-label]="'controlTime.progress' | transloco"></progress>
+      <p role="status">{{ (state.error ? 'controlTime.processingError' : state.advancing ? 'controlTime.running' : 'controlTime.finished') | transloco }}</p>
+    }
+    @if (state.error || error) {
+      <p role="alert">{{ error || ('controlTime.processingError' | transloco) }}</p>
+    }
+  } @else {
+    <p role="status">{{ 'controlTime.unavailable' | transloco }}</p>
+  }
+</main>

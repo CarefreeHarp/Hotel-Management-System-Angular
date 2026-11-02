@@ -1,3 +1,4 @@
+import { ApplicationTimeService } from '../../../../services/application-time.service';
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, Input, LOCALE_ID, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -29,12 +30,14 @@ export class BookingPaymentComponent {
   // El mismo formulario cobra el saldo de una reserva sin volver a crearla ni cotizarla.
   @Input() additionalPayment = false;
   @Input() balance = 0;
+  // Las mensualidades exigen el importe completo y reutilizan únicamente los campos de tarjeta.
+  @Input() fixedAmount = 0;
   @Input() busy = false;
   get payableTotal(): number {
-    return this.additionalPayment ? this.balance : this.quote?.total ?? 0;
+    return this.fixedAmount || (this.additionalPayment ? this.balance : this.quote?.total ?? 0);
   }
   get minimumPayment(): number {
-    return this.additionalPayment ? Math.min(MIN_PAYMENT, this.payableTotal) : MIN_PAYMENT;
+    return this.fixedAmount || (this.additionalPayment ? Math.min(MIN_PAYMENT, this.payableTotal) : MIN_PAYMENT);
   }
   protected readonly paySubject = new Subject<CardPayment>();
   @Output('pay') readonly pay$ = this.paySubject.asObservable();
@@ -65,7 +68,7 @@ export class BookingPaymentComponent {
   touch(field: keyof CardPayment): void {
     this.touched.add(field);
   }
-  // Mismas reglas que BookingPaymentValidator en el backend. Devuelve claves de traducción.
+  // Valida el formulario y exige los cuatro grupos completos del número de tarjeta.
   get clientErrors(): PaymentErrors {
     const messages = PAYMENT_MESSAGES;
     const errors: PaymentErrors = {};
@@ -94,7 +97,7 @@ export class BookingPaymentComponent {
     if (!digits) {
       errors.cardNumber = messages.cardNumber.required;
     }
-    else if (!/^\d{13,19}$/.test(digits)) {
+    else if (!/^\d{16}$/.test(digits)) {
       errors.cardNumber = messages.cardNumber.length;
     }
     const expiry = this.expiryDate.trim();
@@ -105,7 +108,8 @@ export class BookingPaymentComponent {
       errors.expiryDate = messages.expiryDate.format;
     }
     else {
-      const now = new Date();
+      const now = ApplicationTimeService.now();
+      // Año × 12 más el mes convierte ambas fechas a una escala comparable sin depender del día de vencimiento.
       const currentMonth = now.getFullYear() * 12 + now.getMonth();
       const expiryMonth =
         (2000 + Number(expiry.slice(3))) * 12 + Number(expiry.slice(0, 2)) - 1;
@@ -120,7 +124,7 @@ export class BookingPaymentComponent {
     if (!code) {
       errors.securityCode = messages.securityCode.required;
     }
-    else if (!/^\d{3,4}$/.test(code)) {
+    else if (!/^\d{3}$/.test(code)) {
       errors.securityCode = messages.securityCode.length;
     }
     return errors;
@@ -160,10 +164,10 @@ export class BookingPaymentComponent {
     this.clearError('expiryDate');
     this.format(control, 'expiry');
   }
-  // El código de seguridad solo admite 3 o 4 dígitos.
+  // El código de seguridad solo admite tres dígitos, incluso al pegar contenido.
   formatSecurityCode(control: HTMLInputElement): void {
     this.clearError('securityCode');
-    const value = control.value.replace(/\D/g, '').slice(0, 4);
+    const value = control.value.replace(/\D/g, '').slice(0, 3);
     if (value !== control.value) {
       control.value = value;
     }
@@ -184,6 +188,7 @@ export class BookingPaymentComponent {
       return;
     }
     event.preventDefault();
+    // Al borrar justo después de un separador se retira también el dígito anterior para que el formato no lo reponga.
     control.value =
       control.value.slice(0, position - 2) + control.value.slice(position);
     control.setSelectionRange(position - 2, position - 2);
@@ -194,8 +199,9 @@ export class BookingPaymentComponent {
       .slice(0, control.selectionStart ?? control.value.length)
       .replace(/\D/g, '').length;
     const rawDigits = control.value.replace(/\D/g, '');
-    // Una tarjeta tiene como mucho 19 dígitos y la fecha MM/YY, 4.
-    const digits = rawDigits.slice(0, kind === 'expiry' ? 4 : 19);
+    // La expresión elimina todo lo que no sea un dígito antes de contar y separar lo escrito o pegado.
+    // El formulario limita la tarjeta a cuatro grupos de cuatro dígitos y la fecha MM/YY a cuatro.
+    const digits = rawDigits.slice(0, kind === 'expiry' ? 4 : 16);
     let formatted = digits;
     if (kind === 'card') {
       const groups: string[] = [];

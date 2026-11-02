@@ -39,6 +39,17 @@ h2 {
 a {
   color: inherit;
 }
+.has-title-star {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.title-star {
+  flex-shrink: 0;
+  color: #a87918;
+  font-size: 1.2rem;
+  line-height: 1;
+}
 dl > div {
   display: flex;
   justify-content: space-between;

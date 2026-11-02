@@ -6,4 +6,5 @@ export interface ClientListDTO {
   nationalId: string;
   email: string;
   phone: string;
+  hasSubscription: boolean;
 }

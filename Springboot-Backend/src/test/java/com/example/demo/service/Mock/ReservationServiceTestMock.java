@@ -25,6 +25,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
+import com.example.demo.service.TimeService;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -56,6 +58,11 @@ public class ReservationServiceTestMock {
     @Mock
     private OperatorRepository operatorRepository;
 
+    // Spy conserva el comportamiento real del reloj. Los repositorios y las reglas marcados Mock siguen siendo simulados.
+    @Spy
+    private TimeService timeService = new TimeService();
+
+    // InjectMocks inyecta esos colaboradores en el servicio real sin crear un contexto de Spring ni abrir H2.
     @InjectMocks
     private ReservationServiceImpl reservationService;
 

@@ -87,6 +87,7 @@ function checkInStatusRule(limits: ReservationLimits): ValidatorFn {
 }
 
 function checkOutBalanceRule(limits: ReservationLimits): ValidatorFn {
+  // Convierte el saldo a centavos enteros antes de comparar para no rechazar por residuos de coma flotante.
   return (control) =>
     control.value === ReservationStatus.CHECKED_OUT &&
       Math.round((limits.balance?.() ?? 0) * 100) > 0
@@ -137,6 +138,7 @@ export function createReservationForm(limits: ReservationLimits = noLimits) {
     form.controls.guests.updateValueAndValidity(),
   );
   // Fechas, tipo y servicios pueden cambiar el saldo antes de guardar.
+  // emitEvent false evita que revalidar el estado vuelva a emitir valueChanges y cree una cadena recursiva.
   form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() =>
     form.controls.status.updateValueAndValidity({ emitEvent: false }),
   );
@@ -164,8 +166,8 @@ export class ReservationFieldsComponent {
   readonly yearsAhead = { years: MAX_YEARS_AHEAD };
   readonly maxNights = { nights: MAX_NIGHTS };
   // El selector de fechas solo ofrece fechas que las reglas aceptan.
-  readonly today = localDate();
-  readonly lastCheckIn = latestCheckIn();
+  get today(): string { return localDate(); }
+  get lastCheckIn(): string { return latestCheckIn(); }
   get firstCheckOut(): string | null {
     const checkIn = this.form.controls.checkIn.value;
     return checkIn ? addDays(checkIn, 1) : null;
@@ -203,6 +205,7 @@ export class ReservationFieldsComponent {
       return;
     }
     const current = this.form.controls.serviceIds.value;
+    // Set elimina identificadores duplicados sin perder la selección previa cuando se marca un servicio.
     this.form.controls.serviceIds.setValue(
       checked
         ? [...new Set([...current, id])]

@@ -11,7 +11,7 @@ import {
 } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
-  catchError, EMPTY, exhaustMap, forkJoin,
+  catchError, distinctUntilChanged, EMPTY, exhaustMap, forkJoin,
   map, Observable, of, Subject, switchMap, tap
 } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header.component';
@@ -28,6 +28,7 @@ import {
 import { ServiceCatalogDTO } from '../../models/dto/service-catalog-dto';
 import { ReservationService } from '../../services/reservation.service';
 import { ServiceService } from '../../services/service.service';
+import { SubscriptionService } from '../../services/subscription.service';
 import { apiErrorMessage, apiFieldErrors } from '../../utils/api-error';
 import { clientQuery } from '../../utils/client-query';
 import { errorPageCode, showErrorPage } from '../../utils/error-page';
@@ -36,6 +37,7 @@ import { BookingDatesComponent } from './components/booking-dates/booking-dates.
 import { BookingPaymentComponent } from './components/booking-payment/booking-payment.component';
 import { BookingRoomTypesComponent } from './components/booking-room-types/booking-room-types.component';
 import { BookingServicesComponent } from './components/booking-services/booking-services.component';
+import { AtlanPlusOfferDialogComponent } from './components/atlan-plus-offer-dialog/atlan-plus-offer-dialog.component';
 /** Coordina los pasos desde la URL. Cada componente hijo presenta y emite los datos de su paso. */
 @Component({
   selector: 'app-book-now',
@@ -49,6 +51,7 @@ import { BookingServicesComponent } from './components/booking-services/booking-
     BookingServicesComponent,
     BookingCheckoutComponent,
     BookingPaymentComponent,
+    AtlanPlusOfferDialogComponent,
     TranslocoPipe,
   ],
   templateUrl: './book-now.component.html',
@@ -61,6 +64,7 @@ export class BookNowComponent {
   private readonly router = inject(Router);
   private readonly reservations = inject(ReservationService);
   private readonly services = inject(ServiceService);
+  private readonly subscriptions = inject(SubscriptionService);
   private readonly destroyRef = inject(DestroyRef);
   readonly steps: BookingStep[] = [
     'dates',
@@ -77,6 +81,8 @@ export class BookNowComponent {
   quote: BookingQuote | undefined;
   loading = false;
   busy = false;
+  showPlanOffer = false;
+  hasSubscription = false;
   error = '';
   // Errores de la tarjeta que devuelve el backend, por campo del formulario de pago.
   paymentErrors: Record<string, string> = {};
@@ -96,6 +102,25 @@ export class BookNowComponent {
   }
 
   ngOnInit(): void {
+    // distinctUntilChanged consulta el plan solo al entrar o cambiar de cliente, no al navegar entre pasos.
+    this.route.queryParamMap.pipe(
+      map(() => this.authParams.auth),
+      distinctUntilChanged(),
+      switchMap((clientId) => {
+        this.showPlanOffer = false;
+        this.hasSubscription = false;
+        if (clientId === undefined) {
+          return EMPTY;
+        }
+        // Si falla esta lectura opcional, se puede seguir reservando sin mostrar una oferta basada en un estado desconocido.
+        return this.subscriptions.read(clientId).pipe(catchError(() => EMPTY));
+      }),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((subscription) => {
+      // DELAYED también conserva el beneficio. Solo la ausencia de una suscripción permite mostrar la invitación.
+      this.hasSubscription = subscription !== undefined;
+      this.showPlanOffer = subscription === undefined;
+    });
     this.route.queryParamMap
       .pipe(
         // Solo la lectura del paso se cancela al navegar. Guardar una reserva es una operación aparte.
@@ -166,7 +191,7 @@ export class BookNowComponent {
     }
     // forkJoin espera que terminen todas estas consultas y entrega sus resultados juntos.
     return forkJoin({
-      quote: this.reservations.quote(draft),
+      quote: this.reservations.quote(draft, this.authParams.auth),
       catalog: this.services.getCatalog(),
     }).pipe(
       map((data) => {

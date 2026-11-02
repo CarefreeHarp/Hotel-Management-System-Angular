@@ -15,6 +15,7 @@ import com.example.demo.entities.enums.ReservationStatus;
 import com.example.demo.exception.FieldException;
 import com.example.demo.repository.ClientRepository;
 import com.example.demo.repository.ReservationRepository;
+import com.example.demo.repository.SubscriptionRepository;
 import com.example.demo.repository.RoomRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import java.math.BigDecimal;
@@ -38,6 +39,8 @@ import org.springframework.web.server.ResponseStatusException;
 // La transacción confirma todos los cambios juntos o los revierte si falla una etapa.
 @Transactional
 public class BookingService {
+    private final TimeService timeService;
+    private final SubscriptionRepository subscriptions;
     private final RoomRepository roomRepository;
     private final RoomTypeRepository roomTypeRepository;
     private final ClientRepository clientRepository;
@@ -46,10 +49,12 @@ public class BookingService {
     private final ReservationBillingService billingService;
     private final BookingPaymentValidator paymentValidator;
 
-    public BookingService(RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
+    public BookingService(TimeService timeService, SubscriptionRepository subscriptions, RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
             ClientRepository clientRepository, ReservationRules reservationRules,
             ReservationRepository reservationRepository, ReservationBillingService billingService,
             BookingPaymentValidator paymentValidator) {
+        this.timeService = timeService;
+        this.subscriptions = subscriptions;
         this.roomRepository = roomRepository;
         this.roomTypeRepository = roomTypeRepository;
         this.clientRepository = clientRepository;
@@ -98,7 +103,7 @@ public class BookingService {
      * guardar nada.
      */
     public BookingQuote quoteReservation(Integer roomTypeId, LocalDate checkIn, LocalDate checkOut, Integer guests,
-            List<Integer> serviceIds) {
+            List<Integer> serviceIds, Integer clientId) {
         reservationRules.checkNewStay(checkIn, checkOut, guests);
         RoomType type = roomTypeRepository.findById(roomTypeId)
                 .orElseThrow(() -> invalid("roomType", "The selected room type does not exist."));
@@ -113,8 +118,10 @@ public class BookingService {
             serviceOptions.add(serviceView(service));
         }
         BigDecimal subtotal = stayTotal.add(servicesTotal);
+        // La existencia del plan concede el beneficio incluso en DELAYED. La cotización no lo guarda en reservas anteriores.
+        boolean discountApplied = clientId != null && subscriptions.existsByClient_ClientId(clientId);
         return new BookingQuote(typeView(type), checkIn, checkOut, guests, nights, stayTotal,
-                serviceOptions, servicesTotal, subtotal, subtotal);
+                serviceOptions, servicesTotal, subtotal, Reservation.discountedTotal(subtotal, discountApplied), discountApplied);
     }
 
     /**
@@ -130,20 +137,29 @@ public class BookingService {
                 .orElseThrow(() -> invalid("roomType", "The selected room type does not exist."));
         List<Integer> serviceIds = reservationRules.serviceIds(input);
         BookingQuote quote = quoteReservation(typeId, input.getCheckInDate(), input.getCheckOutDate(),
-                input.getGuestCount(), serviceIds);
+                input.getGuestCount(), serviceIds, client.getClientId());
         Room room = selectAvailableRoom(input, typeId);
         Payment initial = input.getInitialPayment();
         if (initial != null) {
             paymentValidator.validate(initial, quote.total());
         }
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = timeService.getCurrentDateTime();
+        // UUID genera un valor aleatorio del que se toman ocho caracteres para el código visible, no para el ID de la BD.
         Reservation reservation = reservationRepository.save(Reservation.builder()
                 .reservationCode("ATL-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
-                .checkInDate(input.getCheckInDate()).checkOutDate(input.getCheckOutDate())
-                .guestCount(input.getGuestCount()).nightlyPrice(quote.roomType().getNightlyPrice())
-                .createdAt(now).status(ReservationStatus.PENDING)
+                .checkInDate(input.getCheckInDate())
+                .checkOutDate(input.getCheckOutDate())
+                .guestCount(input.getGuestCount())
+                .nightlyPrice(quote.roomType().getNightlyPrice())
+                .discountApplied(quote.discountApplied())
+                .originalTotal(quote.subtotal())
+                .total(quote.total())
+                .createdAt(now)
+                .status(ReservationStatus.PENDING)
                 .client(client)
-                .room(room).services(reservationRules.selectedServices(serviceIds)).build());
+                .room(room)
+                .services(reservationRules.selectedServices(serviceIds))
+                .build());
         billingService.createFolio(reservation, initial, quote.total());
         return billingService.detail(reservation);
     }

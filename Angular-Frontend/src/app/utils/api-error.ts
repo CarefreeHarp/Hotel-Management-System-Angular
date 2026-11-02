@@ -121,5 +121,6 @@ export function clearApiErrors(control: AbstractControl): void {
   if (control instanceof FormGroup || control instanceof FormArray) {
     Object.values(control.controls).forEach(clearApiErrors);
   }
+  // onlySelf evita recalcular el padre antes de acabar sus hijos. emitEvent impide disparar flujos por esta limpieza.
   control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
 }

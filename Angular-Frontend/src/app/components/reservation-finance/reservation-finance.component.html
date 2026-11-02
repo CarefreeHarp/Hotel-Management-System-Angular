@@ -41,7 +41,10 @@
       }
       <div class="total">
         <dt>{{ 'reservationFinance.total' | transloco }}</dt>
-        <dd>{{ detail.total | currency: "COP" : "symbol" : "1.0-2" }}</dd>
+        <dd>
+          {{ detail.total | currency: "COP" : "symbol" : "1.0-2" }}
+          <app-atlan-benefit [applied]="detail.discountApplied" [originalTotal]="detail.subtotal" />
+        </dd>
       </div>
       <div>
         <dt>{{ 'reservationFinance.netPaid' | transloco }}</dt>

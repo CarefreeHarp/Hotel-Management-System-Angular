@@ -44,6 +44,17 @@ public interface AccountingRepository extends Repository<Reservation, Integer> {
             """)
     BigDecimal sumApprovedPayments(@Param("from") LocalDateTime from, @Param("until") LocalDateTime until);
 
+    // El concepto distingue suscripciones incluso cuando su fila activa ya fue eliminada.
+    @Query("""
+            SELECT COALESCE(SUM(payment.amount), 0)
+            FROM Payment payment
+            WHERE payment.status = com.example.demo.entities.enums.PaymentStatus.APPROVED
+              AND payment.folio.concept = com.example.demo.entities.enums.FolioConcept.SUBSCRIPTION
+              AND payment.paidAt >= :from
+              AND payment.paidAt < :until
+            """)
+    BigDecimal sumSubscriptionPayments(@Param("from") LocalDateTime from, @Param("until") LocalDateTime until);
+
     // La devolución se atribuye a su fecha real, que puede diferir de la del pago y de la reserva.
     @Query("""
             SELECT COALESCE(SUM(refund.amount), 0)
@@ -56,28 +67,14 @@ public interface AccountingRepository extends Repository<Reservation, Integer> {
 
     /*
      * 1. Selecciona reservas creadas en el período y excluye canceladas.
-     * 2. Calcula estancia y cargos históricos. Sin folio conserva el cálculo legado por servicios.
+     * 2. Usa el total final histórico, incluido el descuento, guardado en la reserva.
      * 3. Resta pagos aprobados y suma reembolsos aprobados de toda la vida del folio.
      * Las subconsultas separadas evitan multiplicar importes al combinar varias relaciones.
      * Cada saldo se limita a cero antes de sumar. Es saldo actual, no un cierre histórico.
      */
     @Query(value = """
             SELECT COALESCE(SUM(GREATEST(
-                reservation.nightly_price * DATEDIFF('DAY', reservation.check_in_date, reservation.check_out_date)
-                + CASE WHEN EXISTS (SELECT 1 FROM folio WHERE folio.reservation_id = reservation.reservation_id)
-                    THEN COALESCE((
-                        SELECT SUM(charge.unit_price * charge.quantity)
-                        FROM folio_item charge
-                        JOIN folio ON folio.folio_id = charge.folio_id
-                        WHERE folio.reservation_id = reservation.reservation_id
-                    ), 0)
-                    ELSE COALESCE((
-                        SELECT SUM(service.price)
-                        FROM reservation_service selected_service
-                        JOIN service ON service.service_id = selected_service.service_id
-                        WHERE selected_service.reservation_id = reservation.reservation_id
-                    ), 0)
-                  END
+                reservation.total
                 - COALESCE((
                     SELECT SUM(payment.amount)
                     FROM payment

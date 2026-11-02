@@ -1,3 +1,4 @@
+import { ApplicationTimeService } from '../services/application-time.service';
 import { ReservationDTO } from './dto/reservation-dto';
 import { RoomTypeListDTO } from './dto/room-type-list-dto';
 import { ServiceCatalogDTO } from './dto/service-catalog-dto';
@@ -40,6 +41,7 @@ export interface BookingQuote {
   servicesTotal: number;
   subtotal: number;
   total: number;
+  discountApplied: boolean;
 }
 export interface ReservationCharge {
   itemId?: number;
@@ -84,6 +86,7 @@ export interface ReservationDetails {
   issuedAt?: string;
   subtotal: number;
   total: number;
+  discountApplied: boolean;
   // Pagado neto: pagos aprobados menos reembolsos aprobados.
   paidTotal: number;
   refundedTotal: number;
@@ -117,17 +120,18 @@ export function canPayReservation(detail: ReservationDetails): boolean {
   return detail.balance > 0 && (reservation.status === 'CHECKED_IN' || upcoming);
 }
 // El calendario usa la fecha local. Convertirla a UTC podría desplazar el día.
-export function localDate(date = new Date()): string {
+export function localDate(date = ApplicationTimeService.now()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 export function addDays(value: string, days: number): string {
+  // Se construye a mediodía para operar sobre el día local. setDate normaliza también los cambios de mes y año.
   const date = new Date(`${value}T12:00:00`);
   date.setDate(date.getDate() + days);
   return localDate(date);
 }
 // Última llegada que se puede reservar: hoy más dos años.
 export function latestCheckIn(): string {
-  const date = new Date();
+  const date = ApplicationTimeService.now();
   date.setFullYear(date.getFullYear() + MAX_YEARS_AHEAD);
   return localDate(date);
 }
@@ -141,6 +145,7 @@ export function validStay(stay: BookingStay): boolean {
       return false;
     }
     const date = new Date(`${value}T12:00:00`);
+    // Date puede normalizar fechas imposibles. Comparar de vuelta con la entrada evita aceptar, por ejemplo, un 31 de febrero.
     return !Number.isNaN(date.getTime()) && localDate(date) === value;
   };
   return (

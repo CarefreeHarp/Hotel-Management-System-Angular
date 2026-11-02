@@ -21,6 +21,7 @@ public class FieldException extends ResponseStatusException {
 
     public FieldException(HttpStatus status, Map<String, String> fieldErrors) {
         super(status, String.join(" ", fieldErrors.values()));
+        // La copia conserva el orden recibido y evita que cambios posteriores del mapa de entrada alteren el error.
         this.fieldErrors = new LinkedHashMap<>(fieldErrors);
     }
 

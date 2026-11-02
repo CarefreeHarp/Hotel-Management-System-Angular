@@ -12,24 +12,28 @@ import com.example.demo.entities.Reservation;
 import com.example.demo.entities.Room;
 import com.example.demo.entities.RoomType;
 import com.example.demo.entities.Service;
+import com.example.demo.entities.Subscription;
 import com.example.demo.entities.enums.ActivationStatus;
 import com.example.demo.entities.enums.FolioStatus;
+import com.example.demo.entities.enums.FolioConcept;
 import com.example.demo.entities.enums.PaymentStatus;
 import com.example.demo.entities.enums.RefundReason;
 import com.example.demo.entities.enums.ReservationStatus;
 import com.example.demo.entities.enums.RoomStatus;
+import com.example.demo.entities.enums.SubscriptionStatus;
 import com.example.demo.repository.ClientRepository;
 import com.example.demo.repository.FolioRepository;
 import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.RoomRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import com.example.demo.repository.ServiceRepository;
+import com.example.demo.service.SubscriptionService;
+import com.example.demo.service.TimeService;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
@@ -39,8 +43,10 @@ import org.springframework.stereotype.Component;
 // Los datos de demostración solo se cargan en el perfil normal, nunca en las pruebas.
 @Component
 @Profile("default")
+// La carga completa participa en una transacción. Las entidades persistidas siguen administradas durante el seeding.
 @Transactional
 public class DataLoader implements CommandLineRunner {
+    private final TimeService timeService;
 
     private final RoomTypeRepository roomTypeRepository;
 
@@ -56,10 +62,11 @@ public class DataLoader implements CommandLineRunner {
 
     private final EntityManager entityManager;
 
-    public DataLoader(RoomTypeRepository roomTypeRepository, ClientRepository clientRepository,
+    public DataLoader(TimeService timeService, RoomTypeRepository roomTypeRepository, ClientRepository clientRepository,
             RoomRepository roomRepository, ServiceRepository serviceRepository,
             ReservationRepository reservationRepository, FolioRepository folioRepository,
             EntityManager entityManager) {
+        this.timeService = timeService;
         this.roomTypeRepository = roomTypeRepository;
         this.clientRepository = clientRepository;
         this.roomRepository = roomRepository;
@@ -125,6 +132,7 @@ public class DataLoader implements CommandLineRunner {
         seedStaffExamples();
         seedReservationHistory();
         seedFrontDeskExamples();
+        seedSubscriptionExamples();
     }
 
     /** Los ejemplos se guardan en orden estable para conservar sus identificadores de demostración. */
@@ -378,6 +386,7 @@ public class DataLoader implements CommandLineRunner {
             entityManager.persist(administrator);
             administrators.add(administrator);
         }
+        // Envía los INSERT pendientes a SQL antes de preparar los operarios. La transacción de carga sigue abierta.
         entityManager.flush();
 
         for (int index = 0; index < 15; index++) {
@@ -451,7 +460,7 @@ public class DataLoader implements CommandLineRunner {
     private void seedFrontDeskExamples() {
         // Tablero del operario: fechas relativas al día en que arranca la aplicación, para que
         // siempre haya llegadas, huéspedes alojados, salidas pendientes y una habitación en limpieza.
-        LocalDate today = LocalDate.now();
+        LocalDate today = timeService.getCurrentDate();
         saveReservation("ATL-2026-0014", "liam.anderson@example.com", 203,
                 today, today.plusDays(3), 2, ReservationStatus.CONFIRMED, List.of("breakfast-buffet"));
         saveReservation("ATL-2026-0015", "sophia.harris@example.com", 206,
@@ -468,6 +477,77 @@ public class DataLoader implements CommandLineRunner {
                 today.minusDays(2), today, 3, ReservationStatus.PENDING,
                 List.of("laundry-service", "in-room-minibar"), new BigDecimal("1180000"));
         jamesStay.setStatus(ReservationStatus.CHECKED_IN);
+    }
+
+    /** Prepara planes al día y atrasados, sus recibos y una reserva que conserva su descuento histórico. */
+    private void seedSubscriptionExamples() {
+        LocalDateTime now = timeService.getCurrentDateTime();
+        Subscription currentPlan = saveSubscriptionExample("emma.thompson@example.com",
+                now.minusDays(2), SubscriptionStatus.UP_TO_DATE);
+        saveSubscriptionExample("liam.anderson@example.com", now.toLocalDate().minusDays(30).atStartOfDay(),
+                SubscriptionStatus.DELAYED);
+
+        // La reserva se creó después de contratar el plan. Las reservas anteriores de Emma siguen sin descuento.
+        Room room = roomRepository.findByNumber(101).orElseThrow();
+        Service breakfast = serviceRepository.findByUrlNameIgnoreCase("breakfast-buffet").orElseThrow();
+        Reservation reservation = reservationRepository.save(Reservation.builder()
+                .reservationCode("ATL-2026-0020")
+                .checkInDate(now.toLocalDate().plusDays(10))
+                .checkOutDate(now.toLocalDate().plusDays(13))
+                .guestCount(2)
+                .nightlyPrice(room.getRoomType().getNightlyPrice())
+                .discountApplied(true)
+                .status(ReservationStatus.CONFIRMED)
+                .createdAt(now.minusDays(1))
+                .client(currentPlan.getClient())
+                .room(room)
+                .services(new ArrayList<>(List.of(breakfast)))
+                .build());
+        saveReservationFolio(reservation, new BigDecimal[0]);
+    }
+
+    /** El primer pago precede a la afiliación. Un caso atrasado añade un intento rechazado en su vencimiento. */
+    private Subscription saveSubscriptionExample(String email, LocalDateTime joinedAt, SubscriptionStatus status) {
+        Client client = clientRepository.findByEmailIgnoreCase(email).orElseThrow();
+        Folio firstFolio = saveSubscriptionFolio(client, null, joinedAt, PaymentStatus.APPROVED);
+        Subscription subscription = Subscription.builder()
+                .client(client)
+                .renewalDate(joinedAt.toLocalDate().plusDays(30))
+                .status(SubscriptionStatus.UP_TO_DATE)
+                .build();
+        // persist registra una entidad nueva en JPA. Los cambios siguientes del folio administrado se sincronizan al confirmar.
+        entityManager.persist(subscription);
+        firstFolio.setSubscription(subscription);
+        if (status == SubscriptionStatus.DELAYED) {
+            saveSubscriptionFolio(client, subscription, subscription.getRenewalDate().atStartOfDay(),
+                    PaymentStatus.REJECTED);
+            subscription.setStatus(SubscriptionStatus.DELAYED);
+        }
+        return subscription;
+    }
+
+    /** Cada mensualidad tiene un folio y un intento. Los rechazados no se contabilizan como ingresos. */
+    private Folio saveSubscriptionFolio(Client client, Subscription subscription,
+            LocalDateTime paidAt, PaymentStatus paymentStatus) {
+        Folio folio = Folio.builder()
+                .subscription(subscription)
+                .billingClientId(client.getClientId())
+                .concept(FolioConcept.SUBSCRIPTION)
+                .billingDate(paidAt.toLocalDate())
+                .total(SubscriptionService.PRICE)
+                .status(paymentStatus == PaymentStatus.APPROVED ? FolioStatus.PAID : FolioStatus.PENDING)
+                .issuedAt(paidAt)
+                .build();
+        // Estas entidades siguen administradas. Por eso el folio inicial puede enlazarse al plan después del primer pago.
+        entityManager.persist(folio);
+        entityManager.persist(Payment.builder()
+                .folio(folio)
+                .amount(SubscriptionService.PRICE)
+                .paymentMethod("CARD")
+                .status(paymentStatus)
+                .paidAt(paidAt)
+                .build());
+        return folio;
     }
 
     /** Guarda un tipo de habitación creado mediante su builder. */
@@ -561,11 +641,8 @@ public class DataLoader implements CommandLineRunner {
 
     /** Crea folios y pagos de demostración conservando las cuotas explícitas y los precios contratados. */
     private void saveReservationFolio(Reservation reservation, BigDecimal[] paymentAmounts) {
-        BigDecimal total = reservation.getNightlyPrice().multiply(BigDecimal.valueOf(
-                ChronoUnit.DAYS.between(reservation.getCheckInDate(), reservation.getCheckOutDate())));
-        for (Service service : reservation.getServices()) {
-            total = total.add(service.getPrice());
-        }
+        // La instantánea de la reserva ya incorpora sus precios y el posible descuento histórico.
+        BigDecimal total = reservation.getTotal();
         List<BigDecimal> installments = new ArrayList<>(List.of(paymentAmounts));
         BigDecimal paid = BigDecimal.ZERO;
         for (BigDecimal installment : installments) {
@@ -579,8 +656,13 @@ public class DataLoader implements CommandLineRunner {
         }
         FolioStatus status = reservation.getStatus() == ReservationStatus.CANCELLED ? FolioStatus.CANCELLED
                 : paid.compareTo(total) == 0 ? FolioStatus.PAID : FolioStatus.PENDING;
-        Folio folio = Folio.builder().reservation(reservation).status(status)
-                .issuedAt(reservation.getCreatedAt()).build();
+        Folio folio = Folio.builder()
+                .reservation(reservation)
+                .concept(FolioConcept.RESERVATION)
+                .total(total)
+                .status(status)
+                .issuedAt(reservation.getCreatedAt())
+                .build();
         entityManager.persist(folio);
         for (Service service : reservation.getServices()) {
             entityManager.persist(FolioItem.builder().folio(folio).service(service).concept(service.getName())

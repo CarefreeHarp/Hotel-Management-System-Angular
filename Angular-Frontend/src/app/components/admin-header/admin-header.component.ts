@@ -24,6 +24,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { labelKey: 'adminHeader.sections.clients', path: 'clients' },
   { labelKey: 'adminHeader.sections.reservations', path: 'reservations' },
   { labelKey: 'adminHeader.sections.accounting', path: 'accounting' },
+  { labelKey: 'adminHeader.sections.controlTime', path: 'control-time' },
   { labelKey: 'adminHeader.sections.roomTypes', path: 'room-types' },
   { labelKey: 'adminHeader.sections.rooms', path: 'rooms' },
   { labelKey: 'adminHeader.sections.services', path: 'services' },

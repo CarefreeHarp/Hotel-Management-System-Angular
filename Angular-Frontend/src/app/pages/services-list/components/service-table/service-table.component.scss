@@ -113,6 +113,7 @@ small {
   tr + tr { margin-top: 0.75rem; }
   td, th.item-heading { padding: 0.75rem 0.5rem; overflow-wrap: anywhere; }
   td[data-label] { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+  // Recupera la etiqueta de columna desde el HTML al presentar cada fila como una tarjeta móvil.
   td[data-label]::before { content: attr(data-label); flex-shrink: 0; color: #68717c; font-size: 0.7rem; font-weight: 600; }
   td:last-child { border-bottom: 0; }
   .service-cell { min-width: 0; gap: 0.75rem; }

@@ -1,0 +1,40 @@
+<section class="membership" [attr.aria-label]="'atlanPlus.name' | transloco">
+  <div>
+    <p class="eyebrow">
+      <bdi class="atlan-plan-name" dir="ltr">{{ 'atlanPlus.name' | transloco }}</bdi>
+    </p>
+    @if (loading) {
+      <p role="status">{{ 'atlanPlus.loading' | transloco }}</p>
+    } @else if (subscription) {
+      <h2>{{ (subscription.status === 'UP_TO_DATE' ? 'atlanPlus.upToDate' : 'atlanPlus.delayed') | transloco }}</h2>
+      <p>{{ 'atlanPlus.renewal' | transloco }} {{ subscription.renewalDate | date: 'mediumDate' }}</p>
+      @if (subscription.cancellationAt) {
+        <p>{{ 'atlanPlus.deadline' | transloco }} {{ subscription.cancellationAt | date: 'medium' }}</p>
+      }
+    } @else if (!error && !loadError) {
+      <h2>{{ 'atlanPlus.profileOffer' | transloco }}</h2>
+      <p>{{ price | currency: 'COP' : 'symbol' : '1.0-0' }} · {{ 'atlanPlus.period' | transloco }}</p>
+    }
+  </div>
+  @if (!loading && !loadError) {
+    @if (subscription?.status === 'UP_TO_DATE') {
+      <button appButton variant="secondary" type="button" (click)="cancel()" [disabled]="busy">{{ 'atlanPlus.cancel' | transloco }}</button>
+      <a routerLink="/atlan-plus" [queryParams]="{ auth: id }">{{ 'atlanPlus.history' | transloco }}</a>
+    } @else {
+      <a appButton routerLink="/atlan-plus" [queryParams]="{ auth: id }">{{ (subscription ? 'atlanPlus.resolve' : 'atlanPlus.subscribe') | transloco }}</a>
+    }
+  }
+  @if (loadError || (error && !cancellationOpen)) { <p role="alert">{{ loadError || error }}</p> }
+</section>
+@if (cancellationOpen) {
+  <app-reservation-cancel-dialog
+    titleKey="atlanPlus.cancel"
+    descriptionKey="atlanPlus.confirmCancel"
+    eyebrowKey="atlanPlus.name"
+    keepKey="common.actions.back"
+    [busy]="busy"
+    [errorMessage]="error"
+    (confirmed)="confirmCancellation()"
+    (dismissed)="dismissCancellation()"
+  />
+}

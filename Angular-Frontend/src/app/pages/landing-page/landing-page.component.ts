@@ -43,6 +43,7 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
 
   // Los elementos con la clase fade-in aparecen una sola vez al entrar en pantalla.
   ngAfterViewInit(): void {
+    // IntersectionObserver avisa al alcanzar el umbral visible, sin medir cada elemento en cada evento de scroll.
     const fadeObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -62,6 +63,7 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    // El observador nativo no pertenece al ciclo de suscripciones de RxJS y se desconecta explícitamente.
     this.fadeObserver?.disconnect();
   }
   updateScrollProgress(): void {

@@ -1,3 +1,4 @@
+import { ApplicationTimeService } from '../../../../services/application-time.service';
 import { AsyncPipe, DatePipe, formatDate } from '@angular/common';
 import { Component, inject, Input, LOCALE_ID, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -43,9 +44,9 @@ export class BookingDatesComponent {
   checkIn = '';
   checkOut = '';
   guests = 1;
-  readonly today = localDate();
+  get today(): string { return localDate(); }
   // Mismos límites que el backend: llegada hasta dos años, estancia de hasta 90 noches.
-  readonly lastCheckIn = latestCheckIn();
+  get lastCheckIn(): string { return latestCheckIn(); }
   readonly maxNights = MAX_NIGHTS;
   readonly maxGuests = MAX_GUESTS;
   readonly maxYears = MAX_YEARS_AHEAD;
@@ -57,7 +58,7 @@ export class BookingDatesComponent {
   );
   // BehaviorSubject conserva el valor actual. next publica un cambio a quienes lo observan.
   private readonly monthSubject = new BehaviorSubject(
-    new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    new Date(ApplicationTimeService.now().getFullYear(), ApplicationTimeService.now().getMonth(), 1),
   );
   readonly months$ = this.monthSubject.pipe(
     map((month) => [this.buildMonth(month, 0), this.buildMonth(month, 1)]),
@@ -69,6 +70,7 @@ export class BookingDatesComponent {
     // Seis semanas completas mantienen estable la cuadrícula incluso en meses largos.
     const calendarCells = 6 * 7;
     for (let index = 0; index < calendarCells; index++) {
+      // Date normaliza índices de día fuera del mes. Eso completa las celdas iniciales y finales con meses vecinos.
       const date = new Date(first.getFullYear(), first.getMonth(), index - first.getDay() + 1);
       const value = localDate(date);
       days.push({

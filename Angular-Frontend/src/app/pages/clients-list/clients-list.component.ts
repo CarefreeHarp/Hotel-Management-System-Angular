@@ -73,6 +73,7 @@ export class ClientsListComponent implements OnInit {
     return this.filteredItems.map((item) => ({
       id: item.clientId,
       title: item.name + ' ' + item.lastName,
+      titleStarLabelKey: item.hasSubscription ? 'atlanPlus.subscriber' : '',
       details: [
         { labelKey: 'common.fields.email', value: item.email },
         { labelKey: 'common.fields.phone', value: item.phone },

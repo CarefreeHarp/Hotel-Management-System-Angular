@@ -46,11 +46,19 @@
               }}</strong>
             </li>
           }
+          @if (quote.discountApplied) {
+            <li class="checkout-discount">
+              <span>{{ 'atlanPlus.discountLabel' | transloco }}</span>
+              <strong>{{ quote.total - quote.subtotal | currency: 'COP' : 'symbol' : '1.0-2' }}</strong>
+            </li>
+          }
         </ul>
         <strong
           >{{ 'booking.checkout.totalStay' | transloco }}
           {{ quote.total | currency: "COP" : "symbol" : "1.0-2" }}</strong
-        ><button
+        >
+        <app-atlan-benefit [applied]="quote.discountApplied" [originalTotal]="quote.subtotal" />
+        <button
           class="pay-now"
           type="button"
           [disabled]="busy"

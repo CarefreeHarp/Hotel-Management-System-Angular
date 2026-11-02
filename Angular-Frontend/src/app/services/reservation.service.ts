@@ -40,13 +40,14 @@ export class ReservationService {
       { params: { ...stay } },
     );
   }
-  quote(draft: BookingDraft): Observable<BookingQuote> {
+  quote(draft: BookingDraft, clientId?: number): Observable<BookingQuote> {
     return this.http.get<BookingQuote>(`${this.apiUrl}/quote`, {
       params: {
         checkIn: draft.checkIn,
         checkOut: draft.checkOut,
         guests: draft.guests,
         roomTypeId: draft.roomTypeId,
+        ...(clientId === undefined ? {} : { clientId }),
         serviceIds: draft.serviceIds,
       },
     });

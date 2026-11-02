@@ -1,3 +1,4 @@
+import { AtlanBenefitComponent } from '../../../../components/atlan-benefit/atlan-benefit.component';
 import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, Input, Output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -8,7 +9,7 @@ import { ServiceCatalogDTO } from '../../../../models/dto/service-catalog-dto';
 /** Mantiene la selección local y emite sus identificadores al paso padre, sin guardar la reserva. */
 @Component({
   selector: 'app-booking-services',
-  imports: [OptimizedImageDirective, CurrencyPipe, AsyncPipe, DatePipe, TranslocoPipe],
+  imports: [AtlanBenefitComponent, OptimizedImageDirective, CurrencyPipe, AsyncPipe, DatePipe, TranslocoPipe],
   templateUrl: './booking-services.component.html',
   styleUrl: './booking-services.component.scss',
 })
@@ -40,6 +41,7 @@ export class BookingServicesComponent {
       const filtered = services.filter(
         (service) => category === 'all' || service.category === category,
       );
+      // Reparte el catálogo filtrado entre dos páginas. ceil conserva el elemento impar y max evita un tamaño cero.
       const pageSize = Math.max(1, Math.ceil(filtered.length / 2));
       const cart = services.filter((service) =>
         ids.includes(service.serviceId),

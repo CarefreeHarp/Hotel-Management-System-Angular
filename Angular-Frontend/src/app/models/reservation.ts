@@ -9,6 +9,9 @@ export interface Reservation {
   checkOutDate: string;
   guestCount: number;
   nightlyPrice: number;
+  discountApplied: boolean;
+  originalTotal: number;
+  total: number;
   status: ReservationStatus;
   createdAt: string;
   room?: Room;

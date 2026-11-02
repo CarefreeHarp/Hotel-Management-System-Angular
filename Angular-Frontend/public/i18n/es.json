@@ -15,6 +15,7 @@
       "close": "Cerrar",
       "tryAgain": "Intentar de nuevo",
       "refresh": "Actualizar",
+      "back": "Volver",
       "backToList": "Volver a la lista"
     },
     "closeNotification": "Cerrar notificación",
@@ -68,6 +69,10 @@
     "staffEmailHint": "No puede estar en uso por otra cuenta del personal."
   },
   "enums": {
+    "folioConcept": {
+      "SUBSCRIPTION": "Suscripción",
+      "RESERVATION": "Reserva"
+    },
     "reservationStatus": {
       "PENDING": "Pendiente",
       "CONFIRMED": "Confirmada",
@@ -386,7 +391,8 @@
       "rooms": "Habitaciones",
       "services": "Servicios",
       "administrators": "Administradores",
-      "operators": "Operarios"
+      "operators": "Operarios",
+      "controlTime": "Controlar tiempo"
     }
   },
   "clients": {
@@ -1108,7 +1114,9 @@
       "payments": "Pagos aprobados",
       "refunds": "Reembolsos aprobados",
       "net": "Recaudo neto",
-      "outstanding": "Saldo pendiente"
+      "outstanding": "Saldo pendiente",
+      "reservationPayments": "Pagos de reservas",
+      "subscriptionPayments": "Pagos de AtlanPlus+"
     },
     "stays": {
       "title": "Estadísticas de estadías",
@@ -1174,7 +1182,8 @@
       "rooms": "Habitaciones físicas con su piso, estado y tipo de habitación asignado.",
       "clients": "Cuentas de huéspedes registradas y su información de contacto.",
       "administrators": "Cuentas del personal con acceso completo a este panel.",
-      "operators": "Personal de recepción y el administrador a cargo de cada uno."
+      "operators": "Personal de recepción y el administrador a cargo de cada uno.",
+      "controlTime": "Adelanta el reloj de la aplicación. Las renovaciones y bajas intermedias se procesan en orden. Reiniciar restaura la hora real y los datos de demostración."
     },
     "create": {
       "service": "Nuevo servicio",
@@ -1392,7 +1401,7 @@
       },
       "cardNumber": {
         "required": "Ingresa el número de la tarjeta.",
-        "length": "El número de la tarjeta debe tener entre 13 y 19 dígitos."
+        "length": "El número de la tarjeta debe tener 16 dígitos."
       },
       "expiryDate": {
         "required": "Ingresa la fecha de vencimiento.",
@@ -1402,7 +1411,7 @@
       },
       "securityCode": {
         "required": "Ingresa el código de seguridad.",
-        "length": "El código de seguridad debe tener 3 o 4 dígitos."
+        "length": "El código de seguridad debe tener 3 dígitos."
       }
     }
   },
@@ -1415,5 +1424,57 @@
     "notFound": "El registro solicitado no existe o fue eliminado.",
     "conflict": "El cambio entra en conflicto con información que ya existe.",
     "createdNotFound": "El registro se guardó, pero no se pudo volver a cargar. Actualiza la lista para verlo."
+  },
+  "atlanPlus": {
+    "name": "AtlanPlus+",
+    "subscriber": "Cliente con AtlanPlus+",
+    "headline": "Tu próxima estancia, a otro nivel.",
+    "lead": "Más privilegios. 20 % de descuento en tus nuevas reservas.",
+    "period": "cada 30 días",
+    "profileOffer": "Obtén 20 % de descuento en tus próximas reservas.",
+    "subscribe": "Suscribirme a AtlanPlus+",
+    "cancel": "Cancelar suscripción",
+    "confirmCancel": "¿Cancelar AtlanPlus+? Tus reservas con descuento conservarán el beneficio.",
+    "resolve": "Resolver pago",
+    "upToDate": "Tu suscripción de AtlanPlus+ está al día.",
+    "delayed": "Tu pago de AtlanPlus+ está atrasado.",
+    "renewal": "Próximo pago:",
+    "deadline": "Paga antes de:",
+    "back": "Volver a mi perfil",
+    "history": "Historial de pagos de AtlanPlus+",
+    "loading": "Cargando tu plan…",
+    "error": "No se pudo completar la solicitud. Revisa los datos y el estado actual del plan e inténtalo de nuevo.",
+    "paymentTitle": "Pagar AtlanPlus+",
+    "paymentIntro": "Paga el importe completo con tarjeta. Los datos de tu tarjeta no se guardan.",
+    "policiesTitle": "Tus beneficios, claros.",
+    "policyDiscount": "20 % sobre toda nueva reserva mientras exista tu plan, incluidas las 72 horas de gracia.",
+    "policyHistory": "Las reservas anteriores no cambian. Las beneficiadas conservan el descuento al terminar el plan, incluso en servicios añadidos después.",
+    "policyRenewal": "Paga el primer período hoy. La renovación se cobra cada 30 días a medianoche.",
+    "policyGrace": "Si una renovación falla, conservas el beneficio durante 72 horas. Paga el período pendiente o deja que el plan se cancele solo.",
+    "policyCancel": "Cancela directamente cuando estés al día. Un plan atrasado no se cancela manualmente, por lo que debes dejarlo sin pagar para que termine a las 72 horas.",
+    "originalTotal": "Total sin descuento",
+    "benefit": "−20 % con tu suscripción de AtlanPlus+",
+    "profileBenefit": "Beneficio de AtlanPlus+",
+    "offerBadge": "−20 % con tu suscripción de AtlanPlus+",
+    "offerBadgeWithoutSubscription": "−20 % con la suscripción de AtlanPlus+",
+    "discountLabel": "Descuento AtlanPlus+ (20 %)",
+    "offerTitle": "¿Te gustaría contratar AtlanPlus+?",
+    "offerDescription": "Obtén un 20 % de descuento en las reservas que crees mientras tengas el plan.",
+    "offerSkip": "Continuar sin suscripción",
+    "offerAction": "Conocer AtlanPlus+"
+  },
+  "controlTime": {
+    "title": "Controlar tiempo",
+    "description": "Adelanta el reloj de la aplicación. Las renovaciones y bajas intermedias se procesan en orden. Reiniciar restaura la hora real y los datos de demostración.",
+    "current": "Hora de la aplicación:",
+    "destination": "Fecha y hora futuras",
+    "advance": "Adelantar tiempo",
+    "target": "Destino:",
+    "progress": "Progreso del avance del tiempo",
+    "running": "Avanzando y procesando eventos…",
+    "finished": "Avance terminado. El reloj continúa a velocidad normal.",
+    "error": "Elige una fecha futura y espera a que termine cualquier avance en curso.",
+    "processingError": "El avance se detuvo porque no se pudo guardar un evento. Vuelve a intentarlo.",
+    "unavailable": "El reloj de la aplicación no está disponible."
   }
 }

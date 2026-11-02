@@ -1,0 +1,4 @@
+export enum FolioConcept {
+  SUBSCRIPTION = 'SUBSCRIPTION',
+  RESERVATION = 'RESERVATION',
+}

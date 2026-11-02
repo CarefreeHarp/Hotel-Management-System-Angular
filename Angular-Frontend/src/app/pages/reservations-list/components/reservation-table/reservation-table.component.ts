@@ -18,6 +18,7 @@ export class ReservationTableComponent {
   protected readonly deleteRecordSubject = new Subject<number>();
   @Output('deleteRecord') readonly deleteRecord$ = this.deleteRecordSubject.asObservable();
   nights(item: ReservationDTO): number {
+    // Las fechas ISO sin hora usan la misma medianoche UTC. Su diferencia dividida por un día cuenta noches completas.
     return Math.round(
       (Date.parse(item.checkOutDate) - Date.parse(item.checkInDate)) / MILLISECONDS_PER_DAY,
     );

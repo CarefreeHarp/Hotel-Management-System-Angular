@@ -119,12 +119,14 @@ export class OptimizedImageDirective {
       url.searchParams.set('q', '80');
       return url.toString();
     } catch {
+      // new URL rechaza rutas relativas o mal formadas. En ese caso se conserva la fuente sin modificarla.
       return undefined;
     }
   }
   @HostBinding('attr.src') get source(): string | undefined {
     const variants = this.variants;
     if (variants) {
+      // Elige la primera variante suficientemente grande y, si no existe, la mayor disponible.
       return (
         variants.find((item) => item.width >= this.imageWidth) ??
         variants[variants.length - 1]
@@ -141,6 +143,7 @@ export class OptimizedImageDirective {
     if (!this.unsplash(this.imageWidth)) {
       return undefined;
     }
+    // Set elimina anchos repetidos. Los descriptores w permiten al navegador elegir según tamaño y densidad de pantalla.
     return [...new Set([320, 640, this.imageWidth, this.imageWidth * 2])]
       .sort((a, b) => a - b)
       .map((width) => `${this.unsplash(width)} ${width}w`)

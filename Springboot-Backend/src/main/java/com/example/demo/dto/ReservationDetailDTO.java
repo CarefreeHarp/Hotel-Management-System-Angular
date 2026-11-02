@@ -10,7 +10,7 @@ public record ReservationDetailDTO(ReservationDTO reservation, Integer clientId,
         Integer folioId, String folioStatus, LocalDateTime issuedAt, BigDecimal subtotal,
         BigDecimal total, BigDecimal paidTotal, BigDecimal refundedTotal, BigDecimal balance,
         List<Charge> charges, List<PaymentView> payments, List<RefundView> refunds,
-        String roomTypeMainPhoto) {
+        String roomTypeMainPhoto, boolean discountApplied) {
     public record Charge(Integer itemId, Integer serviceId, String concept, Integer quantity, BigDecimal unitPrice,
             BigDecimal subtotal, LocalDateTime chargedAt) {
     }

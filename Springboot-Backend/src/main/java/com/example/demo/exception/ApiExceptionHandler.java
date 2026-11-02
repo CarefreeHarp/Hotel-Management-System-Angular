@@ -1,5 +1,6 @@
 package com.example.demo.exception;
 
+import com.example.demo.service.TimeService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import java.lang.reflect.Field;
@@ -37,6 +38,12 @@ import tools.jackson.core.JacksonException;
  */
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+    private final TimeService timeService;
+
+    public ApiExceptionHandler(TimeService timeService) {
+        this.timeService = timeService;
+    }
+
 
     private static final String UNEXPECTED = "An unexpected error occurred on the server. Please try again later.";
 
@@ -186,7 +193,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         String error = known == null ? "Error" : known.getReasonPhrase();
         String text = message != null && !message.isBlank() ? message
                 : fields.isEmpty() ? error : String.join(" ", fields.values());
-        return new ApiError(LocalDateTime.now(), status.value(), error, text, path(request),
+        return new ApiError(timeService.getCurrentDateTime(), status.value(), error, text, path(request),
                 fields.isEmpty() ? null : fields);
     }
 
@@ -225,6 +232,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private static <T extends Throwable> T findCause(Throwable ex, Class<T> type) {
+        // Recorre excepciones envueltas y usa isInstance para reconocer subtipos antes del cast comprobado.
+        // También corta una causa que se referencia a sí misma para no repetirla indefinidamente.
         for (Throwable cause = ex; cause != null; cause = cause.getCause() == cause ? null : cause.getCause()) {
             if (type.isInstance(cause)) {
                 return type.cast(cause);

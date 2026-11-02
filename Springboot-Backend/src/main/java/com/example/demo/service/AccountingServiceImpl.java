@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Coordina consultas agregadas y completa bloques vacíos. Nunca carga entidades para calcular estadísticas. */
 @Service
+// REPEATABLE_READ mantiene estables las filas ya leídas dentro de esta transacción. No bloquea toda la contabilidad.
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class AccountingServiceImpl implements AccountingService {
     private final AccountingRepository repository;
@@ -35,11 +36,14 @@ public class AccountingServiceImpl implements AccountingService {
     @Override
     public AccountingDashboard readAccountingDashboard(LocalDate from, LocalDate to) {
         LocalDateTime start = from.atStartOfDay();
+        // El día final se incluye usando la medianoche siguiente como límite exclusivo, sin inventar una última hora.
         LocalDateTime until = to.plusDays(1).atStartOfDay();
         BigDecimal payments = repository.sumApprovedPayments(start, until);
         BigDecimal refunds = repository.sumApprovedRefunds(start, until);
+        BigDecimal subscriptionPayments = repository.sumSubscriptionPayments(start, until);
         FinancialSummary financial = new FinancialSummary(payments, refunds, payments.subtract(refunds),
-                repository.sumOutstandingBalances(start, until));
+                repository.sumOutstandingBalances(start, until),
+                payments.subtract(subscriptionPayments), subscriptionPayments);
 
         List<AccountingRepository.StatusRow> statusRows = repository.countReservationsByStatus(start, until);
         List<StatusCount> statuses = statusDistribution(statusRows);

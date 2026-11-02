@@ -1,3 +1,4 @@
+import { AtlanBenefitComponent } from '../../../../components/atlan-benefit/atlan-benefit.component';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -5,7 +6,7 @@ import { OptimizedImageDirective } from '../../../../directives/optimized-image.
 import { BookingQuote } from '../../../../models/booking';
 @Component({
   selector: 'app-booking-reservation-summary',
-  imports: [CurrencyPipe, DatePipe, OptimizedImageDirective, TranslocoPipe],
+  imports: [AtlanBenefitComponent, CurrencyPipe, DatePipe, OptimizedImageDirective, TranslocoPipe],
   templateUrl: './booking-reservation-summary.component.html',
   styleUrl: './booking-reservation-summary.component.scss',
 })

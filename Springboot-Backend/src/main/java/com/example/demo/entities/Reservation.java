@@ -1,6 +1,7 @@
 package com.example.demo.entities;
 
 import com.example.demo.entities.enums.ReservationStatus;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -12,11 +13,14 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.temporal.ChronoUnit;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -31,7 +35,8 @@ import lombok.ToString;
 @Data
 @Entity
 @Table(name = "reservation")
-@NoArgsConstructor
+// El JSON usa el constructor vacío. Los campos calculados pueden omitirse en la petición.
+@NoArgsConstructor(onConstructor_ = @JsonCreator)
 @AllArgsConstructor
 @Builder
 @ToString(exclude = { "client", "room", "services" })
@@ -61,6 +66,19 @@ public class Reservation {
     @Column(name = "nightly_price", nullable = false, precision = 10, scale = 2)
     // Tarifa acordada por noche. Restricciones: No admite null en la base de datos. Columna decimal de precisión 10 y escala 2.
     private BigDecimal nightlyPrice;
+
+    // Beneficio histórico fijado por el servidor al crear. No depende de una suscripción posterior.
+    @Column(name = "discount_applied", nullable = false)
+    private boolean discountApplied;
+
+    // Total antes del beneficio, calculado con tarifa contratada y cargos históricos.
+    @Column(name = "original_total", nullable = false, precision = 14, scale = 2)
+    private BigDecimal originalTotal;
+
+    // Total final contratado y persistido. Pagos, saldos y reembolsos usan este importe.
+    @Column(name = "total", nullable = false, precision = 14, scale = 2)
+    private BigDecimal total;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     // Estado actual de la reserva. Restricciones: No admite null en la base de datos. Enum PENDING, CONFIRMED, CHECKED_IN, CHECKED_OUT o CANCELLED.
@@ -86,4 +104,31 @@ public class Reservation {
     @Transient
     // Pago inicial opcional del flujo de reserva. Solo entrada, no es una columna.
     private Payment initialPayment;
+
+    /** Fija ambas instantáneas. El descuento se aplica una sola vez y se redondea a centavos. */
+    public void updateTotals(BigDecimal original) {
+        // HALF_UP conserva dos decimales y redondea el empate hacia arriba en estos importes no negativos.
+        originalTotal = original.setScale(2, RoundingMode.HALF_UP);
+        total = discountedTotal(originalTotal, discountApplied);
+    }
+
+    /** Multiplica el importe original por 0,80, sin volver a descontar un total ya reducido. */
+    public static BigDecimal discountedTotal(BigDecimal original, boolean discountApplied) {
+        return original.multiply(discountApplied ? new BigDecimal("0.80") : BigDecimal.ONE)
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /** Los datos iniciales y fixtures directos también deben guardar sus totales antes del INSERT. */
+    @PrePersist
+    private void initializeTotals() {
+        // JPA llama este método antes de persistir una entidad nueva. Respeta los totales ya calculados por el servicio.
+        if (originalTotal == null) {
+            BigDecimal original = nightlyPrice.multiply(BigDecimal.valueOf(
+                    ChronoUnit.DAYS.between(checkInDate, checkOutDate)));
+            for (Service service : services) {
+                original = original.add(service.getPrice());
+            }
+            updateTotals(original);
+        }
+    }
 }

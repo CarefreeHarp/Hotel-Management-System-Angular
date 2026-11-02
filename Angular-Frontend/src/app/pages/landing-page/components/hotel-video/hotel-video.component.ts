@@ -36,6 +36,7 @@ export class HotelVideoComponent implements AfterViewInit, OnDestroy {
   // Al entrar, el video solo empieza desde cero si aún no se ha reproducido o si ya terminó.
   ngAfterViewInit(): void {
     this.videoObserver = new IntersectionObserver(
+      // La visibilidad se calcula como fracción del video. El umbral evita iniciarlo por un fragmento mínimo en pantalla.
       ([entry]) => {
         const visible =
           !!entry?.isIntersecting && entry.intersectionRatio >= 0.2;

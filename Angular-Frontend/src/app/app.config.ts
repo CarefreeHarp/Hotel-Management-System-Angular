@@ -14,6 +14,7 @@ import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { routes } from './app.routes';
+import { ApplicationTimeService } from './services/application-time.service';
 import { TranslocoHttpLoader } from './transloco-loader';
 import { DEFAULT_LANGUAGE, LANGUAGES, savedLanguage } from './utils/language';
 
@@ -41,6 +42,7 @@ const language = savedLanguage();
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    // Agrupa eventos del mismo ciclo para no repetir innecesariamente la detección de cambios de Angular.
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(
       routes,
@@ -50,6 +52,8 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
     provideHttpClient(),
+    // Angular espera la promesa del inicializador antes de crear las páginas que validan fechas con el reloj de negocio.
+    provideAppInitializer(() => inject(ApplicationTimeService).initialize()),
     provideTransloco({
       config: {
         availableLangs: LANGUAGES.map((item) => item.code),

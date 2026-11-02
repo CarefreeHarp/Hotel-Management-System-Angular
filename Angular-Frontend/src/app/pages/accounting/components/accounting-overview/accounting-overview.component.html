@@ -21,6 +21,14 @@
         summary.refunds | currency: "COP" : "symbol" : "1.0-2"
       }}</strong>
     </article>
+    <article>
+      <p>{{ 'accounting.overview.reservationPayments' | transloco }}</p>
+      <strong>{{ summary.reservationPayments | currency: 'COP' : 'symbol' : '1.0-2' }}</strong>
+    </article>
+    <article>
+      <p>{{ 'accounting.overview.subscriptionPayments' | transloco }}</p>
+      <strong>{{ summary.subscriptionPayments | currency: 'COP' : 'symbol' : '1.0-2' }}</strong>
+    </article>
     <article class="net">
       <p>
         <img src="/icons/wallet.png" alt="" width="28" height="28" />{{ 'accounting.overview.net' | transloco }}

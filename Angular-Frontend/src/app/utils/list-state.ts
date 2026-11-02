@@ -61,6 +61,7 @@ export function compareRecords(
 ): number {
   const direction = sort.endsWith('-desc') ? -1 : 1;
   if (sort.startsWith('name-')) {
+    // localeCompare ordena como texto según la configuración regional. El signo invierte la dirección elegida.
     return direction * aName.localeCompare(bName);
   }
   return direction * (aId - bId);

@@ -165,6 +165,7 @@ tbody tr:hover {
   }
 
   td[data-label]::before {
+    // En móvil recupera del atributo la etiqueta que antes mostraba el encabezado de columna.
     content: attr(data-label);
     display: block;
     margin-bottom: 0.2rem;

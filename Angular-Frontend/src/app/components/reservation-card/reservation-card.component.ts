@@ -1,3 +1,5 @@
+import { AtlanBenefitComponent } from '../atlan-benefit/atlan-benefit.component';
+import { ApplicationTimeService } from '../../services/application-time.service';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, Input, Output } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,7 +13,7 @@ import { ButtonComponent } from '../button/button.component';
 
 @Component({
   selector: 'app-reservation-card',
-  imports: [CurrencyPipe, DatePipe, OptimizedImageDirective, ButtonComponent, TranslocoPipe],
+  imports: [AtlanBenefitComponent, CurrencyPipe, DatePipe, OptimizedImageDirective, ButtonComponent, TranslocoPipe],
   templateUrl: './reservation-card.component.html',
   styleUrl: './reservation-card.component.scss',
 })
@@ -53,6 +55,7 @@ export class ReservationCardComponent {
       return;
     }
     if (event?.target instanceof Element && event.target.closest('button, a')) {
+      // closest reconoce controles anidados. Su clic debe ejecutar la acción propia sin abrir también la tarjeta.
       return;
     }
     void this.router.navigate(
@@ -99,7 +102,9 @@ export class ReservationCardComponent {
     if (reservation.status === 'CANCELLED') {
       return t('cancelled');
     }
-    const now = new Date();
+    const now = ApplicationTimeService.now();
+    // Usa UTC solo como escala de días calendario. Las fechas ISO sin hora también se interpretan a medianoche UTC.
+    // Así la resta no mezcla la hora actual con las fechas de llegada o salida ni desplaza el conteo por zona horaria.
     const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     if (reservation.status === 'CHECKED_OUT') {
       const days = Math.max(

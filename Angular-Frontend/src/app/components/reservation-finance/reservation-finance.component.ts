@@ -1,10 +1,11 @@
+import { AtlanBenefitComponent } from '../atlan-benefit/atlan-benefit.component';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CLIENT_SELF_SERVICE, ReservationDetails } from '../../models/booking';
 @Component({
   selector: 'app-reservation-finance',
-  imports: [CurrencyPipe, DatePipe, TranslocoPipe],
+  imports: [AtlanBenefitComponent, CurrencyPipe, DatePipe, TranslocoPipe],
   templateUrl: './reservation-finance.component.html',
   styleUrl: './reservation-finance.component.scss',
 })

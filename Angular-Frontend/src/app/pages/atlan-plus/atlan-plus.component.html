@@ -1,0 +1,59 @@
+<app-header [solid]="true" />
+<main class="plus-page">
+  <section class="plus-hero" aria-labelledby="plus-title">
+    <div class="plus-heading">
+      <p class="eyebrow">
+        <bdi class="atlan-plan-name" dir="ltr">{{ 'atlanPlus.name' | transloco }}</bdi>
+      </p>
+      <h1 id="plus-title">{{ 'atlanPlus.headline' | transloco }}</h1>
+      <p class="plus-lead">{{ 'atlanPlus.lead' | transloco }}</p>
+      <p class="plus-price"><strong>{{ price | currency: 'COP' : 'symbol' : '1.0-0' }}</strong><span>{{ 'atlanPlus.period' | transloco }}</span></p>
+      <a class="back-link" routerLink="/profile" [queryParams]="authParams">← {{ 'atlanPlus.back' | transloco }}</a>
+    </div>
+    <aside class="plus-benefits" [attr.aria-label]="'atlanPlus.policiesTitle' | transloco">
+      <p class="plus-mark" aria-hidden="true"><bdi dir="ltr">−20%</bdi></p>
+      <h2>{{ 'atlanPlus.policiesTitle' | transloco }}</h2>
+      <ul>
+        <li>{{ 'atlanPlus.policyDiscount' | transloco }}</li>
+        <li>{{ 'atlanPlus.policyHistory' | transloco }}</li>
+        <li>{{ 'atlanPlus.policyRenewal' | transloco }}</li>
+        <li>{{ 'atlanPlus.policyGrace' | transloco }}</li>
+        <li>{{ 'atlanPlus.policyCancel' | transloco }}</li>
+      </ul>
+    </aside>
+  </section>
+  @if (error || loadError) { <p class="notice" role="alert">{{ error || loadError }}</p> }
+  @if (loading) {
+    <p role="status">{{ 'atlanPlus.loading' | transloco }}</p>
+  } @else if (!loadError && (!subscription || subscription.status === 'DELAYED')) {
+    @if (subscription?.cancellationAt; as deadline) {
+      <p class="notice">{{ 'atlanPlus.deadline' | transloco }} {{ deadline | date: 'medium' }}</p>
+    }
+    <section class="plus-payment" [attr.aria-label]="'atlanPlus.paymentTitle' | transloco">
+      <app-booking-payment [additionalPayment]="true" [balance]="price" [fixedAmount]="price" [busy]="busy" (pay)="pay($event)" />
+    </section>
+  } @else if (!loadError && subscription) {
+    <section class="current-plan">
+      <h2>{{ 'atlanPlus.upToDate' | transloco }}</h2>
+      <p>{{ 'atlanPlus.renewal' | transloco }} {{ subscription.renewalDate | date: 'mediumDate' }}</p>
+      <a appButton routerLink="/profile" [queryParams]="authParams">{{ 'atlanPlus.back' | transloco }}</a>
+    </section>
+  }
+  @if (receipts.length) {
+    <section class="plus-history" aria-labelledby="plus-history-title">
+      <h2 id="plus-history-title">{{ 'atlanPlus.history' | transloco }}</h2>
+      @for (receipt of receipts; track receipt.folioId) {
+        <article>
+          <h3><bdi class="atlan-plan-name" dir="ltr">{{ 'atlanPlus.name' | transloco }}</bdi></h3>
+          <p>{{ receipt.billingDate | date: 'mediumDate' }} · {{ receipt.total | currency: 'COP' : 'symbol' : '1.0-2' }}</p>
+          <ul>
+            @for (payment of receipt.payments; track payment.paymentId) {
+              <li>{{ payment.paidAt | date: 'medium' }} · {{ 'enums.paymentStatus.' + payment.status | transloco }} · {{ payment.amount | currency: 'COP' : 'symbol' : '1.0-2' }}</li>
+            }
+          </ul>
+        </article>
+      }
+    </section>
+  }
+</main>
+<app-footer />

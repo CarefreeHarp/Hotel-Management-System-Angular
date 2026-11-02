@@ -117,6 +117,7 @@ function trendChartOptions(data: AccountingDashboard, base: EChartsOption): ECha
       type: 'value',
       minInterval: 1,
     },
+    // El zoom ofrece gesto y deslizador. filterMode none cambia la ventana visible sin retirar puntos de la serie.
     dataZoom: [
       { type: 'inside', filterMode: 'none' },
       {

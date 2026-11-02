@@ -12,7 +12,12 @@ import { ButtonComponent } from '../../../../components/button/button.component'
   styleUrl: './reservation-cancel-dialog.component.scss',
 })
 export class ReservationCancelDialogComponent implements AfterViewInit, OnDestroy {
-  @Input({ required: true }) reservationCode = '';
+  @Input() reservationCode = '';
+  // Las reservas conservan sus textos por defecto. El plan reutiliza la misma confirmación escrita.
+  @Input() titleKey = 'profile.cancel.title';
+  @Input() descriptionKey = 'profile.cancel.description';
+  @Input() eyebrowKey = 'reservationHistory.clientTitle';
+  @Input() keepKey = 'profile.cancel.keep';
   @Input() busy = false;
   @Input() errorMessage = '';
   @ViewChild('dialog') private dialog?: ElementRef<HTMLDialogElement>;

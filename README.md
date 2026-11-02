@@ -2,7 +2,7 @@
 
 ![Atlan Suites logo](readme-assets/atlan-suites-logo.jpeg)
 
-Hotel management application built with Angular and Spring Boot. It supports public accommodation and service catalogs, reservations with optional services, simulated card payments and refunds, client reservation history, staff management, an operator front desk board and administrator reporting.
+Hotel management application built with Angular and Spring Boot. It supports public accommodation and service catalogs, reservations with optional services, simulated card payments and refunds, client reservation history, staff management, an operator front desk board, administrator reporting and AtlanPlus+ subscriptions with an accelerated application clock.
 
 ## Technology stack
 
@@ -30,7 +30,7 @@ Angular-Frontend/
     utils/                          Shared form and navigation helpers
     app.routes.ts                   Route definitions and lazy loading
   public/                           Static runtime assets
-    i18n/                           Translation dictionaries (en.json, es.json)
+    i18n/                           Translation dictionaries for all eight languages
     icons/                          Dashboard metric icons
     images/                         Application images
   scripts/check-i18n.mjs            Translation checker run by make i18n
@@ -168,6 +168,44 @@ Cancellation preserves the reservation, folio, prices, charges and payments. In 
 
 Net paid is approved payments minus approved refunds. Active reservation balances use contracted totals minus net paid; cancelled reservations retain their historical totals but have no outstanding balance. Billing calculations use Java decimal values, while frontend numeric values are for presentation.
 
+
+## AtlanPlus+ subscriptions
+
+`/profile?auth=<clientId>` shows the current plan or **Subscribe to AtlanPlus+**. `/atlan-plus?auth=<clientId>` presents the offer, concise policies, the reused card-payment form and subscription receipts. All texts are translated into the eight supported languages. Card inputs are transient and never retained.
+
+Administrator and operator client lists mark subscribers with a gold star beside their name in both table and card views. The client detail also shows an AtlanPlus+ membership badge. Both include subscriptions in the delayed-payment grace period.
+
+Subscription status and receipts load when entering the page or changing the client context. Reload the page to see automatic renewals or cancellations. These screens do not poll subscription data. Payments and cancellations initiated by the client still show their result when completed.
+
+When a client without a subscription opens Book now, a dismissible dialog introduces the 20% benefit and links to `/atlan-plus` with the client context. It appears once per visit and does not reopen between booking steps. Clients with an existing plan, including a delayed plan, do not see the invitation. Checkout itemizes the 20% discount. Discounted totals throughout the application show the larger original price with an ascending diagonal strike and identify the subscription benefit.
+
+- The simulated price is **COP 1,000,000 every 30 days**, paid in full. The initial approved payment, folio and subscription commit together. The first renewal is at midnight on the current application date plus 30 days.
+- A row in `subscriptions`, including one marked `DELAYED`, grants **20% off the whole reservation** created while it exists. There is no premium flag on `Client`.
+- Reservations persist `discountApplied`, `originalTotal` and the discounted `total`. Earlier reservations never acquire the benefit retroactively. Discounted reservations retain it after the plan ends, including for services added later. Recalculation applies 20% once to the original charges, preserving historical prices. Details and reservation cards show the discounted total, the original struck through and the benefit label, including cancelled reservations.
+- Each renewal creates a folio and a simulated card payment with equal probabilities of `APPROVED` and `REJECTED`. An approval advances the original due date by 30 days. A rejection leaves it unchanged and marks the subscription `DELAYED`, without daily retries.
+- A delayed subscriber keeps the benefit for **72 hours from the failed midnight charge**. A valid manual payment adds an approved attempt to the same folio and advances the original due date by 30 days. Otherwise the subscription is deleted at the deadline.
+- Voluntary cancellation is available only when `UP_TO_DATE`. A delayed subscriber may pay or let the plan expire. Cancellation and expiry retain folios and payment attempts for accounting. The nullable subscription link is cleared, while `billingClientId` preserves the client's personal payment history. `concept` remains `SUBSCRIPTION` so the invoices can still be classified after the plan is deleted.
+
+| API operation | Result |
+| --- | --- |
+| `GET /subscriptions?clientId=...` | Current plan, or an empty response when no plan exists. |
+| `POST /subscriptions?clientId=...` | Validate the simulated card and exact amount, then create the subscription and first paid folio atomically. |
+| `POST /subscriptions/payments?clientId=...` | Settle the delayed period on its existing folio. |
+| `DELETE /subscriptions?clientId=...` | Cancel an up-to-date subscription, preserving financial history. |
+| `GET /subscriptions/history?clientId=...` | Retained subscription receipts and payment attempts, including those from ended plans. |
+
+`SubscriptionService` owns these transactions. Client and subscription locks serialize competing charges, cancellations and manual payments. Subscription payments contribute to approved collections, with separate reservation and subscription figures. Rejected attempts remain in the client's subscription history but are excluded from accounting totals and displays. The email warning about rejected renewals is **not implemented** and remains a TODO in `AGENTS.md`.
+
+## Application clock and Control time
+
+The administrator menu and dashboard include **Control time** at `/admin/<adminId>/control-time`. It shows the application datetime, a future datetime input and advancement progress. No backwards adjustment, pause or reset control is offered. Check-in and check-out remain manual actions governed by the application date.
+
+`TimeService` is the backend's single source of current date/time, initialized in the `America/Bogota` zone. Angular obtains it through `ApplicationTimeService` before rendering and polls it every 500 ms for calendars, validation and displays. Neither booking validation nor card expiry uses the browser's independent current date.
+
+`POST /time/advance?adminId=...` receives `{ "destination": "2027-01-15T10:30:00" }`. `GET /time` returns the current datetime, destination, progress and processing state. The clock advances in accelerated blocks with a nominal goal of 30 virtual days per real second. It stops exactly at every intervening midnight. `TimeCoordinator` calls the transactional subscription processor for each due client and only continues when those calls have committed. Processing time can reduce the effective speed. This is a Spring scheduled coordinator, **not a database trigger**. It also processes date changes during normal operation.
+
+Other user operations remain available while time advances. At the destination, time continues normally from that future instant. The clock is kept only in memory. Restarting the backend resets it to real time and, with the existing `create-drop` setting and `DataLoader`, recreates the demonstration dataset. The periodic coordinator runs only in the normal `default` profile, not in integration tests. If processing fails, the clock stops with a visible error and a later forward request retries the unfinished events.
+
 ## Operator front desk
 
 After signing in, operators land on the front desk at `/operator/:operatorId`; their profile is at `/operator/:operatorId/profile`. `GET /front-desk` follows `FrontDeskController → FrontDeskServiceImpl → repositories` and returns four lists for the server date in one read-only, repeatable-read transaction:
@@ -207,7 +245,7 @@ These aggregates are current snapshots over retained records. Net collections ar
 
 ## Database model
 
-Hibernate maps users, accommodation, reservations, services, folios, payments, refunds and ratings to H2. Payments and refunds belong to a reservation's folio, preserving the original payment records when money is returned. Ratings belong to reservations.
+Hibernate maps users, accommodation, reservations, subscriptions, services, folios, payments, refunds and ratings to H2. A reservation has its own folio. A subscription has a folio per billed period, with multiple payment attempts when needed. Each folio stores a required `concept` enum (`RESERVATION` or `SUBSCRIPTION`) and a required final `total`. Reservation edits keep that folio total synchronized with the contracted reservation amount, including its historical discount. Folio links to reservations and subscriptions are nullable to support subscription invoices and retained history after a plan ends. A subscription folio keeps its original `billingDate`, even when `Payment.paidAt` records a later manual payment. Ratings belong to reservations.
 
 ![Atlan Suites entity–relationship diagram](readme-assets/entity-relationship.png)
 
@@ -219,7 +257,9 @@ java -jar plantuml.jar -tpng readme-assets/entity-relationship.puml
 
 The development datasource is `jdbc:h2:file:./data/atlan-suites`, relative to `Springboot-Backend/`, with username `sa` and an empty password. The current `hibernate.ddl-auto=create-drop` configuration recreates the schema for the application lifecycle; the file datasource does not imply durable data across restarts. `DataLoader` supplies demonstration data only under `@Profile("default")`. The H2 console is exposed at `/h2` in that profile.
 
-`application.properties` defines two complete, independent `default` and `test` profile sections without shared properties with Spring Boot's `#---` document separators and `spring.config.activate.on-profile`. Without an active profile, Spring uses `default`. Both test classes activate `test` with `@ActiveProfiles("test")`, selecting `jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1`. Both profiles retain the same persistence, logging and API settings. The test profile changes the application name to `atlan-suites-testdb`, the datasource to the isolated memory database, and the enabled H2 console path to `/testdb` (available when running a web server with that profile). The test database exists only in the test JVM and never opens the application database file. Repository tests use `@AutoConfigureTestDatabase(replace = NONE)` to retain the profile datasource, and `@DataJpaTest` rolls back each test transaction. The full-context test verifies the memory database URL and the absence of `DataLoader`.
+The subscription examples give Emma an up-to-date plan and Liam a delayed plan with an approved initial invoice and a rejected renewal attempted at today's midnight. Emma's additional reservation `ATL-2026-0020` has a fully paid 20% benefit, while her earlier reservations stay unchanged. Every seeded reservation and subscription folio has its concept and final total populated. The delayed example can be paid immediately or allowed to expire by advancing three days in Control time.
+
+`application.properties` defines two complete, independent `default` and `test` profile sections without shared properties with Spring Boot's `#---` document separators and `spring.config.activate.on-profile`. Without an active profile, Spring uses `default`. Spring integration test classes activate `test` with `@ActiveProfiles("test")`, selecting `jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1`. Both profiles retain the same persistence, logging and API settings. The periodic subscription coordinator is excluded from the test profile. The test profile changes the application name to `atlan-suites-testdb`, the datasource to the isolated memory database, and the enabled H2 console path to `/testdb` (available when running a web server with that profile). The test database exists only in the test JVM and never opens the application database file. Repository tests use `@AutoConfigureTestDatabase(replace = NONE)` to retain the profile datasource, and `@DataJpaTest` rolls back each test transaction. The full-context test verifies the memory database URL and the absence of `DataLoader`.
 
 ## Visual assets
 

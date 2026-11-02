@@ -17,6 +17,12 @@
         <p class="saved-alert" role="status">{{ 'clients.detail.saved' | transloco }}</p>
       }
       <app-client-info [client]="client" [staff]="true" />
+      @if (hasSubscription) {
+        <p class="subscription-badge">
+          <span aria-hidden="true">★</span>
+          {{ 'atlanPlus.subscriber' | transloco }}
+        </p>
+      }
       @if (historyLoading) {
         <app-skeleton variant="cards" [label]="'reservationHistory.loading' | transloco" />
       } @else if (historyError) {

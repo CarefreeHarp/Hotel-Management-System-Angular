@@ -1,3 +1,4 @@
+import { AtlanBenefitComponent } from '../../components/atlan-benefit/atlan-benefit.component';
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject } from '@angular/core';
@@ -44,7 +45,7 @@ import {
 /** Coordina la edición y su vista previa. Los campos y sus reglas se definen en ReservationFieldsComponent. */
 @Component({
   selector: 'app-reservation-form',
-  imports: [
+  imports: [AtlanBenefitComponent,
     SkeletonComponent,
     CurrencyPipe,
     ReactiveFormsModule,
@@ -119,7 +120,7 @@ export class ReservationFormComponent {
     return Math.max(0, Math.round(((this.detail?.paidTotal ?? 0) - this.previewTotal) * 100) / 100);
   }
   // La vista previa conserva cargos contratados y solo toma el precio actual de los servicios nuevos.
-  get previewTotal(): number {
+  get previewOriginalTotal(): number {
     const detail = this.detail;
     if (!detail) {
       return 0;
@@ -150,6 +151,11 @@ export class ReservationFormComponent {
     }
     return (Number.isFinite(nights) ? nights : 0) * rate + charges + additions;
   }
+  get previewTotal(): number {
+    // La vista previa conserva el beneficio histórico. El backend confirma los importes exactos.
+    return Math.round(this.previewOriginalTotal * (this.detail?.discountApplied ? 0.8 : 1) * 100) / 100;
+  }
+
   constructor() {
     // exhaustMap ignora nuevos envíos mientras termina el guardado actual.
     this.saveSubject.pipe(

@@ -157,6 +157,7 @@ small {
     gap: 0.75rem;
   }
   td[data-label]::before {
+    // Conserva la etiqueta de columna cuando la tabla se presenta como tarjetas en pantallas pequeñas.
     content: attr(data-label);
     flex-shrink: 0;
     color: #68717c;

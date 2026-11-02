@@ -19,6 +19,7 @@ export class BookingRoomTypesComponent {
   protected readonly changeDatesSubject = new Subject<void>();
   @Output('changeDates') readonly changeDates$ = this.changeDatesSubject.asObservable();
   @Input({ required: true }) types: RoomTypeAvailability[] = [];
+  @Input() hasSubscription = false;
   protected readonly selectedSubject = new Subject<number>();
   @Output('selected') readonly selected$ = this.selectedSubject.asObservable();
 }

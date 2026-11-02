@@ -147,6 +147,7 @@ export class FrontDeskComponent {
     ).subscribe();
     // Un aviso de éxito se cierra a los 4,5 segundos. Los errores esperan a que el operario los cierre.
     this.toastSubject.pipe(
+      // switchMap sustituye el cierre pendiente por el del nuevo aviso. takeUntil permite descartarlo al cerrar manualmente.
       switchMap(() => timer(4500).pipe(takeUntil(this.dismissToastSubject))),
       takeUntilDestroyed(),
     ).subscribe(() => (this.notice = null));

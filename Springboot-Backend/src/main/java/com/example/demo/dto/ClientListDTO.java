@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * Fila de la tabla de clientes del panel: id, nombre, documento, correo y
- * teléfono. Ni la foto ni la contraseña salen del backend.
+ * teléfono e indicador de suscripción. Ni la foto ni la contraseña salen del backend.
  */
 @Data
 @NoArgsConstructor
@@ -18,4 +18,6 @@ public class ClientListDTO {
     private String nationalId;
     private String email;
     private String phone;
+    // Se deriva de la existencia de la suscripción, también durante el plazo de pago atrasado.
+    private boolean hasSubscription;
 }

@@ -46,6 +46,7 @@ textarea.field-input {
 }
 
 .field-control--prefixed::before {
+  // El prefijo es presentación y no forma parte del valor que se valida y envía con el input.
   content: attr(data-prefix);
   position: absolute;
   top: 50%;

@@ -21,10 +21,12 @@ import org.springframework.web.server.ResponseStatusException;
 @org.springframework.stereotype.Service
 @Transactional
 public class ServiceServiceImpl implements ServiceService {
+    private final TimeService timeService;
     private final ServiceRepository serviceRepository;
     private final ReservationRepository reservationRepository;
 
-    public ServiceServiceImpl(ServiceRepository serviceRepository, ReservationRepository reservationRepository) {
+    public ServiceServiceImpl(TimeService timeService, ServiceRepository serviceRepository, ReservationRepository reservationRepository) {
+        this.timeService = timeService;
         this.serviceRepository = serviceRepository;
         this.reservationRepository = reservationRepository;
     }
@@ -101,7 +103,7 @@ public class ServiceServiceImpl implements ServiceService {
 
     private void checkCanDeactivate(Integer serviceId) {
         if (reservationRepository.existsByServices_ServiceIdAndStatusNotAndCheckOutDateAfter(
-                serviceId, ReservationStatus.CANCELLED, LocalDate.now())) {
+                serviceId, ReservationStatus.CANCELLED, timeService.getCurrentDate())) {
             throw new FieldException(HttpStatus.CONFLICT, "activationStatus",
                     "This service cannot be deactivated because it is included in upcoming or ongoing reservations. Cancel those reservations or remove the service first.");
         }

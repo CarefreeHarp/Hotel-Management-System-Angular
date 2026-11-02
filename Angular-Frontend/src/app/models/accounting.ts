@@ -4,6 +4,8 @@ export interface AccountingFilters {
 }
 export interface FinancialSummary {
   payments: number;
+  reservationPayments: number;
+  subscriptionPayments: number;
   refunds: number;
   netCollected: number;
   outstanding: number;

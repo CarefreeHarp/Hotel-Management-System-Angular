@@ -77,9 +77,29 @@
   border-bottom: 1px solid rgba(229, 233, 238, 0.13);
   color: var(--color-mist);
 }
+.checkout-services .checkout-discount {
+  align-items: baseline;
+  padding-top: .75rem;
+  border-top: 1px solid rgba(229, 233, 238, .18);
+  color: var(--color-gold);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.checkout-services .checkout-discount strong {
+  font: inherit;
+}
 .checkout-option strong {
   font-family: var(--font-display);
   font-size: 1.45rem;
+  font-weight: 500;
+}
+.checkout-option app-atlan-benefit {
+  // Personaliza solo el desglose de checkout. Las demás secciones conservan sus tamaños actuales.
+  --original-price-size: 2rem;
+  --original-price-label-size: 1rem;
+  // El precio original está junto al total y usa su misma fuente, aunque no esté dentro de strong.
+  font-family: var(--font-display);
   font-weight: 500;
 }
 .checkout-option button,

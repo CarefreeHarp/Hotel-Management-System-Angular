@@ -1,3 +1,4 @@
+import { ApplicationTimeService } from '../../services/application-time.service';
 import {
   AsyncPipe,
   CurrencyPipe,
@@ -64,10 +65,11 @@ export class AccountingComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly refreshSubject = new Subject<void>();
-  private readonly year = new Date().getFullYear();
+  private readonly year = ApplicationTimeService.now().getFullYear();
   from = `${this.year}-01-01`;
   to = `${this.year + 1}-12-31`;
   readonly statusLabel = statusLabel;
+  // combineLatest conserva los filtros actuales al reintentar. startWith permite la primera lectura sin pulsar un botón.
   readonly state$: Observable<AccountingState> = combineLatest([
     this.route.queryParamMap,
     this.refreshSubject.pipe(startWith(undefined)),

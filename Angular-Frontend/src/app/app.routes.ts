@@ -24,7 +24,6 @@ import { RoomsListComponent } from './pages/rooms-list/rooms-list.component';
 import { AdminPanelComponent } from './pages/admin-panel/admin-panel.component';
 import { AuthPageComponent } from './pages/auth-page/auth-page.component';
 import { ClientPaymentHistoryComponent } from './pages/client-payment-history/client-payment-history.component';
-import { ClientProfileComponent } from './pages/client-profile/client-profile.component';
 import { ClientServicesDetailComponent } from './pages/client-services-detail/client-services-detail.component';
 import { ClientServicesListComponent } from './pages/client-services-list/client-services-list.component';
 
@@ -44,7 +43,8 @@ export const routes: Routes = [
   { path: 'services-catalog/:id', component: ClientServicesDetailComponent },
   { path: 'room-types/:id', component: RoomTypeDetailComponent },
 
-  { path: 'profile', component: ClientProfileComponent },
+  { path: 'profile', loadComponent: () => import('./pages/client-profile/client-profile.component').then(module => module.ClientProfileComponent) },
+  { path: 'atlan-plus', loadComponent: () => import('./pages/atlan-plus/atlan-plus.component').then(module => module.AtlanPlusComponent) },
   { path: 'profile/payments', component: ClientPaymentHistoryComponent },
   {
     path: 'profile/edit',
@@ -62,6 +62,7 @@ export const routes: Routes = [
     path: 'admin/:adminId',
     children: [
       { path: '', component: AdminPanelComponent },
+      { path: 'control-time', loadComponent: () => import('./pages/control-time/control-time.component').then(module => module.ControlTimeComponent) },
       { path: 'accounting', loadComponent: () => import('./pages/accounting/accounting.component').then(module => module.AccountingComponent) },
       { path: 'room-types', component: RoomTypeTablePageComponent },
       { path: 'room-types/new', component: RoomTypeFormPageComponent },

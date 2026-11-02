@@ -71,5 +71,7 @@ export function maxDecimals(places: number): ValidatorFn {
 
 // También la usa el pago de la reserva, que no es un formulario reactivo.
 export function hasMaxDecimals(value: number, places: number): boolean {
+  // toFixed redondea a esa cantidad de decimales. Comparar el resultado numérico detecta si había cifras adicionales.
+  // Es una validación de entrada con number, no un cálculo contable exacto como BigDecimal en el servidor.
   return Number.isFinite(value) && Number(value.toFixed(places)) === value;
 }

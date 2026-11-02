@@ -8,7 +8,7 @@ export type InputRestriction = 'digits' | 'phone';
 
 const keepAllowed: Record<InputRestriction, (value: string) => string> = {
   digits: (value) => value.replace(/\D/g, ''),
-  // Dígitos y un solo + al inicio.
+  // Tras filtrar símbolos, (?!^) elimina los signos + que no están al inicio y conserva solo el prefijo internacional.
   phone: (value) => value.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''),
 };
 

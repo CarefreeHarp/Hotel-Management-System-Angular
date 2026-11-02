@@ -1,0 +1,135 @@
+:host {
+  display: block;
+  background: var(--color-ink);
+  color: var(--color-text-light);
+}
+
+.plus-page {
+  max-width: 78rem;
+  padding: 8rem clamp(1.5rem, 5vw, 5rem) 4rem;
+  margin: auto;
+  font-size: 1.05rem;
+}
+
+.plus-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  padding: 2rem 0 4rem;
+}
+
+.eyebrow {
+  color: var(--color-gold);
+  opacity: 1;
+  font-size: 2rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+h1 {
+  font: 500 clamp(3rem, 6vw, 5.7rem)/1.03 var(--font-display);
+  margin: 1rem 0;
+}
+
+.plus-lead {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  max-width: 30rem;
+}
+
+.plus-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .6rem;
+  margin: 2rem 0;
+}
+
+.plus-price strong {
+  font: 500 2.4rem var(--font-display);
+}
+
+.back-link {
+  color: var(--color-gold);
+  text-decoration: underline;
+  text-underline-offset: .25rem;
+}
+
+.plus-benefits {
+  position: relative;
+  border-radius: 1.5rem;
+  border: 1px solid var(--color-gold);
+  background: var(--color-charcoal);
+  color: var(--color-text-light);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .25);
+}
+
+.plus-mark {
+  font: 500 5rem var(--font-display);
+  color: var(--color-gold);
+  margin: 0 0 1rem;
+}
+
+h2 {
+  font: 500 2rem var(--font-display);
+}
+
+.plus-benefits ul {
+  padding-inline-start: 1.2rem;
+  line-height: 1.55;
+}
+
+.plus-benefits li {
+  margin: .8rem 0;
+}
+
+.plus-payment {
+  max-width: 56rem;
+  margin: auto;
+}
+
+.notice {
+  border: 1px solid var(--color-gold);
+  padding: 1rem;
+  border-radius: .5rem;
+}
+
+.current-plan, .plus-history article {
+  background: var(--color-charcoal);
+  border: 1px solid rgba(229, 233, 238, .18);
+  padding: 1.5rem;
+  margin: 1rem 0;
+  border-radius: .75rem;
+}
+
+.plus-history {
+  margin-top: 3rem;
+}
+
+.plus-history h3 {
+  font-size: 1.5rem;
+}
+
+.current-plan [appButton] {
+  font-size: 1rem;
+}
+
+.plus-history ul {
+  padding-inline-start: 1.3rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  // Deja visible la marca debajo del encabezado fijo también en pantallas pequeñas.
+  .plus-page {
+    padding-top: 6rem;
+  }
+
+  .plus-hero {
+    grid-template-columns: 1fr;
+  }
+}

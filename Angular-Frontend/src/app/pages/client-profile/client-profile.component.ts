@@ -20,12 +20,14 @@ import { ReservationService } from '../../services/reservation.service';
 import { apiErrorMessage } from '../../utils/api-error';
 import { clientQuery } from '../../utils/client-query';
 import { catchErrorPage } from '../../utils/error-page';
+import { SubscriptionStatusComponent } from './components/subscription-status/subscription-status.component';
 import { ReservationCancelDialogComponent } from './components/reservation-cancel-dialog/reservation-cancel-dialog.component';
 
 /** Carga el cliente indicado por auth y reutiliza el historial compartido para presentar sus reservas. */
 @Component({
   selector: 'app-client-profile',
   imports: [
+    SubscriptionStatusComponent,
     SkeletonComponent,
     RouterLink,
     HeaderComponent,

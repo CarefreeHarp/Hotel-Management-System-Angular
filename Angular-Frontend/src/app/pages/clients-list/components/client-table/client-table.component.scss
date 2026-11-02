@@ -1,1 +1,14 @@
 @use '../../../../../styles/staff-table';
+
+.staff-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.subscription-star {
+  flex-shrink: 0;
+  color: #a87918;
+  font-size: 1.2rem;
+  line-height: 1;
+}

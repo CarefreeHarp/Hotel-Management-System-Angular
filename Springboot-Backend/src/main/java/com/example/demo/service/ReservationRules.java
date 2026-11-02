@@ -21,13 +21,15 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class ReservationRules {
+    private final TimeService timeService;
     // Los mismos límites se aplican en los formularios de reserva de Angular.
     private static final int MAX_NIGHTS = 90;
     private static final int MAX_YEARS_AHEAD = 2;
 
     private final ServiceRepository serviceRepository;
 
-    public ReservationRules(ServiceRepository serviceRepository) {
+    public ReservationRules(TimeService timeService, ServiceRepository serviceRepository) {
+        this.timeService = timeService;
         this.serviceRepository = serviceRepository;
     }
 
@@ -53,10 +55,10 @@ public class ReservationRules {
         if (checkOut == null) {
             throw invalid("checkOutDate", "Choose a check-out date.");
         }
-        if (!allowPastCheckIn && checkIn.isBefore(LocalDate.now())) {
+        if (!allowPastCheckIn && checkIn.isBefore(timeService.getCurrentDate())) {
             throw invalid("checkInDate", "The check-in date cannot be in the past. Please choose new dates.");
         }
-        if (checkIn.isAfter(LocalDate.now().plusYears(MAX_YEARS_AHEAD))) {
+        if (checkIn.isAfter(timeService.getCurrentDate().plusYears(MAX_YEARS_AHEAD))) {
             throw invalid("checkInDate", "Reservations can be made at most " + MAX_YEARS_AHEAD + " years in advance.");
         }
         if (!checkOut.isAfter(checkIn)) {

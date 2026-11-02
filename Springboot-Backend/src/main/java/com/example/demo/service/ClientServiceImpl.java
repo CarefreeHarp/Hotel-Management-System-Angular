@@ -23,10 +23,12 @@ public class ClientServiceImpl implements ClientService {
     private final ClientRepository clientRepository;
 
     private final ReservationService reservationService;
+    private final SubscriptionService subscriptionService;
 
-    public ClientServiceImpl(ClientRepository clientRepository, ReservationService reservationService) {
+    public ClientServiceImpl(ClientRepository clientRepository, ReservationService reservationService, SubscriptionService subscriptionService) {
         this.clientRepository = clientRepository;
         this.reservationService = reservationService;
+        this.subscriptionService = subscriptionService;
     }
 
     @Override
@@ -75,6 +77,7 @@ public class ClientServiceImpl implements ClientService {
 
         // Un cliente sí se puede borrar: sus reservas se quedan en el historial con
         // client_id en null, para que la llave foránea no impida el DELETE.
+        subscriptionService.removeForDeletedClient(clientId);
         reservationService.clearClient(registeredClient.getClientId());
 
         clientRepository.delete(registeredClient);

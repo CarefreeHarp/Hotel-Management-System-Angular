@@ -14,7 +14,17 @@
       <header>
         <small>#{{ card.id }}</small>
         <h2>
-          <a [routerLink]="card.detailUrl">{{ card.title }}</a>
+          <a [class.has-title-star]="card.titleStarLabelKey" [routerLink]="card.detailUrl">
+            <span>{{ card.title }}</span>
+            @if (card.titleStarLabelKey) {
+              <span
+                class="title-star"
+                role="img"
+                [attr.aria-label]="card.titleStarLabelKey | transloco"
+                [attr.title]="card.titleStarLabelKey | transloco"
+              >★</span>
+            }
+          </a>
         </h2>
       </header>
       <dl>

@@ -175,6 +175,7 @@ export class ServicesFormComponent {
 
   // En edición se conserva el nombre de URL guardado para no romper enlaces existentes.
   private generateUrlName(name: string): string {
+    // NFD separa letras y tildes. Después se retiran las marcas, se sustituyen símbolos por guiones y se limita la longitud.
     const base =
       name
         .normalize('NFD')

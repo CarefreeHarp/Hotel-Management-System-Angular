@@ -87,7 +87,9 @@
           <dl class="booking-price">
             <div>
               <dt class="sr-only">{{ 'reservationCard.totalPrice' | transloco }}</dt>
-              <dd>{{ detail.total | currency: "COP" : "symbol" : "1.0-2" }}</dd>
+              <dd>{{ detail.total | currency: "COP" : "symbol" : "1.0-2" }}
+                <app-atlan-benefit [applied]="detail.discountApplied" [originalTotal]="detail.subtotal" [labelKey]="staff ? 'atlanPlus.benefit' : 'atlanPlus.profileBenefit'" />
+              </dd>
             </div>
             <div class="paid-amount">
               <dt>{{ 'reservationCard.paid' | transloco }}</dt>

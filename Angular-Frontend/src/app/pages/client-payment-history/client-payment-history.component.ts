@@ -83,6 +83,7 @@ export class ClientPaymentHistoryComponent implements OnInit {
           void this.router.navigate(['/login'], { replaceUrl: true });
           return of(undefined);
         }
+        // Ambas lecturas HTTP son independientes. forkJoin espera a que terminen para componer el historial del cliente.
         return forkJoin({
           client: this.clients.getById(clientId),
           history: this.reservations.history(clientId),

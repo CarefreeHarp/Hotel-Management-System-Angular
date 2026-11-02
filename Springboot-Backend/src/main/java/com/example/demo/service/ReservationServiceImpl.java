@@ -34,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 // La transacción confirma todos los cambios juntos o los revierte si falla una etapa.
 @Transactional
 public class ReservationServiceImpl implements ReservationService {
+    private final TimeService timeService;
 
     private final ReservationRepository reservationRepository;
     private final RoomRepository roomRepository;
@@ -42,10 +43,11 @@ public class ReservationServiceImpl implements ReservationService {
     private final ReservationBillingService billingService;
     private final OperatorRepository operatorRepository;
 
-    public ReservationServiceImpl(ReservationRepository reservationRepository,
+    public ReservationServiceImpl(TimeService timeService, ReservationRepository reservationRepository,
             RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
             ReservationRules reservationRules, ReservationBillingService billingService,
             OperatorRepository operatorRepository) {
+        this.timeService = timeService;
         this.reservationRepository = reservationRepository;
         this.roomRepository = roomRepository;
         this.roomTypeRepository = roomTypeRepository;
@@ -117,7 +119,7 @@ public class ReservationServiceImpl implements ReservationService {
                 }
             }
         } else if ((current.getStatus() != ReservationStatus.PENDING && current.getStatus() != ReservationStatus.CONFIRMED)
-                || current.getCheckInDate().isBefore(LocalDate.now())) {
+                || current.getCheckInDate().isBefore(timeService.getCurrentDate())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only upcoming pending or confirmed reservations can be modified.");
         }
         if (current.getRoom() == null) {
@@ -154,7 +156,7 @@ public class ReservationServiceImpl implements ReservationService {
         boolean inHouse = current.getStatus() == ReservationStatus.CHECKED_IN;
         boolean upcoming = (current.getStatus() == ReservationStatus.PENDING
                 || current.getStatus() == ReservationStatus.CONFIRMED)
-                && current.getCheckOutDate().isAfter(LocalDate.now());
+                && current.getCheckOutDate().isAfter(timeService.getCurrentDate());
         if (!inHouse && !upcoming) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Payments are only allowed for upcoming or ongoing reservations.");
         }
@@ -241,7 +243,7 @@ public class ReservationServiceImpl implements ReservationService {
         if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only confirmed reservations can be checked in.");
         }
-        LocalDate today = LocalDate.now();
+        LocalDate today = timeService.getCurrentDate();
         if (reservation.getCheckInDate().isAfter(today) || !reservation.getCheckOutDate().isAfter(today)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Check-in is only allowed between the arrival date and the day before departure.");

@@ -6,11 +6,11 @@
   (cancel)="dismiss($event)"
 >
   <header>
-    <p class="eyebrow">{{ 'reservationHistory.clientTitle' | transloco }}</p>
-    <h2 id="cancel-reservation-title">{{ 'profile.cancel.title' | transloco: { code: reservationCode } }}</h2>
+    <p class="eyebrow">{{ eyebrowKey | transloco }}</p>
+    <h2 id="cancel-reservation-title">{{ titleKey | transloco: { code: reservationCode } }}</h2>
   </header>
   <p id="cancel-reservation-description">
-    {{ 'profile.cancel.description' | transloco }}
+    {{ descriptionKey | transloco }}
   </p>
   <form (ngSubmit)="confirmCancellation()">
     <label for="cancellation-confirmation">{{ 'profile.cancel.typeBefore' | transloco }} <strong class="confirmation-phrase">&quot;{{ confirmationPhrase }}&quot;</strong> {{ 'profile.cancel.typeAfter' | transloco }}</label>
@@ -27,7 +27,7 @@
       <p class="warning" role="alert">{{ errorMessage }}</p>
     }
     <footer>
-      <button appButton type="button" variant="secondary" autofocus [disabled]="busy" (click)="dismiss()">{{ 'profile.cancel.keep' | transloco }}</button>
+      <button appButton type="button" variant="secondary" autofocus [disabled]="busy" (click)="dismiss()">{{ keepKey | transloco }}</button>
       <button appButton type="submit" variant="danger" [disabled]="busy || confirmationText !== confirmationPhrase">{{ (busy ? 'profile.cancel.cancelling' : 'common.actions.cancel') | transloco }}</button>
     </footer>
   </form>

@@ -22,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @Transactional
 public class RoomServiceImpl implements RoomService {
+    private final TimeService timeService;
 
     private final RoomRepository roomRepository;
 
@@ -29,8 +30,9 @@ public class RoomServiceImpl implements RoomService {
 
     private final ReservationRepository reservationRepository;
 
-    public RoomServiceImpl(RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
+    public RoomServiceImpl(TimeService timeService, RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
             ReservationRepository reservationRepository) {
+        this.timeService = timeService;
         this.roomRepository = roomRepository;
         this.roomTypeRepository = roomTypeRepository;
         this.reservationRepository = reservationRepository;
@@ -116,7 +118,7 @@ public class RoomServiceImpl implements RoomService {
 
     private void checkCanDeactivate(int roomId) {
         if (reservationRepository.existsByRoom_RoomIdAndStatusNotAndCheckOutDateAfter(
-                roomId, ReservationStatus.CANCELLED, LocalDate.now())) {
+                roomId, ReservationStatus.CANCELLED, timeService.getCurrentDate())) {
             throw new FieldException(HttpStatus.CONFLICT, "activationStatus",
                     "This room cannot be deactivated because it has upcoming or ongoing reservations. Cancel or reassign those reservations first.");
         }

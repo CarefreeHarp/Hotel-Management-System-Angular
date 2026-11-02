@@ -31,3 +31,23 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-gold); ou
 .fade-in { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 .fade-in.is-visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } .fade-in { opacity: 1; transform: none; } }
+
+// La marca del plan usa la misma tipografía que el nombre del cliente en su perfil.
+.atlan-plan-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+// Etiqueta común de promoción del beneficio en las opciones de reserva.
+.atlan-offer {
+  display: inline-block;
+  width: fit-content;
+  margin: .5rem;
+  padding: .4rem .65rem;
+  border: 1px solid var(--color-gold);
+  border-radius: .4rem;
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font-size: 1.15rem;
+  font-weight: 500;
+}

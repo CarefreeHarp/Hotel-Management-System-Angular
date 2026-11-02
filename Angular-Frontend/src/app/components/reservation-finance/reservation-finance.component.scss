@@ -66,6 +66,11 @@ small {
 }
 .total dt {
   color: var(--color-text-light);
+  flex-shrink: 0;
+}
+.total dd {
+  flex: 1;
+  min-width: 0;
 }
 .balance {
   padding-top: 0.75rem;

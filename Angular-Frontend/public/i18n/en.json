@@ -15,6 +15,7 @@
       "close": "Close",
       "tryAgain": "Try again",
       "refresh": "Refresh",
+      "back": "Back",
       "backToList": "Back to list"
     },
     "closeNotification": "Close notification",
@@ -68,6 +69,10 @@
     "staffEmailHint": "Must not be used by another staff account."
   },
   "enums": {
+    "folioConcept": {
+      "SUBSCRIPTION": "Subscription",
+      "RESERVATION": "Reservation"
+    },
     "reservationStatus": {
       "PENDING": "Pending",
       "CONFIRMED": "Confirmed",
@@ -386,7 +391,8 @@
       "rooms": "Rooms",
       "services": "Services",
       "administrators": "Administrators",
-      "operators": "Operators"
+      "operators": "Operators",
+      "controlTime": "Control time"
     }
   },
   "clients": {
@@ -1108,7 +1114,9 @@
       "payments": "Approved payments",
       "refunds": "Approved refunds",
       "net": "Net collected",
-      "outstanding": "Outstanding balance"
+      "outstanding": "Outstanding balance",
+      "reservationPayments": "Reservation payments",
+      "subscriptionPayments": "AtlanPlus+ payments"
     },
     "stays": {
       "title": "Stay statistics",
@@ -1174,7 +1182,8 @@
       "rooms": "Physical rooms, their floor, status and assigned room type.",
       "clients": "Registered guest accounts and their contact information.",
       "administrators": "Staff accounts with full access to this admin panel.",
-      "operators": "Front desk staff and the administrator in charge of each one."
+      "operators": "Front desk staff and the administrator in charge of each one.",
+      "controlTime": "Move the application clock forward. Intermediate renewals and expirations are processed in order. Restarting restores real time and demonstration data."
     },
     "create": {
       "service": "New service",
@@ -1392,7 +1401,7 @@
       },
       "cardNumber": {
         "required": "Enter the card number.",
-        "length": "The card number must have between 13 and 19 digits."
+        "length": "The card number must have 16 digits."
       },
       "expiryDate": {
         "required": "Enter the expiry date.",
@@ -1402,7 +1411,7 @@
       },
       "securityCode": {
         "required": "Enter the security code.",
-        "length": "The security code must have 3 or 4 digits."
+        "length": "The security code must have 3 digits."
       }
     }
   },
@@ -1415,5 +1424,57 @@
     "notFound": "The requested record does not exist or was deleted.",
     "conflict": "The change conflicts with information that already exists.",
     "createdNotFound": "The record was saved, but it could not be loaded again. Refresh the list to see it."
+  },
+  "atlanPlus": {
+    "name": "AtlanPlus+",
+    "subscriber": "AtlanPlus+ subscriber",
+    "headline": "Your next stay, elevated.",
+    "lead": "A little more privilege. 20% off your new reservations.",
+    "period": "every 30 days",
+    "profileOffer": "Unlock 20% off your next reservations.",
+    "subscribe": "Subscribe to AtlanPlus+",
+    "cancel": "Cancel subscription",
+    "confirmCancel": "Cancel AtlanPlus+? Your discounted reservations will keep their benefit.",
+    "resolve": "Resolve payment",
+    "upToDate": "Your AtlanPlus+ subscription is up to date.",
+    "delayed": "Your AtlanPlus+ payment is delayed.",
+    "renewal": "Next payment:",
+    "deadline": "Pay before:",
+    "back": "Back to my profile",
+    "history": "AtlanPlus+ payment history",
+    "loading": "Loading your plan…",
+    "error": "Unable to complete the request. Check your details and the current plan status, then try again.",
+    "paymentTitle": "Pay for AtlanPlus+",
+    "paymentIntro": "Pay the full amount by card. Your card details are never stored.",
+    "policiesTitle": "Your benefits, clearly.",
+    "policyDiscount": "20% off the entire new reservation while your plan exists, including the 72-hour grace period.",
+    "policyHistory": "Earlier bookings stay unchanged. Discounted bookings keep their benefit after your plan ends, including services added later.",
+    "policyRenewal": "Pay the first period now. Renewals are charged every 30 days at midnight.",
+    "policyGrace": "If a renewal fails, keep your benefit for 72 hours. Pay the outstanding period or let the plan expire automatically.",
+    "policyCancel": "Cancel directly when up to date. Delayed plans cannot be cancelled manually, so leave them unpaid to end after 72 hours.",
+    "originalTotal": "Total without discount",
+    "benefit": "−20% with your AtlanPlus+ subscription",
+    "profileBenefit": "AtlanPlus+ Benefit",
+    "offerBadge": "−20% with your AtlanPlus+ subscription",
+    "offerBadgeWithoutSubscription": "−20% with an AtlanPlus+ subscription",
+    "discountLabel": "AtlanPlus+ discount (20%)",
+    "offerTitle": "Would you like to subscribe to AtlanPlus+?",
+    "offerDescription": "Get 20% off reservations you create while your plan is active.",
+    "offerSkip": "Continue without a subscription",
+    "offerAction": "Explore AtlanPlus+"
+  },
+  "controlTime": {
+    "title": "Control time",
+    "description": "Move the application clock forward. Intermediate renewals and expirations are processed in order. Restarting restores real time and demonstration data.",
+    "current": "Application time:",
+    "destination": "Future date and time",
+    "advance": "Advance time",
+    "target": "Destination:",
+    "progress": "Time advance progress",
+    "running": "Advancing and processing events…",
+    "finished": "Advance complete. The clock continues at normal speed.",
+    "error": "Choose a future destination and wait for any current advance to finish.",
+    "processingError": "Processing stopped because an event could not be saved. Retry the advance.",
+    "unavailable": "The application clock is unavailable."
   }
 }
