@@ -111,9 +111,8 @@ entity "RESERVATION" as reservation {
   * guest_count : INT [NOT NULL]
   * nightly_price : DECIMAL(10,2) [NOT NULL]
   * discount_applied : BOOLEAN [NOT NULL]
-  * original_total : DECIMAL(14,2) [NOT NULL]
   * total : DECIMAL(14,2) [NOT NULL]
-  * status : VARCHAR(20) [NOT NULL] -- PENDING, CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED
+  * status : VARCHAR(20) [NOT NULL] -- PENDING, CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED, NO_SHOW
   * created_at : DATETIME [NOT NULL]
   client_id : INT <<FK>> [NULLABLE] -- [ON DELETE SET NULL]
   room_id : INT <<FK>> [NULLABLE] -- [ON DELETE RESTRICT]

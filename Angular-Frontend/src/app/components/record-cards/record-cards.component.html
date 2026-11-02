@@ -36,8 +36,10 @@
         }
       </dl>
       <footer>
-        <a [routerLink]="card.detailUrl">{{ 'common.actions.view' | transloco }}</a
-        ><a [routerLink]="card.editUrl">{{ 'common.actions.edit' | transloco }}</a>
+        <a [routerLink]="card.detailUrl">{{ 'common.actions.view' | transloco }}</a>
+        @if (card.canEdit !== false) {
+          <a [routerLink]="card.editUrl">{{ 'common.actions.edit' | transloco }}</a>
+        }
         @if (card.activationStatus) {
           <button
             class="toggle-action"

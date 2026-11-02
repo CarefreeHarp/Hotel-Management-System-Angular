@@ -64,17 +64,21 @@
                   >{{ 'common.actions.view' | transloco }}<span class="sr-only">
                     {{ item.reservationCode }}</span
                   ></a
-                ><a
-                  [routerLink]="[
-                    base,
-                    'reservations',
-                    item.reservationId,
-                    'edit',
-                  ]"
-                  >{{ 'common.actions.edit' | transloco }}<span class="sr-only">
-                    {{ item.reservationCode }}</span
-                  ></a
-                ><button
+                >
+                @if (item.status !== 'NO_SHOW') {
+                  <a
+                    [routerLink]="[
+                      base,
+                      'reservations',
+                      item.reservationId,
+                      'edit',
+                    ]"
+                    >{{ 'common.actions.edit' | transloco }}<span class="sr-only">
+                      {{ item.reservationCode }}</span
+                    ></a
+                  >
+                }
+                <button
                   type="button"
                   [disabled]="busy"
                   (click)="deleteRecordSubject.next(item.reservationId)"

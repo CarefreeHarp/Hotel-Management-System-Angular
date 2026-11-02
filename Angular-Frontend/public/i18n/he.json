@@ -74,6 +74,7 @@
       "RESERVATION": "הזמנה"
     },
     "reservationStatus": {
+      "NO_SHOW": "אי הגעה",
       "PENDING": "ממתינה",
       "CONFIRMED": "מאושרת",
       "CHECKED_IN": "בוצעה כניסה",

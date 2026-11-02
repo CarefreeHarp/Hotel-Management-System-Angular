@@ -38,6 +38,7 @@ export class ReservationHistoryComponent {
       { labelKey: 'reservationHistory.filters.awaitingReview', status: ReservationStatus.CHECKED_OUT },
       { labelKey: 'reservationHistory.filters.awaitingPayment', status: ReservationStatus.PENDING },
       { labelKey: 'reservationHistory.filters.cancelled', status: ReservationStatus.CANCELLED },
+      { labelKey: 'enums.reservationStatus.NO_SHOW', status: ReservationStatus.NO_SHOW },
     ];
   // Cliente y personal comparten las reservas. Cambian únicamente las etiquetas de sus filtros.
   get filters(): { labelKey: string; status: 'all' | ReservationStatus }[] {

@@ -4,6 +4,7 @@ import com.example.demo.dto.ReservationDTO;
 import com.example.demo.dto.ReservationDetailDTO;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Reservation;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -11,6 +12,9 @@ import java.util.List;
  * entidad en edición y devuelve los modelos de lectura usados por las pantallas.
  */
 public interface ReservationService {
+    /** Marca las estancias vencidas sin llegada. Conserva sus importes y devuelve la cantidad actualizada. */
+    int markNoShows(LocalDate day);
+
     List<ReservationDTO> listReservations();
 
     List<ReservationDTO> listByClient(Integer clientId);

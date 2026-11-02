@@ -74,6 +74,7 @@
       "RESERVATION": "预订"
     },
     "reservationStatus": {
+      "NO_SHOW": "未入住",
       "PENDING": "待确认",
       "CONFIRMED": "已确认",
       "CHECKED_IN": "已入住",

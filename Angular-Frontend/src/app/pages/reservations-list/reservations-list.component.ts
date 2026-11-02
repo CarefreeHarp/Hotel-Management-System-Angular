@@ -241,6 +241,7 @@ export class ReservationsListComponent {
       ],
       detailUrl: `${this.base}/reservations/${item.reservationId}`,
       editUrl: `${this.base}/reservations/${item.reservationId}/edit`,
+      canEdit: item.status !== ReservationStatus.NO_SHOW,
       canDelete: true,
     }));
   }

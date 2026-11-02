@@ -77,6 +77,12 @@ public class ReservationServiceImpl implements ReservationService {
         return reservationRepository.clearClient(clientId);
     }
 
+    /** La transacción termina antes de que el coordinador avance al siguiente día. Repetirla no altera estados terminales. */
+    @Override
+    public int markNoShows(LocalDate day) {
+        return reservationRepository.markNoShows(day);
+    }
+
     @Override
     public long countByRoom(Integer roomId) {
         return reservationRepository.countByRoom_RoomId(roomId);
@@ -173,6 +179,10 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     private void applyUpdate(Reservation current, Reservation input) {
+        // NO_SHOW es un cierre automático. No se permite reabrirlo ni asignarlo desde un formulario.
+        if (current.getStatus() == ReservationStatus.NO_SHOW || input.getStatus() == ReservationStatus.NO_SHOW) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No-show reservations are closed automatically and cannot be edited.");
+        }
         // Las estancias ya iniciadas o pasadas conservan su llegada. Una llegada nueva
         // no puede ser pasada.
         reservationRules.checkDates(input.getCheckInDate(), input.getCheckOutDate(),
@@ -223,6 +233,9 @@ public class ReservationServiceImpl implements ReservationService {
     public void cancelReservation(Integer id) {
         Reservation reservation = reservationRepository.lockForEditing(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found."));
+        if (reservation.getStatus() == ReservationStatus.NO_SHOW) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A no-show reservation cannot be cancelled.");
+        }
         billingService.cancelFolio(id);
         reservation.setStatus(ReservationStatus.CANCELLED);
     }

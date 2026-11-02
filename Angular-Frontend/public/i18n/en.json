@@ -74,6 +74,7 @@
       "RESERVATION": "Reservation"
     },
     "reservationStatus": {
+      "NO_SHOW": "No-show",
       "PENDING": "Pending",
       "CONFIRMED": "Confirmed",
       "CHECKED_IN": "Checked in",

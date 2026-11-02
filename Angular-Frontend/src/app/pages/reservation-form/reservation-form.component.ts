@@ -209,9 +209,10 @@ export class ReservationFormComponent {
           showErrorPage(this.router, this.route, 404);
           return;
         }
-        if (!this.staff && !canModifyReservation(data.detail)) {
-          void this.router.navigate(['/reservation', data.detail.reservation.reservationId], {
-            queryParams: this.authParams,
+        if (data.detail.reservation.status === 'NO_SHOW' || (!this.staff && !canModifyReservation(data.detail))) {
+          const id = data.detail.reservation.reservationId;
+          void this.router.navigate(this.staff ? [this.base, 'reservations', id] : ['/reservation', id], {
+            queryParams: this.staff ? {} : this.authParams,
           });
           return;
         }

@@ -32,7 +32,7 @@
       <span
         class="booking-status"
         [class.is-pending]="detail.reservation.status === 'PENDING'"
-        [class.is-cancelled]="detail.reservation.status === 'CANCELLED'"
+        [class.is-cancelled]="detail.reservation.status === 'CANCELLED' || detail.reservation.status === 'NO_SHOW'"
         >{{
           'enums.reservationStatus.' + detail.reservation.status | transloco
         }}</span
@@ -188,7 +188,7 @@
           {{ 'reservationCard.modify' | transloco }}
         </button>
       }
-      @if (!staff && detail.reservation.status !== "CANCELLED") {
+      @if (!staff && detail.reservation.status !== "CANCELLED" && detail.reservation.status !== "NO_SHOW") {
         <button
           appButton
           variant="danger"

@@ -74,6 +74,7 @@
       "RESERVATION": "حجز"
     },
     "reservationStatus": {
+      "NO_SHOW": "عدم الحضور",
       "PENDING": "قيد الانتظار",
       "CONFIRMED": "مؤكَّد",
       "CHECKED_IN": "تم تسجيل الوصول",

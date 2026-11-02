@@ -13,7 +13,7 @@
         [queryParams]="authParams"
         >{{ backLabelKey | transloco }}</a
       >
-      @if ((detail && staff && clientHistoryId === undefined) || canModify) {
+      @if ((detail && detail.reservation.status !== 'NO_SHOW' && staff && clientHistoryId === undefined) || canModify) {
         <a appButton [routerLink]="editUrl" [queryParams]="authParams">{{
           'reservationContent.editEyebrow' | transloco
         }}</a>

@@ -5,5 +5,6 @@ public enum ReservationStatus {
     CONFIRMED,
     CHECKED_IN,
     CHECKED_OUT,
-    CANCELLED
+    CANCELLED,
+    NO_SHOW
 }

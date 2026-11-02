@@ -18,6 +18,18 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Integer> {
 
+    // El UPDATE solo afecta estancias vencidas sin check-in. No modifica folios, pagos ni habitaciones.
+    // El filtro de estado se aplica en la BD para respetar un check-in concurrente ya confirmado.
+    @Modifying
+    @Query("""
+            UPDATE Reservation reservation
+            SET reservation.status = com.example.demo.entities.enums.ReservationStatus.NO_SHOW
+            WHERE reservation.status IN (com.example.demo.entities.enums.ReservationStatus.PENDING,
+                                         com.example.demo.entities.enums.ReservationStatus.CONFIRMED)
+              AND reservation.checkOutDate <= :day
+            """)
+    int markNoShows(@Param("day") LocalDate day);
+
     // PESSIMISTIC_WRITE hace esperar otras escrituras sobre esta reserva hasta que termine la transacción.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""

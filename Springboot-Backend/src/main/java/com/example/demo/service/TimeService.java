@@ -6,31 +6,38 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.YearMonth;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Única fuente del tiempo de negocio. El reloj solo vive en memoria y reinicia con el proceso.
- * Fuera de la aceleración usa tiempo monotónico transcurrido desde la última base virtual.
+ * Fuera del avance devuelve la hora real más el desfase acumulado de los avances terminados.
  */
 @Service
 public class TimeService {
-    // 30 días × 86 400 segundos ÷ 50 ciclos nominales por segundo da 51 840 segundos por bloque.
-    // Es un objetivo máximo nominal. Las medianoches y el tiempo de las transacciones reducen la velocidad efectiva.
-    private static final long VIRTUAL_SECONDS_PER_STEP = 51_840;
-    private LocalDateTime base = LocalDateTime.now(ZoneId.of("America/Bogota"));
-    // nanoTime mide duración transcurrida y no una fecha. Evita depender de cambios del reloj del sistema.
-    private long baseNanos = System.nanoTime();
+    private static final ZoneId APPLICATION_ZONE = ZoneId.of("America/Bogota");
+    private final ApplicationEventPublisher events;
+    // Guarda el adelanto total frente a la hora real. No se persiste y empieza en cero al reiniciar.
+    private Duration accumulatedAdvance = Duration.ZERO;
+    private LocalDateTime base = LocalDateTime.now(APPLICATION_ZONE);
     private LocalDateTime target;
     private LocalDateTime start;
     private boolean advancing;
     private String error;
 
+    public TimeService(ApplicationEventPublisher events) {
+        this.events = events;
+    }
+
+    /** Solicita al coordinador iniciar el ciclo rápido. No transporta datos financieros ni crea una tarea por día. */
+    public record AdvanceRequested() { }
+
     // synchronized protege cada lectura o cambio de la base frente a peticiones HTTP y al coordinador.
-    // En aceleración devuelve el último paso. Fuera de ella añade a la base virtual el tiempo real transcurrido.
+    // Entre pasos o ante un error entrega la base. Fuera del avance suma el desfase a la hora real consultada.
     public synchronized LocalDateTime getCurrentDateTime() {
-        return advancing || error != null ? base : base.plusNanos(System.nanoTime() - baseNanos);
+        return advancing || error != null ? base : LocalDateTime.now(APPLICATION_ZONE).plus(accumulatedAdvance);
     }
 
     public LocalDate getCurrentDate() {
@@ -42,32 +49,35 @@ public class TimeService {
     }
 
     /** Selecciona un destino futuro sin alterar el contexto de los usuarios ni cancelar sus operaciones. */
-    public synchronized TimeState advanceTo(LocalDateTime destination) {
-        if (advancing) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "The application clock is already advancing.");
+    public TimeState advanceTo(LocalDateTime destination) {
+        TimeState initialState;
+        synchronized (this) {
+            if (advancing) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "The application clock is already advancing.");
+            }
+            LocalDateTime now = getCurrentDateTime();
+            if (destination == null || !destination.isAfter(now)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a future date and time.");
+            }
+            base = now;
+            start = now;
+            target = destination;
+            advancing = true;
+            error = null;
+            initialState = state();
         }
-        LocalDateTime now = getCurrentDateTime();
-        if (destination == null || !destination.isAfter(now)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a future date and time.");
-        }
-        base = now;
-        start = now;
-        target = destination;
-        advancing = true;
-        error = null;
-        return state();
+        // Spring entrega el evento al coordinador después de liberar este bloqueo para evitar un orden de locks inverso.
+        // El coordinador programa el avance y la petición puede responder sin esperar a recorrer el intervalo.
+        events.publishEvent(new AdvanceRequested());
+        return initialState;
     }
 
-    /** Avanza como máximo un bloque, deteniéndose exactamente en la siguiente medianoche. */
+    /** Cada paso llega a la siguiente medianoche o al destino si este ocurre antes. */
     public synchronized LocalDateTime nextStep() {
         if (!advancing || error != null) {
             return null;
         }
-        LocalDateTime next = base.plusSeconds(VIRTUAL_SECONDS_PER_STEP);
-        LocalDateTime midnight = base.toLocalDate().plusDays(1).atStartOfDay();
-        if (next.isAfter(midnight)) {
-            next = midnight;
-        }
+        LocalDateTime next = base.toLocalDate().plusDays(1).atStartOfDay();
         if (next.isAfter(target)) {
             next = target;
         }
@@ -78,17 +88,18 @@ public class TimeService {
     /** Solo se termina después de confirmar los eventos que coinciden con el destino. */
     public synchronized void completeStep() {
         if (advancing && base.equals(target)) {
+            // El desfase se mide frente a la hora real al terminar, incluyendo los avances anteriores una sola vez.
+            // Así la lectura siguiente continúa desde el destino sin contar como tiempo virtual lo que tardó el procesamiento.
+            accumulatedAdvance = Duration.between(LocalDateTime.now(APPLICATION_ZONE), base);
             advancing = false;
-            // Reinicia la referencia de duración para seguir a velocidad normal desde el destino, sin sumar la simulación.
-            baseNanos = System.nanoTime();
         }
     }
 
     /** Congela la base virtual cuando falla un evento. Otro avance puede reintentar los días pendientes. */
     public synchronized void reportFailure() {
+        base = getCurrentDateTime();
         error = "Time processing failed. Retry the advance to resume pending events.";
         advancing = false;
-        baseNanos = System.nanoTime();
     }
 
     /** Porcentaje del intervalo virtual recorrido. No estima segundos reales restantes ni confirma eventos pendientes. */

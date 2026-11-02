@@ -74,6 +74,7 @@
       "RESERVATION": "Бронирование"
     },
     "reservationStatus": {
+      "NO_SHOW": "Неявка",
       "PENDING": "Ожидает",
       "CONFIRMED": "Подтверждено",
       "CHECKED_IN": "Заселён",

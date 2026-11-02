@@ -159,7 +159,8 @@ export class ReservationFieldsComponent {
   @Input() submitted = false;
   @Input() clientMode = false;
   @Input() servicesOnly = false;
-  readonly statuses = Object.values(ReservationStatus);
+  // La inasistencia la determina el coordinador al vencer la estancia, no el selector de edición.
+  readonly statuses = Object.values(ReservationStatus).filter((status) => status !== ReservationStatus.NO_SHOW);
   readonly active = ActivationStatus.ACTIVE;
   protected readonly messages = RESERVATION_MESSAGES;
   // Valores de los marcadores {{ years }} y {{ nights }} de los mensajes de fechas.

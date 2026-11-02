@@ -16,6 +16,7 @@ export interface RecordCard {
   editUrl: string;
   activationStatus?: ActivationStatus;
   canDelete?: boolean;
+  canEdit?: boolean;
 }
 /** Presenta tarjetas recibidas y emite acciones al padre. No consulta ni modifica el backend. */
 @Component({

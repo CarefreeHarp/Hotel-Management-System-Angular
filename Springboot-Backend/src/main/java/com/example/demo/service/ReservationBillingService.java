@@ -21,6 +21,7 @@ import com.example.demo.repository.FolioRepository;
 import com.example.demo.repository.PaymentRepository;
 import com.example.demo.repository.RefundRepository;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -96,7 +97,7 @@ public class ReservationBillingService {
         addNewServiceCharges(folio, charges, selectedServices);
 
         // La reserva conserva su bandera histórica, incluso si el cliente canceló AtlanPlus+.
-        current.updateTotals(stayTotal(input, nightlyPrice).add(chargesTotal(charges)));
+        current.updateTotal(stayTotal(input, nightlyPrice).add(chargesTotal(charges)));
         BigDecimal total = current.getTotal();
         folio.setTotal(total);
         BigDecimal paid = previous.paidTotal();
@@ -273,8 +274,13 @@ public class ReservationBillingService {
                 chargeViews.add(chargeView(item));
             }
         }
-        BigDecimal original = reservation.getOriginalTotal();
         BigDecimal total = folio == null ? reservation.getTotal() : folio.getTotal();
+        // El precio sin descuento solo se calcula para la respuesta. No existe una columna para guardarlo.
+        // El total beneficiado representa el 80 %. Dividir por 0,80 recupera el importe mostrado a dos decimales.
+        BigDecimal original = total;
+        if (reservation.isDiscountApplied()) {
+            original = total.divide(new BigDecimal("0.80"), 2, RoundingMode.HALF_UP);
+        }
         BigDecimal refunded = approvedRefundsTotal(refunds);
         // Pagado es lo aprobado menos lo devuelto. Se conservan ambos movimientos para no perder el historial.
         BigDecimal paid = approvedPaymentsTotal(payments).subtract(refunded);

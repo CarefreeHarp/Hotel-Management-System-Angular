@@ -78,8 +78,9 @@ public class BookingServiceTestMock {
     private BookingPaymentValidator paymentValidator;
 
     // Spy usa los métodos reales de este reloj salvo los que la prueba configure explícitamente.
+    // El publicador vacío no programa avances. Esta prueba unitaria no arranca el coordinador de Spring.
     @Spy
-    private TimeService timeService = new TimeService();
+    private TimeService timeService = new TimeService(event -> { });
 
     // InjectMocks construye el servicio real con los colaboradores anteriores, sin arrancar Spring.
     @InjectMocks

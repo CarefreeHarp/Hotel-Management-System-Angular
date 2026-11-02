@@ -59,8 +59,9 @@ public class ReservationServiceTestMock {
     private OperatorRepository operatorRepository;
 
     // Spy conserva el comportamiento real del reloj. Los repositorios y las reglas marcados Mock siguen siendo simulados.
+    // El publicador vacío mantiene el reloj independiente del planificador de Spring en esta prueba unitaria.
     @Spy
-    private TimeService timeService = new TimeService();
+    private TimeService timeService = new TimeService(event -> { });
 
     // InjectMocks inyecta esos colaboradores en el servicio real sin crear un contexto de Spring ni abrir H2.
     @InjectMocks

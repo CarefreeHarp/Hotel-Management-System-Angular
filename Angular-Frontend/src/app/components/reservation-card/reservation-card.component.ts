@@ -31,7 +31,8 @@ export class ReservationCardComponent {
 
   /** Solicita confirmación al perfil. La tarjeta no modifica ni elimina la reserva. */
   requestCancellation(): void {
-    if (this.staff || !this.detail || this.detail.reservation.status === 'CANCELLED') {
+    if (this.staff || !this.detail || this.detail.reservation.status === 'CANCELLED'
+        || this.detail.reservation.status === 'NO_SHOW') {
       return;
     }
     this.cancellationRequestedSubject.next(this.detail.reservation.reservationId);
@@ -101,6 +102,9 @@ export class ReservationCardComponent {
     }
     if (reservation.status === 'CANCELLED') {
       return t('cancelled');
+    }
+    if (reservation.status === 'NO_SHOW') {
+      return translate('enums.reservationStatus.NO_SHOW');
     }
     const now = ApplicationTimeService.now();
     // Usa UTC solo como escala de días calendario. Las fechas ISO sin hora también se interpretan a medianoche UTC.

@@ -71,10 +71,6 @@ public class Reservation {
     @Column(name = "discount_applied", nullable = false)
     private boolean discountApplied;
 
-    // Total antes del beneficio, calculado con tarifa contratada y cargos históricos.
-    @Column(name = "original_total", nullable = false, precision = 14, scale = 2)
-    private BigDecimal originalTotal;
-
     // Total final contratado y persistido. Pagos, saldos y reembolsos usan este importe.
     @Column(name = "total", nullable = false, precision = 14, scale = 2)
     private BigDecimal total;
@@ -105,11 +101,11 @@ public class Reservation {
     // Pago inicial opcional del flujo de reserva. Solo entrada, no es una columna.
     private Payment initialPayment;
 
-    /** Fija ambas instantáneas. El descuento se aplica una sola vez y se redondea a centavos. */
-    public void updateTotals(BigDecimal original) {
+    /** Guarda solo el total final. El importe sin descuento es una entrada de cálculo, no un atributo persistido. */
+    public void updateTotal(BigDecimal original) {
         // HALF_UP conserva dos decimales y redondea el empate hacia arriba en estos importes no negativos.
-        originalTotal = original.setScale(2, RoundingMode.HALF_UP);
-        total = discountedTotal(originalTotal, discountApplied);
+        BigDecimal roundedOriginal = original.setScale(2, RoundingMode.HALF_UP);
+        total = discountedTotal(roundedOriginal, discountApplied);
     }
 
     /** Multiplica el importe original por 0,80, sin volver a descontar un total ya reducido. */
@@ -118,17 +114,17 @@ public class Reservation {
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** Los datos iniciales y fixtures directos también deben guardar sus totales antes del INSERT. */
+    /** Los datos iniciales y fixtures directos también deben guardar el total final antes del INSERT. */
     @PrePersist
-    private void initializeTotals() {
+    private void initializeTotal() {
         // JPA llama este método antes de persistir una entidad nueva. Respeta los totales ya calculados por el servicio.
-        if (originalTotal == null) {
+        if (total == null) {
             BigDecimal original = nightlyPrice.multiply(BigDecimal.valueOf(
                     ChronoUnit.DAYS.between(checkInDate, checkOutDate)));
             for (Service service : services) {
                 original = original.add(service.getPrice());
             }
-            updateTotals(original);
+            updateTotal(original);
         }
     }
 }

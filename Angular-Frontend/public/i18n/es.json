@@ -74,6 +74,7 @@
       "RESERVATION": "Reserva"
     },
     "reservationStatus": {
+      "NO_SHOW": "No tomada",
       "PENDING": "Pendiente",
       "CONFIRMED": "Confirmada",
       "CHECKED_IN": "Hospedada",

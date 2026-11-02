@@ -152,7 +152,6 @@ public class BookingService {
                 .guestCount(input.getGuestCount())
                 .nightlyPrice(quote.roomType().getNightlyPrice())
                 .discountApplied(quote.discountApplied())
-                .originalTotal(quote.subtotal())
                 .total(quote.total())
                 .createdAt(now)
                 .status(ReservationStatus.PENDING)
