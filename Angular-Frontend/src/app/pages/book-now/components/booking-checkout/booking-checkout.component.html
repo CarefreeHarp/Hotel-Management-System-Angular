@@ -13,7 +13,7 @@
         <p>
           {{ 'booking.checkout.payLaterText' | transloco }}
         </p>
-        <button type="button" [disabled]="busy" (click)="payLaterSubject.next()">
+        <button id="booking-pay-later" type="button" [disabled]="busy" (click)="payLaterSubject.next()">
           {{ (busy ? 'booking.checkout.booking' : 'booking.checkout.payLater') | transloco }}
           <span aria-hidden="true">→</span>
         </button>

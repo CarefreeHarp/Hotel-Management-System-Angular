@@ -66,6 +66,7 @@
             <div class="calendar-days">
               @for (day of month.days; track day.value) {
                 <button
+                  [attr.id]="day.disabled ? null : 'booking-day-' + day.value"
                   class="calendar-day"
                   type="button"
                   [disabled]="isDisabled(day)"
@@ -124,7 +125,7 @@
           </button>
         </div>
       </div>
-      <button class="booking-submit" type="submit" [disabled]="!valid()">
+      <button id="booking-check-availability" class="booking-submit" type="submit" [disabled]="!valid()">
         {{ 'roomTypes.detail.checkAvailability' | transloco }} <span aria-hidden="true">→</span>
       </button>
       <ng-content select="[bookingError]" />
