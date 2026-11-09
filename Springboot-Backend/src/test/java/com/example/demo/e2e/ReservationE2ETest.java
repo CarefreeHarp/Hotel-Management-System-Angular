@@ -18,6 +18,8 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.events.EventFiringDecorator;
+import org.openqa.selenium.support.events.WebDriverListener;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +31,7 @@ import org.springframework.test.context.ActiveProfiles;
  * Caso completo desde la landing: registro inválido, corrección y dos reservas cruzadas.
  * Requiere Angular en http://localhost:4200; Spring arranca la API de pruebas en el puerto 8080.
  * Ejecutar: ./mvnw -Dtest=ReservationE2ETest test
+ * Corre en cámara lenta (1 segundo antes de cada acción). A velocidad normal: ./mvnw -Dtest=ReservationE2ETest -De2e.pause=0 test
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT, properties = {
         "server.port=8080",
@@ -40,6 +43,9 @@ public class ReservationE2ETest {
 
     private static final String BASE_URL = "http://localhost:4200";
     private static final String EMAIL = "new.guest@e2e.test";
+    // Milisegundos de pausa antes de cada acción para seguir la prueba en pantalla. Cambia este número
+    // para hacerla más lenta o más rápida; -De2e.pause=0 la corre a velocidad normal sin esperas fijas.
+    private static final long PAUSE_MILLIS = Long.getLong("e2e.pause", 1000);
 
     private WebDriver driver;
     private WebDriverWait wait;
@@ -68,7 +74,12 @@ public class ReservationE2ETest {
             chromeOptions.addArguments("--headless=new");
         }
 
-        this.driver = new ChromeDriver(chromeOptions);
+        WebDriver chrome = new ChromeDriver(chromeOptions);
+        // Con pausa, EventFiringDecorator (de selenium-support) avisa a PauseBeforeActions antes de
+        // cada get, click, clear y sendKeys. Sin pausa se usa el ChromeDriver tal cual.
+        this.driver = PAUSE_MILLIS > 0
+                ? new EventFiringDecorator<>(new PauseBeforeActions()).decorate(chrome)
+                : chrome;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         this.roomTypeId = roomTypes.findAllForOptions().get(0).getRoomTypeId();
     }
@@ -166,7 +177,46 @@ public class ReservationE2ETest {
     @AfterEach
     public void tearDown() {
         if (driver != null) {
+            // En modo lento, la última pantalla queda visible antes de cerrar Chrome.
+            pause(PAUSE_MILLIS * 3);
             driver.quit();
+        }
+    }
+
+    private static void pause(long millis) {
+        if (millis <= 0) {
+            return;
+        }
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /**
+     * Detiene la prueba PAUSE_MILLIS antes de cada acción del navegador. Las esperas y lecturas no se frenan.
+     * Es pública porque EventFiringDecorator invoca estos métodos por reflexión: con private los ignora.
+     */
+    public static class PauseBeforeActions implements WebDriverListener {
+        @Override
+        public void beforeGet(WebDriver driver, String url) {
+            pause(PAUSE_MILLIS);
+        }
+
+        @Override
+        public void beforeClick(WebElement element) {
+            pause(PAUSE_MILLIS);
+        }
+
+        @Override
+        public void beforeClear(WebElement element) {
+            pause(PAUSE_MILLIS);
+        }
+
+        @Override
+        public void beforeSendKeys(WebElement element, CharSequence... keysToSend) {
+            pause(PAUSE_MILLIS);
         }
     }
 }

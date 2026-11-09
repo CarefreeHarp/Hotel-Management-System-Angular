@@ -314,7 +314,15 @@ Chrome must be installed. WebDriverManager downloads a compatible driver on firs
 make -C Springboot-Backend e2e MAVEN_ARGS=-De2e.headless=true
 ```
 
-Without Make, run `./mvnw -Dtest=ReservationE2ETest test` from `Springboot-Backend/`; add `-De2e.headless=true` for headless execution. The class can also be run directly from an IDE.
+The test runs in slow motion so it can be followed on screen, including from an IDE without extra configuration. It pauses 1000 ms before each browser action (open a page, click, clear or type) and keeps the last screen open for three pauses before Chrome closes. Change `PAUSE_MILLIS` in the class to adjust the default, or override it with `-De2e.pause`. Use `0` for full speed with no fixed sleeps:
+
+```bash
+make -C Springboot-Backend e2e MAVEN_ARGS=-De2e.pause=0
+```
+
+The pause uses Selenium's `EventFiringDecorator` and a `WebDriverListener` from `selenium-support`, with no additional dependencies. Slow mode also applies when `make check` runs the full suite, adding about 35 seconds.
+
+Without Make, run `./mvnw -Dtest=ReservationE2ETest test` from `Springboot-Backend/`. Add `-De2e.headless=true` for headless execution or `-De2e.pause=0` for full speed. The class can also be run directly from an IDE.
 
 The test starts its own Spring server on **8080**, the existing port of the `test` profile, matching Angular's HTTP service URLs. Keep that port free; do not start the normal backend alongside the test. H2 uses `jdbc:h2:mem:e2edb;DB_CLOSE_DELAY=-1`, a separate in-memory database for this class, without a network port. This avoids sharing data with the other tests' `testdb` when running the whole suite. The application database under `data/` is not opened. `@ActiveProfiles("test")` excludes the normal `DataLoader` and activates `DataLoaderTest`, which creates one room type and two active, available rooms (901 and 902), with no clients, services or reservations. `@DirtiesContext(BEFORE_EACH_TEST_METHOD)` rebuilds the test context and schema before the case.
 
