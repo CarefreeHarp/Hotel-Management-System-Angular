@@ -105,6 +105,10 @@
       "CARD": "银行卡",
       "CASH": "现金"
     },
+    "workerType": {
+      "JANITOR": "保洁员",
+      "LABORER": "维修工"
+    },
     "refundReason": {
       "CANCELLATION": "取消",
       "MODIFICATION": "修改"
@@ -380,6 +384,7 @@
   "adminHeader": {
     "frontDesk": "前台",
     "adminPanel": "管理面板",
+    "myRooms": "我的房间",
     "navigation": "管理导航",
     "myProfile": "我的资料",
     "logout": "退出登录",
@@ -393,7 +398,8 @@
       "services": "服务",
       "administrators": "管理员",
       "operators": "操作员",
-      "controlTime": "时间控制"
+      "controlTime": "时间控制",
+      "workers": "工作人员"
     }
   },
   "clients": {
@@ -791,7 +797,7 @@
     },
     "subtitles": {
       "guest": "欢迎开启难忘的体验。登录以管理您的住宿和服务。",
-      "staff": "仅限酒店管理员和操作员访问。"
+      "staff": "仅限酒店管理员、操作员、保洁员和维修工访问。"
     },
     "selectPortal": "选择门户",
     "portals": {
@@ -831,7 +837,9 @@
       "quickTitle": "快速演示账户：",
       "fillClient": "填入 Emma Thompson（住客）",
       "fillAdmin": "填入 Admin 1（Admin2026!）",
-      "fillOperator": "填入 Operator 1（Operator2026!）"
+      "fillOperator": "填入 Operator 1（Operator2026!）",
+      "fillJanitor": "填入 Janitor 1（Janitor2026!）",
+      "fillLaborer": "填入 Laborer 1（Laborer2026!）"
     },
     "success": {
       "client": "欢迎，{{ name }}！",
@@ -1184,6 +1192,7 @@
       "clients": "已注册的住客账户及其联系信息。",
       "administrators": "拥有本面板全部权限的员工账户。",
       "operators": "前台员工及其负责的管理员。",
+      "workers": "通过专属门户整理房间的保洁员和维修工。",
       "controlTime": "将应用时钟向未来推进，按顺序处理期间的续费和到期事件。重启将恢复真实时间和演示数据。"
     },
     "create": {
@@ -1192,7 +1201,8 @@
       "room": "新建客房",
       "client": "新建客户",
       "administrator": "新建管理员",
-      "operator": "新建操作员"
+      "operator": "新建操作员",
+      "worker": "新建工作人员"
     }
   },
   "errorPage": {
@@ -1200,6 +1210,7 @@
     "address": "地址",
     "goBack": "返回",
     "goToFrontDesk": "前往前台",
+    "goToMyRooms": "前往我的房间",
     "goToAdminPanel": "前往管理面板",
     "goToHome": "前往首页",
     "labels": {
@@ -1289,6 +1300,19 @@
       },
       "adminId": {
         "required": "请选择负责该操作员的管理员。"
+      }
+    },
+    "worker": {
+      "name": {
+        "required": "请输入工作人员的名字。",
+        "maxlength": "名字不能超过 60 个字符。"
+      },
+      "lastName": {
+        "required": "请输入工作人员的姓氏。",
+        "maxlength": "姓氏不能超过 60 个字符。"
+      },
+      "type": {
+        "required": "请选择工作人员类型。"
       }
     },
     "roomType": {
@@ -1477,5 +1501,73 @@
     "error": "请选择未来时间，并等待当前推进结束。",
     "processingError": "某事件无法保存，处理已停止，请重试。",
     "unavailable": "应用时钟不可用。"
+  },
+  "workerBoard": {
+    "eyebrow": {
+      "JANITOR": "Atlan Suites · 客房清洁",
+      "LABORER": "Atlan Suites · 维修保养"
+    },
+    "title": {
+      "JANITOR": "待清洁房间",
+      "LABORER": "维修中的房间"
+    },
+    "intro": {
+      "JANITOR": "这些房间正在等待清洁。房间可以迎接下一位客人时，请将其标记为已清洁。",
+      "LABORER": "这些房间因维修暂停使用。房间可以重新预订时，请结束维修。"
+    },
+    "empty": {
+      "JANITOR": "没有等待清洁的房间。",
+      "LABORER": "没有维修中的房间。"
+    },
+    "pending": "待处理房间：{{ count }}",
+    "loading": "正在加载您的房间…",
+    "loadError": "无法加载您的房间，请重试。",
+    "updated": "房间已更新"
+  },
+  "workers": {
+    "list": {
+      "title": "工作人员",
+      "description": "通过专属门户整理房间的保洁员和维修工。",
+      "create": "新建工作人员",
+      "loading": "正在加载工作人员…",
+      "countOne": "已登记 1 名工作人员",
+      "countMany": "已登记 {{ count }} 名工作人员",
+      "created": "工作人员已成功创建。",
+      "confirmDelete": "确定删除工作人员“{{ name }}”吗？此操作无法撤销。",
+      "deleted": "工作人员“{{ name }}”已成功删除。",
+      "deleteError": "无法删除工作人员“{{ name }}”，请重试。"
+    },
+    "fields": {
+      "type": "工作人员类型",
+      "roomsShown": "门户中的房间"
+    },
+    "table": {
+      "label": "工作人员表",
+      "worker": "工作人员",
+      "emptyTitle": "暂无工作人员",
+      "emptyText": "新建一名保洁员或维修工即可开始。"
+    },
+    "detail": {
+      "loading": "正在加载工作人员…",
+      "eyebrow": "工作人员资料",
+      "description": "账户信息以及该工作人员在门户中看到的房间。",
+      "edit": "编辑工作人员",
+      "saved": "工作人员已成功保存。",
+      "information": "工作人员信息"
+    },
+    "form": {
+      "createTitle": "新建工作人员",
+      "editTitle": "编辑工作人员",
+      "createDescription": "输入新保洁员或维修工账户的信息。",
+      "create": "创建工作人员",
+      "save": "保存工作人员",
+      "personalTitle": "个人信息",
+      "personalDescription": "识别工作人员所需的信息。",
+      "firstNamePlaceholder": "工作人员名字",
+      "lastNamePlaceholder": "工作人员姓氏",
+      "contactTitle": "联系方式与职责",
+      "selectType": "请选择工作人员类型",
+      "typeHint": "保洁员查看待清洁的房间；维修工查看维修中的房间。"
+    }
   }
 }

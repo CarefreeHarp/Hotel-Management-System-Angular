@@ -5,6 +5,7 @@ import com.example.demo.dto.FrontDeskBoard.Stay;
 import com.example.demo.dto.FrontDeskBoard;
 import com.example.demo.entities.Reservation;
 import com.example.demo.entities.Room;
+import com.example.demo.entities.enums.RoomStatus;
 import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.RoomRepository;
 import com.example.demo.service.interfaces.FrontDeskService;
@@ -58,10 +59,31 @@ public class FrontDeskServiceImpl implements FrontDeskService {
                 departures.add(stay);
             }
         }
-        // Las habitaciones que esperan una llegada se preparan primero.
+        return new FrontDeskBoard(today, arrivals, inHouse, departures, roomsToPrepare(arrivalRooms, null));
+    }
+
+    @Override
+    public List<RoomToPrepare> readRooms(RoomStatus status) {
+        Set<Integer> arrivalRooms = new HashSet<>();
+        for (Reservation reservation : reservationRepository.findArrivals(timeService.getCurrentDate())) {
+            if (reservation.getRoom() != null) {
+                arrivalRooms.add(reservation.getRoom().getRoomId());
+            }
+        }
+        return roomsToPrepare(arrivalRooms, status);
+    }
+
+    /**
+     * Habitaciones en limpieza o mantenimiento; con status solo las de ese estado.
+     * Las que esperan una llegada se preparan primero.
+     */
+    private List<RoomToPrepare> roomsToPrepare(Set<Integer> arrivalRooms, RoomStatus status) {
         List<RoomToPrepare> rooms = new ArrayList<>();
         List<RoomToPrepare> withoutArrival = new ArrayList<>();
         for (Room room : roomRepository.findToPrepare()) {
+            if (status != null && room.getStatus() != status) {
+                continue;
+            }
             boolean arrivalExpected = arrivalRooms.contains(room.getRoomId());
             RoomToPrepare row = new RoomToPrepare(room.getRoomId(), room.getNumber(), room.getFloor(),
                     room.getRoomType().getName(), room.getStatus(), arrivalExpected);
@@ -72,7 +94,7 @@ public class FrontDeskServiceImpl implements FrontDeskService {
             }
         }
         rooms.addAll(withoutArrival);
-        return new FrontDeskBoard(today, arrivals, inHouse, departures, rooms);
+        return rooms;
     }
 
     private Stay stay(Reservation reservation) {

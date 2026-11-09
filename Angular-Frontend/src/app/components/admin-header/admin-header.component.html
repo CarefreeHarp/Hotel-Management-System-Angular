@@ -16,9 +16,7 @@
   <a
     class="admin-brand"
     [routerLink]="base"
-    [attr.aria-label]="
-      (isOperator ? 'adminHeader.frontDesk' : 'adminHeader.adminPanel') | transloco
-    "
+    [attr.aria-label]="homeLabelKey | transloco"
   >
     <img
       loading="eager"
@@ -56,23 +54,25 @@
   </app-header-menu>
 
   <ng-template #accountActions>
-    <a
-      class="admin-link"
-      [routerLink]="isOperator ? [base, 'profile'] : [base, 'administrators', adminId]"
-      (click)="menu.close()"
-      ><svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        width="17"
-        height="17"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.7"
+    @if (!isWorker) {
+      <a
+        class="admin-link"
+        [routerLink]="isOperator ? [base, 'profile'] : [base, 'administrators', adminId]"
+        (click)="menu.close()"
+        ><svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="17"
+          height="17"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+        >
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 22v-3a8 8 0 0 1 16 0v3" /></svg
+        >{{ 'adminHeader.myProfile' | transloco }}</a
       >
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 22v-3a8 8 0 0 1 16 0v3" /></svg
-      >{{ 'adminHeader.myProfile' | transloco }}</a
-    >
+    }
     <button
       class="admin-link admin-logout"
       type="button"

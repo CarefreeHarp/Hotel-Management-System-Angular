@@ -1,0 +1,24 @@
+<app-admin-header />
+<main class="catalog-page">
+  <div class="catalog-page__container">
+    @if (isLoading) {
+      <app-skeleton variant="detail" [label]="'workers.detail.loading' | transloco" />
+    } @else {
+      @if (item; as worker) {
+        <app-page-heading
+          [eyebrow]="'workers.detail.eyebrow' | transloco"
+          [title]="worker.name + ' ' + worker.lastName"
+          [description]="'workers.detail.description' | transloco"
+        >
+          <a appButton [routerLink]="[base, 'workers', worker.workerId, 'edit']">{{
+            'workers.detail.edit' | transloco
+          }}</a>
+        </app-page-heading>
+        @if (saved) {
+          <p class="saved-alert" role="status">{{ 'workers.detail.saved' | transloco }}</p>
+        }
+        <app-worker-info [worker]="worker" />
+      }
+    }
+  </div>
+</main>

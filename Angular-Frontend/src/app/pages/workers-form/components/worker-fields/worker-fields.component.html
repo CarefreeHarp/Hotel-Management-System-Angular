@@ -1,0 +1,86 @@
+@if (form; as form) {
+  <section class="fields-group" aria-labelledby="personal-title">
+    <h2 id="personal-title">{{ 'workers.form.personalTitle' | transloco }}</h2>
+    <p class="section-description">{{ 'workers.form.personalDescription' | transloco }}</p>
+    <div class="form-grid">
+      <app-form-field
+        fieldId="name"
+        [label]="'common.fields.firstName' | transloco"
+        [placeholder]="'workers.form.firstNamePlaceholder' | transloco"
+        [hint]="'common.upToChars' | transloco: { max: 60 }"
+        [control]="form.controls.name"
+        [maxlength]="60"
+        [submitted]="submitted"
+        [messages]="messages.name"
+      />
+      <app-form-field
+        fieldId="lastName"
+        [label]="'common.fields.lastName' | transloco"
+        [placeholder]="'workers.form.lastNamePlaceholder' | transloco"
+        [hint]="'common.upToChars' | transloco: { max: 60 }"
+        [control]="form.controls.lastName"
+        [maxlength]="60"
+        [submitted]="submitted"
+        [messages]="messages.lastName"
+      />
+    </div>
+  </section>
+  <section class="fields-group" aria-labelledby="contact-title">
+    <h2 id="contact-title">{{ 'workers.form.contactTitle' | transloco }}</h2>
+    <p class="section-description">{{ 'account.staffEmailUnique' | transloco }}</p>
+    <div class="form-grid">
+      <app-form-field
+        fieldId="email"
+        [label]="'common.fields.emailAddress' | transloco"
+        type="email"
+        placeholder="name@atlansuites.com"
+        [hint]="'account.staffEmailHint' | transloco"
+        [control]="form.controls.email"
+        [maxlength]="100"
+        [submitted]="submitted"
+        [messages]="messages.email"
+      />
+      <div>
+        <label class="field-label" for="type">{{ 'workers.fields.type' | transloco }}</label>
+        <div class="select-control">
+          <select
+            id="type"
+            class="field-input"
+            [formControl]="form.controls.type"
+            [attr.aria-invalid]="typeInvalid"
+            aria-describedby="type-hint type-error"
+          >
+            <option [ngValue]="null" disabled>{{ 'workers.form.selectType' | transloco }}</option>
+            @for (type of types; track type) {
+              <option [ngValue]="type">{{ 'enums.workerType.' + type | transloco }}</option>
+            }
+          </select>
+        </div>
+        <p class="field-hint" id="type-hint">{{ 'workers.form.typeHint' | transloco }}</p>
+        <p class="field-error" id="type-error">
+          @if (typeInvalid) {
+            {{ form.controls.type.getError("server") ?? (messages.type.required | transloco) }}
+          }
+        </p>
+      </div>
+    </div>
+  </section>
+  @if (isCreateMode) {
+    <section class="fields-group" aria-labelledby="password-title">
+      <h2 id="password-title">{{ 'account.passwordTitle' | transloco }}</h2>
+      <p class="section-description">{{ 'account.passwordSetOnCreate' | transloco }}</p>
+      <div class="form-grid">
+        <app-form-field
+          fieldId="password"
+          [label]="'account.newPassword' | transloco"
+          type="password"
+          [hint]="'account.passwordHint' | transloco"
+          [error]="'validation.password.invalid' | transloco"
+          [control]="form.controls.password"
+          [maxlength]="255"
+          [submitted]="submitted"
+        />
+      </div>
+    </section>
+  }
+}

@@ -8,6 +8,7 @@ import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.RoomRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import com.example.demo.repository.ServiceRepository;
+import com.example.demo.repository.WorkerRepository;
 import com.example.demo.service.interfaces.PanelService;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -36,10 +37,13 @@ public class PanelServiceImpl implements PanelService {
 
     private final ReservationRepository reservationRepository;
 
+    private final WorkerRepository workerRepository;
+
     public PanelServiceImpl(ServiceRepository serviceRepository, RoomTypeRepository roomTypeRepository,
             RoomRepository roomRepository, ClientRepository clientRepository,
             AdministratorRepository administratorRepository, OperatorRepository operatorRepository,
-            ReservationRepository reservationRepository) {
+            ReservationRepository reservationRepository, WorkerRepository workerRepository) {
+        this.workerRepository = workerRepository;
         this.serviceRepository = serviceRepository;
         this.roomTypeRepository = roomTypeRepository;
         this.roomRepository = roomRepository;
@@ -59,6 +63,7 @@ public class PanelServiceImpl implements PanelService {
         counts.put("clients", clientRepository.count());
         counts.put("administrators", administratorRepository.count());
         counts.put("operators", operatorRepository.count());
+        counts.put("workers", workerRepository.count());
         counts.put("reservations", reservationRepository.count());
         return counts;
     }

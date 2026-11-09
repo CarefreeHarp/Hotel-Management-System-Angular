@@ -30,12 +30,14 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { labelKey: 'adminHeader.sections.services', path: 'services' },
   { labelKey: 'adminHeader.sections.administrators', path: 'administrators' },
   { labelKey: 'adminHeader.sections.operators', path: 'operators' },
+  { labelKey: 'adminHeader.sections.workers', path: 'workers' },
 ];
 
 // Ancho de ventana desde el que la barra de secciones cabe en todos los idiomas. Los más largos
-// necesitan unos 1860 px en el área del administrador (francés) y 1100 px en la del operador (ruso).
-// Con menos ancho, las secciones se abren desde el botón Menú.
-const SECTIONS_BAR_MIN_WIDTH = { admin: 1900, operator: 1200 };
+// necesitan unos 2080 px en el área del administrador (ruso, con la sección de trabajadores) y
+// 1100 px en la del operador (ruso). Con menos ancho, las secciones se abren desde el botón Menú.
+// El trabajador solo tiene el enlace a sus habitaciones.
+const SECTIONS_BAR_MIN_WIDTH = { admin: 2100, operator: 1200, worker: 900 };
 // Igual que en la barra pública: por debajo, las acciones de la cuenta también pasan al menú lateral.
 const COMPACT_WIDTH = 1100;
 
@@ -63,12 +65,22 @@ export class AdminHeaderComponent {
   private readonly route = inject(ActivatedRoute);
 
   readonly isOperator = this.route.snapshot.paramMap.has('operatorId');
-  readonly sections = this.isOperator
-    ? ADMIN_SECTIONS.filter(
-      (section) =>
-        section.path === 'clients' || section.path === 'reservations',
-    )
-    : ADMIN_SECTIONS;
+  // Janitor o laborer: su portal es una sola página y no tiene perfil.
+  readonly isWorker = this.route.snapshot.paramMap.has('workerId');
+  readonly sections = this.isWorker
+    ? []
+    : this.isOperator
+      ? ADMIN_SECTIONS.filter(
+        (section) =>
+          section.path === 'clients' || section.path === 'reservations',
+      )
+      : ADMIN_SECTIONS;
+  // Nombre del inicio del área: panel, tablero o habitaciones del trabajador.
+  readonly homeLabelKey = this.isWorker
+    ? 'adminHeader.myRooms'
+    : this.isOperator
+      ? 'adminHeader.frontDesk'
+      : 'adminHeader.adminPanel';
   get base(): string {
     return basePath(this.route);
   }
@@ -82,7 +94,7 @@ export class AdminHeaderComponent {
   get menuLinks(): MenuLink[] {
     return [
       {
-        labelKey: this.isOperator ? 'adminHeader.frontDesk' : 'adminHeader.adminPanel',
+        labelKey: this.homeLabelKey,
         path: this.base,
         highlight: true,
         exact: true,
@@ -94,9 +106,11 @@ export class AdminHeaderComponent {
       })),
     ];
   }
-  private readonly sectionsBarMinWidth = this.isOperator
-    ? SECTIONS_BAR_MIN_WIDTH.operator
-    : SECTIONS_BAR_MIN_WIDTH.admin;
+  private readonly sectionsBarMinWidth = this.isWorker
+    ? SECTIONS_BAR_MIN_WIDTH.worker
+    : this.isOperator
+      ? SECTIONS_BAR_MIN_WIDTH.operator
+      : SECTIONS_BAR_MIN_WIDTH.admin;
   showSectionsBar = window.innerWidth >= this.sectionsBarMinWidth;
   compactHeader = window.innerWidth < COMPACT_WIDTH;
 

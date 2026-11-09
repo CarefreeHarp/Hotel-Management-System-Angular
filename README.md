@@ -2,7 +2,7 @@
 
 ![Atlan Suites logo](readme-assets/atlan-suites-logo.jpeg)
 
-Hotel management application built with Angular and Spring Boot. It supports public accommodation and service catalogs, reservations with optional services, simulated card payments and refunds, client reservation history, staff management, an operator front desk board, administrator reporting and AtlanPlus+ subscriptions with an accelerated application clock.
+Hotel management application built with Angular and Spring Boot. It supports public accommodation and service catalogs, reservations with optional services, simulated card payments and refunds, client reservation history, staff management, an operator front desk board, a janitor and laborer room portal, administrator reporting and AtlanPlus+ subscriptions with an accelerated application clock.
 
 ## Technology stack
 
@@ -79,7 +79,7 @@ Read DTOs and repository projections select the fields needed by each screen ins
 
 API resources use paths such as `/clients`, `/rooms` and `/reservations`, without an `/api` prefix. Controllers allow the fixed development origin `http://localhost:4200`. API errors carry `status`, `error`, `message`, `path` and optional `fieldErrors`; shared frontend helpers map field errors and page-loading failures into the interface.
 
-The application currently uses route identifiers as user context rather than authenticated sessions or role guards. Administrator and operator routes organize the interface but do not constitute an authorization boundary. Payments and refunds are simulated, with no external payment gateway.
+The application currently uses route identifiers as user context rather than authenticated sessions or role guards. Administrator, operator and worker routes organize the interface but do not constitute an authorization boundary. Payments and refunds are simulated, with no external payment gateway.
 
 ## Angular composition and reactive state
 
@@ -231,6 +231,21 @@ Check-in and check-out lock the reservation like the other reservation changes. 
 
 The staff reservation form still changes the status manually without touching the room status; administrators adjust rooms from **Rooms** when needed. `DataLoader` adds reservations ATL-2026-0014 to ATL-2026-0019 with dates relative to the startup day, so the board always shows arrivals, in-house guests, departures with and without a balance and a room being cleaned before an arrival.
 
+## Janitor and laborer portal
+
+`WORKER` stores the hotel's cleaning and maintenance staff with a required `type`: `JANITOR` or `LABORER`. Workers sign in from the same staff form as administrators and operators. Angular tries `/administrators/login`, then `/operators/login` and finally `/workers/login`, moving to the next account type only after a `401`. Staff emails are unique across administrators, operators and workers.
+
+After signing in, a worker lands on `/worker/:workerId`. `GET /workers/{id}/rooms` follows `WorkerController → WorkerServiceImpl → FrontDeskServiceImpl` and returns the same "rooms to prepare" rows as the operator board, filtered by the worker type:
+
+| Type | Rooms shown | Action |
+| --- | --- | --- |
+| `JANITOR` | Active rooms in `CLEANING` | **Mark as clean** |
+| `LABORER` | Active rooms in `MAINTENANCE` | **End maintenance** |
+
+The server derives the room status from the worker type, so the client cannot request the other list. Rooms assigned to a pending arrival come first and show **Guest arriving**. Both actions call the existing `PUT /rooms/{id}/ready`, and the list reloads after each one. The portal has no profile page or other sections. `DataLoader` creates `janitor1@atlansuites.com` to `janitor3@atlansuites.com` (`Janitor2026!`) and `laborer1@atlansuites.com` to `laborer2@atlansuites.com` (`Laborer2026!`). Rooms 306 and 408 also start in cleaning.
+
+Administrators manage workers from **Workers** at `/admin/:adminId/workers`, with the same list, card view, detail, form and delete flow as operators. The list can be filtered by type. `GET /workers`, `POST /workers`, `PUT /workers/{id}` and `DELETE /workers/{id}` follow `WorkerController → WorkerServiceImpl → WorkerRepository`. The password is required only on creation and is kept on update. A duplicate staff email returns `409` on the email field. `WORKER` has no relationships, so deletion is permanent and affects no other records. The worker pages are lazy-loaded, and the administrator section bar now appears from 2100 px wide, the width needed by the longest language. Below that width, the sections open from **Menu**.
+
 ## Reporting and Apache ECharts
 
 Accounting uses **[Apache ECharts 6.1.0](https://echarts.apache.org/handbook/en/basics/import/)** directly. The accounting route is lazy-loaded, keeping its chart code outside the initial application bundle. Only the required pie, line and bar charts, SVG renderer, grid, graphic, tooltip, legend, zoom, toolbox and accessibility modules are registered.
@@ -247,7 +262,7 @@ These aggregates are current snapshots over retained records. Net collections ar
 
 ## Database model
 
-Hibernate maps users, accommodation, reservations, subscriptions, services, folios, payments, refunds and ratings to H2. A reservation has its own folio. A subscription has a folio per billed period, with multiple payment attempts when needed. Each folio stores a required `concept` enum (`RESERVATION` or `SUBSCRIPTION`) and a required final `total`. Reservation edits keep that folio total synchronized with the contracted reservation amount, including its historical discount. Folio links to reservations and subscriptions are nullable to support subscription invoices and retained history after a plan ends. A subscription folio keeps its original `billingDate`, even when `Payment.paidAt` records a later manual payment. Ratings belong to reservations.
+Hibernate maps users, accommodation, reservations, subscriptions, services, folios, payments, refunds and ratings to H2. A reservation has its own folio. A subscription has a folio per billed period, with multiple payment attempts when needed. Each folio stores a required `concept` enum (`RESERVATION` or `SUBSCRIPTION`) and a required final `total`. Reservation edits keep that folio total synchronized with the contracted reservation amount, including its historical discount. Folio links to reservations and subscriptions are nullable to support subscription invoices and retained history after a plan ends. A subscription folio keeps its original `billingDate`, even when `Payment.paidAt` records a later manual payment. Ratings belong to reservations. `WORKER` has no foreign keys; its `type` decides which rooms the worker sees.
 
 ![Atlan Suites entity–relationship diagram](readme-assets/entity-relationship.png)
 

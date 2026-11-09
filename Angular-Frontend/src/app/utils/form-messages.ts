@@ -83,6 +83,20 @@ export const OPERATOR_MESSAGES = {
   adminId: { required: 'validation.operator.adminId.required' },
 } satisfies Record<string, FieldMessages>;
 
+export const WORKER_MESSAGES = {
+  name: {
+    required: 'validation.worker.name.required',
+    maxlength: 'validation.worker.name.maxlength',
+  },
+  lastName: {
+    required: 'validation.worker.lastName.required',
+    maxlength: 'validation.worker.lastName.maxlength',
+  },
+  email: staffEmail,
+  password,
+  type: { required: 'validation.worker.type.required' },
+} satisfies Record<string, FieldMessages>;
+
 export const ROOM_TYPE_MESSAGES = {
   name: {
     required: 'validation.roomType.name.required',

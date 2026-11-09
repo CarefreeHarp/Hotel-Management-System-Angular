@@ -31,7 +31,6 @@ import { BookNowComponent } from './pages/book-now/book-now.component';
 import { ReservationDetailComponent } from './pages/reservation-detail/reservation-detail.component';
 
 import { ErrorPageComponent } from './pages/error-page/error-page.component';
-import { FrontDeskComponent } from './pages/front-desk/front-desk.component';
 import { ReservationFormComponent } from './pages/reservation-form/reservation-form.component';
 import { ReservationsListComponent } from './pages/reservations-list/reservations-list.component';
 
@@ -87,6 +86,11 @@ export const routes: Routes = [
       { path: 'operators/new', component: OperatorsFormComponent },
       { path: 'operators/:id/edit', component: OperatorsFormComponent },
       { path: 'operators/:id', component: OperatorsDetailComponent },
+      // Janitors y laborers. Se cargan aparte para no crecer el bundle inicial.
+      { path: 'workers', loadComponent: () => import('./pages/workers-list/workers-list.component').then(module => module.WorkersListComponent) },
+      { path: 'workers/new', loadComponent: () => import('./pages/workers-form/workers-form.component').then(module => module.WorkersFormComponent) },
+      { path: 'workers/:id/edit', loadComponent: () => import('./pages/workers-form/workers-form.component').then(module => module.WorkersFormComponent) },
+      { path: 'workers/:id', loadComponent: () => import('./pages/workers-detail/workers-detail.component').then(module => module.WorkersDetailComponent) },
       { path: 'reservations', component: ReservationsListComponent },
       { path: 'reservations/:id/edit', component: ReservationFormComponent },
       { path: 'reservations/:id', component: ReservationDetailComponent },
@@ -102,8 +106,9 @@ export const routes: Routes = [
   {
     path: 'operator/:operatorId',
     children: [
-      // El tablero es el inicio del operario, como el panel del administrador.
-      { path: '', component: FrontDeskComponent },
+      // El tablero es el inicio del operario, como el panel del administrador. Se carga aparte
+      // porque comparte la tabla de habitaciones con el portal del trabajador.
+      { path: '', loadComponent: () => import('./pages/front-desk/front-desk.component').then(module => module.FrontDeskComponent) },
       { path: 'profile', component: OperatorsDetailComponent },
       { path: 'reservations', component: ReservationsListComponent },
       { path: 'reservations/:id/edit', component: ReservationFormComponent },
@@ -112,6 +117,15 @@ export const routes: Routes = [
       { path: 'clients/new', component: ClientsFormComponent },
       { path: 'clients/:id/edit', component: ClientsFormComponent },
       { path: 'clients/:id', component: ClientsDetailComponent },
+      { path: 'error/:code', component: ErrorPageComponent },
+      { path: '**', component: ErrorPageComponent, data: { code: 404 } },
+    ],
+  },
+  // Portal del janitor (limpieza) y del laborer (mantenimiento): una sola página con sus habitaciones.
+  {
+    path: 'worker/:workerId',
+    children: [
+      { path: '', loadComponent: () => import('./pages/worker-board/worker-board.component').then(module => module.WorkerBoardComponent) },
       { path: 'error/:code', component: ErrorPageComponent },
       { path: '**', component: ErrorPageComponent, data: { code: 404 } },
     ],

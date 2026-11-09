@@ -105,6 +105,10 @@
       "CARD": "Tarjeta",
       "CASH": "Efectivo"
     },
+    "workerType": {
+      "JANITOR": "Personal de limpieza",
+      "LABORER": "Técnico de mantenimiento"
+    },
     "refundReason": {
       "CANCELLATION": "Cancelación",
       "MODIFICATION": "Modificación"
@@ -380,6 +384,7 @@
   "adminHeader": {
     "frontDesk": "Recepción",
     "adminPanel": "Panel de administración",
+    "myRooms": "Mis habitaciones",
     "navigation": "Navegación administrativa",
     "myProfile": "Mi perfil",
     "logout": "Cerrar sesión",
@@ -393,7 +398,8 @@
       "services": "Servicios",
       "administrators": "Administradores",
       "operators": "Operarios",
-      "controlTime": "Controlar tiempo"
+      "controlTime": "Controlar tiempo",
+      "workers": "Trabajadores"
     }
   },
   "clients": {
@@ -791,7 +797,7 @@
     },
     "subtitles": {
       "guest": "Te damos la bienvenida a una experiencia inolvidable. Inicia sesión para gestionar tu estadía y tus servicios.",
-      "staff": "Acceso restringido para administradores y operarios del hotel."
+      "staff": "Acceso restringido para administradores, operarios y personal de limpieza y mantenimiento del hotel."
     },
     "selectPortal": "Seleccionar portal",
     "portals": {
@@ -831,7 +837,9 @@
       "quickTitle": "Credenciales rápidas de demostración:",
       "fillClient": "Completar con Emma Thompson (huésped)",
       "fillAdmin": "Completar con Admin 1 (Admin2026!)",
-      "fillOperator": "Completar con Operator 1 (Operator2026!)"
+      "fillOperator": "Completar con Operator 1 (Operator2026!)",
+      "fillJanitor": "Completar con Janitor 1 (Janitor2026!)",
+      "fillLaborer": "Completar con Laborer 1 (Laborer2026!)"
     },
     "success": {
       "client": "¡Te damos la bienvenida, {{ name }}!",
@@ -1184,6 +1192,7 @@
       "clients": "Cuentas de huéspedes registradas y su información de contacto.",
       "administrators": "Cuentas del personal con acceso completo a este panel.",
       "operators": "Personal de recepción y el administrador a cargo de cada uno.",
+      "workers": "Personal de limpieza y mantenimiento que atiende las habitaciones desde su portal.",
       "controlTime": "Adelanta el reloj de la aplicación. Las renovaciones y bajas intermedias se procesan en orden. Reiniciar restaura la hora real y los datos de demostración."
     },
     "create": {
@@ -1192,7 +1201,8 @@
       "room": "Nueva habitación",
       "client": "Nuevo cliente",
       "administrator": "Nuevo administrador",
-      "operator": "Nuevo operario"
+      "operator": "Nuevo operario",
+      "worker": "Nuevo trabajador"
     }
   },
   "errorPage": {
@@ -1200,6 +1210,7 @@
     "address": "Dirección",
     "goBack": "Volver",
     "goToFrontDesk": "Ir a la recepción",
+    "goToMyRooms": "Ir a mis habitaciones",
     "goToAdminPanel": "Ir al panel de administración",
     "goToHome": "Ir a la página de inicio",
     "labels": {
@@ -1289,6 +1300,19 @@
       },
       "adminId": {
         "required": "Selecciona el administrador a cargo de este operario."
+      }
+    },
+    "worker": {
+      "name": {
+        "required": "Ingresa el nombre del trabajador.",
+        "maxlength": "El nombre no puede superar los 60 caracteres."
+      },
+      "lastName": {
+        "required": "Ingresa el apellido del trabajador.",
+        "maxlength": "El apellido no puede superar los 60 caracteres."
+      },
+      "type": {
+        "required": "Selecciona el tipo de trabajador."
       }
     },
     "roomType": {
@@ -1477,5 +1501,73 @@
     "error": "Elige una fecha futura y espera a que termine cualquier avance en curso.",
     "processingError": "El avance se detuvo porque no se pudo guardar un evento. Vuelve a intentarlo.",
     "unavailable": "El reloj de la aplicación no está disponible."
+  },
+  "workerBoard": {
+    "eyebrow": {
+      "JANITOR": "Atlan Suites · Limpieza",
+      "LABORER": "Atlan Suites · Mantenimiento"
+    },
+    "title": {
+      "JANITOR": "Habitaciones por limpiar",
+      "LABORER": "Habitaciones en mantenimiento"
+    },
+    "intro": {
+      "JANITOR": "Estas habitaciones esperan limpieza. Marca cada una como limpia cuando esté lista para el próximo huésped.",
+      "LABORER": "Estas habitaciones están fuera de servicio por mantenimiento. Finaliza el mantenimiento cuando la habitación pueda reservarse de nuevo."
+    },
+    "empty": {
+      "JANITOR": "No hay habitaciones esperando limpieza.",
+      "LABORER": "No hay habitaciones en mantenimiento."
+    },
+    "pending": "Habitaciones pendientes: {{ count }}",
+    "loading": "Cargando tus habitaciones…",
+    "loadError": "No se pudieron cargar tus habitaciones. Inténtalo de nuevo.",
+    "updated": "Habitaciones actualizadas"
+  },
+  "workers": {
+    "list": {
+      "title": "Trabajadores",
+      "description": "Personal de limpieza y mantenimiento que prepara las habitaciones desde su propio portal.",
+      "create": "Crear trabajador",
+      "loading": "Cargando trabajadores…",
+      "countOne": "1 trabajador registrado",
+      "countMany": "{{ count }} trabajadores registrados",
+      "created": "Trabajador creado correctamente.",
+      "confirmDelete": "¿Eliminar al trabajador \"{{ name }}\"? Esta acción no se puede deshacer.",
+      "deleted": "Trabajador \"{{ name }}\" eliminado correctamente.",
+      "deleteError": "No se pudo eliminar al trabajador \"{{ name }}\". Inténtalo de nuevo."
+    },
+    "fields": {
+      "type": "Tipo de trabajador",
+      "roomsShown": "Habitaciones en su portal"
+    },
+    "table": {
+      "label": "Tabla de trabajadores",
+      "worker": "Trabajador",
+      "emptyTitle": "Aún no hay trabajadores",
+      "emptyText": "Crea personal de limpieza o de mantenimiento para empezar."
+    },
+    "detail": {
+      "loading": "Cargando trabajador…",
+      "eyebrow": "Perfil del trabajador",
+      "description": "Datos de la cuenta y habitaciones que este trabajador ve en su portal.",
+      "edit": "Editar trabajador",
+      "saved": "Trabajador guardado correctamente.",
+      "information": "Información del trabajador"
+    },
+    "form": {
+      "createTitle": "Crear trabajador",
+      "editTitle": "Editar trabajador",
+      "createDescription": "Ingresa los datos de la nueva cuenta de limpieza o mantenimiento.",
+      "create": "Crear trabajador",
+      "save": "Guardar trabajador",
+      "personalTitle": "Información personal",
+      "personalDescription": "Datos necesarios para identificar al trabajador.",
+      "firstNamePlaceholder": "Nombre del trabajador",
+      "lastNamePlaceholder": "Apellido del trabajador",
+      "contactTitle": "Contacto y función",
+      "selectType": "Selecciona un tipo de trabajador",
+      "typeHint": "El personal de limpieza ve las habitaciones en limpieza; el de mantenimiento, las que están en mantenimiento."
+    }
   }
 }

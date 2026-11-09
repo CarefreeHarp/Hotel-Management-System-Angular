@@ -31,6 +31,17 @@ entity "OPERATOR" as operator {
   * admin_id : INT <<FK>> [NOT NULL] -- [ON DELETE RESTRICT]
 }
 
+' Janitors (limpieza) y laborers (mantenimiento). No tiene relaciones: ve las habitaciones según su tipo.
+entity "WORKER" as worker {
+  * worker_id : INT <<PK, auto_increment>>
+  --
+  * name : VARCHAR(60) [NOT NULL]
+  * last_name : VARCHAR(60) [NOT NULL]
+  * email : VARCHAR(100) [NOT NULL, UNIQUE]
+  * password : VARCHAR(255) [NOT NULL]
+  * type : VARCHAR(20) [NOT NULL] -- JANITOR, LABORER
+}
+
 entity "CLIENT" as client {
   * client_id : INT <<PK, auto_increment>>
   --

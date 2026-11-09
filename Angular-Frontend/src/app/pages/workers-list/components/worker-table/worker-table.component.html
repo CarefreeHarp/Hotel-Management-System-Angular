@@ -1,0 +1,65 @@
+<section class="catalog-table" [attr.aria-label]="'workers.list.title' | transloco">
+  @if (workers.length) {
+    <div
+      class="table-scroll"
+      role="region"
+      [attr.aria-label]="'workers.table.label' | transloco"
+      tabindex="0"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'common.fields.id' | transloco }}</th>
+            <th scope="col">{{ 'workers.table.worker' | transloco }}</th>
+            <th scope="col">{{ 'common.fields.email' | transloco }}</th>
+            <th scope="col">{{ 'workers.fields.type' | transloco }}</th>
+            <th scope="col">{{ 'common.fields.actions' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of workers; track item.workerId) {
+            <tr>
+              <td class="staff-id">#{{ item.workerId }}</td>
+              <th class="staff-person" scope="row">
+                <div class="staff-cell">
+                  <app-staff-avatar [name]="item.name + ' ' + item.lastName" />
+                  <a class="staff-name" [routerLink]="[base, 'workers', item.workerId]"
+                    >{{ item.name }} {{ item.lastName }}</a
+                  >
+                </div>
+              </th>
+              <td class="staff-email" [attr.data-label]="'common.fields.email' | transloco">
+                {{ item.email }}
+              </td>
+              <td [attr.data-label]="'workers.fields.type' | transloco">
+                {{ 'enums.workerType.' + item.type | transloco }}
+              </td>
+              <td class="actions-cell">
+                <div class="actions">
+                  <a [routerLink]="[base, 'workers', item.workerId]"
+                    >{{ 'common.actions.view' | transloco }}<span class="sr-only">
+                      {{ item.name }} {{ item.lastName }}</span
+                    ></a
+                  ><a [routerLink]="[base, 'workers', item.workerId, 'edit']"
+                    >{{ 'common.actions.edit' | transloco }}<span class="sr-only">
+                      {{ item.name }} {{ item.lastName }}</span
+                    ></a
+                  ><button type="button" (click)="deleteSubject.next(item)">
+                    {{ 'common.actions.delete' | transloco }}<span class="sr-only">
+                      {{ item.name }} {{ item.lastName }}</span
+                    >
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty">
+      <h2>{{ 'workers.table.emptyTitle' | transloco }}</h2>
+      <p>{{ 'workers.table.emptyText' | transloco }}</p>
+    </div>
+  }
+</section>

@@ -100,6 +100,13 @@ export class AdminPanelComponent implements OnInit {
       path: 'operators',
       createLabelKey: 'adminPanel.create.operator',
     },
+    {
+      key: 'workers',
+      titleKey: 'adminHeader.sections.workers',
+      descriptionKey: 'adminPanel.cards.workers',
+      path: 'workers',
+      createLabelKey: 'adminPanel.create.worker',
+    },
   ];
 
   counts: PanelCounts | undefined;

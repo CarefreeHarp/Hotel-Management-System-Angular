@@ -1,8 +1,8 @@
 import { ActivatedRoute } from '@angular/router';
 
 /**
- * Inicio de las URL de la página actual: /admin/:adminId o /
- * en el sitio público. La id sale de la URL, así que los enlaces la conservan
+ * Inicio de las URL de la página actual: /admin/:adminId, /operator/:operatorId,
+ * /worker/:workerId o / en el sitio público. La id sale de la URL, así que los enlaces la conservan
  * aunque se recargue la página.
  */
 export function basePath(route: ActivatedRoute): string {
@@ -12,6 +12,9 @@ export function basePath(route: ActivatedRoute): string {
   }
   if (params.has('operatorId')) {
     return `/operator/${params.get('operatorId')}`;
+  }
+  if (params.has('workerId')) {
+    return `/worker/${params.get('workerId')}`;
   }
   return '/';
 }

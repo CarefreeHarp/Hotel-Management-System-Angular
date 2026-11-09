@@ -1,8 +1,8 @@
-<section class="catalog-table" [attr.aria-label]="'frontDesk.rooms.title' | transloco">
+<section class="catalog-table" [attr.aria-label]="captionKey | transloco">
   <div class="table-scroll">
     <table>
       <caption class="sr-only">
-        {{ 'frontDesk.rooms.title' | transloco }}
+        {{ captionKey | transloco }}
       </caption>
       <thead>
         <tr>
@@ -50,7 +50,7 @@
         } @empty {
           <tr>
             <td class="empty" colspan="4">
-              {{ 'frontDesk.rooms.empty' | transloco }}
+              {{ emptyKey | transloco }}
             </td>
           </tr>
         }

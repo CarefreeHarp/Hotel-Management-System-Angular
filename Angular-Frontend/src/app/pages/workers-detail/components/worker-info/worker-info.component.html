@@ -1,0 +1,41 @@
+@if (worker; as worker) {
+  <section class="detail-grid" [attr.aria-label]="'workers.detail.information' | transloco">
+    <figure class="staff-visual" [attr.data-role]="'enums.workerType.' + worker.type | transloco">
+      <app-staff-avatar [name]="worker.name + ' ' + worker.lastName" size="large" />
+      <figcaption>{{ 'enums.workerType.' + worker.type | transloco }}</figcaption>
+    </figure>
+    <article class="detail-content">
+      <header class="info-card-heading">
+        <p class="card-eyebrow">{{ 'common.registeredDetails' | transloco }}</p>
+        <span class="record-id">{{ 'common.idNumber' | transloco: { id: worker.workerId } }}</span>
+      </header>
+      <dl class="detail-list">
+        <div>
+          <dt>{{ 'common.fields.firstName' | transloco }}</dt>
+          <dd>{{ worker.name }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'common.fields.lastName' | transloco }}</dt>
+          <dd>{{ worker.lastName }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'common.fields.email' | transloco }}</dt>
+          <dd>{{ worker.email }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'workers.fields.type' | transloco }}</dt>
+          <dd>{{ 'enums.workerType.' + worker.type | transloco }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'workers.fields.roomsShown' | transloco }}</dt>
+          <dd>{{ 'workerBoard.title.' + worker.type | transloco }}</dd>
+        </div>
+      </dl>
+      <div class="detail-actions">
+        <a appButton variant="secondary" [routerLink]="[base, 'workers']">{{
+          'common.actions.backToList' | transloco
+        }}</a>
+      </div>
+    </article>
+  </section>
+}

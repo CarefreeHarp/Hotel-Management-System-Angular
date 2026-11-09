@@ -6,6 +6,7 @@ import com.example.demo.entities.Operator;
 import com.example.demo.exception.FieldException;
 import com.example.demo.repository.AdministratorRepository;
 import com.example.demo.repository.OperatorRepository;
+import com.example.demo.repository.WorkerRepository;
 import com.example.demo.service.interfaces.OperatorService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -22,9 +23,13 @@ public class OperatorServiceImpl implements OperatorService {
 
     private final AdministratorRepository administratorRepository;
 
-    public OperatorServiceImpl(OperatorRepository operatorRepository, AdministratorRepository administratorRepository) {
+    private final WorkerRepository workerRepository;
+
+    public OperatorServiceImpl(OperatorRepository operatorRepository, AdministratorRepository administratorRepository,
+            WorkerRepository workerRepository) {
         this.operatorRepository = operatorRepository;
         this.administratorRepository = administratorRepository;
+        this.workerRepository = workerRepository;
     }
 
     @Override
@@ -89,14 +94,15 @@ public class OperatorServiceImpl implements OperatorService {
 
     /**
      * Un correo solo puede ser de una cuenta del staff: se busca en operarios (sin
-     * contar al que se edita) y en administradores. Antes lo revisaba el formulario
-     * descargando las dos tablas completas.
+     * contar al que se edita), en administradores y en trabajadores. Antes lo revisaba
+     * el formulario descargando las tablas completas.
      */
     private void checkEmailIsFree(String email, Integer operatorId) {
         String normalizedEmail = email == null ? "" : email.trim();
         Operator sameRole = operatorRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);
         boolean usedBySameRole = sameRole != null && !sameRole.getOperatorId().equals(operatorId);
-        boolean usedByOtherRole = administratorRepository.findByEmailIgnoreCase(normalizedEmail).isPresent();
+        boolean usedByOtherRole = administratorRepository.findByEmailIgnoreCase(normalizedEmail).isPresent()
+                || workerRepository.findByEmailIgnoreCase(normalizedEmail).isPresent();
         if (usedBySameRole || usedByOtherRole) {
             throw new FieldException(HttpStatus.CONFLICT, "email", "Another staff account already uses this email.");
         }

@@ -5,5 +5,6 @@ export interface PanelCounts {
   clients: number;
   administrators: number;
   operators: number;
+  workers: number;
   reservations: number;
 }
