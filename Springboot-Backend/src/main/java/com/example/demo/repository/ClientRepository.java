@@ -14,6 +14,8 @@ import org.springframework.stereotype.Repository;
 /** Consultas y proyecciones de lectura de Client. */
 @Repository
 public interface ClientRepository extends JpaRepository<Client, Integer> {
+    // Busca por la identidad firmada por Google, sin depender de cambios de correo.
+    Optional<Client> findByGoogleSubject(String googleSubject);
 
     // Serializa contratación, renovación, cancelación y baja del mismo cliente.
     @Lock(LockModeType.PESSIMISTIC_WRITE)

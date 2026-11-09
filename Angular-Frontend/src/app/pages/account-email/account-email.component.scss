@@ -1,0 +1,9 @@
+// Pantalla de cuenta independiente para no mezclar enlaces de correo con el formulario Google.
+main { min-height: 70vh; padding: 9rem 1.5rem 3rem; display: grid; place-items: center; }
+section { width: min(100%, 32rem); padding: 2rem; border: 1px solid #66543b; border-radius: 1rem; background: #1b222a; color: #eee; }
+form, label { display: grid; gap: .75rem; }
+form { margin-block: 1.5rem; gap: 1.25rem; }
+input { font: inherit; padding: .8rem; border-radius: .5rem; border: 1px solid #68717a; background: #10171d; color: #fff; }
+button { font: inherit; padding: .9rem; background: #d0ab76; color: #171717; border: 0; border-radius: .5rem; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+a { color: #d0ab76; }

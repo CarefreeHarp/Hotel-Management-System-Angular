@@ -46,6 +46,9 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @ExtendWith(MockitoExtension.class)
 public class BookingServiceTestMock {
+    // Evita generar o encolar correos en estas pruebas unitarias de asignación de habitaciones.
+    @Mock
+    private com.example.demo.service.ReservationMailService reservationMail;
 
     private static final Integer CLIENT_ID = 10;
     private static final Integer ROOM_TYPE_ID = 20;

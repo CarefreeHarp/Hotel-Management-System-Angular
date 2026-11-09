@@ -271,6 +271,77 @@ Application assets remain under `Angular-Frontend/public/`. README illustrations
 
 ## Local development and verification
 
+### Correos: reserva PDF, confirmación y recuperación
+
+El backend incluye tres envíos: al crear una reserva encola su comprobante PDF; al registrar un cliente con contraseña encola un enlace de confirmación; al solicitar recuperación encola un enlace para elegir otra contraseña. El SMTP está **desactivado por defecto** porque todavía no hay una cuenta remitente configurada. No se enviarán mensajes reales hasta completar la configuración.
+
+Los clientes nuevos con contraseña deben confirmar su correo antes de iniciar sesión. El formulario de acceso ofrece **Recuperar contraseña** y **Reenviar confirmación**. Los clientes anteriores conservan su estado de acceso y las cuentas de Google aprovechan el correo que Google ya verificó. Cambiar el correo en el perfil exige confirmar el nuevo buzón. No se envía la contraseña actual ni una contraseña nueva por correo.
+
+Las contraseñas nuevas se guardan con PBKDF2-HMAC-SHA256, sal aleatoria y 210.000 iteraciones. Las contraseñas antiguas se migran después de un acceso correcto. Los enlaces tienen 32 bytes aleatorios; `account_token` guarda un resumen SHA-256, propósito, cliente, correo y caducidad. La confirmación dura 24 horas y la recuperación 30 minutos, medidos con hora real para que Control time no los invalide. Son de un solo uso y cambiar la contraseña invalida las otras recuperaciones pendientes. Los reenvíos se limitan a uno por minuto por cuenta, correo y propósito. Las solicitudes de recuperación o reenvío responden igual para correos existentes e inexistentes.
+
+La tabla `outgoing_mail` guarda los mensajes pendientes dentro de la misma transacción que crea el cliente o la reserva. El envío comienza después de guardar los datos: revisa cada 15 segundos, procesa lotes de hasta 10 y hace hasta cinco intentos con esperas crecientes. Un fallo SMTP conserva la reserva y su mensaje pendiente. Los enlaces caducados no se envían; se solicita otro desde la interfaz. Los mensajes agotados permanecen pendientes de revisión en la tabla y no se reintentan indefinidamente. Tras enviar, se borran el contenido y el adjunto de esa fila. Como en otras colas SMTP, un fallo entre la aceptación del servidor y la confirmación local puede ocasionar un envío duplicado.
+
+El PDF incluye código, cliente, habitación, fechas, huéspedes, servicios, descuento, total contratado, pagos y saldo al crear la reserva. No se presenta una reserva pendiente como pagada. Se genera con PDFBox y una fuente libre incrustada; admite varias páginas. El comprobante y los mensajes se redactan en español; las pantallas de cuenta tienen traducción en los ocho idiomas.
+
+Configura estas variables **antes de iniciar el backend** en la misma terminal. Sustituye los valores de ejemplo por los de tu proveedor SMTP; no guardes la contraseña en el repositorio ni la compartas por el chat:
+
+```powershell
+# PowerShell: ejemplo genérico para SMTP con STARTTLS, normalmente puerto 587.
+$env:MAIL_ENABLED="true"
+$env:MAIL_FROM="atlansuites@gmail.com"
+$env:SMTP_HOST="smtp.gmail.com"
+$env:SMTP_PORT="587"
+$env:SMTP_USERNAME="atlansuites@gmail.com"
+$env:SMTP_PASSWORD="CONTRASENA_SMTP_DEL_PROVEEDOR"
+$env:FRONTEND_URL="http://localhost:4200"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--spring.jpa.hibernate.ddl-auto=update"
+```
+
+```bash
+# Linux: utiliza el mismo conjunto de variables, adaptado a tu cuenta remitente.
+export MAIL_ENABLED=true
+export MAIL_FROM='atlansuites@gmail.com'
+export SMTP_HOST='smtp.gmail.com'
+export SMTP_PORT=587
+export SMTP_USERNAME='atlansuites@gmail.com'
+export SMTP_PASSWORD='CONTRASENA_SMTP_DEL_PROVEEDOR'
+export FRONTEND_URL='http://localhost:4200'
+./mvnw spring-boot:run -Dspring-boot.run.arguments=--spring.jpa.hibernate.ddl-auto=update
+```
+
+`SMTP_AUTH` y `SMTP_STARTTLS` son `true` por defecto; solo se desactivan para un servidor local de captura sin autenticación. En producción, `FRONTEND_URL` debe ser la dirección HTTPS pública del frontend. El remitente debe estar autorizado por el proveedor. No se utiliza el secreto OAuth del inicio de sesión con Google para enviar correo. El perfil `test` desactiva los envíos incluso si existen variables SMTP en el equipo.
+
+API incorporada: `GET /account-email/config`, `POST /account-email/forgot`, `/resend`, `/verify` y `/reset`. La pantalla `/account-email` recibe los enlaces y requiere pulsar un botón para consumirlos: abrir un correo o un previsualizador no cambia la contraseña ni confirma la cuenta. Los tokens se retiran de la barra del navegador al abrir la pantalla. Esta funcionalidad conserva el mecanismo de contexto por identificador del proyecto; no añade sesiones ni autorización general a las otras rutas existentes.
+
+### Inicio de sesión con Google
+
+El portal de clientes permite entrar con el botón oficial de Google. El backend verifica la firma, el emisor, el vencimiento, el destinatario y el correo verificado del ID token con la biblioteca de Google. No se necesita un secreto OAuth para este flujo.
+
+Configuración local:
+
+1. Crea o selecciona un proyecto en [Google Auth Platform](https://console.cloud.google.com/auth/overview).
+2. Configura el nombre de la aplicación, el correo de soporte y la audiencia en Google Auth Platform. Si la aplicación está en modo de prueba, añade las cuentas que usarás como usuarios de prueba.
+3. Crea un cliente OAuth de tipo **Aplicación web**. Añade `http://localhost` y `http://localhost:4200` a **Orígenes autorizados de JavaScript**. Este flujo usa un callback JavaScript, por lo que no necesita un URI de redirección.
+4. Copia el ID terminado en `.apps.googleusercontent.com` y, desde `Springboot-Backend`, inicia el backend en la misma terminal PowerShell:
+
+```powershell
+# Sustituye este ejemplo por tu identificador público real de Google.
+$env:GOOGLE_CLIENT_ID="TU_ID.apps.googleusercontent.com"
+.\mvnw.cmd spring-boot:run
+```
+
+5. Inicia Angular como de costumbre y abre el portal de clientes en `http://localhost:4200`. Selecciona Google y una cuenta autorizada.
+
+Sin `GOOGLE_CLIENT_ID`, el acceso tradicional sigue disponible y la interfaz informa que Google todavía no está configurado. El frontend obtiene el ID público desde `GET /auth/google/config` y envía el token mediante `POST /auth/google`; no guarda el token en la URL ni en almacenamiento del navegador.
+
+En el primer acceso se precargan el nombre y apellido disponibles en el token verificado de Google; el cliente puede corregirlos y completa cédula y teléfono. Si Google omite algún nombre, se solicita manualmente. El correo y la foto opcional provienen exclusivamente del token verificado. La columna opcional y única `client.google_subject` conserva la identidad estable de Google; editar el perfil no la borra. Se genera una contraseña aleatoria que no se comunica al usuario, por lo que esa cuenta accede con Google. Los tokens nunca se guardan como contraseñas.
+
+Una cuenta existente con el mismo Gmail o correo Workspace verificado se vincula a Google. Para cuentas Google con correos de proveedores externos no se realiza una vinculación automática: deben usar su contraseña local. Esto sigue las [indicaciones de Google sobre verificación de identidad](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Los accesos posteriores usan la identidad estable, aunque cambie el correo en Google.
+
+El acceso conserva el contexto de usuario por identificador que ya utiliza este proyecto; no introduce sesiones autenticadas ni autorización de las demás rutas. La base de desarrollo mantiene `create-drop`: al reiniciar se recrean los datos, incluidas las vinculaciones Google.
+
+La prueba manual con una cuenta real requiere configurar el ID anterior. Para validar: entrar con una cuenta nueva, completar el perfil, repetir el acceso y comprobar que vuelve al mismo cliente; verificar también que cédulas repetidas y datos inválidos se rechazan. Documentación oficial de [configuración de Google](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
+
 Requirements: an Angular 19-compatible Node.js version, npm, a complete JDK 17 or later and Make. The frontend uses its local CLI, and the backend uses Maven Wrapper.
 
 Run each application in a separate terminal from the repository root:

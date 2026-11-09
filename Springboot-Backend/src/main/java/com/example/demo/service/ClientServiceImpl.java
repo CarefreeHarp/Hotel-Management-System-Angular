@@ -24,11 +24,17 @@ public class ClientServiceImpl implements ClientService {
 
     private final ReservationService reservationService;
     private final SubscriptionService subscriptionService;
+    // Servicios separados para no mezclar SMTP ni criptografía con el CRUD.
+    private final AccountEmailService accountEmail;
+    private final AccountPasswords passwords;
 
-    public ClientServiceImpl(ClientRepository clientRepository, ReservationService reservationService, SubscriptionService subscriptionService) {
+    public ClientServiceImpl(ClientRepository clientRepository, ReservationService reservationService, SubscriptionService subscriptionService,
+            AccountEmailService accountEmail, AccountPasswords passwords) {
         this.clientRepository = clientRepository;
         this.reservationService = reservationService;
         this.subscriptionService = subscriptionService;
+        this.accountEmail = accountEmail;
+        this.passwords = passwords;
     }
 
     @Override
@@ -52,9 +58,15 @@ public class ClientServiceImpl implements ClientService {
         // El id lo genera la base de datos. Se envía en null para que haga un INSERT:
         // el contrato de entrada no permite indicar el id.
         client.setClientId(null);
+        // El registro tradicional no puede asignarse una identidad externa.
+        client.setGoogleSubject(null);
 
         checkUniqueFields(client, null);
+        // Solo el servidor decide si el correo está confirmado y guarda una contraseña derivada.
+        client.setEmailVerified(false);
+        client.setPassword(passwords.encode(client.getPassword()));
         clientRepository.save(client);
+        accountEmail.confirmation(client);
     }
 
     @Override
@@ -67,8 +79,14 @@ public class ClientServiceImpl implements ClientService {
         // de insertar una nueva, y la contraseña porque el CRUD REST no la modifica.
         client.setClientId(registeredClient.getClientId());
         client.setPassword(registeredClient.getPassword());
+        // Editar el perfil conserva la vinculación verificada previamente con Google.
+        client.setGoogleSubject(registeredClient.getGoogleSubject());
+        // Cambiar el correo exige confirmar el nuevo buzón; no hereda la verificación anterior.
+        boolean emailChanged = !registeredClient.getEmail().equalsIgnoreCase(client.getEmail());
+        client.setEmailVerified(!emailChanged && registeredClient.isEmailVerified());
 
         clientRepository.save(client);
+        if (emailChanged) accountEmail.confirmation(client);
     }
 
     @Override
@@ -87,9 +105,14 @@ public class ClientServiceImpl implements ClientService {
     public ClientDetailDTO login(String email, String password) {
         // Un correo inexistente o una contraseña incorrecta producen el mismo rechazo de acceso.
         Client account = clientRepository.findByEmailIgnoreCase(email == null ? "" : email.trim()).orElse(null);
-        if (account == null || !account.getPassword().equals(password)) {
+        if (account == null || !passwords.matches(password, account.getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Incorrect email or password.");
         }
+        if (!account.isEmailVerified()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Confirm your email before signing in.");
+        }
+        // Migra los clientes de demostración y registros antiguos cuando usan su contraseña correcta.
+        if (!account.getPassword().startsWith("pbkdf2$")) account.setPassword(passwords.encode(password));
         return ClientDetailDTO.from(account);
     }
 

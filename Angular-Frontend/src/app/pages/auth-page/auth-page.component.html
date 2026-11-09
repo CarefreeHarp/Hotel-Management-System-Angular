@@ -137,7 +137,13 @@
           </div>
 
           <!-- CLIENTE: LOGIN -->
-          @if (clientMode === "login") {
+          <!-- El acceso de Google pertenece al portal de clientes, tanto en ingreso como en registro. -->
+          <!-- Se carga por separado para no aumentar el paquete inicial de toda la aplicación. -->
+          @defer (on immediate) {
+            <app-google-sign-in (googleActive)="onGoogleActive($event)" />
+          }
+          <!-- Con Google no se solicita otra contraseña ni se permite enviar un acceso tradicional. -->
+          @if (clientMode === "login" && !googleActive) {
             <form
               [formGroup]="clientLoginForm"
               (ngSubmit)="submitClientLogin()"
@@ -181,6 +187,9 @@
               />
 
               <div class="auth-switch-prompt">
+                <!-- Recuperación y reenvío de confirmación solo pertenecen al acceso tradicional. -->
+                <a routerLink="/account-email" [queryParams]="{ mode: 'forgot' }">{{ 'emailAccount.forgot' | transloco }}</a>
+                <a routerLink="/account-email" [queryParams]="{ mode: 'resend' }">{{ 'emailAccount.resend' | transloco }}</a>
                 <span>{{ 'auth.noAccount' | transloco }}</span>
                 <button
                   type="button"
@@ -206,7 +215,7 @@
           }
 
           <!-- CLIENTE: REGISTER -->
-          @if (clientMode === "register") {
+          @if (clientMode === "register" && !googleActive) {
             <form
               [formGroup]="clientRegisterForm"
               (ngSubmit)="submitClientRegister()"

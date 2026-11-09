@@ -80,6 +80,17 @@ public class DataLoader implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
+        // Con ddl-auto=update los datos sobreviven al reinicio. No se vuelven a
+        // insertar ejemplos si la base ya contiene registros: evita duplicados
+        // y conserva los perfiles, reservas y movimientos creados por el usuario.
+        if (roomTypeRepository.count() > 0 || clientRepository.count() > 0
+                || roomRepository.count() > 0 || serviceRepository.count() > 0
+                || reservationRepository.count() > 0 || folioRepository.count() > 0
+                || entityManager.createQuery("SELECT COUNT(a) FROM Administrator a", Long.class).getSingleResult() > 0
+                || entityManager.createQuery("SELECT COUNT(o) FROM Operator o", Long.class).getSingleResult() > 0) {
+            return;
+        }
+
         // Tipos de habitación
         RoomType standardRoom = saveRoomType(
                 "Standard Room",

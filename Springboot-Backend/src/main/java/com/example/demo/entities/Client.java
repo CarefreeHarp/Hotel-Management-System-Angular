@@ -1,6 +1,7 @@
 package com.example.demo.entities;
 
 import com.example.demo.validation.OnCreate;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,16 +26,28 @@ import lombok.ToString;
 @Data
 @Entity
 @Table(name = "client")
-@NoArgsConstructor
+// El JSON usa el constructor vacío: los campos internos omitidos no se interpretan como parámetros obligatorios.
+// Esto también permite recibir una referencia de cliente con solo clientId al reservar después de entrar con Google.
+@NoArgsConstructor(onConstructor_ = @JsonCreator)
 @AllArgsConstructor
 @Builder
-@ToString(exclude = "reservations")
+// Evita que las trazas de depuración impriman credenciales o identificadores externos.
+@ToString(exclude = { "reservations", "password", "googleSubject" })
 public class Client {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "client_id")
     // Identificador autogenerado y autoincremental del cliente. Restricciones: Clave primaria única y autogenerada. Se conserva el id de la ruta al editar.
     private Integer clientId;
+    // Identidad estable de Google: no cambia cuando cambia el correo y nunca se acepta desde el CRUD.
+    @JsonIgnore
+    @Column(name = "google_subject", unique = true)
+    private String googleSubject;
+    // Los registros anteriores se conservan verificados; el registro nuevo lo fija explícitamente en false.
+    @JsonIgnore
+    @Builder.Default
+    @Column(name = "email_verified", nullable = false, columnDefinition = "boolean default true")
+    private boolean emailVerified = true;
     @Column(nullable = false, length = 60)
     @NotBlank(message = "Enter the first name.")
     @Size(max = 60, message = "The first name cannot exceed 60 characters.")

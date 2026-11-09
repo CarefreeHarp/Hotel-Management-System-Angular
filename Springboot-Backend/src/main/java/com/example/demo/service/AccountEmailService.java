@@ -1,0 +1,109 @@
+package com.example.demo.service;
+
+import com.example.demo.entities.AccountToken;
+import com.example.demo.entities.Client;
+import com.example.demo.repository.AccountTokenRepository;
+import com.example.demo.repository.ClientRepository;
+import java.nio.charset.StandardCharsets;
+import java.security.*;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.HexFormat;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Confirmación y recuperación con enlaces aleatorios, caducidad real y consumo único. */
+@Service
+@Transactional
+public class AccountEmailService {
+    private final AccountTokenRepository tokens;
+    private final ClientRepository clients;
+    private final ClientMailService mail;
+    private final AccountPasswords passwords;
+    private final String frontend;
+
+    public AccountEmailService(AccountTokenRepository tokens, ClientRepository clients, ClientMailService mail,
+            AccountPasswords passwords, @Value("${app.frontend-url:http://localhost:4200}") String frontend) {
+        this.tokens = tokens;
+        this.clients = clients;
+        this.mail = mail;
+        this.passwords = passwords;
+        // La URL se configura en el servidor; nunca se construye desde el encabezado Host del solicitante.
+        this.frontend = frontend.replaceAll("/+$", "");
+    }
+
+    public void confirmation(Client client) {
+        issue(client, "VERIFY", 86400);
+    }
+
+    public void request(String email, boolean recovery) {
+        Client found = clients.findByEmailIgnoreCase(email.trim()).orElse(null);
+        if (found == null) return;
+        // Mantiene un orden único de bloqueo para solicitudes y consumo de enlaces.
+        Client client = clients.lockForSubscription(found.getClientId()).orElseThrow();
+        if (recovery) {
+            issue(client, "RESET", 1800);
+        } else if (!client.isEmailVerified()) {
+            confirmation(client);
+        }
+    }
+
+    private void issue(Client client, String purpose, long seconds) {
+        Instant now = Instant.now();
+        // El reloj de pruebas del hotel no cambia la vigencia de enlaces de seguridad.
+        if (tokens.existsByClientIdAndEmailAndPurposeAndCreatedAtAfter(client.getClientId(), client.getEmail(), purpose, now.minusSeconds(60))) return;
+        byte[] random = new byte[32];
+        new SecureRandom().nextBytes(random);
+        String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+        AccountToken token = new AccountToken();
+        token.setDigest(digest(raw));
+        token.setClientId(client.getClientId());
+        token.setEmail(client.getEmail());
+        token.setPurpose(purpose);
+        token.setCreatedAt(now);
+        token.setExpiresAt(now.plusSeconds(seconds));
+        tokens.save(token);
+        String url = frontend + "/account-email?mode=" + (purpose.equals("RESET") ? "reset" : "verify") + "&token=" + raw;
+        String subject = purpose.equals("RESET") ? "Atlan Suites - Recuperar contraseña" : "Atlan Suites - Confirmar correo";
+        String body = purpose.equals("RESET")
+                ? "Para elegir una contraseña nueva, abre este enlace. Caduca en 30 minutos."
+                : "Confirma tu correo abriendo este enlace. Caduca en 24 horas.";
+        mail.enqueue(client.getEmail(), subject, body + "\n\n" + url
+                + "\n\nSi no solicitaste este mensaje, puedes ignorarlo. No compartas este enlace.", null, null, token.getExpiresAt());
+    }
+
+    public void consume(String raw, String password, boolean recovery) {
+        if (raw == null || !raw.matches("[A-Za-z0-9_-]{43}")) throw invalid();
+        AccountToken found = tokens.findByDigest(digest(raw)).orElseThrow(this::invalid);
+        Client client = clients.lockForSubscription(found.getClientId()).orElseThrow(this::invalid);
+        AccountToken token = tokens.lockByDigest(found.getDigest()).orElseThrow(this::invalid);
+        String purpose = recovery ? "RESET" : "VERIFY";
+        if (!purpose.equals(token.getPurpose()) || token.getConsumedAt() != null
+                || !Instant.now().isBefore(token.getExpiresAt()) || !token.getEmail().equalsIgnoreCase(client.getEmail())) throw invalid();
+        if (recovery) {
+            if (password == null || password.length() < 8 || password.length() > 255 || password.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use a password with 8 to 255 characters.");
+            }
+            client.setPassword(passwords.encode(password));
+            tokens.consumeAll(client.getClientId(), "RESET", Instant.now());
+        }
+        // Usar un enlace enviado al correo también demuestra acceso a ese buzón.
+        client.setEmailVerified(true);
+        token.setConsumedAt(Instant.now());
+    }
+
+    private String digest(String value) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private ResponseStatusException invalid() {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "This link is invalid, expired or already used.");
+    }
+}
