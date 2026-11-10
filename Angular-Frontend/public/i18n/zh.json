@@ -1,4 +1,29 @@
 {
+  "emailAccount": {
+    "forgot": "找回密码",
+    "resend": "重新发送确认邮件",
+    "reset": "设置新密码",
+    "verify": "确认邮箱",
+    "confirmPassword": "确认密码",
+    "passwordHint": "请输入8至255个字符。",
+    "submit": "继续",
+    "unavailable": "邮件发送尚未配置，请联系酒店。",
+    "error": "无法完成请求，请重试。",
+    "mismatch": "两次密码不一致。",
+    "requested": "如果存在符合条件的账户，您将收到邮件。请同时检查垃圾邮件。",
+    "completed": "完成，现在可以登录。",
+    "registered": "账户已创建，请确认邮箱后登录。若未配置邮件发送，请联系酒店。",
+    "invalid": "链接无效、已过期或已使用，请重新申请。",
+    "unverified": "请先确认邮箱，可以在下方重新申请确认邮件。"
+  },
+  "googleAuth": {
+    "title": "使用 Google 登录",
+    "unavailable": "Google 登录暂不可用。",
+    "complete": "请填写姓名、身份证件号码和电话号码以创建个人资料。",
+    "error": "无法使用 Google 登录，请重试。",
+    "conflict": "此邮箱或证件号码已注册，请使用现有账户。",
+    "invalidProfile": "请检查姓名、身份证件号码和电话号码。"
+  },
   "app": {
     "title": "Atlan Suites — 水畔的静谧奢华",
     "city": "新加坡"

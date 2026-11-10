@@ -15,6 +15,8 @@ import { FooterComponent } from '../../components/footer/footer.component';
 import { FormFieldComponent } from '../../components/form-field/form-field.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { AuthService } from '../../services/auth.service';
+// Componente independiente para el acceso con Google y el registro complementario.
+import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
 import {
   apiErrorMessage,
   clearApiErrors,
@@ -34,6 +36,7 @@ import {
   selector: 'app-auth-page',
   imports: [
     NgTemplateOutlet,
+    GoogleSignInComponent,
     ReactiveFormsModule,
     RouterLink,
     HeaderComponent,
@@ -56,6 +59,8 @@ export class AuthPageComponent implements OnInit {
 
   activePortal: 'client' | 'staff' = 'client';
   clientMode: 'login' | 'register' = 'login';
+  // Solo oculta los formularios tradicionales cuando hay un acceso Google en curso.
+  googleActive = false;
 
   // Los tres formularios existen desde la construcción. Sus valores de texto nunca son null.
   readonly clientLoginForm = this.fb.group({
@@ -133,6 +138,8 @@ export class AuthPageComponent implements OnInit {
   }
 
   setPortal(portal: 'client' | 'staff'): void {
+    // Al salir del portal de clientes se destruye su componente de Google.
+    if (portal !== this.activePortal) this.googleActive = false;
     this.activePortal = portal;
     this.errorMessage = '';
     this.successMessage = '';
@@ -140,6 +147,13 @@ export class AuthPageComponent implements OnInit {
 
   setClientMode(mode: 'login' | 'register'): void {
     this.clientMode = mode;
+    this.errorMessage = '';
+    this.successMessage = '';
+  }
+
+  onGoogleActive(active: boolean): void {
+    // Elimina avisos anteriores para no mezclar el acceso tradicional con el de Google.
+    this.googleActive = active;
     this.errorMessage = '';
     this.successMessage = '';
   }
@@ -209,17 +223,12 @@ export class AuthPageComponent implements OnInit {
     };
 
     return this.authService.registerClient(payload).pipe(
-      tap((createdClient) => {
+      tap(() => {
         this.isLoading = false;
-        this.successMessage = translate('auth.success.registered', { name: createdClient.name });
-
+        this.clientMode = 'login';
+        this.clientLoginForm.patchValue({ email: payload.email, password: '' });
+        this.successMessage = translate('emailAccount.registered');
       }),
-      // concatMap espera un segundo después del registro para mostrar su resultado antes de navegar al perfil.
-      concatMap((createdClient) => timer(1000).pipe(tap(() => {
-        void this.router.navigate(['/profile'], {
-          queryParams: { auth: createdClient.clientId },
-        });
-      }))),
       catchError((err: unknown) => {
         this.isLoading = false;
         this.errorMessage =

@@ -48,11 +48,13 @@ public class BookingService {
     private final ReservationRepository reservationRepository;
     private final ReservationBillingService billingService;
     private final BookingPaymentValidator paymentValidator;
+    // El correo se encola al confirmar la reserva; SMTP no bloquea ni revierte su creación.
+    private final ReservationMailService reservationMail;
 
     public BookingService(TimeService timeService, SubscriptionRepository subscriptions, RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
             ClientRepository clientRepository, ReservationRules reservationRules,
             ReservationRepository reservationRepository, ReservationBillingService billingService,
-            BookingPaymentValidator paymentValidator) {
+            BookingPaymentValidator paymentValidator, ReservationMailService reservationMail) {
         this.timeService = timeService;
         this.subscriptions = subscriptions;
         this.roomRepository = roomRepository;
@@ -62,6 +64,7 @@ public class BookingService {
         this.reservationRepository = reservationRepository;
         this.billingService = billingService;
         this.paymentValidator = paymentValidator;
+        this.reservationMail = reservationMail;
     }
 
     /**
@@ -160,7 +163,9 @@ public class BookingService {
                 .services(reservationRules.selectedServices(serviceIds))
                 .build());
         billingService.createFolio(reservation, initial, quote.total());
-        return billingService.detail(reservation);
+        ReservationDetailDTO detail = billingService.detail(reservation);
+        reservationMail.enqueue(client.getEmail(), detail);
+        return detail;
     }
 
     /** Busca la primera habitación del tipo después de adquirir el bloqueo de asignación. */

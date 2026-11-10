@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { translate } from '@jsverse/transloco';
-import { Observable, catchError, concatMap, map, throwError } from 'rxjs';
+import { Observable, catchError, map, throwError } from 'rxjs';
 import { Client } from '../models/client';
 import { AdministratorDTO } from '../models/dto/administrator-dto';
 import { ClientDetailDTO } from '../models/dto/client-detail-dto';
@@ -33,6 +33,8 @@ function adminToStaff(admin: AdministratorDTO): StaffUser {
 // Un 401 son credenciales incorrectas. Sin conexión o con el servidor caído se explica el motivo real.
 // invalidCredentialsKey es la clave de traducción del mensaje para el 401.
 function loginError(error: unknown, invalidCredentialsKey: string): Error {
+  // El servidor distingue una contraseña incorrecta de un correo pendiente de confirmación.
+  if (error instanceof HttpErrorResponse && error.status === 403) return new Error(translate('emailAccount.unverified'));
   return new Error(
     error instanceof HttpErrorResponse && error.status === 401
       ? translate(invalidCredentialsKey)
@@ -73,19 +75,15 @@ export class AuthService {
   }
 
   /**
-   * Registra un nuevo cliente en el backend y comprueba sus credenciales. El
+   * Registra un nuevo cliente; el acceso se realiza después de confirmar su correo. El
    * backend revisa los campos y que el correo y el documento no estén
    * registrados. Su error HTTP llega intacto para mostrar cada campo rechazado.
    */
   registerClient(
     clientData: Omit<Client, 'clientId'>,
-  ): Observable<ClientDetailDTO> {
-    return this.clientService
-      .add(clientData)
-      .pipe(
-        // concatMap ejecuta el login después de que termine el registro, conservando ese orden.
-        concatMap(() => this.loginClient(clientData.email, clientData.password)),
-      );
+  ): Observable<void> {
+    // No inicia sesión automáticamente: el correo debe verificarse mediante su enlace.
+    return this.clientService.add(clientData);
   }
 
   /**

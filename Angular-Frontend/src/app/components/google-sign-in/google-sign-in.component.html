@@ -1,0 +1,27 @@
+<!-- Google dibuja su botón oficial en este contenedor; se muestra solo en el portal de clientes. -->
+<section class="google-auth" [attr.aria-label]="'googleAuth.title' | transloco" [attr.aria-busy]="busy">
+  <div #googleButton [class.blocked]="busy"></div>
+  @if (message) { <p role="status">{{ message }}</p> }
+  @if (busy) { <p role="status">{{ 'common.loading' | transloco }}</p> }
+  <!-- Este formulario no solicita contraseña: la identidad ya fue comprobada mediante Google. -->
+  @if (needsProfile) {
+    <form [formGroup]="profile" (ngSubmit)="completeProfile()">
+      <p>{{ 'googleAuth.complete' | transloco }}</p>
+      <label>{{ 'common.fields.firstName' | transloco }}
+        <input formControlName="name" autocomplete="given-name" maxlength="60" required />
+      </label>
+      <label>{{ 'common.fields.lastName' | transloco }}
+        <input formControlName="lastName" autocomplete="family-name" maxlength="60" required />
+      </label>
+      <label>{{ 'common.fields.nationalId' | transloco }}
+        <input formControlName="nationalId" maxlength="20" required />
+      </label>
+      <label>{{ 'common.fields.phone' | transloco }}
+        <input formControlName="phone" autocomplete="tel" type="tel" maxlength="16" required />
+      </label>
+      <button type="submit" [disabled]="busy || profile.invalid">{{ 'auth.completeRegistration' | transloco }}</button>
+      <!-- Permite abandonar Google y recuperar el formulario de correo y contraseña. -->
+      <button type="button" (click)="cancelGoogle()" [disabled]="busy">{{ 'common.actions.cancel' | transloco }}</button>
+    </form>
+  }
+</section>

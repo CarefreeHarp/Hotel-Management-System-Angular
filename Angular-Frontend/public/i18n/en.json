@@ -1,4 +1,29 @@
 {
+  "emailAccount": {
+    "forgot": "Recover password",
+    "resend": "Resend confirmation",
+    "reset": "Choose a new password",
+    "verify": "Confirm email",
+    "confirmPassword": "Confirm password",
+    "passwordHint": "Use 8 to 255 characters.",
+    "submit": "Continue",
+    "unavailable": "Email delivery is not configured yet. Contact the hotel.",
+    "error": "Could not complete the request. Try again.",
+    "mismatch": "Passwords do not match.",
+    "requested": "If an eligible account exists, you will receive an email. Check your inbox and spam folder.",
+    "completed": "Done. You can now sign in.",
+    "registered": "Account created. Confirm your email before signing in. If delivery is not configured, contact the hotel.",
+    "invalid": "This link is invalid, expired or already used. Request a new one.",
+    "unverified": "Confirm your email before signing in. You can request another confirmation below."
+  },
+  "googleAuth": {
+    "title": "Sign in with Google",
+    "unavailable": "Google sign-in is not available yet.",
+    "complete": "Complete your name, national ID and phone number to create your profile.",
+    "error": "Could not sign in with Google. Please try again.",
+    "conflict": "This email or national ID is already registered. Use your existing account.",
+    "invalidProfile": "Check your name, national ID and phone number."
+  },
   "app": {
     "title": "Atlan Suites — A Quiet Luxury on the Water",
     "city": "Singapore"

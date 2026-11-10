@@ -22,7 +22,6 @@ import { RoomsFormComponent } from './pages/rooms-form/rooms-form.component';
 import { RoomsListComponent } from './pages/rooms-list/rooms-list.component';
 
 import { AdminPanelComponent } from './pages/admin-panel/admin-panel.component';
-import { AuthPageComponent } from './pages/auth-page/auth-page.component';
 import { ClientPaymentHistoryComponent } from './pages/client-payment-history/client-payment-history.component';
 import { ClientServicesDetailComponent } from './pages/client-services-detail/client-services-detail.component';
 import { ClientServicesListComponent } from './pages/client-services-list/client-services-list.component';
@@ -36,9 +35,12 @@ import { ReservationFormComponent } from './pages/reservation-form/reservation-f
 import { ReservationsListComponent } from './pages/reservations-list/reservations-list.component';
 
 export const routes: Routes = [
+  // Los enlaces de correo se cargan en una pantalla propia bajo demanda.
+  { path: 'account-email', loadComponent: () => import('./pages/account-email/account-email.component').then(m => m.AccountEmailComponent) },
   // Sitio público, sin sesión.
   { path: '', component: LandingPageComponent },
-  { path: 'login', component: AuthPageComponent },
+  // El acceso y su integración Google se descargan al visitar /login, reduciendo el paquete inicial.
+  { path: 'login', loadComponent: () => import('./pages/auth-page/auth-page.component').then(m => m.AuthPageComponent) },
   { path: 'services-catalog', component: ClientServicesListComponent },
   { path: 'services-catalog/:id', component: ClientServicesDetailComponent },
   { path: 'room-types/:id', component: RoomTypeDetailComponent },

@@ -1,0 +1,10 @@
+// Mantiene el botón oficial y el formulario complementario dentro de la tarjeta de acceso.
+:host { display: block; margin-block: 1rem; }
+.google-auth { display: grid; gap: .75rem; }
+form, label { display: grid; gap: .5rem; }
+form { gap: 1rem; }
+input, button { font: inherit; padding: .75rem; border: 1px solid #aaa; border-radius: .5rem; }
+button { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .6; }
+// Impide iniciar otra solicitud mientras se procesa el token recibido.
+.blocked { pointer-events: none; opacity: .6; }

@@ -1,4 +1,29 @@
 {
+  "emailAccount": {
+    "forgot": "Récupérer le mot de passe",
+    "resend": "Renvoyer la confirmation",
+    "reset": "Choisir un nouveau mot de passe",
+    "verify": "Confirmer l’e-mail",
+    "confirmPassword": "Confirmer le mot de passe",
+    "passwordHint": "Utilisez de 8 à 255 caractères.",
+    "submit": "Continuer",
+    "unavailable": "L’envoi d’e-mails n’est pas encore configuré. Contactez l’hôtel.",
+    "error": "Impossible de terminer la demande. Réessayez.",
+    "mismatch": "Les mots de passe ne correspondent pas.",
+    "requested": "Si un compte admissible existe, vous recevrez un e-mail. Vérifiez aussi les courriers indésirables.",
+    "completed": "Terminé. Vous pouvez vous connecter.",
+    "registered": "Compte créé. Confirmez votre e-mail avant de vous connecter. Si l’envoi n’est pas configuré, contactez l’hôtel.",
+    "invalid": "Ce lien est invalide, expiré ou déjà utilisé. Demandez-en un nouveau.",
+    "unverified": "Confirmez votre e-mail avant de vous connecter. Vous pouvez demander une nouvelle confirmation ci-dessous."
+  },
+  "googleAuth": {
+    "title": "Se connecter avec Google",
+    "unavailable": "La connexion Google n’est pas encore disponible.",
+    "complete": "Complétez votre nom, votre pièce d’identité et votre téléphone pour créer votre profil.",
+    "error": "Impossible de se connecter avec Google. Réessayez.",
+    "conflict": "Cet e-mail ou cette pièce d’identité est déjà enregistré. Utilisez votre compte existant.",
+    "invalidProfile": "Vérifiez votre nom, votre pièce d’identité et votre téléphone."
+  },
   "app": {
     "title": "Atlan Suites — Un luxe paisible au bord de l'eau",
     "city": "Singapour"

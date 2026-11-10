@@ -1,4 +1,29 @@
 {
+  "emailAccount": {
+    "forgot": "Recuperar senha",
+    "resend": "Reenviar confirmação",
+    "reset": "Escolher nova senha",
+    "verify": "Confirmar e-mail",
+    "confirmPassword": "Confirmar senha",
+    "passwordHint": "Use de 8 a 255 caracteres.",
+    "submit": "Continuar",
+    "unavailable": "O envio de e-mails ainda não está configurado. Entre em contato com o hotel.",
+    "error": "Não foi possível concluir a solicitação. Tente novamente.",
+    "mismatch": "As senhas não coincidem.",
+    "requested": "Se existir uma conta válida, você receberá um e-mail. Confira também o spam.",
+    "completed": "Pronto. Você já pode entrar.",
+    "registered": "Conta criada. Confirme seu e-mail antes de entrar. Se o envio não estiver configurado, entre em contato com o hotel.",
+    "invalid": "O link é inválido, expirou ou já foi usado. Solicite outro.",
+    "unverified": "Confirme seu e-mail antes de entrar. Você pode solicitar outra confirmação abaixo."
+  },
+  "googleAuth": {
+    "title": "Entrar com o Google",
+    "unavailable": "O acesso com Google ainda não está disponível.",
+    "complete": "Preencha nome, sobrenome, documento e telefone para criar seu perfil.",
+    "error": "Não foi possível entrar com o Google. Tente novamente.",
+    "conflict": "Este e-mail ou documento já está cadastrado. Use sua conta existente.",
+    "invalidProfile": "Confira nome, sobrenome, documento e telefone."
+  },
   "app": {
     "title": "Atlan Suites — Um luxo sereno à beira d'água",
     "city": "Singapura"
