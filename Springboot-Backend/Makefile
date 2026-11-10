@@ -7,7 +7,7 @@ MAVEN_ARGS ?=
 JAVA_HOME ?= $(shell dirname "$$(dirname "$$(readlink -f "$$(command -v javac)")")")
 export JAVA_HOME
 
-.PHONY: help check-java start run serve compile build check clean
+.PHONY: help check-java start run serve compile build check e2e clean
 
 help:
 	@printf '%s\n' \
@@ -15,8 +15,9 @@ help:
 	  'make start    Alias for make serve' \
 	  'make run      Alias for make serve' \
 	  'make compile  Compile the Java sources' \
-	  'make build    Package the application' \
-	  'make check    Run the Maven verification lifecycle' \
+	  'make build    Package the application (includes E2E; needs Angular and port 8080 free)' \
+	  'make check    Verify the application (includes E2E; needs Angular and port 8080 free)' \
+	  'make e2e      Run the Selenium use case (requires Angular on port 4200 and a free port 8080)' \
 	  'make clean    Remove generated build files' \
 	  'JAVA_HOME defaults to the JDK providing javac; override it with a JDK 17 or later.' \
 	  'Build and run targets clean stale classes first; pass Maven options with MAVEN_ARGS.'
@@ -47,6 +48,9 @@ build: check-java
 
 check: check-java
 	$(MVNW) $(MAVEN_ARGS) clean verify
+
+e2e: check-java
+	$(MVNW) $(MAVEN_ARGS) -Dtest=ReservationE2ETest test
 
 clean: check-java
 	$(MVNW) $(MAVEN_ARGS) clean

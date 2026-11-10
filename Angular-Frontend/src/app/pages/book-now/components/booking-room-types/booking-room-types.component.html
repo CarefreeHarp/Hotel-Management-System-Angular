@@ -45,7 +45,11 @@
             </div>
             <div>
               <dt>{{ 'reservations.fields.stay' | transloco }}</dt>
-              <dd class="availability-notice">
+              <dd
+                class="availability-notice"
+                [id]="'available-rooms-' + type.roomTypeId"
+                [attr.data-available-rooms]="availability.availableRooms"
+              >
                 {{
                   (availability.availableRooms === 1 ? 'booking.roomTypes.roomsLeftOne' : 'booking.roomTypes.roomsLeftMany')
                     | transloco: { count: availability.availableRooms }
@@ -67,6 +71,7 @@
             {{ 'booking.roomTypes.rateNote' | transloco }}
           </p>
           <button
+            [id]="'select-room-type-' + type.roomTypeId"
             class="choose-room"
             type="button"
             (click)="selectedSubject.next(type.roomTypeId)"

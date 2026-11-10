@@ -288,9 +288,45 @@ The frontend Makefile installs locked dependencies with `npm ci` when needed. Th
 | Command | Verification |
 | --- | --- |
 | `make -C Angular-Frontend check` | TypeScript checking, translation check and production build. |
-| `make -C Springboot-Backend check` | Maven clean verification lifecycle, including compilation, backend tests with the `test` profile and packaging. |
+| `make -C Springboot-Backend check` | Maven clean verification lifecycle, including the E2E test; requires Angular on port `4200` and port `8080` free. |
 
-Run only the backend tests with `./mvnw test` from `Springboot-Backend/`. Test packages mirror the `controller`, `repository` and `service` folders, each split into `Integration` and `Mock`. Empty test folders contain `.gitkeep`. The reservation service suites cover the same 12 scenarios each: listing all reservations, listing by client, counting by room and service, unlinking a client, and reading a reservation summary. Integration tests use real Spring services and H2 with transaction rollback. Mockito tests instantiate the service with simulated collaborators and assert returned results and exceptions without a database or explicit mock interaction checks. MockitoExtension manages the mocks, so these cases do not need an `@AfterEach` method. BookingService has three matching cases per suite: creating with an available room, assigning another room when one overlaps, and rejecting creation when all rooms of the selected type overlap. The integration suite checks real overlap filtering and persisted reservations and folios. The Mockito suite simulates availability and billing results. No additional boundary-date case is included. Together with the 13 client repository cases and the startup case, the backend runs 44 tests. Surefire retains its default naming patterns and also discovers `*TestMock` classes. Its test JVM loads the Mockito agent explicitly from the Maven-managed dependency, avoiding runtime self-attachment. The frontend does not retain automated test sources or test-only dependencies. The frontend defaults to port `4200` and the backend to `8080`; `SERVER_PORT` overrides the backend port, while frontend HTTP service URLs currently target `http://localhost:8080`.
+Run only the backend tests with `./mvnw test` from `Springboot-Backend/`. Test packages mirror the `controller`, `repository` and `service` folders, each split into `Integration` and `Mock`. Empty test folders contain `.gitkeep`. The reservation service suites cover the same 12 scenarios each: listing all reservations, listing by client, counting by room and service, unlinking a client, and reading a reservation summary. Integration tests use real Spring services and H2 with transaction rollback. Mockito tests instantiate the service with simulated collaborators and assert returned results and exceptions without a database or explicit mock interaction checks. MockitoExtension manages the mocks, so these cases do not need an `@AfterEach` method. BookingService has three matching cases per suite: creating with an available room, assigning another room when one overlaps, and rejecting creation when all rooms of the selected type overlap. The integration suite checks real overlap filtering and persisted reservations and folios. The Mockito suite simulates availability and billing results. No additional boundary-date case is included. Together with the 13 client repository cases, five accounting repository cases, five client controller cases, the startup case and the Selenium E2E, the backend suite contains 55 tests. Running the full suite requires Angular on port `4200` and port `8080` free. Surefire retains its default naming patterns and also discovers `*TestMock` classes. Its test JVM loads the Mockito agent explicitly from the Maven-managed dependency, avoiding runtime self-attachment. The frontend does not retain automated test sources or test-only dependencies. The frontend defaults to port `4200` and the backend to `8080`; `SERVER_PORT` overrides the backend port, while frontend HTTP service URLs currently target `http://localhost:8080`.
+
+### Selenium end-to-end test
+
+`Springboot-Backend/src/test/java/com/example/demo/e2e/ReservationE2ETest.java` drives the real Angular interface from Java with Selenium, ChromeDriver, WebDriverManager **5.4.1**, JUnit Jupiter and AssertJ. Selenium versions come from Spring Boot's dependency management. `selenium-support` supplies `WebDriverWait` and `ExpectedConditions`. Element lookup uses IDs and the reservation-card class, without XPath or fixed sleeps.
+
+Start Angular in one terminal:
+
+```bash
+make -C Angular-Frontend serve
+```
+
+Then run the use case in another terminal:
+
+```bash
+make -C Springboot-Backend e2e
+```
+
+Chrome must be installed. WebDriverManager downloads a compatible driver on first use, which requires an internet connection. The test opens Chrome by default. To run without a browser window:
+
+```bash
+make -C Springboot-Backend e2e MAVEN_ARGS=-De2e.headless=true
+```
+
+The test runs in slow motion so it can be followed on screen, including from an IDE without extra configuration. It pauses 1000 ms before each browser action (open a page, click, clear or type) and keeps the last screen open for three pauses before Chrome closes. Change `PAUSE_MILLIS` in the class to adjust the default, or override it with `-De2e.pause`. Use `0` for full speed with no fixed sleeps:
+
+```bash
+make -C Springboot-Backend e2e MAVEN_ARGS=-De2e.pause=0
+```
+
+The pause uses Selenium's `EventFiringDecorator` and a `WebDriverListener` from `selenium-support`, with no additional dependencies. Slow mode also applies when `make check` runs the full suite, adding about 35 seconds.
+
+Without Make, run `./mvnw -Dtest=ReservationE2ETest test` from `Springboot-Backend/`. Add `-De2e.headless=true` for headless execution or `-De2e.pause=0` for full speed. The class can also be run directly from an IDE.
+
+The test starts its own Spring server on **8080**, the existing port of the `test` profile, matching Angular's HTTP service URLs. Keep that port free; do not start the normal backend alongside the test. H2 uses `jdbc:h2:mem:e2edb;DB_CLOSE_DELAY=-1`, a separate in-memory database for this class, without a network port. This avoids sharing data with the other tests' `testdb` when running the whole suite. The application database under `data/` is not opened. `@ActiveProfiles("test")` excludes the normal `DataLoader` and activates `DataLoaderTest`, which creates one room type and two active, available rooms (901 and 902), with no clients, services or reservations. `@DirtiesContext(BEFORE_EACH_TEST_METHOD)` rebuilds the test context and schema before the case.
+
+The browser starts at the landing page, opens registration, submits an invalid email and verifies its exact validation message and that no client was saved. It corrects the same form, reaches the new client's profile, and books a three-night stay starting seven days after the application date. It then books the same room type for another three-night stay shifted by one day. Both bookings use **Pay later**, without additional services. The test verifies the assigned room numbers in the detail screens, the two reservations in the profile, and the availability count dropping from two rooms to one. A read-only repository query also verifies that the first assigned room is unavailable for the second stay and that neither room remains available during the shared nights.
 
 - [Application](http://localhost:4200)
 - [Swagger UI](http://localhost:8080/swagger-ui/index.html)

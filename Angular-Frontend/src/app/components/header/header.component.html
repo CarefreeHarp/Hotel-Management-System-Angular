@@ -58,11 +58,12 @@
         </a>
       }
     } @else {
-      <a routerLink="/login" class="glass-button" (click)="publicMenu.close()"
+      <a id="header-login" routerLink="/login" class="glass-button" (click)="publicMenu.close()"
         >{{ 'header.login' | transloco }}
       </a>
     }
     <a
+      id="header-book-now"
       class="glass-button"
       routerLink="/book-now"
       [queryParams]="{ auth: authParams.auth, step: 'dates' }"
