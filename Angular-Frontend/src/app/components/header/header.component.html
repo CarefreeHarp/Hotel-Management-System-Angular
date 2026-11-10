@@ -45,6 +45,7 @@
     @if (authParams.auth) {
       @if (client$ | async; as client) {
         <a
+          id="header-profile"
           class="user-session-chip"
           routerLink="/profile"
           [queryParams]="authParams"

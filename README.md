@@ -376,7 +376,7 @@ The frontend Makefile installs locked dependencies with `npm ci` when needed. Th
 | `make -C Angular-Frontend check` | TypeScript checking, translation check and production build. |
 | `make -C Springboot-Backend check` | Maven clean verification lifecycle, including the E2E test; requires Angular on port `4200` and port `8080` free. |
 
-Run only the backend tests with `./mvnw test` from `Springboot-Backend/`. Test packages mirror the `controller`, `repository` and `service` folders, each split into `Integration` and `Mock`. Empty test folders contain `.gitkeep`. The reservation service suites cover the same 12 scenarios each: listing all reservations, listing by client, counting by room and service, unlinking a client, and reading a reservation summary. Integration tests use real Spring services and H2 with transaction rollback. Mockito tests instantiate the service with simulated collaborators and assert returned results and exceptions without a database or explicit mock interaction checks. MockitoExtension manages the mocks, so these cases do not need an `@AfterEach` method. BookingService has three matching cases per suite: creating with an available room, assigning another room when one overlaps, and rejecting creation when all rooms of the selected type overlap. The integration suite checks real overlap filtering and persisted reservations and folios. The Mockito suite simulates availability and billing results. No additional boundary-date case is included. Together with the 13 client repository cases, five accounting repository cases, five client controller cases, the startup case and the Selenium E2E, the backend suite contains 55 tests. Running the full suite requires Angular on port `4200` and port `8080` free. Surefire retains its default naming patterns and also discovers `*TestMock` classes. Its test JVM loads the Mockito agent explicitly from the Maven-managed dependency, avoiding runtime self-attachment. The frontend includes a separate Playwright E2E test described in `Angular-Frontend/e2e/README.md`. The frontend defaults to port `4200` and the backend to `8080`; `SERVER_PORT` overrides the backend port, while frontend HTTP service URLs currently target `http://localhost:8080`.
+Run only the backend tests with `./mvnw test` from `Springboot-Backend/`. Test packages mirror the `controller`, `repository` and `service` folders, each split into `Integration` and `Mock`. Empty test folders contain `.gitkeep`. The reservation service suites cover the same 12 scenarios each: listing all reservations, listing by client, counting by room and service, unlinking a client, and reading a reservation summary. Integration tests use real Spring services and H2 with transaction rollback. Mockito tests instantiate the service with simulated collaborators and assert returned results and exceptions without a database or explicit mock interaction checks. MockitoExtension manages the mocks, so these cases do not need an `@AfterEach` method. BookingService has three matching cases per suite: creating with an available room, assigning another room when one overlaps, and rejecting creation when all rooms of the selected type overlap. The integration suite checks real overlap filtering and persisted reservations and folios. The Mockito suite simulates availability and billing results. No additional boundary-date case is included. Together with the 13 client repository cases, five accounting repository cases, five client controller cases, the startup case and the two Selenium E2E cases, the backend suite contains 56 tests. Running the full suite requires Angular on port `4200` and port `8080` free. Surefire retains its default naming patterns and also discovers `*TestMock` classes. Its test JVM loads the Mockito agent explicitly from the Maven-managed dependency, avoiding runtime self-attachment. The frontend does not retain automated test sources or test-only dependencies. The frontend defaults to port `4200` and the backend to `8080`; `SERVER_PORT` overrides the backend port, while frontend HTTP service URLs currently target `http://localhost:8080`.
 
 ### Selenium end-to-end test
 
@@ -388,7 +388,7 @@ Start Angular in one terminal:
 make -C Angular-Frontend serve
 ```
 
-Then run the use case in another terminal:
+Then run both E2E cases in another terminal:
 
 ```bash
 make -C Springboot-Backend e2e
@@ -414,9 +414,14 @@ The test starts its own Spring server on **8080**, the existing port of the `tes
 
 The browser starts at the landing page, opens registration, submits an invalid email and verifies its exact validation message and that no client was saved. It corrects the same form, confirms the queued email in the isolated test database, signs in, reaches the new client's profile, and books a three-night stay starting seven days after the application date. It then books the same room type for another three-night stay shifted by one day. Both bookings use **Pay later**, without additional services. The test verifies the assigned room numbers in the detail screens, the two reservations in the profile, and the availability count dropping from two rooms to one. A read-only repository query also verifies that the first assigned room is unavailable for the second stay and that neither room remains available during the shared nights.
 
-### Playwright end-to-end test
+### Segunda E2E
 
-`Angular-Frontend/e2e/reservation-operator.spec.ts` exercises a customer reservation through operator check-in, extra services, payment and checkout. From `Angular-Frontend/`, run `npm ci`, `npx playwright install chromium` and `npm run e2e`. The test starts both servers with a fresh in-memory database and requires ports `4200` and `8080` to be free. See [its instructions](Angular-Frontend/e2e/README.md) for the full setup and report.
+`ReservationCheckoutE2ETest.java` comprueba el acceso de un cliente existente, la revisión de su reserva
+por un operador en otra pestaña, check-in, dos servicios, cobro del saldo y check-out.
+Requiere Angular en `http://localhost:4200` y el puerto `8080` libre. Desde `Springboot-Backend`,
+ejecutar `./mvnw -Dtest=ReservationCheckoutE2ETest test` (Windows: `mvnw.cmd`).
+El inicializador exclusivo está en `src/test/java/com/example/demo/e2e/ReservationCheckoutDataLoader.java`.
+`make e2e` ejecuta los dos casos. Los detalles de ejecución están al inicio de cada clase.
 
 - [Application](http://localhost:4200)
 - [Swagger UI](http://localhost:8080/swagger-ui/index.html)

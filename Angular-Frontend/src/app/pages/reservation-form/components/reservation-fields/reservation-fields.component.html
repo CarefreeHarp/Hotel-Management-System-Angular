@@ -98,7 +98,9 @@
         originalServiceIds.includes(service.serviceId)
       ) {
         <label class="service-option">
+          <!-- Cada servicio tiene un ID estable para seleccionarlo sin depender de su posición. -->
           <input
+            [id]="'reservation-service-option-' + service.serviceId"
             #selection
             type="checkbox"
             [disabled]="servicesOnly && originalServiceIds.includes(service.serviceId)"

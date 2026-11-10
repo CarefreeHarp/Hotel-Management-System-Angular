@@ -14,7 +14,7 @@
         >{{ backLabelKey | transloco }}</a
       >
       @if ((detail && detail.reservation.status !== 'NO_SHOW' && staff && clientHistoryId === undefined) || canModify) {
-        <a appButton [routerLink]="editUrl" [queryParams]="authParams">{{
+        <a id="reservation-edit" appButton [routerLink]="editUrl" [queryParams]="authParams">{{
           'reservationContent.editEyebrow' | transloco
         }}</a>
       }
@@ -24,7 +24,7 @@
         </button>
       }
       @if (canTakeCash) {
-        <button appButton type="button" [disabled]="paying" (click)="toggleCashPayment()">
+        <button id="cash-payment-toggle" appButton type="button" [disabled]="paying" (click)="toggleCashPayment()">
           {{ (showCashPayment ? 'reservations.cash.close' : 'reservations.cash.title') | transloco }}
         </button>
       }
@@ -77,7 +77,7 @@
             @if (paymentError) {
               <p class="cash-error" role="alert">{{ paymentError }}</p>
             }
-            <button appButton type="submit" [disabled]="paying">
+            <button id="cash-payment-submit" appButton type="submit" [disabled]="paying">
               {{ (paying ? 'reservations.cash.recording' : 'reservations.cash.record') | transloco }}
             </button>
           </form>

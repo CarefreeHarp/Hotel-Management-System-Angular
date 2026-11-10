@@ -11,6 +11,7 @@
   >
     @for (filter of filters; track filter.status) {
       <button
+        [id]="'reservation-filter-' + filter.status"
         appButton
         variant="secondary"
         type="button"

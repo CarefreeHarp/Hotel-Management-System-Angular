@@ -1,3 +1,4 @@
+<!-- Los IDs de los controles permiten probar ambos accesos desde Selenium sin XPath. -->
 <app-header [solid]="true" />
 
 <main class="auth-page">
@@ -49,6 +50,7 @@
           {{ 'auth.portals.guests' | transloco }}
         </button>
         <button
+          id="staff-portal-tab"
           type="button"
           class="portal-nav-btn"
           [class.active]="activePortal === 'staff'"
@@ -174,6 +176,7 @@
 
               <div class="auth-actions">
                 <button
+                  id="client-login-submit"
                   appButton
                   type="submit"
                   class="btn-full"
@@ -391,6 +394,7 @@
 
             <div class="auth-actions">
               <button
+                id="staff-login-submit"
                 appButton
                 type="submit"
                 class="btn-full"

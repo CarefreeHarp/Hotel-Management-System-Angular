@@ -33,9 +33,6 @@ yarn-error.log
 .sass-cache/
 /connect.lock
 /coverage
-# Resultados regenerables de la prueba de extremo a extremo.
-/playwright-report/
-/test-results/
 /libpeerconnection.log
 testem.log
 /typings

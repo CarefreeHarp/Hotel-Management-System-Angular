@@ -20,6 +20,7 @@
           <tr>
             <th scope="row" class="staff-person">
               <a
+                [id]="'staff-reservation-detail-' + item.reservationId"
                 class="booking-code"
                 [routerLink]="[base, 'reservations', item.reservationId]"
                 >{{ item.reservationCode }}</a
