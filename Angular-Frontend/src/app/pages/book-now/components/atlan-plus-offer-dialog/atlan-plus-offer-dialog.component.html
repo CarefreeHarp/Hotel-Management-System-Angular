@@ -1,4 +1,4 @@
-<dialog #dialog aria-labelledby="plan-offer-title" aria-describedby="plan-offer-description" (cancel)="dismiss($event)">
+<dialog id="atlan-plus-offer-dialog" #dialog aria-labelledby="plan-offer-title" aria-describedby="plan-offer-description" (cancel)="dismiss($event)">
   <header>
     <p class="plan-name"><bdi class="atlan-plan-name" dir="ltr">{{ 'atlanPlus.name' | transloco }}</bdi></p>
     <h2 id="plan-offer-title">{{ 'atlanPlus.offerTitle' | transloco }}</h2>
@@ -6,7 +6,7 @@
   <p id="plan-offer-description">{{ 'atlanPlus.offerDescription' | transloco }}</p>
   <p class="plan-price">{{ price | currency: 'COP' : 'symbol' : '1.0-0' }} · {{ 'atlanPlus.period' | transloco }}</p>
   <footer>
-    <button appButton variant="secondary" type="button" autofocus (click)="dismiss()">{{ 'atlanPlus.offerSkip' | transloco }}</button>
+    <button id="atlan-plus-offer-skip" appButton variant="secondary" type="button" autofocus (click)="dismiss()">{{ 'atlanPlus.offerSkip' | transloco }}</button>
     <a appButton routerLink="/atlan-plus" [queryParams]="{ auth: clientId }">{{ 'atlanPlus.offerAction' | transloco }}</a>
   </footer>
 </dialog>

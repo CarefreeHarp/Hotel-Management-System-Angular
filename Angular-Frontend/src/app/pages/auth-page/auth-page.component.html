@@ -125,6 +125,7 @@
               {{ 'auth.signIn' | transloco }}
             </button>
             <button
+              id="client-register-tab"
               type="button"
               class="sub-toggle-btn"
               [class.active]="clientMode === 'register'"
@@ -309,6 +310,7 @@
 
               <div class="auth-actions">
                 <button
+                  id="client-register-submit"
                   appButton
                   type="submit"
                   class="btn-full"
