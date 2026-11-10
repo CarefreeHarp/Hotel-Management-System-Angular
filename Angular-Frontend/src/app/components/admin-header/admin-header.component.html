@@ -14,6 +14,7 @@
   </button>
 
   <a
+    id="staff-home"
     class="admin-brand"
     [routerLink]="base"
     [attr.aria-label]="
@@ -33,6 +34,7 @@
     <nav class="admin-nav" [attr.aria-label]="'adminHeader.navigation' | transloco">
       @for (link of menuLinks; track link.labelKey) {
         <a
+          [id]="link.labelKey === 'adminHeader.sections.reservations' ? 'staff-reservations' : null"
           [routerLink]="link.path"
           routerLinkActive="is-active"
           [routerLinkActiveOptions]="{ exact: link.exact ?? false }"

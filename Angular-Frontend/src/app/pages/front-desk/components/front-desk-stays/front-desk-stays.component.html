@@ -18,7 +18,8 @@
       </thead>
       <tbody>
         @for (stay of stays; track stay.reservationId) {
-          <tr>
+          <!-- El tipo de tabla evita repetir IDs cuando una estancia aparece también en salidas. -->
+          <tr [id]="'desk-' + kind + '-' + stay.reservationId">
             <th scope="row" class="staff-person">
               <a
                 class="booking-code"
@@ -91,6 +92,7 @@
                       >
                     } @else if (stay.roomStatus === "AVAILABLE") {
                       <button
+                        [id]="'check-in-' + stay.reservationId"
                         type="button"
                         class="desk-action"
                         [disabled]="busy"
@@ -103,6 +105,7 @@
                     }
                   } @else if (stay.balance > 0) {
                     <a
+                      [id]="'collect-balance-' + stay.reservationId"
                       [routerLink]="[base, 'reservations', stay.reservationId]"
                       [queryParams]="detailParams"
                       >{{ 'frontDesk.stays.collectBalance' | transloco }}<span class="sr-only">
@@ -111,6 +114,7 @@
                     >
                   } @else {
                     <button
+                      [id]="'check-out-' + stay.reservationId"
                       type="button"
                       class="desk-action"
                       [disabled]="busy"

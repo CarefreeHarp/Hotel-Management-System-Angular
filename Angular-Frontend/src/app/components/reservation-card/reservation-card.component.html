@@ -31,6 +31,7 @@
         }}</time>
       </p>
       <span
+        [id]="'reservation-card-status-' + detail.reservation.reservationId"
         class="booking-status"
         [class.is-pending]="detail.reservation.status === 'PENDING'"
         [class.is-cancelled]="detail.reservation.status === 'CANCELLED' || detail.reservation.status === 'NO_SHOW'"

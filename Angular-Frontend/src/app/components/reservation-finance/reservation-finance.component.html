@@ -1,3 +1,4 @@
+<!-- Los IDs permiten comprobar los importes y distinguir cada comprobante por su identificador real. -->
 @if (detail; as detail) {
   <section class="panel" aria-labelledby="price-title">
     <h2 id="price-title">{{ 'reservationFinance.priceDetails' | transloco }}</h2>
@@ -41,14 +42,14 @@
       }
       <div class="total">
         <dt>{{ 'reservationFinance.total' | transloco }}</dt>
-        <dd>
+        <dd id="reservation-total">
           {{ detail.total | currency: "COP" : "symbol" : "1.0-2" }}
           <app-atlan-benefit [applied]="detail.discountApplied" [originalTotal]="detail.subtotal" />
         </dd>
       </div>
       <div>
         <dt>{{ 'reservationFinance.netPaid' | transloco }}</dt>
-        <dd>{{ detail.paidTotal | currency: "COP" : "symbol" : "1.0-2" }}</dd>
+        <dd id="reservation-paid">{{ detail.paidTotal | currency: "COP" : "symbol" : "1.0-2" }}</dd>
       </div>
       @if (detail.refundedTotal > 0) {
         <div>
@@ -58,7 +59,7 @@
       }
       <div class="balance">
         <dt>{{ 'reservationFinance.balance' | transloco }}</dt>
-        <dd>{{ detail.balance | currency: "COP" : "symbol" : "1.0-2" }}</dd>
+        <dd id="reservation-balance">{{ detail.balance | currency: "COP" : "symbol" : "1.0-2" }}</dd>
       </div>
     </dl>
   </section>
@@ -67,7 +68,7 @@
     @if (detail.folioId; as folioId) {
       <p class="folio">
         {{ 'reservationFinance.folio' | transloco: { id: folioId } }}
-        <span>{{ 'enums.folioStatus.' + detail.folioStatus | transloco }}</span>
+        <span id="reservation-folio-status">{{ 'enums.folioStatus.' + detail.folioStatus | transloco }}</span>
       </p>
       <p class="muted">
         {{
@@ -95,10 +96,10 @@
       <p class="muted">{{ 'reservationFinance.noServices' | transloco }}</p>
     }
   </section>
-  <section class="panel" aria-labelledby="payments-title">
+  <section id="reservation-payments" class="panel" aria-labelledby="payments-title">
     <h2 id="payments-title">{{ 'reservationFinance.paymentsTitle' | transloco }}</h2>
     @for (payment of detail.payments; track payment.paymentId) {
-      <article class="record">
+      <article [id]="'reservation-payment-' + payment.paymentId" class="record">
         <header>
           <h3>{{ 'reservationFinance.payment' | transloco: { id: payment.paymentId } }}</h3>
           <span>{{ 'enums.paymentStatus.' + payment.status | transloco }}</span>
