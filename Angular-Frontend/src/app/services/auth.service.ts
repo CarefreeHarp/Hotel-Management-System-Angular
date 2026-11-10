@@ -6,19 +6,24 @@ import { Client } from '../models/client';
 import { AdministratorDTO } from '../models/dto/administrator-dto';
 import { ClientDetailDTO } from '../models/dto/client-detail-dto';
 import { OperatorDTO } from '../models/dto/operator-dto';
+import { WorkerDTO } from '../models/dto/worker-dto';
+import { WorkerType } from '../models/enums/worker-type';
 import { apiErrorMessage } from '../utils/api-error';
 import { AdministratorService } from './administrator.service';
 import { ClientService } from './client.service';
 import { OperatorService } from './operator.service';
+import { WorkerService } from './worker.service';
 
-export type UserRole = 'CLIENT' | 'ADMINISTRATOR' | 'OPERATOR';
+export type UserRole = 'CLIENT' | 'ADMINISTRATOR' | 'OPERATOR' | 'WORKER';
 
 export interface StaffUser {
   id: number;
   name: string;
   lastName?: string;
   email: string;
-  role: 'ADMINISTRATOR' | 'OPERATOR';
+  role: 'ADMINISTRATOR' | 'OPERATOR' | 'WORKER';
+  // Solo los trabajadores: JANITOR o LABORER.
+  workerType?: WorkerType;
 }
 
 function adminToStaff(admin: AdministratorDTO): StaffUser {
@@ -52,6 +57,22 @@ function operatorToStaff(operator: OperatorDTO): StaffUser {
   };
 }
 
+function workerToStaff(worker: WorkerDTO): StaffUser {
+  return {
+    id: worker.workerId,
+    name: worker.name,
+    lastName: worker.lastName,
+    email: worker.email,
+    role: 'WORKER',
+    workerType: worker.type,
+  };
+}
+
+// Pasa al siguiente tipo de cuenta solo cuando el anterior respondió 401 (credenciales no encontradas).
+function isUnauthorized(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 401;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -59,6 +80,7 @@ export class AuthService {
   private readonly clientService = inject(ClientService);
   private readonly adminService = inject(AdministratorService);
   private readonly operatorService = inject(OperatorService);
+  private readonly workerService = inject(WorkerService);
 
   /**
    * Comprueba las credenciales del cliente. El backend busca el correo, valida la contraseña
@@ -87,22 +109,29 @@ export class AuthService {
   }
 
   /**
-   * Comprueba las credenciales del personal: primero se prueba como administrador y, si el
-   * backend responde 401, como operador. Otros errores no se reintentan.
+   * Comprueba las credenciales del personal: primero se prueba como administrador, si el
+   * backend responde 401 como operador y, si vuelve a responder 401, como trabajador
+   * (janitor o laborer). Otros errores no se reintentan.
    */
   loginStaff(email: string, password: string): Observable<StaffUser> {
     const trimmedEmail = email.trim();
 
     return this.adminService.login(trimmedEmail, password).pipe(
       map((admin) => adminToStaff(admin)),
-      catchError((error: unknown) => {
-        if (error instanceof HttpErrorResponse && error.status === 401) {
-          return this.operatorService.login(trimmedEmail, password).pipe(
+      catchError((error: unknown) =>
+        isUnauthorized(error)
+          ? this.operatorService.login(trimmedEmail, password).pipe(
             map((operator) => operatorToStaff(operator)),
-          );
-        }
-        return throwError(() => error);
-      }),
+          )
+          : throwError(() => error),
+      ),
+      catchError((error: unknown) =>
+        isUnauthorized(error)
+          ? this.workerService.login(trimmedEmail, password).pipe(
+            map((worker) => workerToStaff(worker)),
+          )
+          : throwError(() => error),
+      ),
       catchError((error: unknown) =>
         throwError(() => loginError(error, 'auth.errors.invalidStaff')),
       ),

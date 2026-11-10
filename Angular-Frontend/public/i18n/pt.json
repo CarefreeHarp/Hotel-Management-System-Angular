@@ -130,6 +130,10 @@
       "CARD": "Cartão",
       "CASH": "Dinheiro"
     },
+    "workerType": {
+      "JANITOR": "Auxiliar de limpeza",
+      "LABORER": "Técnico de manutenção"
+    },
     "refundReason": {
       "CANCELLATION": "Cancelamento",
       "MODIFICATION": "Alteração"
@@ -405,6 +409,7 @@
   "adminHeader": {
     "frontDesk": "Recepção",
     "adminPanel": "Painel de administração",
+    "myRooms": "Meus quartos",
     "navigation": "Navegação administrativa",
     "myProfile": "Meu perfil",
     "logout": "Sair",
@@ -418,7 +423,8 @@
       "services": "Serviços",
       "administrators": "Administradores",
       "operators": "Operadores",
-      "controlTime": "Controlar tempo"
+      "controlTime": "Controlar tempo",
+      "workers": "Funcionários"
     }
   },
   "clients": {
@@ -816,7 +822,7 @@
     },
     "subtitles": {
       "guest": "Bem-vindo a uma experiência inesquecível. Entre para gerenciar sua estadia e seus serviços.",
-      "staff": "Acesso restrito a administradores e operadores do hotel."
+      "staff": "Acesso restrito a administradores, operadores, auxiliares de limpeza e técnicos de manutenção do hotel."
     },
     "selectPortal": "Selecionar portal",
     "portals": {
@@ -856,7 +862,9 @@
       "quickTitle": "Credenciais rápidas de demonstração:",
       "fillClient": "Preencher com Emma Thompson (hóspede)",
       "fillAdmin": "Preencher com Admin 1 (Admin2026!)",
-      "fillOperator": "Preencher com Operator 1 (Operator2026!)"
+      "fillOperator": "Preencher com Operator 1 (Operator2026!)",
+      "fillJanitor": "Preencher com Janitor 1 (Janitor2026!)",
+      "fillLaborer": "Preencher com Laborer 1 (Laborer2026!)"
     },
     "success": {
       "client": "Bem-vindo, {{ name }}!",
@@ -1209,6 +1217,7 @@
       "clients": "Contas de hóspedes cadastradas e seus dados de contato.",
       "administrators": "Contas da equipe com acesso completo a este painel.",
       "operators": "Equipe da recepção e o administrador responsável por cada um.",
+      "workers": "Equipe de limpeza e manutenção que prepara os quartos pelo seu portal.",
       "controlTime": "Avance o relógio da aplicação. Renovações e expirações intermediárias são processadas em ordem. Reiniciar restaura a hora real e os dados de demonstração."
     },
     "create": {
@@ -1217,7 +1226,8 @@
       "room": "Novo quarto",
       "client": "Novo cliente",
       "administrator": "Novo administrador",
-      "operator": "Novo operador"
+      "operator": "Novo operador",
+      "worker": "Novo funcionário"
     }
   },
   "errorPage": {
@@ -1225,6 +1235,7 @@
     "address": "Endereço",
     "goBack": "Voltar",
     "goToFrontDesk": "Ir para a recepção",
+    "goToMyRooms": "Ir para meus quartos",
     "goToAdminPanel": "Ir para o painel de administração",
     "goToHome": "Ir para a página inicial",
     "labels": {
@@ -1314,6 +1325,19 @@
       },
       "adminId": {
         "required": "Selecione o administrador responsável por este operador."
+      }
+    },
+    "worker": {
+      "name": {
+        "required": "Informe o nome do funcionário.",
+        "maxlength": "O nome não pode ter mais de 60 caracteres."
+      },
+      "lastName": {
+        "required": "Informe o sobrenome do funcionário.",
+        "maxlength": "O sobrenome não pode ter mais de 60 caracteres."
+      },
+      "type": {
+        "required": "Selecione o tipo de funcionário."
       }
     },
     "roomType": {
@@ -1502,5 +1526,73 @@
     "error": "Escolha uma data futura e aguarde o término de qualquer avanço em curso.",
     "processingError": "O processamento parou porque um evento não foi salvo. Tente novamente.",
     "unavailable": "O relógio da aplicação está indisponível."
+  },
+  "workerBoard": {
+    "eyebrow": {
+      "JANITOR": "Atlan Suites · Limpeza",
+      "LABORER": "Atlan Suites · Manutenção"
+    },
+    "title": {
+      "JANITOR": "Quartos para limpar",
+      "LABORER": "Quartos em manutenção"
+    },
+    "intro": {
+      "JANITOR": "Estes quartos aguardam limpeza. Marque cada um como limpo quando estiver pronto para o próximo hóspede.",
+      "LABORER": "Estes quartos estão fora de serviço para manutenção. Encerre a manutenção quando o quarto puder ser reservado novamente."
+    },
+    "empty": {
+      "JANITOR": "Nenhum quarto aguarda limpeza.",
+      "LABORER": "Nenhum quarto está em manutenção."
+    },
+    "pending": "Quartos pendentes: {{ count }}",
+    "loading": "Carregando seus quartos…",
+    "loadError": "Não foi possível carregar seus quartos. Tente novamente.",
+    "updated": "Quartos atualizados"
+  },
+  "workers": {
+    "list": {
+      "title": "Funcionários",
+      "description": "Equipe de limpeza e manutenção que prepara os quartos pelo próprio portal.",
+      "create": "Criar funcionário",
+      "loading": "Carregando funcionários…",
+      "countOne": "1 funcionário cadastrado",
+      "countMany": "{{ count }} funcionários cadastrados",
+      "created": "Funcionário criado com sucesso.",
+      "confirmDelete": "Excluir o funcionário \"{{ name }}\"? Esta ação não pode ser desfeita.",
+      "deleted": "Funcionário \"{{ name }}\" excluído com sucesso.",
+      "deleteError": "Não foi possível excluir o funcionário \"{{ name }}\". Tente novamente."
+    },
+    "fields": {
+      "type": "Tipo de funcionário",
+      "roomsShown": "Quartos no seu portal"
+    },
+    "table": {
+      "label": "Tabela de funcionários",
+      "worker": "Funcionário",
+      "emptyTitle": "Ainda não há funcionários",
+      "emptyText": "Crie um auxiliar de limpeza ou técnico de manutenção para começar."
+    },
+    "detail": {
+      "loading": "Carregando funcionário…",
+      "eyebrow": "Perfil do funcionário",
+      "description": "Dados da conta e quartos que este funcionário vê no seu portal.",
+      "edit": "Editar funcionário",
+      "saved": "Funcionário salvo com sucesso.",
+      "information": "Informações do funcionário"
+    },
+    "form": {
+      "createTitle": "Criar funcionário",
+      "editTitle": "Editar funcionário",
+      "createDescription": "Informe os dados da nova conta de limpeza ou manutenção.",
+      "create": "Criar funcionário",
+      "save": "Salvar funcionário",
+      "personalTitle": "Informações pessoais",
+      "personalDescription": "Dados necessários para identificar o funcionário.",
+      "firstNamePlaceholder": "Nome do funcionário",
+      "lastNamePlaceholder": "Sobrenome do funcionário",
+      "contactTitle": "Contato e função",
+      "selectType": "Selecione um tipo de funcionário",
+      "typeHint": "Auxiliares de limpeza veem os quartos em limpeza; técnicos de manutenção, os quartos em manutenção."
+    }
   }
 }

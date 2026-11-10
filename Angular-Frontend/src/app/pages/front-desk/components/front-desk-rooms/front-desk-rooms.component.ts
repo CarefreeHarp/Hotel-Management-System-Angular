@@ -3,7 +3,10 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { FrontDeskRoom } from '../../../../models/front-desk';
 
-/** Habitaciones en limpieza o mantenimiento. Las que esperan una llegada vienen primero desde el backend. */
+/**
+ * Habitaciones en limpieza o mantenimiento. Las que esperan una llegada vienen primero desde el backend.
+ * La usan el tablero del operario y el portal del trabajador, que cambia el título y el texto sin filas.
+ */
 @Component({
   selector: 'app-front-desk-rooms',
   imports: [TranslocoPipe],
@@ -13,6 +16,9 @@ import { FrontDeskRoom } from '../../../../models/front-desk';
 export class FrontDeskRoomsComponent {
   @Input({ required: true }) rooms: FrontDeskRoom[] = [];
   @Input() busy = false;
+  // Claves de traducción del título de la tabla y del mensaje cuando no hay habitaciones.
+  @Input() captionKey = 'frontDesk.rooms.title';
+  @Input() emptyKey = 'frontDesk.rooms.empty';
   protected readonly markReadySubject = new Subject<FrontDeskRoom>();
   @Output('markReady') readonly markReady$ = this.markReadySubject.asObservable();
 }

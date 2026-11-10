@@ -130,6 +130,10 @@
       "CARD": "Card",
       "CASH": "Cash"
     },
+    "workerType": {
+      "JANITOR": "Janitor",
+      "LABORER": "Laborer"
+    },
     "refundReason": {
       "CANCELLATION": "Cancellation",
       "MODIFICATION": "Modification"
@@ -405,6 +409,7 @@
   "adminHeader": {
     "frontDesk": "Front desk",
     "adminPanel": "Admin panel",
+    "myRooms": "My rooms",
     "navigation": "Administrative navigation",
     "myProfile": "My profile",
     "logout": "Log out",
@@ -418,7 +423,8 @@
       "services": "Services",
       "administrators": "Administrators",
       "operators": "Operators",
-      "controlTime": "Control time"
+      "controlTime": "Control time",
+      "workers": "Workers"
     }
   },
   "clients": {
@@ -816,7 +822,7 @@
     },
     "subtitles": {
       "guest": "Welcome to an unforgettable experience. Sign in to manage your stay and services.",
-      "staff": "Restricted access for hotel administrators and operators."
+      "staff": "Restricted access for hotel administrators, operators, janitors and laborers."
     },
     "selectPortal": "Select portal",
     "portals": {
@@ -856,7 +862,9 @@
       "quickTitle": "Quick demo credentials:",
       "fillClient": "Fill in Emma Thompson (Guest)",
       "fillAdmin": "Fill in Admin 1 (Admin2026!)",
-      "fillOperator": "Fill in Operator 1 (Operator2026!)"
+      "fillOperator": "Fill in Operator 1 (Operator2026!)",
+      "fillJanitor": "Fill in Janitor 1 (Janitor2026!)",
+      "fillLaborer": "Fill in Laborer 1 (Laborer2026!)"
     },
     "success": {
       "client": "Welcome, {{ name }}!",
@@ -1209,6 +1217,7 @@
       "clients": "Registered guest accounts and their contact information.",
       "administrators": "Staff accounts with full access to this admin panel.",
       "operators": "Front desk staff and the administrator in charge of each one.",
+      "workers": "Janitors and laborers who clean and maintain the rooms from their portal.",
       "controlTime": "Move the application clock forward. Intermediate renewals and expirations are processed in order. Restarting restores real time and demonstration data."
     },
     "create": {
@@ -1217,7 +1226,8 @@
       "room": "New room",
       "client": "New client",
       "administrator": "New administrator",
-      "operator": "New operator"
+      "operator": "New operator",
+      "worker": "New worker"
     }
   },
   "errorPage": {
@@ -1225,6 +1235,7 @@
     "address": "Address",
     "goBack": "Go back",
     "goToFrontDesk": "Go to the front desk",
+    "goToMyRooms": "Go to my rooms",
     "goToAdminPanel": "Go to the admin panel",
     "goToHome": "Go to the home page",
     "labels": {
@@ -1314,6 +1325,19 @@
       },
       "adminId": {
         "required": "Select the administrator in charge of this operator."
+      }
+    },
+    "worker": {
+      "name": {
+        "required": "Enter the worker's first name.",
+        "maxlength": "The first name cannot exceed 60 characters."
+      },
+      "lastName": {
+        "required": "Enter the worker's last name.",
+        "maxlength": "The last name cannot exceed 60 characters."
+      },
+      "type": {
+        "required": "Select the worker type."
       }
     },
     "roomType": {
@@ -1502,5 +1526,73 @@
     "error": "Choose a future destination and wait for any current advance to finish.",
     "processingError": "Processing stopped because an event could not be saved. Retry the advance.",
     "unavailable": "The application clock is unavailable."
+  },
+  "workerBoard": {
+    "eyebrow": {
+      "JANITOR": "Atlan Suites · Housekeeping",
+      "LABORER": "Atlan Suites · Maintenance"
+    },
+    "title": {
+      "JANITOR": "Rooms to clean",
+      "LABORER": "Rooms in maintenance"
+    },
+    "intro": {
+      "JANITOR": "These rooms are waiting to be cleaned. Mark each one as clean when it is ready for the next guest.",
+      "LABORER": "These rooms are out of service for maintenance. End the maintenance when a room can be booked again."
+    },
+    "empty": {
+      "JANITOR": "No rooms are waiting to be cleaned.",
+      "LABORER": "No rooms are under maintenance."
+    },
+    "pending": "Pending rooms: {{ count }}",
+    "loading": "Loading your rooms…",
+    "loadError": "Your rooms could not be loaded. Please try again.",
+    "updated": "Rooms updated"
+  },
+  "workers": {
+    "list": {
+      "title": "Workers",
+      "description": "Janitors and laborers who prepare the rooms from their own portal.",
+      "create": "Create worker",
+      "loading": "Loading workers…",
+      "countOne": "1 registered worker",
+      "countMany": "{{ count }} registered workers",
+      "created": "Worker created successfully.",
+      "confirmDelete": "Delete worker \"{{ name }}\"? This cannot be undone.",
+      "deleted": "Worker \"{{ name }}\" deleted successfully.",
+      "deleteError": "Worker \"{{ name }}\" could not be deleted. Please try again."
+    },
+    "fields": {
+      "type": "Worker type",
+      "roomsShown": "Rooms in their portal"
+    },
+    "table": {
+      "label": "Workers table",
+      "worker": "Worker",
+      "emptyTitle": "No workers yet",
+      "emptyText": "Create a janitor or laborer to get started."
+    },
+    "detail": {
+      "loading": "Loading worker…",
+      "eyebrow": "Worker profile",
+      "description": "Account details and the rooms this worker sees in their portal.",
+      "edit": "Edit worker",
+      "saved": "Worker saved successfully.",
+      "information": "Worker information"
+    },
+    "form": {
+      "createTitle": "Create worker",
+      "editTitle": "Edit worker",
+      "createDescription": "Enter the details of the new janitor or laborer account.",
+      "create": "Create worker",
+      "save": "Save worker",
+      "personalTitle": "Personal information",
+      "personalDescription": "Details required to identify the worker.",
+      "firstNamePlaceholder": "Worker first name",
+      "lastNamePlaceholder": "Worker last name",
+      "contactTitle": "Contact and role",
+      "selectType": "Select a worker type",
+      "typeHint": "Janitors see the rooms in cleaning; laborers see the rooms in maintenance."
+    }
   }
 }

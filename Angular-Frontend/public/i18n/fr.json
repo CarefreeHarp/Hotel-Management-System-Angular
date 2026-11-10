@@ -130,6 +130,10 @@
       "CARD": "Carte",
       "CASH": "Espèces"
     },
+    "workerType": {
+      "JANITOR": "Agent d'entretien",
+      "LABORER": "Agent de maintenance"
+    },
     "refundReason": {
       "CANCELLATION": "Annulation",
       "MODIFICATION": "Modification"
@@ -405,6 +409,7 @@
   "adminHeader": {
     "frontDesk": "Réception",
     "adminPanel": "Panneau d'administration",
+    "myRooms": "Mes chambres",
     "navigation": "Navigation d'administration",
     "myProfile": "Mon profil",
     "logout": "Déconnexion",
@@ -418,7 +423,8 @@
       "services": "Services",
       "administrators": "Administrateurs",
       "operators": "Opérateurs",
-      "controlTime": "Contrôler le temps"
+      "controlTime": "Contrôler le temps",
+      "workers": "Agents"
     }
   },
   "clients": {
@@ -816,7 +822,7 @@
     },
     "subtitles": {
       "guest": "Bienvenue dans une expérience inoubliable. Connectez-vous pour gérer votre séjour et vos services.",
-      "staff": "Accès réservé aux administrateurs et opérateurs de l'hôtel."
+      "staff": "Accès réservé aux administrateurs, opérateurs, agents d'entretien et agents de maintenance de l'hôtel."
     },
     "selectPortal": "Choisir le portail",
     "portals": {
@@ -856,7 +862,9 @@
       "quickTitle": "Identifiants de démonstration rapides :",
       "fillClient": "Remplir avec Emma Thompson (client)",
       "fillAdmin": "Remplir avec Admin 1 (Admin2026!)",
-      "fillOperator": "Remplir avec Operator 1 (Operator2026!)"
+      "fillOperator": "Remplir avec Operator 1 (Operator2026!)",
+      "fillJanitor": "Remplir avec Janitor 1 (Janitor2026!)",
+      "fillLaborer": "Remplir avec Laborer 1 (Laborer2026!)"
     },
     "success": {
       "client": "Bienvenue, {{ name }} !",
@@ -1209,6 +1217,7 @@
       "clients": "Comptes clients enregistrés et leurs coordonnées.",
       "administrators": "Comptes du personnel avec accès complet à ce panneau.",
       "operators": "Personnel de réception et administrateur responsable de chacun.",
+      "workers": "Agents d'entretien et de maintenance qui préparent les chambres depuis leur portail.",
       "controlTime": "Avancez l’horloge de l’application. Renouvellements et expirations sont traités dans l’ordre. Un redémarrage rétablit l’heure réelle et les données de démonstration."
     },
     "create": {
@@ -1217,7 +1226,8 @@
       "room": "Nouvelle chambre",
       "client": "Nouveau client",
       "administrator": "Nouvel administrateur",
-      "operator": "Nouvel opérateur"
+      "operator": "Nouvel opérateur",
+      "worker": "Nouvel agent"
     }
   },
   "errorPage": {
@@ -1225,6 +1235,7 @@
     "address": "Adresse",
     "goBack": "Retour",
     "goToFrontDesk": "Aller à la réception",
+    "goToMyRooms": "Aller à mes chambres",
     "goToAdminPanel": "Aller au panneau d'administration",
     "goToHome": "Aller à l'accueil",
     "labels": {
@@ -1314,6 +1325,19 @@
       },
       "adminId": {
         "required": "Sélectionnez l'administrateur responsable de cet opérateur."
+      }
+    },
+    "worker": {
+      "name": {
+        "required": "Saisissez le prénom de l'agent.",
+        "maxlength": "Le prénom ne peut pas dépasser 60 caractères."
+      },
+      "lastName": {
+        "required": "Saisissez le nom de l'agent.",
+        "maxlength": "Le nom ne peut pas dépasser 60 caractères."
+      },
+      "type": {
+        "required": "Sélectionnez le type d'agent."
       }
     },
     "roomType": {
@@ -1502,5 +1526,73 @@
     "error": "Choisissez une date future et attendez la fin de l’avance en cours.",
     "processingError": "Traitement arrêté : un événement n’a pas pu être enregistré. Réessayez.",
     "unavailable": "L’horloge de l’application est indisponible."
+  },
+  "workerBoard": {
+    "eyebrow": {
+      "JANITOR": "Atlan Suites · Ménage",
+      "LABORER": "Atlan Suites · Maintenance"
+    },
+    "title": {
+      "JANITOR": "Chambres à nettoyer",
+      "LABORER": "Chambres en maintenance"
+    },
+    "intro": {
+      "JANITOR": "Ces chambres attendent d'être nettoyées. Marquez chacune comme propre lorsqu'elle est prête pour le prochain client.",
+      "LABORER": "Ces chambres sont hors service pour maintenance. Terminez la maintenance lorsqu'une chambre peut de nouveau être réservée."
+    },
+    "empty": {
+      "JANITOR": "Aucune chambre n'attend de nettoyage.",
+      "LABORER": "Aucune chambre n'est en maintenance."
+    },
+    "pending": "Chambres en attente : {{ count }}",
+    "loading": "Chargement de vos chambres…",
+    "loadError": "Impossible de charger vos chambres. Veuillez réessayer.",
+    "updated": "Chambres mises à jour"
+  },
+  "workers": {
+    "list": {
+      "title": "Agents",
+      "description": "Agents d'entretien et de maintenance qui préparent les chambres depuis leur propre portail.",
+      "create": "Créer un agent",
+      "loading": "Chargement des agents…",
+      "countOne": "1 agent enregistré",
+      "countMany": "{{ count }} agents enregistrés",
+      "created": "Agent créé avec succès.",
+      "confirmDelete": "Supprimer l'agent « {{ name }} » ? Cette action est irréversible.",
+      "deleted": "Agent « {{ name }} » supprimé avec succès.",
+      "deleteError": "Impossible de supprimer l'agent « {{ name }} ». Veuillez réessayer."
+    },
+    "fields": {
+      "type": "Type d'agent",
+      "roomsShown": "Chambres dans son portail"
+    },
+    "table": {
+      "label": "Tableau des agents",
+      "worker": "Agent",
+      "emptyTitle": "Aucun agent pour le moment",
+      "emptyText": "Créez un agent d'entretien ou de maintenance pour commencer."
+    },
+    "detail": {
+      "loading": "Chargement de l'agent…",
+      "eyebrow": "Profil de l'agent",
+      "description": "Détails du compte et chambres que cet agent voit dans son portail.",
+      "edit": "Modifier l'agent",
+      "saved": "Agent enregistré avec succès.",
+      "information": "Informations sur l'agent"
+    },
+    "form": {
+      "createTitle": "Créer un agent",
+      "editTitle": "Modifier l'agent",
+      "createDescription": "Saisissez les informations du nouveau compte d'entretien ou de maintenance.",
+      "create": "Créer l'agent",
+      "save": "Enregistrer l'agent",
+      "personalTitle": "Informations personnelles",
+      "personalDescription": "Informations nécessaires pour identifier l'agent.",
+      "firstNamePlaceholder": "Prénom de l'agent",
+      "lastNamePlaceholder": "Nom de l'agent",
+      "contactTitle": "Contact et fonction",
+      "selectType": "Sélectionnez un type d'agent",
+      "typeHint": "Les agents d'entretien voient les chambres à nettoyer ; les agents de maintenance, celles en maintenance."
+    }
   }
 }

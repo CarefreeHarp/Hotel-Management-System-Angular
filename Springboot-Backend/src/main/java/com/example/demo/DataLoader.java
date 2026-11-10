@@ -13,6 +13,7 @@ import com.example.demo.entities.Room;
 import com.example.demo.entities.RoomType;
 import com.example.demo.entities.Service;
 import com.example.demo.entities.Subscription;
+import com.example.demo.entities.Worker;
 import com.example.demo.entities.enums.ActivationStatus;
 import com.example.demo.entities.enums.FolioStatus;
 import com.example.demo.entities.enums.FolioConcept;
@@ -21,6 +22,7 @@ import com.example.demo.entities.enums.RefundReason;
 import com.example.demo.entities.enums.ReservationStatus;
 import com.example.demo.entities.enums.RoomStatus;
 import com.example.demo.entities.enums.SubscriptionStatus;
+import com.example.demo.entities.enums.WorkerType;
 import com.example.demo.repository.ClientRepository;
 import com.example.demo.repository.FolioRepository;
 import com.example.demo.repository.ReservationRepository;
@@ -210,7 +212,8 @@ public class DataLoader implements CommandLineRunner {
         saveRoom(303, 3, RoomStatus.AVAILABLE, executiveRoom);
         saveRoom(304, 3, RoomStatus.AVAILABLE, familySuite);
         saveRoom(305, 3, RoomStatus.MAINTENANCE, presidentialSuite);
-        saveRoom(306, 3, RoomStatus.AVAILABLE, standardRoom);
+        // 306 y 408 no tienen reservas: dan trabajo al portal de los janitors junto con la 207.
+        saveRoom(306, 3, RoomStatus.CLEANING, standardRoom);
         saveRoom(307, 3, RoomStatus.AVAILABLE, deluxeRoom);
         saveRoom(308, 3, RoomStatus.AVAILABLE, executiveRoom);
         saveRoom(309, 3, RoomStatus.AVAILABLE, familySuite);
@@ -223,7 +226,7 @@ public class DataLoader implements CommandLineRunner {
         saveRoom(405, 4, RoomStatus.MAINTENANCE, presidentialSuite);
         saveRoom(406, 4, RoomStatus.AVAILABLE, standardRoom);
         saveRoom(407, 4, RoomStatus.AVAILABLE, deluxeRoom);
-        saveRoom(408, 4, RoomStatus.AVAILABLE, executiveRoom);
+        saveRoom(408, 4, RoomStatus.CLEANING, executiveRoom);
         saveRoom(409, 4, RoomStatus.AVAILABLE, familySuite);
         saveRoom(410, 4, RoomStatus.AVAILABLE, presidentialSuite);
 
@@ -385,7 +388,7 @@ public class DataLoader implements CommandLineRunner {
         }
     }
 
-    /** Persiste primero los administradores y después los operarios que dependen de ellos. */
+    /** Persiste primero los administradores, después los operarios que dependen de ellos y por último los trabajadores. */
     private void seedStaffExamples() {
         List<Administrator> administrators = new ArrayList<>();
         for (int index = 0; index < 5; index++) {
@@ -409,6 +412,26 @@ public class DataLoader implements CommandLineRunner {
                     .admin(administrators.get(index % administrators.size()))
                     .build();
             entityManager.persist(operator);
+        }
+
+        // Trabajadores: los janitors ven las habitaciones en limpieza y los laborers las de mantenimiento.
+        for (int index = 0; index < 3; index++) {
+            entityManager.persist(Worker.builder()
+                    .name("Janitor")
+                    .lastName(String.format("%02d", index + 1))
+                    .email("janitor" + (index + 1) + "@atlansuites.com")
+                    .password("Janitor2026!")
+                    .type(WorkerType.JANITOR)
+                    .build());
+        }
+        for (int index = 0; index < 2; index++) {
+            entityManager.persist(Worker.builder()
+                    .name("Laborer")
+                    .lastName(String.format("%02d", index + 1))
+                    .email("laborer" + (index + 1) + "@atlansuites.com")
+                    .password("Laborer2026!")
+                    .type(WorkerType.LABORER)
+                    .build());
         }
     }
 

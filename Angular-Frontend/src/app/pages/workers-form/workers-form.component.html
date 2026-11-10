@@ -1,0 +1,44 @@
+<app-admin-header />
+<main class="catalog-page">
+  <div class="catalog-page__container">
+    @if (isLoading) {
+      <app-skeleton variant="form" [label]="'common.loadingForm' | transloco" />
+    } @else {
+      <app-page-heading
+        [eyebrow]="'common.staffManagement' | transloco"
+        [title]="(isCreateMode ? 'workers.form.createTitle' : 'workers.form.editTitle') | transloco"
+        [description]="(isCreateMode ? 'workers.form.createDescription' : 'account.editDescription') | transloco"
+        ><a appButton variant="secondary" [routerLink]="[base, 'workers']">{{
+          'common.actions.backToList' | transloco
+        }}</a></app-page-heading
+      >
+      <form class="form-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <app-worker-fields
+          class="form-section"
+          [form]="form"
+          [submitted]="submitted"
+          [isCreateMode]="isCreateMode"
+        />
+        <div class="form-actions">
+          <button appButton type="submit" [disabled]="isSaving">
+            {{
+              (isSaving ? 'common.saving' : isCreateMode ? 'workers.form.create' : 'workers.form.save')
+                | transloco
+            }}</button
+          ><a
+            appButton
+            variant="secondary"
+            [routerLink]="isCreateMode ? [base, 'workers'] : [base, 'workers', item?.workerId]"
+            >{{ 'common.actions.cancel' | transloco }}</a
+          >
+        </div>
+        @if (submitted && form.invalid) {
+          <p class="form-alert" role="alert">{{ 'common.checkFields' | transloco }}</p>
+        }
+        @if (saveError) {
+          <p class="form-alert" role="alert">{{ saveError }}</p>
+        }
+      </form>
+    }
+  </div>
+</main>

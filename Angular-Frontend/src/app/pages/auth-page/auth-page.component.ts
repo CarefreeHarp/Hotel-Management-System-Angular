@@ -14,9 +14,9 @@ import { ButtonComponent } from '../../components/button/button.component';
 import { FooterComponent } from '../../components/footer/footer.component';
 import { FormFieldComponent } from '../../components/form-field/form-field.component';
 import { HeaderComponent } from '../../components/header/header.component';
-import { AuthService } from '../../services/auth.service';
 // Componente independiente para el acceso con Google y el registro complementario.
 import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
+import { AuthService, StaffUser } from '../../services/auth.service';
 import {
   apiErrorMessage,
   clearApiErrors,
@@ -30,6 +30,23 @@ import {
   photoUrl,
   requiredText,
 } from '../../utils/form-validators';
+
+// Inicio de cada tipo de cuenta del staff. La id de la cuenta va a continuación.
+const STAFF_AREAS: Record<StaffUser['role'], string> = {
+  ADMINISTRATOR: '/admin',
+  OPERATOR: '/operator',
+  WORKER: '/worker',
+};
+
+// Nombre del rol en el aviso de acceso. Los trabajadores se nombran por su tipo (janitor o laborer).
+function staffRole(staff: StaffUser): string {
+  if (staff.role === 'WORKER') {
+    return translate('enums.workerType.' + staff.workerType);
+  }
+  return translate(
+    staff.role === 'ADMINISTRATOR' ? 'administrators.table.administrator' : 'operators.table.operator',
+  );
+}
 
 /** Coordina los formularios de acceso y registro. AuthService verifica las credenciales. */
 @Component({
@@ -261,19 +278,12 @@ export class AuthPageComponent implements OnInit {
     return this.authService.loginStaff(email, password).pipe(
       tap((staff) => {
         this.isLoading = false;
-        const role = translate(
-          staff.role === 'ADMINISTRATOR' ? 'administrators.table.administrator' : 'operators.table.operator',
-        );
-        this.successMessage = translate('auth.success.staff', { role, name: staff.name });
+        this.successMessage = translate('auth.success.staff', { role: staffRole(staff), name: staff.name });
 
       }),
       // La navegación espera el aviso de acceso exitoso. La espera pertenece al flujo y termina al destruir la página.
       concatMap((staff) => timer(800).pipe(tap(() => {
-        this.router.navigate(
-          staff.role === 'ADMINISTRATOR'
-            ? ['/admin', staff.id]
-            : ['/operator', staff.id],
-        );
+        this.router.navigate([STAFF_AREAS[staff.role], staff.id]);
       }))),
       catchError((err: Error) => {
         this.isLoading = false;
@@ -306,6 +316,22 @@ export class AuthPageComponent implements OnInit {
     this.staffLoginForm.patchValue({
       email: 'operator1@atlansuites.com',
       password: 'Operator2026!',
+    });
+  }
+
+  fillDemoJanitor(): void {
+    this.activePortal = 'staff';
+    this.staffLoginForm.patchValue({
+      email: 'janitor1@atlansuites.com',
+      password: 'Janitor2026!',
+    });
+  }
+
+  fillDemoLaborer(): void {
+    this.activePortal = 'staff';
+    this.staffLoginForm.patchValue({
+      email: 'laborer1@atlansuites.com',
+      password: 'Laborer2026!',
     });
   }
 }

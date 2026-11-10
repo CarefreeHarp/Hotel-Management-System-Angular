@@ -38,6 +38,9 @@ export class ErrorPageComponent {
     if (this.route.snapshot.paramMap.has('operatorId')) {
       return 'errorPage.goToFrontDesk';
     }
+    if (this.route.snapshot.paramMap.has('workerId')) {
+      return 'errorPage.goToMyRooms';
+    }
     if (this.staffArea) {
       return 'errorPage.goToAdminPanel';
     }

@@ -1,0 +1,46 @@
+<app-admin-header />
+<main class="room-types-page-main">
+  <span class="page-watermark" aria-hidden="true">{{ 'workers.list.title' | transloco }}</span>
+  <div class="page-container">
+    <header class="catalog-heading">
+      <div>
+        <p class="eyebrow">{{ 'common.staffEyebrow' | transloco }}</p>
+        <h1>{{ 'workers.list.title' | transloco }}</h1>
+        <p>{{ 'workers.list.description' | transloco }}</p>
+      </div>
+      <a appButton [create]="true" [routerLink]="[base, 'workers', 'new']"
+        >{{ 'workers.list.create' | transloco }}</a
+      >
+    </header>
+    @if (message) {
+      <p class="notice" role="status">{{ message }}</p>
+    }
+    @if (errorMessage) {
+      <p class="notice is-error" role="alert">{{ errorMessage }}</p>
+    }
+    @if (isLoading) {
+      <app-skeleton [variant]="listState.view === 'table' ? 'table' : 'cards'" [label]="'workers.list.loading' | transloco" />
+    } @else {
+      <app-list-controls
+        [state]="listState"
+        [filters]="filters"
+        [count]="filteredItems.length"
+        [total]="workers.length"
+        (changed)="listState = $event"
+      />
+      @if (listState.view === "table") {
+        <app-worker-table [workers]="filteredItems" (delete)="deleteWorker($event)" />
+      } @else {
+        <app-record-cards [cards]="cards" (deleteRecord)="deleteCard($event)" />
+      }
+      @if (workers.length) {
+        <p class="staff-count">
+          {{
+            (workers.length === 1 ? 'workers.list.countOne' : 'workers.list.countMany')
+              | transloco: { count: workers.length }
+          }}
+        </p>
+      }
+    }
+  </div>
+</main>
