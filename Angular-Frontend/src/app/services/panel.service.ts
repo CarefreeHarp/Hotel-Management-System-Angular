@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { PanelCounts } from '../models/panel-counts';
+import { PanelCountsDTO } from '../models/dto/response/panel-counts-response-dto';
 
 @Injectable({ providedIn: 'root' })
 export class PanelService {
@@ -9,7 +9,9 @@ export class PanelService {
   private readonly apiUrl = 'http://localhost:8080/panel';
 
   // El backend cuenta con SELECT COUNT(*): no se descargan los registros completos.
-  getCounts(): Observable<PanelCounts> {
-    return this.http.get<PanelCounts>(`${this.apiUrl}/counts`);
+  getCounts(): Observable<PanelCountsDTO> {
+    return this
+      .http
+      .get<PanelCountsDTO>(`${this.apiUrl}/counts`);
   }
 }

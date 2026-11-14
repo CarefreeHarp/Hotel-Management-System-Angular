@@ -1,14 +1,13 @@
 package com.example.demo.controller;
 
-import com.example.demo.dto.RoomDetailDTO;
-import com.example.demo.dto.RoomListDTO;
-import com.example.demo.entities.Room;
+import com.example.demo.dto.response.RoomDetailDTO;
+import com.example.demo.dto.response.RoomListDTO;
+import com.example.demo.dto.request.RoomRequestDTO;
 import com.example.demo.service.interfaces.RoomService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import java.util.List;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/rooms")
-@CrossOrigin("http://localhost:4200")
 public class RoomController {
 
     private final RoomService service;
@@ -42,16 +40,30 @@ public class RoomController {
     }
 
     @PostMapping("")
-    @Operation(summary = "Crear una habitación", description = "El servidor genera el identificador. La respuesta exitosa no tiene cuerpo.")
-    public void createRoom(@Valid @RequestBody Room room) {
-        service.create(room);
+    @Operation(
+        summary = "Crear una habitación",
+        description = "El servidor genera el identificador. La respuesta exitosa no tiene cuerpo."
+    )
+    public void createRoom(@Valid @RequestBody RoomRequestDTO room) {
+        service.create(room.toRoom());
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Actualizar una habitación", description = "Reemplaza los campos editables. El identificador de la ruta se mantiene. roomType.roomTypeId debe corresponder a un tipo de habitación existente.")
-    public void updateRoom(@Parameter(description = "Generated resource ID", example = "1") @PathVariable Integer id,
-            @Valid @RequestBody Room room) {
-        service.update(id, room);
+    @Operation(
+        summary = "Actualizar una habitación",
+        description = "Reemplaza los campos editables. El identificador de la ruta se mantiene. roomType.roomTypeId debe corresponder a un tipo de habitación existente."
+    )
+    public void updateRoom(
+        @Parameter(
+            description = "Generated resource ID",
+            example = "1"
+        ) @PathVariable Integer id,
+        @Valid @RequestBody RoomRequestDTO room
+    ) {
+        service.update(
+            id,
+            room.toRoom()
+        );
     }
 
     @PutMapping("/{id}/deactivate")

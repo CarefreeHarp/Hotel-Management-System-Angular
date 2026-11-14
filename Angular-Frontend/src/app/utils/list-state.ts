@@ -28,7 +28,9 @@ export function matchesSearch(
   search: string,
   values: (string | number | undefined)[],
 ): boolean {
-  const term = search.trim().toLocaleLowerCase();
+  const term = search
+    .trim()
+    .toLocaleLowerCase();
   if (!term) {
     return true;
   }

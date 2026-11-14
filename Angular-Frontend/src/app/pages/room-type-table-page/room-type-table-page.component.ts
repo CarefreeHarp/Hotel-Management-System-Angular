@@ -9,7 +9,7 @@ import { AdminHeaderComponent } from '../../components/admin-header/admin-header
 import { ButtonComponent } from '../../components/button/button.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { RoomTypeListDTO } from '../../models/dto/room-type-list-dto';
+import { RoomTypeListDTO } from '../../models/dto/response/room-type-list-dto';
 import { RoomTypeService } from '../../services/room-type.service';
 import { apiErrorMessage } from '../../utils/api-error';
 import { basePath, isAdminArea } from '../../utils/base-path';
@@ -35,7 +35,7 @@ export class RoomTypeTablePageComponent implements OnInit {
   private readonly actionSubject = new Subject<number>();
   private readonly loadSubject = new Subject<void>();
   private roomTypeService = inject(RoomTypeService);
-  // La misma página se usa en el sitio público y en /admin/:adminId/room-types.
+  // La misma página se usa en el sitio público y en /admin/room-types.
   readonly adminArea = isAdminArea(inject(ActivatedRoute));
 
   private readonly route = inject(ActivatedRoute);
@@ -51,21 +51,30 @@ export class RoomTypeTablePageComponent implements OnInit {
 
   constructor() {
     // exhaustMap evita ejecutar otra acción mientras termina la petición actual.
-    this.actionSubject.pipe(
+    this
+      .actionSubject
+      .pipe(
       exhaustMap((id) => this.performAction(id)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
     // Una recarga sustituye la lectura anterior. Las escrituras usan un flujo independiente.
-    this.loadSubject.pipe(
+    this
+      .loadSubject
+      .pipe(
       switchMap(() => this.loadRecords()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
 
     // Un aviso nuevo reinicia los 4,5 segundos. Cerrarlo cancela solo la espera actual.
-    this.toastSubject.pipe(
+    this
+      .toastSubject
+      .pipe(
       switchMap(() => timer(4500).pipe(takeUntil(this.dismissToastSubject))),
       takeUntilDestroyed(),
-    ).subscribe(() => (this.toastMessage = null));
+    )
+      .subscribe(() => (this.toastMessage = null));
   }
 
   ngOnInit(): void {
@@ -73,12 +82,17 @@ export class RoomTypeTablePageComponent implements OnInit {
   }
 
   loadRoomTypes(): void {
-    this.loadSubject.next();
+    this
+      .loadSubject
+      .next();
   }
 
   private loadRecords(): Observable<unknown> {
     this.isLoading = true;
-    return this.roomTypeService.getAll().pipe(
+    return this
+      .roomTypeService
+      .getAll()
+      .pipe(
       tap((data) => {
         this.roomTypes = data;
         this.isLoading = false;
@@ -91,19 +105,26 @@ export class RoomTypeTablePageComponent implements OnInit {
   }
 
   handleDelete(id: number): void {
-    this.actionSubject.next(id);
+    this
+      .actionSubject
+      .next(id);
   }
 
   private performAction(id: number): Observable<unknown> {
     if (!this.adminArea) {
       return EMPTY;
     }
-    const deletedItem = this.roomTypes.find((rt) => rt.roomTypeId === id);
+    const deletedItem = this
+      .roomTypes
+      .find((rt) => rt.roomTypeId === id);
     const name = deletedItem?.name || id;
     if (!confirm(translate('roomTypes.list.confirmDelete', { name }))) {
       return EMPTY;
     }
-    return this.roomTypeService.delete(id).pipe(
+    return this
+      .roomTypeService
+      .delete(id)
+      .pipe(
       tap(() => {
         this.loadRoomTypes();
         this.triggerToast(translate('roomTypes.list.deleted', { name }));
@@ -120,11 +141,15 @@ export class RoomTypeTablePageComponent implements OnInit {
 
   triggerToast(message: string): void {
     this.toastMessage = message;
-    this.toastSubject.next();
+    this
+      .toastSubject
+      .next();
   }
 
   dismissToast(): void {
     this.toastMessage = null;
-    this.dismissToastSubject.next();
+    this
+      .dismissToastSubject
+      .next();
   }
 }

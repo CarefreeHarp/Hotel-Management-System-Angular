@@ -9,10 +9,10 @@ import { FooterComponent } from '../../components/footer/footer.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
-import { ServiceCatalogDTO } from '../../models/dto/service-catalog-dto';
+import { ServiceCatalogDTO } from '../../models/dto/response/service-catalog-dto';
 import { ServiceService } from '../../services/service.service';
 import { basePath } from '../../utils/base-path';
-import { clientQuery } from '../../utils/client-query';
+
 import { catchErrorPage } from '../../utils/error-page';
 
 /** Carga el catálogo una vez y calcula la búsqueda y las categorías en la vista. */
@@ -33,9 +33,6 @@ import { catchErrorPage } from '../../utils/error-page';
   styleUrl: './client-services-list.component.scss',
 })
 export class ClientServicesListComponent {
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
-  }
   private readonly serviceService = inject(ServiceService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -47,7 +44,10 @@ export class ClientServicesListComponent {
   private readonly selectedCategorySubject = new BehaviorSubject('ALL');
   private readonly searchQuerySubject = new BehaviorSubject('');
   // Si el catálogo no carga, la pantalla de error ofrece volver a intentarlo.
-  private readonly catalog$ = this.serviceService.getCatalog().pipe(
+  private readonly catalog$ = this
+    .serviceService
+    .getCatalog()
+    .pipe(
     map((services) => ({ services, isLoading: false })),
     catchErrorPage(this.router, this.route),
     startWith({ services: new Array<ServiceCatalogDTO>(), isLoading: true }),
@@ -59,7 +59,9 @@ export class ClientServicesListComponent {
     this.searchQuerySubject,
   ]).pipe(
     map(([state, selectedCategory, searchQuery]) => {
-      const query = searchQuery.trim().toLowerCase();
+      const query = searchQuery
+        .trim()
+        .toLowerCase();
       const categories: string[] = [];
       for (const service of state.services) {
         if (service.category && !categories.includes(service.category)) {
@@ -85,7 +87,9 @@ export class ClientServicesListComponent {
       const values = [service.name, service.summary, service.description, service.category];
       let matches = !query;
       for (const value of values) {
-        if (value?.toLowerCase().includes(query)) {
+        if (value
+          ?.toLowerCase()
+          .includes(query)) {
           matches = true;
         }
       }
@@ -97,9 +101,13 @@ export class ClientServicesListComponent {
   }
 
   selectCategory(category: string): void {
-    this.selectedCategorySubject.next(category);
+    this
+      .selectedCategorySubject
+      .next(category);
   }
   onSearchChange(value: string): void {
-    this.searchQuerySubject.next(value);
+    this
+      .searchQuerySubject
+      .next(value);
   }
 }

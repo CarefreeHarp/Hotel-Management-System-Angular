@@ -16,10 +16,10 @@ import { FooterComponent } from '../../components/footer/footer.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
-import { ServiceDetailDTO } from '../../models/dto/service-detail-dto';
+import { ServiceDetailDTO } from '../../models/dto/response/service-detail-dto';
 import { ServiceService } from '../../services/service.service';
 import { basePath } from '../../utils/base-path';
-import { clientQuery } from '../../utils/client-query';
+
 import { catchErrorPage, showErrorPage } from '../../utils/error-page';
 import { ServiceGalleryComponent } from './components/service-gallery/service-gallery.component';
 
@@ -41,9 +41,6 @@ import { ServiceGalleryComponent } from './components/service-gallery/service-ga
   styleUrl: './client-services-detail.component.scss',
 })
 export class ClientServicesDetailComponent {
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
-  }
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly serviceService = inject(ServiceService);
@@ -55,19 +52,27 @@ export class ClientServicesDetailComponent {
   readonly state$: Observable<{
     service?: ServiceDetailDTO;
     isLoading: boolean;
-  }> = this.route.paramMap.pipe(
+  }> = this
+    .route
+    .paramMap
+    .pipe(
     map((params) => params.get('id') ?? ''),
     // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
     switchMap((idOrSlug) => {
       const numericId = Number(idOrSlug);
       const request =
         Number.isSafeInteger(numericId) && numericId > 0
-          ? this.serviceService
+          ? this
+            .serviceService
             .getById(numericId)
             .pipe(
-              catchError(() => this.serviceService.getByUrlName(idOrSlug)),
+              catchError(() => this
+                .serviceService
+                .getByUrlName(idOrSlug)),
             )
-          : this.serviceService.getByUrlName(idOrSlug);
+          : this
+            .serviceService
+            .getByUrlName(idOrSlug);
       return request.pipe(
         // Un servicio inactivo no está en el catálogo: para el huésped no existe.
         tap((service) => {

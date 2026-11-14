@@ -34,7 +34,6 @@
           appButton
           variant="secondary"
           [routerLink]="adminArea ? [base, 'room-types'] : ['/']"
-          [queryParams]="authParams"
           [fragment]="adminArea ? '' : 'rooms-section'"
           >← {{ 'common.actions.backToList' | transloco }}</a
         >

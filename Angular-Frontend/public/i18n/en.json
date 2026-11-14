@@ -821,6 +821,7 @@
       "staff": "Staff Portal"
     },
     "subtitles": {
+      "unified": "Sign in with your account to access the available services.",
       "guest": "Welcome to an unforgettable experience. Sign in to manage your stay and services.",
       "staff": "Restricted access for hotel administrators, operators, janitors and laborers."
     },
@@ -876,6 +877,7 @@
       "checkFields": "Please check the highlighted fields.",
       "securePassword": "Enter a secure password of at least 8 characters.",
       "staffPassword": "Enter your staff password.",
+      "signOutFailed": "Could not sign out on the server. Check your connection and try again.",
       "signInFailed": "Sign-in failed. Please try again.",
       "registrationFailed": "Guest registration failed.",
       "invalidClient": "Incorrect email or password.",
@@ -1239,18 +1241,21 @@
     "goToAdminPanel": "Go to the admin panel",
     "goToHome": "Go to the home page",
     "labels": {
+      "403": "Access denied",
       "400": "Invalid request",
       "404": "Not found",
       "500": "Server error",
       "503": "Server unavailable"
     },
     "titles": {
+      "403": "You do not have access",
       "400": "This address is not valid",
       "404": "We could not find this page",
       "500": "Something went wrong on our side",
       "503": "We cannot reach the server"
     },
     "messages": {
+      "403": "Your account does not have permission to view this information or perform this action.",
       "400": "The link contains a value the hotel cannot read, such as an identifier that is not a number. Check the address or go back.",
       "404": "The page or record you are looking for does not exist or was removed.",
       "500": "The server could not complete the request. Please try again in a few moments.",

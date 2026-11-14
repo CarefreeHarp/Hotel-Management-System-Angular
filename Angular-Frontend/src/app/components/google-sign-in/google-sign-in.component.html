@@ -1,4 +1,4 @@
-<!-- Google dibuja su botón oficial en este contenedor; se muestra solo en el portal de clientes. -->
+<!-- Google dibuja su botón oficial en este contenedor para las cuentas de cliente. -->
 <section class="google-auth" [attr.aria-label]="'googleAuth.title' | transloco" [attr.aria-busy]="busy">
   <div #googleButton [class.blocked]="busy"></div>
   @if (message) { <p role="status">{{ message }}</p> }

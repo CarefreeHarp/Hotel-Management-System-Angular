@@ -19,8 +19,12 @@
         <app-photo-fields
           class="form-section"
           [title]="'services.form.photos' | transloco"
-          [mainPhoto]="form.controls.mainImageUrl"
-          [photos]="form.controls.secondaryImageUrls"
+          [mainPhoto]="form
+            .controls
+            .mainImageUrl"
+          [photos]="form
+            .controls
+            .secondaryImageUrls"
           [submitted]="submitted"
           (addPhoto)="addPhoto()"
         />

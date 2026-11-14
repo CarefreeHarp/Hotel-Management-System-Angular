@@ -7,7 +7,7 @@ import { Subject } from 'rxjs';
 import { ButtonComponent } from '../../../../components/button/button.component';
 import { ListControlsComponent } from '../../../../components/list-controls/list-controls.component';
 import { OptimizedImageDirective } from '../../../../directives/optimized-image.directive';
-import { RoomTypeListDTO } from '../../../../models/dto/room-type-list-dto';
+import { RoomTypeListDTO } from '../../../../models/dto/response/room-type-list-dto';
 import { basePath, isAdminArea } from '../../../../utils/base-path';
 import {
   ListFilter,
@@ -40,7 +40,9 @@ export class RoomTypeTableComponent {
 
   @Input() roomTypes: RoomTypeListDTO[] = [];
   protected readonly deleteSubject = new Subject<number>();
-  @Output('delete') readonly delete$ = this.deleteSubject.asObservable();
+  @Output('delete') readonly delete$ = this
+    .deleteSubject
+    .asObservable();
 
   listState = initialListState();
   // Las opciones se traducen al crear el componente: la traducción ya está cargada.
@@ -63,30 +65,51 @@ export class RoomTypeTableComponent {
     { value: 'capacity-desc', labelKey: 'list.sort.capacityDesc' },
   ];
   get priceFloor(): number {
-    return this.roomTypes.length
-      ? Math.min(...this.roomTypes.map((item) => item.nightlyPrice))
+    return this
+      .roomTypes
+      .length
+      ? Math.min(...this
+        .roomTypes
+        .map((item) => item.nightlyPrice))
       : 0;
   }
   get priceLimit(): number {
-    return this.roomTypes.length
-      ? Math.max(...this.roomTypes.map((item) => item.nightlyPrice))
+    return this
+      .roomTypes
+      .length
+      ? Math.max(...this
+        .roomTypes
+        .map((item) => item.nightlyPrice))
       : 0;
   }
   resetFilters(): void {
-    this.listState = initialListState(this.listState.view);
+    this.listState = initialListState(this
+      .listState
+      .view);
   }
   get viewMode(): 'table' | 'cards' {
-    return this.listState.view;
+    return this
+      .listState
+      .view;
   }
   get filteredRoomTypes(): RoomTypeListDTO[] {
-    const term = this.listState.search.trim().toLowerCase();
-    const capacity = this.listState.filters['capacity'];
-    return this.roomTypes
+    const term = this
+      .listState
+      .search
+      .trim()
+      .toLowerCase();
+    const capacity = this
+      .listState
+      .filters['capacity'];
+    return this
+      .roomTypes
       .filter(
         (item) =>
           (!term ||
             [item.name, item.description, String(item.roomTypeId)].some(
-              (value) => value.toLowerCase().includes(term),
+              (value) => value
+                .toLowerCase()
+                .includes(term),
             )) &&
           priceMatches(item.nightlyPrice, this.listState) &&
           (!capacity ||
@@ -97,7 +120,9 @@ export class RoomTypeTableComponent {
             (capacity === '5+' && item.maxCapacity >= 5)),
       )
       .sort((a, b) => {
-        const sort = this.listState.sort;
+        const sort = this
+          .listState
+          .sort;
         const direction = sort.endsWith('-desc') ? -1 : 1;
         if (sort.startsWith('price-')) {
           return direction * (a.nightlyPrice - b.nightlyPrice);

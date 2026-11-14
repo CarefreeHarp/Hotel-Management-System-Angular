@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OptimizedImageDirective } from '../../../../../../directives/optimized-image.directive';
-import { ServiceCatalogDTO } from '../../../../../../models/dto/service-catalog-dto';
+import { ServiceCatalogDTO } from '../../../../../../models/dto/response/service-catalog-dto';
 @Component({
   selector: 'app-service-card',
   imports: [OptimizedImageDirective, RouterLink],
@@ -10,5 +10,4 @@ import { ServiceCatalogDTO } from '../../../../../../models/dto/service-catalog-
 })
 export class ServiceCardComponent {
   @Input({ required: true }) service: ServiceCatalogDTO | undefined;
-  @Input() auth: number | undefined;
 }

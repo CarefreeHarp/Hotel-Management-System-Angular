@@ -10,7 +10,9 @@
           id="activation-status"
           formControlName="activationStatus"
           required
-          [attr.aria-invalid]="invalid(form.controls.activationStatus)"
+          [attr.aria-invalid]="invalid(form
+            .controls
+            .activationStatus)"
           aria-describedby="activation-status-error"
         >
           @for (status of activationStatuses; track status) {
@@ -19,7 +21,10 @@
             </option>
           }
         </select>
-        @if (form.controls.activationStatus.getError("server"); as activationError) {
+        @if (form
+          .controls
+          .activationStatus
+          .getError("server"); as activationError) {
           <small id="activation-status-error" role="alert">{{ activationError }}</small>
         }</label
       >
@@ -27,7 +32,9 @@
         fieldId="number"
         [label]="'rooms.fields.roomNumber' | transloco"
         type="number"
-        [control]="form.controls.number"
+        [control]="form
+          .controls
+          .number"
         [min]="1"
         [max]="9999"
         [step]="1"
@@ -39,7 +46,9 @@
         fieldId="floor"
         [label]="'rooms.fields.floor' | transloco"
         type="number"
-        [control]="form.controls.floor"
+        [control]="form
+          .controls
+          .floor"
         [min]="0"
         [max]="200"
         [step]="1"
@@ -55,17 +64,26 @@
           id="status"
           formControlName="status"
           required
-          [attr.aria-invalid]="invalid(form.controls.status)"
+          [attr.aria-invalid]="invalid(form
+            .controls
+            .status)"
           aria-describedby="status-error"
         >
           @for (status of statuses; track status) {
             <option [ngValue]="status">{{ 'enums.roomStatus.' + status | transloco }}</option>
           }
         </select>
-        @if (invalid(form.controls.status)) {
+        @if (invalid(form
+          .controls
+          .status)) {
           <small id="status-error" role="alert">{{
-            form.controls.status.getError("server") ??
-              (messages.status.required | transloco)
+            form
+              .controls
+              .status
+              .getError("server") ??
+              (messages
+                .status
+                .required | transloco)
           }}</small>
         }
       </div>
@@ -77,7 +95,9 @@
           id="roomTypeId"
           formControlName="roomTypeId"
           required
-          [attr.aria-invalid]="invalid(form.controls.roomTypeId)"
+          [attr.aria-invalid]="invalid(form
+            .controls
+            .roomTypeId)"
           aria-describedby="roomTypeId-error"
         >
           <option [ngValue]="null" disabled>{{ 'rooms.form.selectRoomType' | transloco }}</option>
@@ -85,10 +105,17 @@
             <option [ngValue]="type.roomTypeId">{{ type.name }}</option>
           }
         </select>
-        @if (invalid(form.controls.roomTypeId)) {
+        @if (invalid(form
+          .controls
+          .roomTypeId)) {
           <small id="roomTypeId-error" role="alert">{{
-            form.controls.roomTypeId.getError("server") ??
-              (messages.roomTypeId.required | transloco)
+            form
+              .controls
+              .roomTypeId
+              .getError("server") ??
+              (messages
+                .roomTypeId
+                .required | transloco)
           }}</small>
         }
       </div>

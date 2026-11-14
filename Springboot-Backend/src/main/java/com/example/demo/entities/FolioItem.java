@@ -1,5 +1,6 @@
 package com.example.demo.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -31,11 +32,13 @@ public class FolioItem {
     @Column(name = "folio_item_id")
     // Identificador del cargo: clave primaria autogenerada.
     private Integer itemId;
+    @JsonIgnore
     @ManyToOne(optional = false)
     @JoinColumn(name = "folio_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     // Folio obligatorio. El cargo se genera con la reserva.
     private Folio folio;
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "service_id")
     // Servicio opcional asociado al cargo. El precio y concepto se guardan como copia.

@@ -9,7 +9,7 @@
         [title]="'profile.paymentsLink' | transloco"
         [description]="'paymentHistory.description' | transloco"
       >
-        <a appButton variant="secondary" routerLink="/profile" [queryParams]="authParams">
+        <a appButton variant="secondary" routerLink="/profile">
           {{ 'reservations.detail.backToMyReservations' | transloco }}
         </a>
       </app-page-heading>
@@ -44,7 +44,7 @@
                 </p>
               </div>
               <div class="movement-detail">
-                <a [routerLink]="['/reservation', movement.reservationId]" [queryParams]="authParams">
+                <a [routerLink]="['/reservation', movement.reservationId]">
                   {{ movement.reservationCode }}
                 </a>
                 @if (movement.reason; as reason) {

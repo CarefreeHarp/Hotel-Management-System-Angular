@@ -19,9 +19,9 @@
   @if (!loading && !loadError) {
     @if (subscription?.status === 'UP_TO_DATE') {
       <button appButton variant="secondary" type="button" (click)="cancel()" [disabled]="busy">{{ 'atlanPlus.cancel' | transloco }}</button>
-      <a routerLink="/atlan-plus" [queryParams]="{ auth: id }">{{ 'atlanPlus.history' | transloco }}</a>
+      <a routerLink="/atlan-plus">{{ 'atlanPlus.history' | transloco }}</a>
     } @else {
-      <a appButton routerLink="/atlan-plus" [queryParams]="{ auth: id }">{{ (subscription ? 'atlanPlus.resolve' : 'atlanPlus.subscribe') | transloco }}</a>
+      <a appButton routerLink="/atlan-plus">{{ (subscription ? 'atlanPlus.resolve' : 'atlanPlus.subscribe') | transloco }}</a>
     }
   }
   @if (loadError || (error && !cancellationOpen)) { <p role="alert">{{ loadError || error }}</p> }

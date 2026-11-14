@@ -6,9 +6,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { fromEvent } from 'rxjs';
 import { SkeletonComponent } from '../../../../components/skeleton/skeleton.component';
 import { OptimizedImageDirective } from '../../../../directives/optimized-image.directive';
-import { RoomTypeListDTO } from '../../../../models/dto/room-type-list-dto';
+import { RoomTypeListDTO } from '../../../../models/dto/response/room-type-list-dto';
 import { RoomTypeService } from '../../../../services/room-type.service';
-import { clientQuery } from '../../../../utils/client-query';
+
 
 @Component({
   selector: 'app-suites',
@@ -21,9 +21,6 @@ export class SuitesComponent implements OnInit {
 
   private roomTypeService = inject(RoomTypeService);
   private readonly route = inject(ActivatedRoute);
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
-  }
 
   roomTypes: RoomTypeListDTO[] = [];
   isLoading = true;
@@ -35,11 +32,17 @@ export class SuitesComponent implements OnInit {
   visibleCount: number = this.getVisibleCount();
 
   constructor() {
-    fromEvent(window, 'resize').pipe(takeUntilDestroyed()).subscribe(() => this.updateVisibleCount());
+    fromEvent(window, 'resize')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.updateVisibleCount());
   }
 
   ngOnInit(): void {
-    this.roomTypeService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this
+      .roomTypeService
+      .getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (data) => {
         this.roomTypes = data;
         this.isLoading = false;
@@ -53,7 +56,9 @@ export class SuitesComponent implements OnInit {
   }
 
   get maxIndex(): number {
-    return Math.max(0, this.roomTypes.length - this.visibleCount);
+    return Math.max(0, this
+      .roomTypes
+      .length - this.visibleCount);
   }
 
   // Cada paso mueve el ancho de una tarjeta más el espacio entre tarjetas (1.5rem).
@@ -74,10 +79,14 @@ export class SuitesComponent implements OnInit {
   }
 
   private getVisibleCount(): number {
-    if (window.matchMedia('(min-width: 1024px)').matches) {
+    if (window
+      .matchMedia('(min-width: 1024px)')
+      .matches) {
       return 3;
     }
-    if (window.matchMedia('(min-width: 640px)').matches) {
+    if (window
+      .matchMedia('(min-width: 640px)')
+      .matches) {
       return 2;
     }
     return 1;

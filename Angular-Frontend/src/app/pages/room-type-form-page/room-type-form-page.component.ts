@@ -19,7 +19,7 @@ import {
   PhotoFieldsComponent,
 } from '../../components/photo-fields/photo-fields.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { RoomTypeDetailDTO } from '../../models/dto/room-type-detail-dto';
+import { RoomTypeDetailDTO } from '../../models/dto/response/room-type-detail-dto';
 import { RoomTypeService } from '../../services/room-type.service';
 import { clearApiErrors, showApiErrors } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
@@ -104,12 +104,18 @@ export class RoomTypeFormPageComponent {
 
   constructor() {
     // exhaustMap ignora nuevos envíos mientras termina el guardado actual.
-    this.saveSubject.pipe(
+    this
+      .saveSubject
+      .pipe(
       exhaustMap(() => this.saveChanges()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
 
-    this.route.paramMap.pipe(
+    this
+      .route
+      .paramMap
+      .pipe(
       // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
       switchMap((params) => {
         const idParam = params.get('id');
@@ -118,8 +124,14 @@ export class RoomTypeFormPageComponent {
         this.submitted = false;
         this.error = '';
         this.roomType = undefined;
-        this.form.controls.secondaryPhotos.clear();
-        this.form.reset();
+        this
+          .form
+          .controls
+          .secondaryPhotos
+          .clear();
+        this
+          .form
+          .reset();
         this.loading = !this.isCreateMode;
         if (this.isCreateMode) {
           return of(undefined);
@@ -130,31 +142,51 @@ export class RoomTypeFormPageComponent {
           showErrorPage(this.router, this.route, 400);
           return EMPTY;
         }
-        return this.service.getById(id).pipe(catchErrorPage(this.router, this.route));
+        return this
+          .service
+          .getById(id)
+          .pipe(catchErrorPage(this.router, this.route));
       }),
       takeUntilDestroyed(),
-    ).subscribe((roomType) => {
+    )
+      .subscribe((roomType) => {
       if (!roomType) {
         return;
       }
       this.roomType = roomType;
-      this.form.patchValue(roomType);
+      this
+        .form
+        .patchValue(roomType);
       // patchValue no crea controles para una galería de tamaño distinto. Se reconstruye el FormArray con los datos cargados.
-      this.form.controls.secondaryPhotos.clear();
+      this
+        .form
+        .controls
+        .secondaryPhotos
+        .clear();
       for (const photo of roomType.secondaryPhotos) {
         this.addPhoto(photo);
       }
-      this.form.markAsPristine();
+      this
+        .form
+        .markAsPristine();
       this.loading = false;
     });
   }
 
   addPhoto(value = ''): void {
     // El backend admite como mucho 10 fotos adicionales por tipo.
-    if (this.form.controls.secondaryPhotos.length >= MAX_ADDITIONAL_PHOTOS) {
+    if (this
+      .form
+      .controls
+      .secondaryPhotos
+      .length >= MAX_ADDITIONAL_PHOTOS) {
       return;
     }
-    this.form.controls.secondaryPhotos.push(
+    this
+      .form
+      .controls
+      .secondaryPhotos
+      .push(
       new FormControl(value, {
         nonNullable: true,
         validators: [Validators.maxLength(500), photoUrl],
@@ -163,7 +195,9 @@ export class RoomTypeFormPageComponent {
   }
 
   save(): void {
-    this.saveSubject.next();
+    this
+      .saveSubject
+      .next();
   }
 
   private saveChanges(): Observable<unknown> {
@@ -173,21 +207,34 @@ export class RoomTypeFormPageComponent {
     this.submitted = true;
     this.error = '';
     clearApiErrors(this.form);
-    this.form.markAllAsTouched();
-    if (this.form.invalid) {
+    this
+      .form
+      .markAllAsTouched();
+    if (this
+      .form
+      .invalid) {
       return EMPTY;
     }
-    const value = this.form.getRawValue();
+    const value = this
+      .form
+      .getRawValue();
     if (value.nightlyPrice === null || value.maxCapacity === null) {
       return EMPTY;
     }
     const roomTypeData = {
-      name: value.name.trim(),
-      description: value.description.trim(),
+      name: value
+        .name
+        .trim(),
+      description: value
+        .description
+        .trim(),
       nightlyPrice: value.nightlyPrice,
       maxCapacity: value.maxCapacity,
-      mainPhoto: value.mainPhoto.trim(),
-      secondaryPhotos: value.secondaryPhotos
+      mainPhoto: value
+        .mainPhoto
+        .trim(),
+      secondaryPhotos: value
+        .secondaryPhotos
         .map((photo) => photo.trim())
         .filter(Boolean),
     };
@@ -197,11 +244,15 @@ export class RoomTypeFormPageComponent {
     }
     this.saving = true;
     if (this.isCreateMode) {
-      return this.service
+      return this
+        .service
         .add(roomTypeData)
-        .pipe(finalize(() => (this.saving = false))).pipe(
+        .pipe(finalize(() => (this.saving = false)))
+        .pipe(
           tap((createdRoomType) => {
-            void this.router.navigate(
+            void this
+              .router
+              .navigate(
               [this.base, 'room-types', createdRoomType.roomTypeId],
               {
                 queryParams: { saved: true },
@@ -218,14 +269,18 @@ export class RoomTypeFormPageComponent {
     if (!roomType) {
       return EMPTY;
     }
-    return this.service
-      .update(roomType.roomTypeId, {
-        ...roomTypeData,
-        roomTypeId: roomType.roomTypeId,
-      })
-      .pipe(finalize(() => (this.saving = false))).pipe(
+    return this
+      .service
+      .update(
+        roomType.roomTypeId,
+        roomTypeData
+      )
+      .pipe(finalize(() => (this.saving = false)))
+      .pipe(
         tap(() => {
-          void this.router.navigate(
+          void this
+            .router
+            .navigate(
             [this.base, 'room-types', roomType.roomTypeId],
             {
               queryParams: { saved: true },

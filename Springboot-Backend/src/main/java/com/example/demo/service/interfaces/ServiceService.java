@@ -1,8 +1,8 @@
 package com.example.demo.service.interfaces;
 
-import com.example.demo.dto.ServiceCatalogDTO;
-import com.example.demo.dto.ServiceDetailDTO;
-import com.example.demo.dto.ServiceListDTO;
+import com.example.demo.dto.response.ServiceCatalogDTO;
+import com.example.demo.dto.response.ServiceDetailDTO;
+import com.example.demo.dto.response.ServiceListDTO;
 import com.example.demo.entities.Service;
 import java.util.List;
 

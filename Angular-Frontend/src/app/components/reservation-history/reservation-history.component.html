@@ -25,7 +25,9 @@
   <div class="reservation-cards">
     @for (
       detail of filteredReservations;
-      track detail.reservation.reservationId
+      track detail
+        .reservation
+        .reservationId
     ) {
       <app-reservation-card
         [detail]="detail"

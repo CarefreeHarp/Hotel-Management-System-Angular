@@ -8,7 +8,7 @@
       <h1 id="plus-title">{{ 'atlanPlus.headline' | transloco }}</h1>
       <p class="plus-lead">{{ 'atlanPlus.lead' | transloco }}</p>
       <p class="plus-price"><strong>{{ price | currency: 'COP' : 'symbol' : '1.0-0' }}</strong><span>{{ 'atlanPlus.period' | transloco }}</span></p>
-      <a class="back-link" routerLink="/profile" [queryParams]="authParams">← {{ 'atlanPlus.back' | transloco }}</a>
+      <a class="back-link" routerLink="/profile">← {{ 'atlanPlus.back' | transloco }}</a>
     </div>
     <aside class="plus-benefits" [attr.aria-label]="'atlanPlus.policiesTitle' | transloco">
       <p class="plus-mark" aria-hidden="true"><bdi dir="ltr">−20%</bdi></p>
@@ -36,7 +36,7 @@
     <section class="current-plan">
       <h2>{{ 'atlanPlus.upToDate' | transloco }}</h2>
       <p>{{ 'atlanPlus.renewal' | transloco }} {{ subscription.renewalDate | date: 'mediumDate' }}</p>
-      <a appButton routerLink="/profile" [queryParams]="authParams">{{ 'atlanPlus.back' | transloco }}</a>
+      <a appButton routerLink="/profile">{{ 'atlanPlus.back' | transloco }}</a>
     </section>
   }
   @if (receipts.length) {

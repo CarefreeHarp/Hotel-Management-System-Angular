@@ -48,12 +48,17 @@ function sourceFiles(dir, extension) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return sourceFiles(path, extension);
-    return entry.name.endsWith(extension) ? [path] : [];
+    return entry
+      .name
+      .endsWith(extension) ? [path] : [];
   });
 }
 
 function report(file, content, index, message) {
-  const line = content.slice(0, index).split('\n').length;
+  const line = content
+    .slice(0, index)
+    .split('\n')
+    .length;
   problems.push(`${relative(root, file)}:${line}: ${message}`);
 }
 
@@ -147,7 +152,9 @@ function checkExpression(file, content, expression, offset, visible) {
   let match;
   while ((match = literal.exec(expression))) {
     const value = match[2];
-    const before = expression.slice(0, match.index).trimEnd();
+    const before = expression
+      .slice(0, match.index)
+      .trimEnd();
     const after = expression.slice(match.index + match[0].length);
     if (!hasLetters(value) || ALLOWED_TEXT.has(value.trim())) continue;
     if (/^\s*\|\s*transloco/.test(after) || /^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9_-]+)+\.?$/.test(value)) continue;
@@ -192,7 +199,10 @@ function checkText(file, content, segment, offset) {
     .replace(/[{}]/g, ' ');
   const first = text.search(/\p{L}/u);
   if (first !== -1 && !ALLOWED_TEXT.has(text.trim())) {
-    report(file, content, offset + first, `hardcoded text "${text.trim().replace(/\s+/g, ' ').slice(0, 60)}"`);
+    report(file, content, offset + first, `hardcoded text "${text
+      .trim()
+      .replace(/\s+/g, ' ')
+      .slice(0, 60)}"`);
   }
 }
 

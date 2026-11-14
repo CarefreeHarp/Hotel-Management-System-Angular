@@ -51,7 +51,11 @@ public class TimeCoordinator {
     // La revisión normal espera un segundo desde el final de la anterior. Durante el avance se encarga el ciclo rápido.
     @Scheduled(fixedDelay = 1000)
     public synchronized void tick() {
-        if (processedDay == null || time.state().advancing() || time.state().error() != null) {
+        if (processedDay == null || time
+            .state()
+            .advancing() || time
+            .state()
+            .error() != null) {
             return;
         }
         try {
@@ -75,7 +79,9 @@ public class TimeCoordinator {
         if (processedDay == null) {
             return;
         }
-        if (!time.state().advancing()) {
+        if (!time
+            .state()
+            .advancing()) {
             stopAdvance();
             return;
         }
@@ -86,7 +92,9 @@ public class TimeCoordinator {
                 processDaysThrough(next.toLocalDate());
                 time.completeStep();
             }
-            if (!time.state().advancing()) {
+            if (!time
+                .state()
+                .advancing()) {
                 stopAdvance();
             }
         } catch (RuntimeException error) {

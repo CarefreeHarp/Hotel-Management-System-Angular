@@ -1,9 +1,13 @@
 @if (detail; as detail) {
   <article
-    [id]="'reservation-card-' + detail.reservation.reservationId"
+    [id]="'reservation-card-' + detail
+      .reservation
+      .reservationId"
     class="booking-card"
     (click)="openDetails($event)"
-    [attr.aria-label]="'reservationCard.label' | transloco: { code: detail.reservation.reservationCode }"
+    [attr.aria-label]="'reservationCard.label' | transloco: { code: detail
+      .reservation
+      .reservationCode }"
   >
     <header class="booking-header">
       <svg
@@ -21,7 +25,9 @@
       <p>
         {{ 'reservationCard.bookingNumber' | transloco }}
         <span class="booking-code">{{
-          detail.reservation.reservationCode
+          detail
+            .reservation
+            .reservationCode
         }}</span>
       </p>
       <p class="booking-created">
@@ -31,12 +37,22 @@
         }}</time>
       </p>
       <span
-        [id]="'reservation-card-status-' + detail.reservation.reservationId"
+        [id]="'reservation-card-status-' + detail
+          .reservation
+          .reservationId"
         class="booking-status"
-        [class.is-pending]="detail.reservation.status === 'PENDING'"
-        [class.is-cancelled]="detail.reservation.status === 'CANCELLED' || detail.reservation.status === 'NO_SHOW'"
+        [class.is-pending]="detail
+          .reservation
+          .status === 'PENDING'"
+        [class.is-cancelled]="detail
+          .reservation
+          .status === 'CANCELLED' || detail
+          .reservation
+          .status === 'NO_SHOW'"
         >{{
-          'enums.reservationStatus.' + detail.reservation.status | transloco
+          'enums.reservationStatus.' + detail
+            .reservation
+            .status | transloco
         }}</span
       >
     </header>
@@ -112,12 +128,20 @@
             <dt class="sr-only">{{ 'reservationCard.dates' | transloco }}</dt>
             <dd>
               <strong
-                ><time [attr.datetime]="detail.reservation.checkInDate">{{
-                  detail.reservation.checkInDate | date: "MMM d, y"
+                ><time [attr.datetime]="detail
+                  .reservation
+                  .checkInDate">{{
+                  detail
+                    .reservation
+                    .checkInDate | date: "MMM d, y"
                 }}</time>
                 –
-                <time [attr.datetime]="detail.reservation.checkOutDate">{{
-                  detail.reservation.checkOutDate | date: "MMM d, y"
+                <time [attr.datetime]="detail
+                  .reservation
+                  .checkOutDate">{{
+                  detail
+                    .reservation
+                    .checkOutDate | date: "MMM d, y"
                 }}</time></strong
               ><span class="stay-caption">{{
                 (detail.nights === 1 ? 'common.nightsOne' : 'common.nightsMany')
@@ -129,7 +153,9 @@
             <dt class="sr-only">{{ 'reservationCard.roomAndServices' | transloco }}</dt>
             <dd>
               <strong>{{
-                detail.reservation.roomTypeName ??
+                detail
+                  .reservation
+                  .roomTypeName ??
                   ('reservationCard.unassignedRoomType' | transloco)
               }}</strong
               ><span class="stay-caption" [title]="services">{{
@@ -147,7 +173,9 @@
       </div>
     </div>
     <footer class="booking-actions">
-      @if (!staff && detail.reservation.status === "CHECKED_OUT") {
+      @if (!staff && detail
+        .reservation
+        .status === "CHECKED_OUT") {
         <div class="review-prompt">
           <p>{{ 'reservationCard.rateTitle' | transloco }}</p>
           <div
@@ -182,7 +210,9 @@
           </div>
         </div>
       }
-      <button [id]="'reservation-details-' + detail.reservation.reservationId" appButton type="button" (click)="openDetails()">
+      <button [id]="'reservation-details-' + detail
+        .reservation
+        .reservationId" appButton type="button" (click)="openDetails()">
         {{ 'reservationCard.details' | transloco }}
       </button>
       @if (canModify) {
@@ -190,7 +220,11 @@
           {{ 'reservationCard.modify' | transloco }}
         </button>
       }
-      @if (!staff && detail.reservation.status !== "CANCELLED" && detail.reservation.status !== "NO_SHOW") {
+      @if (!staff && detail
+        .reservation
+        .status !== "CANCELLED" && detail
+        .reservation
+        .status !== "NO_SHOW") {
         <button
           appButton
           variant="danger"

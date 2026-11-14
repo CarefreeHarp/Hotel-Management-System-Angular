@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { StaffAvatarComponent } from '../../../../components/staff-avatar/staff-avatar.component';
-import { OperatorDTO } from '../../../../models/dto/operator-dto';
+import { OperatorDTO } from '../../../../models/dto/response/operator-dto';
 import { basePath } from '../../../../utils/base-path';
 
 @Component({
@@ -15,7 +15,9 @@ import { basePath } from '../../../../utils/base-path';
 export class OperatorTableComponent {
   @Input({ required: true }) operators: OperatorDTO[] = [];
   protected readonly deleteSubject = new Subject<OperatorDTO>();
-  @Output('delete') readonly delete$ = this.deleteSubject.asObservable();
+  @Output('delete') readonly delete$ = this
+    .deleteSubject
+    .asObservable();
   private readonly route = inject(ActivatedRoute);
   get base(): string {
     return basePath(this.route);

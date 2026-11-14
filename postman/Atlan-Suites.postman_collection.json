@@ -1,0 +1,2409 @@
+{
+  "info": {
+    "_postman_id": "8d129ed8-bc16-4386-926e-93e528de161a",
+    "name": "Atlan Suites · API completa",
+    "description": "Colección de todos los endpoints definidos por los controladores REST. Configura baseUrl, email y password en Variables. Login guarda el JWT durante 20 segundos. Ejecuta Renovar JWT antes de que expire o inicia sesión otra vez. Cambia los IDs, las fechas y datos de ejemplo según tu base. Las solicitudes modifican datos reales de la instancia configurada. Las tarjetas son simuladas. No compartas credenciales ni tokens. Las operaciones de Google requieren una credencial válida de Google.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string",
+      "description": "Introduce tu credencial en Postman. No la compartas ni la guardes en Git."
+    },
+    {
+      "key": "email",
+      "value": "",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string",
+      "description": "Introduce tu credencial en Postman. No la compartas ni la guardes en Git."
+    },
+    {
+      "key": "googleCredential",
+      "value": "",
+      "type": "string",
+      "description": "Introduce tu credencial en Postman. No la compartas ni la guardes en Git."
+    },
+    {
+      "key": "emailToken",
+      "value": "",
+      "type": "string",
+      "description": "Introduce tu credencial en Postman. No la compartas ni la guardes en Git."
+    },
+    {
+      "key": "clientId",
+      "value": "1",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "administratorId",
+      "value": "1",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "operatorId",
+      "value": "1",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "workerId",
+      "value": "1",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "roomId",
+      "value": "1",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "roomTypeId",
+      "value": "1",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "serviceId",
+      "value": "1",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "reservationId",
+      "value": "1",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "urlName",
+      "value": "spa-ritual",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "checkIn",
+      "value": "2027-02-01",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "checkOut",
+      "value": "2027-02-03",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "fromDate",
+      "value": "2027-01-01",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "toDate",
+      "value": "2027-12-31",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "destination",
+      "value": "2027-02-01T12:00:00",
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Correo de cuenta",
+      "item": [
+        {
+          "name": "Consultar configuración",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/account-email/config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account-email",
+                "config"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Solicitar recuperación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account-email/forgot",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account-email",
+                "forgot"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reenviar confirmación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account-email/resend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account-email",
+                "resend"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirmar correo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account-email/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account-email",
+                "verify"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{emailToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Restablecer contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account-email/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account-email",
+                "reset"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{emailToken}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Contabilidad",
+      "item": [
+        {
+          "name": "Consultar contabilidad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/accounting?from={{fromDate}}&to={{toDate}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "accounting"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{fromDate}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{toDate}}"
+                }
+              ]
+            },
+            "description": "ADMIN"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Administradores",
+      "item": [
+        {
+          "name": "Listar administradores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/administrators",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "administrators"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar opciones de administradores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/administrators/options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "administrators",
+                "options"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar administrador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/administrators/{{administratorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "administrators",
+                "{{administratorId}}"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/administrators",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "administrators"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Administracion\",\n  \"email\": \"admin.postman@example.com\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar administrador",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/administrators/{{administratorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "administrators",
+                "{{administratorId}}"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Administracion\",\n  \"email\": \"admin.postman@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar administrador",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/administrators/{{administratorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "administrators",
+                "{{administratorId}}"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.token) pm.collectionVariables.set(\"accessToken\", body.token);",
+                  "  [\"clientId\", \"adminId\", \"operatorId\", \"workerId\"].forEach((key) => {",
+                  "    if (body[key] != null) pm.collectionVariables.set(key === \"adminId\" ? \"administratorId\" : key, String(body[key]));",
+                  "  });",
+                  "  console.log(\"JWT y perfiles disponibles guardados en las variables de la colección.\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mi sesión",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Cualquier cuenta autenticada"
+          },
+          "response": []
+        },
+        {
+          "name": "Renovar JWT",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/renew",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "renew"
+              ]
+            },
+            "description": "Cualquier cuenta autenticada. Revoca el token anterior."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.token) pm.collectionVariables.set(\"accessToken\", body.token);",
+                  "  [\"clientId\", \"adminId\", \"operatorId\", \"workerId\"].forEach((key) => {",
+                  "    if (body[key] != null) pm.collectionVariables.set(key === \"adminId\" ? \"administratorId\" : key, String(body[key]));",
+                  "  });",
+                  "  console.log(\"JWT y perfiles disponibles guardados en las variables de la colección.\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cerrar sesión",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Cualquier cuenta autenticada. Revoca el token actual."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.unset(\"accessToken\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clients"
+              ]
+            },
+            "description": "ADMIN u OPERATOR. El cliente autenticado puede acceder a su propio perfil por ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clients/{{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clients",
+                "{{clientId}}"
+              ]
+            },
+            "description": "ADMIN u OPERATOR. El cliente autenticado puede acceder a su propio perfil por ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clients"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\",\n  \"email\": \"cliente.postman@example.com\",\n  \"profilePhoto\": \"https://example.com/cliente.jpg\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar cliente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clients/{{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clients",
+                "{{clientId}}"
+              ]
+            },
+            "description": "ADMIN u OPERATOR. El cliente autenticado puede acceder a su propio perfil por ID.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\",\n  \"email\": \"cliente.postman@example.com\",\n  \"profilePhoto\": \"https://example.com/cliente.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clients/{{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clients",
+                "{{clientId}}"
+              ]
+            },
+            "description": "ADMIN u OPERATOR. El cliente autenticado puede acceder a su propio perfil por ID."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Recepción",
+      "item": [
+        {
+          "name": "Consultar tablero de recepción",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/front-desk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "front-desk"
+              ]
+            },
+            "description": "OPERATOR"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Acceso con Google",
+      "item": [
+        {
+          "name": "Consultar configuración",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/google/config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "google",
+                "config"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/google",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "google"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential\": \"{{googleCredential}}\",\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.token) pm.collectionVariables.set(\"accessToken\", body.token);",
+                  "  [\"clientId\", \"adminId\", \"operatorId\", \"workerId\"].forEach((key) => {",
+                  "    if (body[key] != null) pm.collectionVariables.set(key === \"adminId\" ? \"administratorId\" : key, String(body[key]));",
+                  "  });",
+                  "  console.log(\"JWT y perfiles disponibles guardados en las variables de la colección.\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener perfil verificado por Google",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/google/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "google",
+                "profile"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential\": \"{{googleCredential}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Operadores",
+      "item": [
+        {
+          "name": "Listar operadores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/operators",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operators"
+              ],
+              "query": [
+                {
+                  "key": "adminId",
+                  "value": "{{administratorId}}",
+                  "disabled": true,
+                  "description": "Opcional. Activa si lo necesitas."
+                }
+              ]
+            },
+            "description": "ADMIN. El operador puede consultar su propio perfil."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar operador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/operators/{{operatorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operators",
+                "{{operatorId}}"
+              ]
+            },
+            "description": "ADMIN. El operador puede consultar su propio perfil."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear operador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operators",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operators"
+              ]
+            },
+            "description": "ADMIN. El operador puede consultar su propio perfil.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Operador\",\n  \"lastName\": \"Ejemplo\",\n  \"email\": \"operador.postman@example.com\",\n  \"admin\": {\n    \"adminId\": {{administratorId}}\n  },\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar operador",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operators/{{operatorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operators",
+                "{{operatorId}}"
+              ]
+            },
+            "description": "ADMIN. El operador puede consultar su propio perfil.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Operador\",\n  \"lastName\": \"Ejemplo\",\n  \"email\": \"operador.postman@example.com\",\n  \"admin\": {\n    \"adminId\": {{administratorId}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar operador",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/operators/{{operatorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operators",
+                "{{operatorId}}"
+              ]
+            },
+            "description": "ADMIN. El operador puede consultar su propio perfil."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Panel de administración",
+      "item": [
+        {
+          "name": "Consultar totales del panel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/panel/counts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "panel",
+                "counts"
+              ]
+            },
+            "description": "ADMIN"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reservas y pagos",
+      "item": [
+        {
+          "name": "Listar reservas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}",
+                  "disabled": true,
+                  "description": "Opcional. Activa si lo necesitas."
+                }
+              ]
+            },
+            "description": "ADMIN, OPERATOR o CLIENT propietario. El listado sin clientId solo admite personal."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar reserva",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "description": "ADMIN, OPERATOR o CLIENT propietario. El listado sin clientId solo admite personal."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar disponibilidad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/available-room-types?checkIn={{checkIn}}&checkOut={{checkOut}}&guests=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "available-room-types"
+              ],
+              "query": [
+                {
+                  "key": "checkIn",
+                  "value": "{{checkIn}}"
+                },
+                {
+                  "key": "checkOut",
+                  "value": "{{checkOut}}"
+                },
+                {
+                  "key": "guests",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cotizar reserva",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/quote?roomTypeId={{roomTypeId}}&checkIn={{checkIn}}&checkOut={{checkOut}}&guests=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "quote"
+              ],
+              "query": [
+                {
+                  "key": "roomTypeId",
+                  "value": "{{roomTypeId}}"
+                },
+                {
+                  "key": "checkIn",
+                  "value": "{{checkIn}}"
+                },
+                {
+                  "key": "checkOut",
+                  "value": "{{checkOut}}"
+                },
+                {
+                  "key": "guests",
+                  "value": "2"
+                },
+                {
+                  "key": "serviceIds",
+                  "value": "{{serviceId}}",
+                  "disabled": true,
+                  "description": "Opcional. Activa si lo necesitas."
+                },
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}",
+                  "disabled": true,
+                  "description": "Opcional. Activa si lo necesitas."
+                }
+              ]
+            },
+            "description": "Pública sin clientId. Si activas clientId, selecciona Bearer Token con {{accessToken}} de ese mismo cliente.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear reserva",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ]
+            },
+            "description": "CLIENT propietario. Los IDs deben corresponder a la cuenta autenticada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkInDate\": \"{{checkIn}}\",\n  \"checkOutDate\": \"{{checkOut}}\",\n  \"guestCount\": 2,\n  \"services\": [\n    {\n      \"serviceId\": {{serviceId}}\n    }\n  ],\n  \"client\": {\n    \"clientId\": {{clientId}}\n  },\n  \"room\": {\n    \"roomType\": {\n      \"roomTypeId\": {{roomTypeId}}\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.reservation && body.reservation.reservationId != null) {",
+                  "    pm.collectionVariables.set(\"reservationId\", String(body.reservation.reservationId));",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modificar reserva como personal",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "description": "ADMIN u OPERATOR.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkInDate\": \"{{checkIn}}\",\n  \"checkOutDate\": \"{{checkOut}}\",\n  \"guestCount\": 2,\n  \"services\": [\n    {\n      \"serviceId\": {{serviceId}}\n    }\n  ],\n  \"room\": {\n    \"roomType\": {\n      \"roomTypeId\": {{roomTypeId}}\n    }\n  },\n  \"status\": \"PENDING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Modificar reserva propia",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/client?clientId={{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "client"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}"
+                }
+              ]
+            },
+            "description": "CLIENT propietario. Los IDs deben corresponder a la cuenta autenticada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkInDate\": \"{{checkIn}}\",\n  \"checkOutDate\": \"{{checkOut}}\",\n  \"guestCount\": 2,\n  \"services\": [\n    {\n      \"serviceId\": {{serviceId}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Añadir pago con tarjeta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/payments?clientId={{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "payments"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}"
+                }
+              ]
+            },
+            "description": "CLIENT propietario. Los IDs deben corresponder a la cuenta autenticada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"cardholderName\": \"Cliente Demo\",\n  \"cardNumber\": \"4111111111111111\",\n  \"expiryDate\": \"12/39\",\n  \"securityCode\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar pago en efectivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/cash-payments?operatorId={{operatorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "cash-payments"
+              ],
+              "query": [
+                {
+                  "key": "operatorId",
+                  "value": "{{operatorId}}"
+                }
+              ]
+            },
+            "description": "OPERATOR. operatorId debe pertenecer a la cuenta autenticada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar reserva",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "cancel"
+              ]
+            },
+            "description": "ADMIN, OPERATOR o CLIENT propietario. El listado sin clientId solo admite personal."
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar check-in",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "check-in"
+              ]
+            },
+            "description": "OPERATOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar check-out",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/check-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "check-out"
+              ]
+            },
+            "description": "OPERATOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar reserva",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "description": "ADMIN u OPERATOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar detalle de reserva",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/details",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "details"
+              ]
+            },
+            "description": "ADMIN, OPERATOR o CLIENT propietario. El listado sin clientId solo admite personal."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar historial de cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/history?clientId={{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}"
+                }
+              ]
+            },
+            "description": "ADMIN, OPERATOR o CLIENT propietario. El listado sin clientId solo admite personal."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Habitaciones",
+      "item": [
+        {
+          "name": "Listar habitaciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms"
+              ]
+            },
+            "description": "ADMIN u OPERATOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar habitación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomId}}"
+              ]
+            },
+            "description": "ADMIN u OPERATOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear habitación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": 901,\n  \"floor\": 9,\n  \"status\": \"AVAILABLE\",\n  \"roomType\": {\n    \"roomTypeId\": {{roomTypeId}}\n  },\n  \"activationStatus\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar habitación",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomId}}"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": 901,\n  \"floor\": 9,\n  \"status\": \"AVAILABLE\",\n  \"roomType\": {\n    \"roomTypeId\": {{roomTypeId}}\n  },\n  \"activationStatus\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Desactivar habitación",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{roomId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomId}}",
+                "deactivate"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes."
+          },
+          "response": []
+        },
+        {
+          "name": "Activar habitación",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{roomId}}/activate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomId}}",
+                "activate"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes."
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar habitación lista",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{roomId}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomId}}",
+                "ready"
+              ]
+            },
+            "description": "OPERATOR, JANITOR o LABORER. El trabajador solo puede preparar habitaciones correspondientes a su oficio."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tipos de habitación",
+      "item": [
+        {
+          "name": "Listar tipos de habitación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/room-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "room-types"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar opciones de tipo de habitación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/room-types/options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "room-types",
+                "options"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar tipo de habitación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/room-types/{{roomTypeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "room-types",
+                "{{roomTypeId}}"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear tipo de habitación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/room-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "room-types"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Suite Postman\",\n  \"description\": \"Suite de ejemplo\",\n  \"nightlyPrice\": 300000,\n  \"maxCapacity\": 2,\n  \"mainPhoto\": \"https://example.com/suite.jpg\",\n  \"secondaryPhotos\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar tipo de habitación",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/room-types/{{roomTypeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "room-types",
+                "{{roomTypeId}}"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Suite Postman\",\n  \"description\": \"Suite de ejemplo\",\n  \"nightlyPrice\": 300000,\n  \"maxCapacity\": 2,\n  \"mainPhoto\": \"https://example.com/suite.jpg\",\n  \"secondaryPhotos\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar tipo de habitación",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/room-types/{{roomTypeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "room-types",
+                "{{roomTypeId}}"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Servicios",
+      "item": [
+        {
+          "name": "Listar servicios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "description": "ADMIN u OPERATOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar catálogo de servicios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/catalog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "catalog"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar servicio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceId}}"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear servicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Spa Postman\",\n  \"urlName\": \"spa-postman\",\n  \"description\": \"Servicio de ejemplo\",\n  \"price\": 100000,\n  \"category\": \"Spa\",\n  \"activationStatus\": \"ACTIVE\",\n  \"summary\": \"Descanso\",\n  \"duration\": \"60 min\",\n  \"availability\": \"Diaria\",\n  \"location\": \"Spa\",\n  \"mainImageUrl\": \"https://example.com/spa.jpg\",\n  \"secondaryImageUrls\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar servicio",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceId}}"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Spa Postman\",\n  \"urlName\": \"spa-postman\",\n  \"description\": \"Servicio de ejemplo\",\n  \"price\": 100000,\n  \"category\": \"Spa\",\n  \"activationStatus\": \"ACTIVE\",\n  \"summary\": \"Descanso\",\n  \"duration\": \"60 min\",\n  \"availability\": \"Diaria\",\n  \"location\": \"Spa\",\n  \"mainImageUrl\": \"https://example.com/spa.jpg\",\n  \"secondaryImageUrls\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Desactivar servicio",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceId}}",
+                "deactivate"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes."
+          },
+          "response": []
+        },
+        {
+          "name": "Activar servicio",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceId}}/activate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "{{serviceId}}",
+                "activate"
+              ]
+            },
+            "description": "ADMIN, salvo excepciones públicas indicadas en otras solicitudes."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar servicio por nombre de URL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services/by-url-name/{{urlName}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "services",
+                "by-url-name",
+                "{{urlName}}"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "AtlanPlus",
+      "item": [
+        {
+          "name": "Consultar suscripción",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions?clientId={{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}"
+                }
+              ]
+            },
+            "description": "CLIENT propietario"
+          },
+          "response": []
+        },
+        {
+          "name": "Contratar suscripción",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions?clientId={{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}"
+                }
+              ]
+            },
+            "description": "CLIENT propietario",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000000,\n  \"cardholderName\": \"Cliente Demo\",\n  \"cardNumber\": \"4111111111111111\",\n  \"expiryDate\": \"12/39\",\n  \"securityCode\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pagar suscripción",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions/payments?clientId={{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                "payments"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}"
+                }
+              ]
+            },
+            "description": "CLIENT propietario",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000000,\n  \"cardholderName\": \"Cliente Demo\",\n  \"cardNumber\": \"4111111111111111\",\n  \"expiryDate\": \"12/39\",\n  \"securityCode\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar suscripción",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions?clientId={{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}"
+                }
+              ]
+            },
+            "description": "CLIENT propietario"
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar recibos de suscripción",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions/history?clientId={{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}"
+                }
+              ]
+            },
+            "description": "CLIENT propietario"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reloj de aplicación",
+      "item": [
+        {
+          "name": "Consultar reloj",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/time",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "time"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Adelantar reloj",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/time/advance?adminId={{administratorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "time",
+                "advance"
+              ],
+              "query": [
+                {
+                  "key": "adminId",
+                  "value": "{{administratorId}}"
+                }
+              ]
+            },
+            "description": "ADMIN",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destination\": \"{{destination}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Trabajadores",
+      "item": [
+        {
+          "name": "Listar trabajadores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workers"
+              ]
+            },
+            "description": "ADMIN. El trabajador puede consultar su propio perfil y sus habitaciones."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar trabajador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workers/{{workerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workers",
+                "{{workerId}}"
+              ]
+            },
+            "description": "ADMIN. El trabajador puede consultar su propio perfil y sus habitaciones."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear trabajador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workers"
+              ]
+            },
+            "description": "ADMIN. El trabajador puede consultar su propio perfil y sus habitaciones.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Trabajador\",\n  \"lastName\": \"Ejemplo\",\n  \"email\": \"trabajador.postman@example.com\",\n  \"type\": \"JANITOR\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar trabajador",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/workers/{{workerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workers",
+                "{{workerId}}"
+              ]
+            },
+            "description": "ADMIN. El trabajador puede consultar su propio perfil y sus habitaciones.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Trabajador\",\n  \"lastName\": \"Ejemplo\",\n  \"email\": \"trabajador.postman@example.com\",\n  \"type\": \"JANITOR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar trabajador",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workers/{{workerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workers",
+                "{{workerId}}"
+              ]
+            },
+            "description": "ADMIN. El trabajador puede consultar su propio perfil y sus habitaciones."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar habitaciones de trabajador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workers/{{workerId}}/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workers",
+                "{{workerId}}",
+                "rooms"
+              ]
+            },
+            "description": "ADMIN. El trabajador puede consultar su propio perfil y sus habitaciones."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

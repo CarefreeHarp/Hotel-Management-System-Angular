@@ -18,21 +18,29 @@
         </p>
         @if (staffViewTitleKey) {
           <h2 id="reservation-title" class="reservation-status">
-            {{ 'enums.reservationStatus.' + item.reservation.status | transloco }}
+            {{ 'enums.reservationStatus.' + item
+              .reservation
+              .status | transloco }}
           </h2>
         } @else {
           <h1 id="reservation-title" class="reservation-status">
-            {{ 'enums.reservationStatus.' + item.reservation.status | transloco }}
+            {{ 'enums.reservationStatus.' + item
+              .reservation
+              .status | transloco }}
           </h1>
         }
         <dl class="facts">
           <div>
             <dt>{{ 'reservationContent.bookingNumber' | transloco }}</dt>
-            <dd>{{ item.reservation.reservationCode }}</dd>
+            <dd>{{ item
+              .reservation
+              .reservationCode }}</dd>
           </div>
           <div>
             <dt>{{ 'reservationContent.reservationId' | transloco }}</dt>
-            <dd>#{{ item.reservation.reservationId }}</dd>
+            <dd>#{{ item
+              .reservation
+              .reservationId }}</dd>
           </div>
           <div>
             <dt>{{ 'reservationContent.bookingDate' | transloco }}</dt>
@@ -55,7 +63,9 @@
         <div>
           <p class="eyebrow">{{ 'reservationContent.accommodation' | transloco }}</p>
           <h2 id="hotel-title">{{ 'common.hotelBranch' | transloco }}</h2>
-          <p>{{ item.reservation.roomTypeName }}</p>
+          <p>{{ item
+            .reservation
+            .roomTypeName }}</p>
         </div>
       </section>
       @if (editing) {
@@ -67,8 +77,12 @@
             <div>
               <dt>{{ 'reservationContent.checkIn' | transloco }}</dt>
               <dd>
-                <time id="reservation-check-in" [attr.datetime]="item.reservation.checkInDate">{{
-                  item.reservation.checkInDate | date: "EEE, MMM d, y"
+                <time id="reservation-check-in" [attr.datetime]="item
+                  .reservation
+                  .checkInDate">{{
+                  item
+                    .reservation
+                    .checkInDate | date: "EEE, MMM d, y"
                 }}</time>
               </dd>
             </div>
@@ -84,8 +98,12 @@
             <div>
               <dt>{{ 'reservationContent.checkOut' | transloco }}</dt>
               <dd>
-                <time id="reservation-check-out" [attr.datetime]="item.reservation.checkOutDate">{{
-                  item.reservation.checkOutDate | date: "EEE, MMM d, y"
+                <time id="reservation-check-out" [attr.datetime]="item
+                  .reservation
+                  .checkOutDate">{{
+                  item
+                    .reservation
+                    .checkOutDate | date: "EEE, MMM d, y"
                 }}</time>
               </dd>
             </div>
@@ -95,7 +113,9 @@
       <section class="panel" aria-labelledby="room-title">
         <h2 id="room-title">
           {{
-            item.reservation.roomTypeName ??
+            item
+              .reservation
+              .roomTypeName ??
               ('reservationContent.roomDetails' | transloco)
           }}
         </h2>
@@ -104,7 +124,9 @@
             <dt>{{ 'reservationContent.roomNumber' | transloco }}</dt>
             <dd id="reservation-room-number">
               {{
-                item.reservation.roomNumber ??
+                item
+                  .reservation
+                  .roomNumber ??
                   ('reservationContent.notAssigned' | transloco)
               }}
             </dd>
@@ -117,7 +139,9 @@
           }
           <div>
             <dt>{{ 'reservationContent.guests' | transloco }}</dt>
-            <dd>{{ item.reservation.guestCount }}</dd>
+            <dd>{{ item
+              .reservation
+              .guestCount }}</dd>
           </div>
           @if (item.maxCapacity !== undefined) {
             <div>

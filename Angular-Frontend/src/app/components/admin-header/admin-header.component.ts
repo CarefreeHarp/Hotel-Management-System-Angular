@@ -7,9 +7,11 @@ import {
   RouterLink,
   RouterLinkActive,
 } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { fromEvent } from 'rxjs';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
+import { AuthService } from '../../services/auth.service';
+import { SessionService } from '../../services/session.service';
 import { basePath } from '../../utils/base-path';
 import { HeaderMenuComponent, MenuLink } from '../header/components/header-menu/header-menu.component';
 
@@ -60,13 +62,15 @@ const COMPACT_WIDTH = 1100;
   styleUrl: './admin-header.component.scss',
 })
 export class AdminHeaderComponent {
+  private readonly auth = inject(AuthService);
+  private readonly session = inject(SessionService);
 
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  readonly isOperator = this.route.snapshot.paramMap.has('operatorId');
+  readonly isOperator = basePath(this.route) === '/operator';
   // Janitor o laborer: su portal es una sola página y no tiene perfil.
-  readonly isWorker = this.route.snapshot.paramMap.has('workerId');
+  readonly isWorker = basePath(this.route) === '/worker';
   readonly sections = this.isWorker
     ? []
     : this.isOperator
@@ -84,11 +88,8 @@ export class AdminHeaderComponent {
   get base(): string {
     return basePath(this.route);
   }
-  get adminId(): string | null {
-    return this.route.snapshot.paramMap.get('adminId');
-  }
-  get operatorId(): string | null {
-    return this.route.snapshot.paramMap.get('operatorId');
+  get adminId(): number | undefined {
+    return this.session.profile()?.adminId;
   }
   // Inicio del área (panel o tablero) y sus secciones. Los muestran la barra de secciones y el menú lateral.
   get menuLinks(): MenuLink[] {
@@ -99,7 +100,9 @@ export class AdminHeaderComponent {
         highlight: true,
         exact: true,
       },
-      ...this.sections.map((section) => ({
+      ...this
+        .sections
+        .map((section) => ({
         labelKey: section.labelKey,
         path: `${this.base}/${section.path}`,
         highlight: true,
@@ -115,11 +118,19 @@ export class AdminHeaderComponent {
   compactHeader = window.innerWidth < COMPACT_WIDTH;
 
   constructor() {
-    fromEvent(window, 'resize').pipe(takeUntilDestroyed()).subscribe(() => this.updateHeaderLayout());
+    fromEvent(window, 'resize')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.updateHeaderLayout());
   }
 
-  logout(): void {
-    void this.router.navigate(['/']);
+  async logout(): Promise<void> {
+    if (!await this.auth.logout()) {
+      alert(translate('auth.errors.signOutFailed')); 
+      return;
+    }
+    void this
+      .router
+      .navigate(['/']);
   }
   updateHeaderLayout(): void {
     this.showSectionsBar = window.innerWidth >= this.sectionsBarMinWidth;

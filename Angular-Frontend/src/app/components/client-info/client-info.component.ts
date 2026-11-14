@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
-import { ClientDetailDTO } from '../../models/dto/client-detail-dto';
+import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
 
 @Component({
   selector: 'app-client-info',

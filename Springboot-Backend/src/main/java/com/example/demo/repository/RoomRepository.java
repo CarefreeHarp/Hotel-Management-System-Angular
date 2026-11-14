@@ -1,6 +1,6 @@
 package com.example.demo.repository;
 
-import com.example.demo.dto.RoomListDTO;
+import com.example.demo.dto.response.RoomListDTO;
 import com.example.demo.entities.Room;
 import com.example.demo.entities.enums.ActivationStatus;
 import java.time.LocalDate;
@@ -87,7 +87,7 @@ public interface RoomRepository extends JpaRepository<Room, Integer> {
      * 2. Arma los DTO y los ordena por número de habitación.
      */
     @Query("""
-            SELECT new com.example.demo.dto.RoomListDTO(
+            SELECT new com.example.demo.dto.response.RoomListDTO(
                 room.roomId,
                 room.number,
                 room.floor,

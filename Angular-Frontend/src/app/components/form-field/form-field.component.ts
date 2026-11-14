@@ -9,7 +9,9 @@ export type InputRestriction = 'digits' | 'phone';
 const keepAllowed: Record<InputRestriction, (value: string) => string> = {
   digits: (value) => value.replace(/\D/g, ''),
   // Tras filtrar símbolos, (?!^) elimina los signos + que no están al inicio y conserva solo el prefijo internacional.
-  phone: (value) => value.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''),
+  phone: (value) => value
+    .replace(/[^\d+]/g, '')
+    .replace(/(?!^)\+/g, ''),
 };
 
 /**
@@ -50,16 +52,26 @@ export class FormFieldComponent {
   @Input() submitted = false;
 
   get invalid(): boolean {
-    return this.control.invalid && (this.control.touched || this.submitted);
+    return this
+      .control
+      .invalid && (this
+      .control
+      .touched || this.submitted);
   }
 
   // El mensaje del backend para este campo tiene prioridad y se muestra tal cual. Luego, el de la regla local que falla.
   get errorMessage(): string {
-    const server = this.control.getError('server');
+    const server = this
+      .control
+      .getError('server');
     if (typeof server === 'string' && server) {
       return server;
     }
-    const rule = Object.keys(this.control.errors ?? {}).find(
+    const rule = Object
+      .keys(this
+      .control
+      .errors ?? {})
+      .find(
       (key) => this.messages[key],
     );
     const key = rule && this.messages[rule];
@@ -82,6 +94,8 @@ export class FormFieldComponent {
       return;
     }
     input.value = value;
-    this.control.setValue(value);
+    this
+      .control
+      .setValue(value);
   }
 }

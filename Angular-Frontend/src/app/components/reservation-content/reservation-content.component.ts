@@ -2,8 +2,8 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
-import { ReservationDetails } from '../../models/booking';
-import { ClientDetailDTO } from '../../models/dto/client-detail-dto';
+import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
+import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
 import { ClientInfoComponent } from '../client-info/client-info.component';
 import { ReservationFinanceComponent } from '../reservation-finance/reservation-finance.component';
 
@@ -15,7 +15,7 @@ import { ReservationFinanceComponent } from '../reservation-finance/reservation-
   styleUrl: './reservation-content.component.scss',
 })
 export class ReservationContentComponent {
-  @Input({ required: true }) detail: ReservationDetails | undefined;
+  @Input({ required: true }) detail: ReservationDetailDTO | undefined;
   @Input() client: ClientDetailDTO | undefined;
   @Input() editing = false;
   // Clave del título de la vista del personal (admin u operario). Vacía en la vista del cliente.

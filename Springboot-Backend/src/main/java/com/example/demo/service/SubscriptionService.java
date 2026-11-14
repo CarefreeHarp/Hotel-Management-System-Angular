@@ -1,7 +1,7 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.SubscriptionDetail;
-import com.example.demo.dto.SubscriptionReceipt;
+import com.example.demo.dto.response.SubscriptionDetailDTO;
+import com.example.demo.dto.response.SubscriptionReceiptDTO;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.Folio;
 import com.example.demo.entities.Payment;
@@ -50,32 +50,59 @@ public class SubscriptionService {
 
     /** Distingue un cliente inexistente de uno válido sin plan, cuyo resultado es null. */
     @Transactional(readOnly = true)
-    public SubscriptionDetail readSubscription(Integer clientId) {
+    public SubscriptionDetailDTO readSubscription(Integer clientId) {
         if (!clients.existsById(clientId)) {
             throw missingClient();
         }
-        return subscriptions.findByClient_ClientId(clientId).map(row -> SubscriptionDetail.from(row, PRICE)).orElse(null);
+        return subscriptions
+            .findByClient_ClientId(clientId)
+            .map(row -> SubscriptionDetailDTO.fromSubscription(
+            row,
+            PRICE
+        ))
+            .orElse(null);
     }
 
     /** El cliente se bloquea antes de comprobar duplicados. El pago aprobado confirma toda la afiliación. */
-    public SubscriptionDetail subscribe(Integer clientId, Payment input) {
+    public SubscriptionDetailDTO subscribe(
+        Integer clientId,
+        Payment input
+    ) {
         Client client = lockClient(clientId);
         if (subscriptions.existsByClient_ClientId(clientId)) {
             throw conflict("This client already has an AtlanPlus+ subscription.");
         }
-        validator.validateExact(input, PRICE);
+        validator.validateExact(
+            input,
+            PRICE
+        );
         LocalDateTime now = time.getCurrentDateTime();
         // Primero existen el folio y su pago aprobado. Solo entonces se crea y enlaza la afiliación.
-        Folio folio = newFolio(client, null, now.toLocalDate(), now);
-        savePayment(folio, now, true);
+        Folio folio = newFolio(
+            client,
+            null,
+            now.toLocalDate(),
+            now
+        );
+        savePayment(
+            folio,
+            now,
+            true
+        );
         folio.setStatus(FolioStatus.PAID);
-        Subscription subscription = subscriptions.save(Subscription.builder()
+        Subscription subscription = subscriptions.save(Subscription
+            .builder()
                 .client(client)
-                .renewalDate(now.toLocalDate().plusDays(30))
+                .renewalDate(now
+                    .toLocalDate()
+                    .plusDays(30))
                 .status(SubscriptionStatus.UP_TO_DATE)
                 .build());
         folio.setSubscription(subscription);
-        return SubscriptionDetail.from(subscription, PRICE);
+        return SubscriptionDetailDTO.fromSubscription(
+            subscription,
+            PRICE
+        );
     }
 
     /** Solo se permite la cancelación voluntaria al día. Los movimientos históricos se conservan. */
@@ -89,53 +116,88 @@ public class SubscriptionService {
     }
 
     /** Reutiliza el folio rechazado y avanza desde el vencimiento original, no desde el día de regularización. */
-    public SubscriptionDetail settleSubscription(Integer clientId, Payment input) {
+    public SubscriptionDetailDTO settleSubscription(
+        Integer clientId,
+        Payment input
+    ) {
         lockClient(clientId);
         Subscription subscription = lockSubscription(clientId);
         if (subscription.getStatus() != SubscriptionStatus.DELAYED) {
             throw conflict("This subscription has no delayed payment.");
         }
         LocalDateTime now = time.getCurrentDateTime();
-        if (!now.isBefore(subscription.getRenewalDate().plusDays(3).atStartOfDay())) {
+        if (!now.isBefore(subscription
+            .getRenewalDate()
+            .plusDays(3)
+            .atStartOfDay())) {
             throw conflict("The 72-hour payment period has expired.");
         }
-        validator.validateExact(input, PRICE);
+        validator.validateExact(
+            input,
+            PRICE
+        );
         LocalDate due = subscription.getRenewalDate();
-        Folio folio = folios.findBySubscription_SubscriptionIdAndBillingDate(
-                subscription.getSubscriptionId(), due).orElseThrow();
-        savePayment(folio, now, true);
+        Folio folio = folios
+            .findBySubscription_SubscriptionIdAndBillingDate(
+            subscription.getSubscriptionId(),
+            due
+        )
+            .orElseThrow();
+        savePayment(
+            folio,
+            now,
+            true
+        );
         folio.setStatus(FolioStatus.PAID);
         subscription.setStatus(SubscriptionStatus.UP_TO_DATE);
-        subscription.setRenewalDate(subscription.getRenewalDate().plusDays(30));
-        return SubscriptionDetail.from(subscription, PRICE);
+        subscription.setRenewalDate(subscription
+            .getRenewalDate()
+            .plusDays(30));
+        return SubscriptionDetailDTO.fromSubscription(
+            subscription,
+            PRICE
+        );
     }
 
     /** Una transacción por cliente y día. Repetir el procesamiento no cobra el mismo vencimiento dos veces. */
     public void processSubscription(Integer clientId, LocalDate day) {
         // Todas las operaciones adquieren primero el cliente y después su plan para mantener el mismo orden de bloqueo.
-        Client client = clients.lockForSubscription(clientId).orElse(null);
+        Client client = clients
+            .lockForSubscription(clientId)
+            .orElse(null);
         if (client == null) {
             return;
         }
-        Subscription subscription = subscriptions.lockByClientId(clientId).orElse(null);
-        if (subscription == null || subscription.getRenewalDate().isAfter(day)) {
+        Subscription subscription = subscriptions
+            .lockByClientId(clientId)
+            .orElse(null);
+        if (subscription == null || subscription
+            .getRenewalDate()
+            .isAfter(day)) {
             return;
         }
         if (subscription.getStatus() == SubscriptionStatus.DELAYED) {
             // El intento fallido ocurre a medianoche. Tres fechas después se cumplen las 72 horas de gracia.
-            if (!day.isBefore(subscription.getRenewalDate().plusDays(3))) {
+            if (!day.isBefore(subscription
+                .getRenewalDate()
+                .plusDays(3))) {
                 removeSubscription(subscription);
             }
             return;
         }
         LocalDate due = subscription.getRenewalDate();
-        Folio folio = folios.findBySubscription_SubscriptionIdAndBillingDate(subscription.getSubscriptionId(), due)
+        Folio folio = folios
+            .findBySubscription_SubscriptionIdAndBillingDate(subscription.getSubscriptionId(), due)
                 .orElseGet(() -> newFolio(client, subscription, due, due.atStartOfDay()));
         // La fila de suscripción está bloqueada. El pago previo protege también un reintento técnico.
-        if (payments.findByFolio_FolioIdOrderByPaidAtAsc(folio.getFolioId()).isEmpty()) {
+        if (payments
+            .findByFolio_FolioIdOrderByPaidAtAsc(folio.getFolioId())
+            .isEmpty()) {
             // current obtiene el generador del hilo actual. nextBoolean elige true o false con probabilidad del 50 %.
             // Cada renovación es independiente. No alterna resultados ni garantiza mitad de aprobados en pocos intentos.
-            boolean approved = ThreadLocalRandom.current().nextBoolean();
+            boolean approved = ThreadLocalRandom
+                .current()
+                .nextBoolean();
             savePayment(folio, due.atStartOfDay(), approved);
             folio.setStatus(approved ? FolioStatus.PAID : FolioStatus.PENDING);
             if (approved) {
@@ -149,35 +211,42 @@ public class SubscriptionService {
     /** La baja de una cuenta retira su afiliación sin borrar los pagos que alimentan contabilidad. */
     public void removeForDeletedClient(Integer clientId) {
         lockClient(clientId);
-        subscriptions.lockByClientId(clientId).ifPresent(this::removeSubscription);
+        subscriptions
+            .lockByClientId(clientId)
+            .ifPresent(this::removeSubscription);
     }
 
     /** El identificador histórico del cliente permite consultar recibos de planes eliminados. */
     @Transactional(readOnly = true)
-    public List<SubscriptionReceipt> history(Integer clientId) {
-        List<SubscriptionReceipt> history = new ArrayList<>();
+    public List<SubscriptionReceiptDTO> history(Integer clientId) {
+        List<SubscriptionReceiptDTO> history = new ArrayList<>();
         for (Folio folio : folios.findByBillingClientIdOrderByIssuedAtDesc(clientId)) {
-            List<SubscriptionReceipt.Attempt> attempts = payments.findByFolio_FolioIdOrderByPaidAtAsc(folio.getFolioId())
-                    .stream().map(payment -> new SubscriptionReceipt.Attempt(payment.getPaymentId(), payment.getAmount(),
-                            payment.getStatus(), payment.getPaidAt())).toList();
-            history.add(new SubscriptionReceipt(folio.getFolioId(), folio.getConcept(),
-                    folio.getBillingDate(), folio.getTotal(), folio.getStatus().name(), attempts));
+            List<Payment> folioPayments = payments.findByFolio_FolioIdOrderByPaidAtAsc(folio.getFolioId());
+            history.add(SubscriptionReceiptDTO.fromFolio(
+                folio,
+                folioPayments
+            ));
         }
         return history;
     }
 
     private Client lockClient(Integer id) {
-        return clients.lockForSubscription(id).orElseThrow(this::missingClient);
+        return clients
+            .lockForSubscription(id)
+            .orElseThrow(this::missingClient);
     }
 
     private Subscription lockSubscription(Integer id) {
-        return subscriptions.lockByClientId(id).orElseThrow(() ->
+        return subscriptions
+            .lockByClientId(id)
+            .orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "AtlanPlus+ subscription not found."));
     }
 
     /** La afiliación inicial enlaza la suscripción después del pago. En renovaciones ya existe esa relación. */
     private Folio newFolio(Client client, Subscription subscription, LocalDate billingDate, LocalDateTime issuedAt) {
-        return folios.save(Folio.builder()
+        return folios.save(Folio
+            .builder()
                 .subscription(subscription)
                 .billingClientId(client.getClientId())
                 .concept(FolioConcept.SUBSCRIPTION)
@@ -189,7 +258,8 @@ public class SubscriptionService {
     }
 
     private void savePayment(Folio folio, LocalDateTime paidAt, boolean approved) {
-        payments.save(Payment.builder()
+        payments.save(Payment
+            .builder()
                 .folio(folio)
                 .amount(PRICE)
                 .paymentMethod("CARD")

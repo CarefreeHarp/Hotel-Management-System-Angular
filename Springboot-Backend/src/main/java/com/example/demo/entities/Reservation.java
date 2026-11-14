@@ -1,5 +1,6 @@
 package com.example.demo.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.example.demo.entities.enums.ReservationStatus;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.Column;
@@ -35,7 +36,7 @@ import lombok.ToString;
 @Data
 @Entity
 @Table(name = "reservation")
-// El JSON usa el constructor vacío. Los campos calculados pueden omitirse en la petición.
+// Los DTO usan el constructor vacío y el servicio asigna los campos calculados.
 @NoArgsConstructor(onConstructor_ = @JsonCreator)
 @AllArgsConstructor
 @Builder
@@ -82,14 +83,17 @@ public class Reservation {
     @Column(name = "created_at", nullable = false)
     // Fecha y hora de creación. Restricciones: No admite null en la base de datos.
     private LocalDateTime createdAt;
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "client_id")
     // Cliente que realizó la reserva. Restricciones: Se recibe clientId en el flujo. Las respuestas usan DTO. Admite null: al borrar el cliente la reserva queda sin cliente.
     private Client client;
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "room_id")
     // Habitación asignada. Restricciones: El flujo recibe roomType.roomTypeId y el backend asigna una habitación. Las respuestas usan DTO. Una habitación con reservas no se borra, se puede desactivar.
     private Room room;
+    @JsonIgnore
     @ManyToMany
     @JoinTable(name = "reservation_service", joinColumns = @JoinColumn(name = "reservation_id"), inverseJoinColumns = @JoinColumn(name = "service_id"))
     @EqualsAndHashCode.Exclude
@@ -110,7 +114,8 @@ public class Reservation {
 
     /** Multiplica el importe original por 0,80, sin volver a descontar un total ya reducido. */
     public static BigDecimal discountedTotal(BigDecimal original, boolean discountApplied) {
-        return original.multiply(discountApplied ? new BigDecimal("0.80") : BigDecimal.ONE)
+        return original
+            .multiply(discountApplied ? new BigDecimal("0.80") : BigDecimal.ONE)
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
@@ -120,7 +125,9 @@ public class Reservation {
         // JPA llama este método antes de persistir una entidad nueva. Respeta los totales ya calculados por el servicio.
         if (total == null) {
             BigDecimal original = nightlyPrice.multiply(BigDecimal.valueOf(
-                    ChronoUnit.DAYS.between(checkInDate, checkOutDate)));
+                    ChronoUnit
+                        .DAYS
+                        .between(checkInDate, checkOutDate)));
             for (Service service : services) {
                 original = original.add(service.getPrice());
             }

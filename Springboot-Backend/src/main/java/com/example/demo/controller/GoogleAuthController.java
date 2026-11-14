@@ -1,15 +1,21 @@
 package com.example.demo.controller;
 
-import com.example.demo.dto.ClientDetailDTO;
+import com.example.demo.dto.response.LoginResponseDTO;
 import com.example.demo.service.GoogleAuthService;
 import com.example.demo.service.GoogleTokenVerifier;
-import java.util.Map;
-import org.springframework.web.bind.annotation.*;
+import com.example.demo.dto.request.GoogleLoginRequestDTO;
+import com.example.demo.dto.request.GoogleProfileRequestDTO;
+import com.example.demo.dto.response.GoogleProfileDTO;
+import com.example.demo.dto.response.GoogleConfigDTO;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoints de Google separados del acceso tradicional para mantener sus contratos actuales. */
+/** Expone la configuración, la identificación y el acceso de clientes mediante Google. */
 @RestController
 @RequestMapping("/auth/google")
-@CrossOrigin("http://localhost:4200")
 public class GoogleAuthController {
     private final GoogleAuthService auth;
     private final GoogleTokenVerifier verifier;
@@ -21,19 +27,19 @@ public class GoogleAuthController {
 
     // Entrega el identificador público usado para dibujar el botón oficial de Google.
     @GetMapping("/config")
-    public Map<String, String> config() {
-        return Map.of("clientId", verifier.clientId());
+    public GoogleConfigDTO config() {
+        return new GoogleConfigDTO(verifier.clientId());
     }
 
-    // El token viaja en el cuerpo de un POST, nunca en la URL ni en los reportes de navegación.
+    // La credencial de Google viaja en el cuerpo. La respuesta contiene el JWT propio después de verificarla.
     @PostMapping
-    public ClientDetailDTO login(@RequestBody GoogleAuthService.Request request) {
+    public LoginResponseDTO login(@RequestBody GoogleLoginRequestDTO request) {
         return auth.login(request);
     }
 
     // Devuelve nombre, apellido y correo verificados para completar un registro nuevo.
     @PostMapping("/profile")
-    public GoogleAuthService.GoogleProfile profile(@RequestBody GoogleAuthService.Request request) {
+    public GoogleProfileDTO profile(@RequestBody GoogleProfileRequestDTO request) {
         return auth.profile(request);
     }
 }

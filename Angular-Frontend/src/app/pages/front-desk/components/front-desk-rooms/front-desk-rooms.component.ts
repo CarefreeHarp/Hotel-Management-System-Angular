@@ -1,7 +1,7 @@
 import { Component, Input, Output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
-import { FrontDeskRoom } from '../../../../models/front-desk';
+import { RoomToPrepareDTO } from '../../../../models/dto/response/front-desk-response-dto';
 
 /**
  * Habitaciones en limpieza o mantenimiento. Las que esperan una llegada vienen primero desde el backend.
@@ -14,11 +14,13 @@ import { FrontDeskRoom } from '../../../../models/front-desk';
   styleUrl: './front-desk-rooms.component.scss',
 })
 export class FrontDeskRoomsComponent {
-  @Input({ required: true }) rooms: FrontDeskRoom[] = [];
+  @Input({ required: true }) rooms: RoomToPrepareDTO[] = [];
   @Input() busy = false;
   // Claves de traducción del título de la tabla y del mensaje cuando no hay habitaciones.
   @Input() captionKey = 'frontDesk.rooms.title';
   @Input() emptyKey = 'frontDesk.rooms.empty';
-  protected readonly markReadySubject = new Subject<FrontDeskRoom>();
-  @Output('markReady') readonly markReady$ = this.markReadySubject.asObservable();
+  protected readonly markReadySubject = new Subject<RoomToPrepareDTO>();
+  @Output('markReady') readonly markReady$ = this
+    .markReadySubject
+    .asObservable();
 }

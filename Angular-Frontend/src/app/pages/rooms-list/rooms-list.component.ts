@@ -12,7 +12,7 @@ import {
   RecordCardsComponent,
 } from '../../components/record-cards/record-cards.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { RoomListDTO } from '../../models/dto/room-list-dto';
+import { RoomListDTO } from '../../models/dto/response/room-list-dto';
 import { RoomStatus } from '../../models/enums/room-status';
 import { RoomService } from '../../services/room.service';
 import { apiErrorMessage } from '../../utils/api-error';
@@ -67,15 +67,21 @@ export class RoomsListComponent {
   message = '';
   constructor() {
     // exhaustMap evita ejecutar otra acción mientras termina la petición actual.
-    this.actionSubject.pipe(
+    this
+      .actionSubject
+      .pipe(
       exhaustMap((item) => this.performAction(item)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
     // Una recarga sustituye la lectura anterior. Las escrituras usan un flujo independiente.
-    this.loadSubject.pipe(
+    this
+      .loadSubject
+      .pipe(
       switchMap(() => this.loadRecords()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
 
     this.load();
   }
@@ -84,21 +90,27 @@ export class RoomsListComponent {
       {
         key: 'roomTypeName',
         labelKey: 'rooms.fields.roomType',
-        options: [...new Set(this.items.map((item) => item.roomTypeName))]
+        options: [...new Set(this
+          .items
+          .map((item) => item.roomTypeName))]
           .sort()
           .map((value) => ({ value, label: value })),
       },
       {
         key: 'floor',
         labelKey: 'rooms.fields.floor',
-        options: [...new Set(this.items.map((item) => item.floor))]
+        options: [...new Set(this
+          .items
+          .map((item) => item.floor))]
           .sort((a, b) => a - b)
           .map((value) => ({ value: String(value), label: String(value) })),
       },
       {
         key: 'status',
         labelKey: 'rooms.fields.physicalStatus',
-        options: Object.values(RoomStatus).map((value) => ({
+        options: Object
+          .values(RoomStatus)
+          .map((value) => ({
           value,
           label: translate(`enums.roomStatus.${value}`),
         })),
@@ -106,17 +118,24 @@ export class RoomsListComponent {
     ];
   }
   get filteredItems(): RoomListDTO[] {
-    const f = this.listState.filters;
-    return this.items
+    const f = this
+      .listState
+      .filters;
+    return this
+      .items
       .filter(
         (item) =>
-          matchesSearch(this.listState.search, [item.roomId, item.number]) &&
+          matchesSearch(this
+            .listState
+            .search, [item.roomId, item.number]) &&
           (!f['roomTypeName'] || item.roomTypeName === f['roomTypeName']) &&
           (!f['floor'] || String(item.floor) === f['floor']) &&
           (!f['status'] || item.status === f['status']),
       )
       .sort((a, b) => {
-        const sort = this.listState.sort;
+        const sort = this
+          .listState
+          .sort;
         const direction = sort.endsWith('-desc') ? -1 : 1;
         if (sort.startsWith('floor-')) {
           return direction * (a.floor - b.floor);
@@ -134,12 +153,16 @@ export class RoomsListComponent {
       });
   }
   get activeItems(): RoomListDTO[] {
-    return this.filteredItems.filter(
+    return this
+      .filteredItems
+      .filter(
       (item) => item.activationStatus === 'ACTIVE',
     );
   }
   get inactiveItems(): RoomListDTO[] {
-    return this.filteredItems.filter(
+    return this
+      .filteredItems
+      .filter(
       (item) => item.activationStatus === 'INACTIVE',
     );
   }
@@ -166,12 +189,17 @@ export class RoomsListComponent {
     }));
   }
   load(): void {
-    this.loadSubject.next();
+    this
+      .loadSubject
+      .next();
   }
 
   private loadRecords(): Observable<unknown> {
     this.loading = true;
-    return this.service.getAll().pipe(
+    return this
+      .service
+      .getAll()
+      .pipe(
       tap((items) => {
         this.items = items;
         this.loading = false;
@@ -183,13 +211,17 @@ export class RoomsListComponent {
     );
   }
   toggleById(id: number): void {
-    const item = this.items.find((item) => item.roomId === id);
+    const item = this
+      .items
+      .find((item) => item.roomId === id);
     if (item) {
       this.toggle(item);
     }
   }
   toggle(item: RoomListDTO): void {
-    this.actionSubject.next(item);
+    this
+      .actionSubject
+      .next(item);
   }
 
   private performAction(item: RoomListDTO): Observable<unknown> {
@@ -197,8 +229,12 @@ export class RoomsListComponent {
     this.message = '';
     const request =
       item.activationStatus === 'ACTIVE'
-        ? this.service.deactivate(item.roomId)
-        : this.service.activate(item.roomId);
+        ? this
+          .service
+          .deactivate(item.roomId)
+        : this
+          .service
+          .activate(item.roomId);
     return request.pipe(
       tap(() => {
         this.message = translate('common.activation.updated');

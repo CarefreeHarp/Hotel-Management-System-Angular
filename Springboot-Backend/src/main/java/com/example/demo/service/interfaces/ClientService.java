@@ -1,7 +1,8 @@
 package com.example.demo.service.interfaces;
 
-import com.example.demo.dto.ClientDetailDTO;
-import com.example.demo.dto.ClientListDTO;
+
+import com.example.demo.dto.response.ClientDetailDTO;
+import com.example.demo.dto.response.ClientListDTO;
 import com.example.demo.entities.Client;
 import java.util.List;
 
@@ -21,6 +22,4 @@ public interface ClientService {
     void updateProfile(Integer clientId, Client client);
 
     void deleteProfile(Integer clientId);
-
-    ClientDetailDTO login(String email, String password);
 }

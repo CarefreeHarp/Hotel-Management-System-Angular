@@ -1,11 +1,15 @@
 package com.example.demo.controller;
 
-import com.example.demo.dto.BookingQuote;
-import com.example.demo.dto.ReservationDTO;
-import com.example.demo.dto.ReservationDetailDTO;
-import com.example.demo.dto.RoomTypeAvailability;
-import com.example.demo.entities.Payment;
-import com.example.demo.entities.Reservation;
+import com.example.demo.security.ResourceAccessService;
+import com.example.demo.dto.response.BookingQuoteDTO;
+import com.example.demo.dto.response.ReservationDTO;
+import com.example.demo.dto.response.ReservationDetailDTO;
+import com.example.demo.dto.response.RoomTypeAvailabilityDTO;
+import com.example.demo.dto.request.ReservationCreateRequestDTO;
+import com.example.demo.dto.request.ReservationStaffUpdateRequestDTO;
+import com.example.demo.dto.request.ReservationClientUpdateRequestDTO;
+import com.example.demo.dto.request.CardPaymentRequestDTO;
+import com.example.demo.dto.request.CashPaymentRequestDTO;
 import com.example.demo.service.BookingService;
 import com.example.demo.service.interfaces.ReservationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,7 +17,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,13 +29,18 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/reservations")
-@CrossOrigin("http://localhost:4200")
 public class ReservationController {
+    private final ResourceAccessService access;
 
     private final ReservationService reservationService;
     private final BookingService bookingService;
 
-    public ReservationController(ReservationService reservationService, BookingService bookingService) {
+    public ReservationController(
+        ReservationService reservationService,
+        BookingService bookingService,
+        ResourceAccessService access
+    ) {
+        this.access = access;
         this.reservationService = reservationService;
         this.bookingService = bookingService;
     }
@@ -41,64 +49,125 @@ public class ReservationController {
     @Operation(summary = "Listar reservas", description = "Devuelve todas las reservas o solo las de un cliente si se envía clientId, con los datos que muestra su perfil.")
     public List<ReservationDTO> listReservations(
             @Parameter(description = "Optional client ID to filter the reservations", example = "1") @RequestParam(required = false) Integer clientId) {
-        return clientId == null ? reservationService.listReservations() : reservationService.listByClient(clientId);
+        if (clientId == null) {
+            access.requireStaff();
+            return reservationService.listReservations();
+        }
+        access.requireClientOrStaff(clientId);
+        return reservationService.listByClient(clientId);
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consultar una reserva")
     public ReservationDTO readReservation(
             @Parameter(description = "Generated resource ID", example = "1") @PathVariable Integer id) {
+        access.requireReservationOrStaff(id);
         return reservationService.findDetail(id);
     }
 
     @GetMapping("/available-room-types")
-    public List<RoomTypeAvailability> listAvailableRoomTypes(@RequestParam LocalDate checkIn,
-            @RequestParam LocalDate checkOut, @RequestParam Integer guests) {
-        return bookingService.listAvailableRoomTypes(checkIn, checkOut, guests);
+    public List<RoomTypeAvailabilityDTO> listAvailableRoomTypes(
+        @RequestParam LocalDate checkIn,
+        @RequestParam LocalDate checkOut,
+        @RequestParam Integer guests
+    ) {
+        return bookingService.listAvailableRoomTypes(
+            checkIn,
+            checkOut,
+            guests
+        );
     }
 
     @GetMapping("/quote")
-    public BookingQuote readReservationQuote(@RequestParam Integer roomTypeId,
-            @RequestParam LocalDate checkIn, @RequestParam LocalDate checkOut,
-            @RequestParam Integer guests, @RequestParam(required = false) List<Integer> serviceIds,
-            @RequestParam(required = false) Integer clientId) {
-        return bookingService.quoteReservation(roomTypeId, checkIn, checkOut, guests, serviceIds, clientId);
+    public BookingQuoteDTO readReservationQuote(
+        @RequestParam Integer roomTypeId,
+        @RequestParam LocalDate checkIn,
+        @RequestParam LocalDate checkOut,
+        @RequestParam Integer guests,
+        @RequestParam(required = false) List<Integer> serviceIds,
+        @RequestParam(required = false) Integer clientId
+    ) {
+        if (clientId != null) {
+            access.requireOwnClient(clientId);
+        }
+        return bookingService.quoteReservation(
+            roomTypeId,
+            checkIn,
+            checkOut,
+            guests,
+            serviceIds,
+            clientId
+        );
     }
 
     @PostMapping
-    public ReservationDetailDTO createReservation(@Valid @RequestBody Reservation reservation) {
-        return bookingService.createReservation(reservation);
+    public ReservationDetailDTO createReservation(@Valid @RequestBody ReservationCreateRequestDTO reservation) {
+        if (reservation.client() != null && reservation.client().clientId() != null) {
+            access.requireOwnClient(reservation.client().clientId());
+        }
+        return bookingService.createReservation(reservation.toReservation());
     }
 
     @PutMapping("/{id}")
-    public void updateReservation(@PathVariable Integer id, @Valid @RequestBody Reservation reservation) {
-        reservationService.updateReservation(id, reservation);
+    public void updateReservation(
+        @PathVariable Integer id,
+        @Valid @RequestBody ReservationStaffUpdateRequestDTO reservation
+    ) {
+        reservationService.updateReservation(
+            id,
+            reservation.toReservation()
+        );
     }
 
     /** El cuerpo solo aporta fechas, huéspedes y servicios. La pertenencia se comprueba en el servicio. */
     @PutMapping("/{id}/client")
-    public void updateClientReservation(@PathVariable Integer id, @RequestParam Integer clientId,
-            @Valid @RequestBody Reservation reservation) {
-        reservationService.updateClientReservation(id, clientId, reservation);
+    public void updateClientReservation(
+        @PathVariable Integer id,
+        @RequestParam Integer clientId,
+        @Valid @RequestBody ReservationClientUpdateRequestDTO reservation
+    ) {
+        access.requireOwnReservation(id, clientId);
+        reservationService.updateClientReservation(
+            id,
+            clientId,
+            reservation.toReservation()
+        );
     }
 
     /** Reutiliza la validación de tarjeta de la reserva inicial y fuerza CARD en el servidor. */
     @PostMapping("/{id}/payments")
-    public ReservationDetailDTO addClientPayment(@PathVariable Integer id, @RequestParam Integer clientId,
-            @RequestBody Payment payment) {
-        return reservationService.addClientPayment(id, clientId, payment);
+    public ReservationDetailDTO addClientPayment(
+        @PathVariable Integer id,
+        @RequestParam Integer clientId,
+        @RequestBody CardPaymentRequestDTO payment
+    ) {
+        access.requireOwnReservation(id, clientId);
+        return reservationService.addClientPayment(
+            id,
+            clientId,
+            payment.toPayment()
+        );
     }
 
     /** El servidor fija CASH y relaciona el pago con el operario de la URL. */
     @PostMapping("/{id}/cash-payments")
-    public ReservationDetailDTO addOperatorCashPayment(@PathVariable Integer id, @RequestParam Integer operatorId,
-            @RequestBody Payment payment) {
-        return reservationService.addOperatorCashPayment(id, operatorId, payment);
+    public ReservationDetailDTO addOperatorCashPayment(
+        @PathVariable Integer id,
+        @RequestParam Integer operatorId,
+        @RequestBody CashPaymentRequestDTO payment
+    ) {
+        access.requireOwnOperator(operatorId);
+        return reservationService.addOperatorCashPayment(
+            id,
+            operatorId,
+            payment.toPayment()
+        );
     }
 
     /** Cancela y reembolsa los pagos pendientes de devolución sin borrar el historial financiero. */
     @PutMapping("/{id}/cancel")
     public void cancelReservation(@PathVariable Integer id) {
+        access.requireReservationOrStaff(id);
         reservationService.cancelReservation(id);
     }
 
@@ -121,11 +190,13 @@ public class ReservationController {
 
     @GetMapping("/{id}/details")
     public ReservationDetailDTO readReservationDetails(@PathVariable Integer id) {
+        access.requireReservationOrStaff(id);
         return reservationService.readReservationDetails(id);
     }
 
     @GetMapping("/history")
     public List<ReservationDetailDTO> listClientReservationHistory(@RequestParam Integer clientId) {
+        access.requireClientOrStaff(clientId);
         return reservationService.listClientHistory(clientId);
     }
 }

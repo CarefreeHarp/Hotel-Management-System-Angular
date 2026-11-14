@@ -9,6 +9,7 @@ import java.security.*;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,11 +23,11 @@ public class AccountEmailService {
     private final AccountTokenRepository tokens;
     private final ClientRepository clients;
     private final ClientMailService mail;
-    private final AccountPasswords passwords;
+    private final PasswordEncoder passwords;
     private final String frontend;
 
     public AccountEmailService(AccountTokenRepository tokens, ClientRepository clients, ClientMailService mail,
-            AccountPasswords passwords, @Value("${app.frontend-url:http://localhost:4200}") String frontend) {
+            PasswordEncoder passwords, @Value("${app.frontend-url:http://localhost:4200}") String frontend) {
         this.tokens = tokens;
         this.clients = clients;
         this.mail = mail;
@@ -40,10 +41,14 @@ public class AccountEmailService {
     }
 
     public void request(String email, boolean recovery) {
-        Client found = clients.findByEmailIgnoreCase(email.trim()).orElse(null);
+        Client found = clients
+            .findByEmailIgnoreCase(email.trim())
+            .orElse(null);
         if (found == null) return;
         // Mantiene un orden único de bloqueo para solicitudes y consumo de enlaces.
-        Client client = clients.lockForSubscription(found.getClientId()).orElseThrow();
+        Client client = clients
+            .lockForSubscription(found.getClientId())
+            .orElseThrow();
         if (recovery) {
             issue(client, "RESET", 1800);
         } else if (!client.isEmailVerified()) {
@@ -57,7 +62,10 @@ public class AccountEmailService {
         if (tokens.existsByClientIdAndEmailAndPurposeAndCreatedAtAfter(client.getClientId(), client.getEmail(), purpose, now.minusSeconds(60))) return;
         byte[] random = new byte[32];
         new SecureRandom().nextBytes(random);
-        String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+        String raw = Base64
+            .getUrlEncoder()
+            .withoutPadding()
+            .encodeToString(random);
         AccountToken token = new AccountToken();
         token.setDigest(digest(raw));
         token.setClientId(client.getClientId());
@@ -77,17 +85,30 @@ public class AccountEmailService {
 
     public void consume(String raw, String password, boolean recovery) {
         if (raw == null || !raw.matches("[A-Za-z0-9_-]{43}")) throw invalid();
-        AccountToken found = tokens.findByDigest(digest(raw)).orElseThrow(this::invalid);
-        Client client = clients.lockForSubscription(found.getClientId()).orElseThrow(this::invalid);
-        AccountToken token = tokens.lockByDigest(found.getDigest()).orElseThrow(this::invalid);
+        AccountToken found = tokens
+            .findByDigest(digest(raw))
+            .orElseThrow(this::invalid);
+        Client client = clients
+            .lockForSubscription(found.getClientId())
+            .orElseThrow(this::invalid);
+        AccountToken token = tokens
+            .lockByDigest(found.getDigest())
+            .orElseThrow(this::invalid);
         String purpose = recovery ? "RESET" : "VERIFY";
         if (!purpose.equals(token.getPurpose()) || token.getConsumedAt() != null
-                || !Instant.now().isBefore(token.getExpiresAt()) || !token.getEmail().equalsIgnoreCase(client.getEmail())) throw invalid();
+                || !Instant
+                    .now()
+                    .isBefore(token.getExpiresAt()) || !token
+                    .getEmail()
+                    .equalsIgnoreCase(client.getEmail())) throw invalid();
         if (recovery) {
             if (password == null || password.length() < 8 || password.length() > 255 || password.isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use a password with 8 to 255 characters.");
             }
             client.setPassword(passwords.encode(password));
+            client
+                .getUser()
+                .setPassword(client.getPassword());
             tokens.consumeAll(client.getClientId(), "RESET", Instant.now());
         }
         // Usar un enlace enviado al correo también demuestra acceso a ese buzón.
@@ -97,7 +118,11 @@ public class AccountEmailService {
 
     private String digest(String value) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
+            return HexFormat
+                .of()
+                .formatHex(MessageDigest
+                .getInstance("SHA-256")
+                .digest(value.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException(exception);
         }

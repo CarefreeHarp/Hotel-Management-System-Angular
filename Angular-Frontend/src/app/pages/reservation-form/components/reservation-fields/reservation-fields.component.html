@@ -8,7 +8,9 @@
       fieldId="check-in"
       [label]="'reservationContent.checkIn' | transloco"
       type="date"
-      [control]="form.controls.checkIn"
+      [control]="form
+        .controls
+        .checkIn"
       [min]="today"
       [max]="lastCheckIn"
       [submitted]="submitted"
@@ -19,7 +21,9 @@
       fieldId="check-out"
       [label]="'reservationContent.checkOut' | transloco"
       type="date"
-      [control]="form.controls.checkOut"
+      [control]="form
+        .controls
+        .checkOut"
       [min]="firstCheckOut"
       [max]="lastCheckOut"
       [hint]="'reservations.form.maxNightsHint' | transloco: maxNights"
@@ -34,7 +38,9 @@
       [min]="1"
       [max]="capacity"
       [step]="1"
-      [control]="form.controls.guests"
+      [control]="form
+        .controls
+        .guests"
       [submitted]="submitted"
       [messages]="messages.guests"
       [messageParams]="{ capacity: capacity }"
@@ -46,7 +52,9 @@
           id="room-type"
           formControlName="roomTypeId"
           required
-          [attr.aria-invalid]="invalid(form.controls.roomTypeId)"
+          [attr.aria-invalid]="invalid(form
+            .controls
+            .roomTypeId)"
           aria-describedby="room-type-error"
         >
           <option [ngValue]="0" disabled>{{ 'rooms.form.selectRoomType' | transloco }}</option>
@@ -56,10 +64,17 @@
             </option>
           }
         </select>
-        @if (invalid(form.controls.roomTypeId)) {
+        @if (invalid(form
+          .controls
+          .roomTypeId)) {
           <small id="room-type-error" role="alert">{{
-            form.controls.roomTypeId.getError("server") ??
-              (messages.roomTypeId.min | transloco)
+            form
+              .controls
+              .roomTypeId
+              .getError("server") ??
+              (messages
+                .roomTypeId
+                .min | transloco)
           }}</small>
         }
       </label>
@@ -69,14 +84,18 @@
           id="status"
           formControlName="status"
           required
-          [attr.aria-invalid]="invalid(form.controls.status)"
+          [attr.aria-invalid]="invalid(form
+            .controls
+            .status)"
           aria-describedby="status-error"
         >
           @for (status of statuses; track status) {
             <option [ngValue]="status">{{ 'enums.reservationStatus.' + status | transloco }}</option>
           }
         </select>
-        @if (invalid(form.controls.status)) {
+        @if (invalid(form
+          .controls
+          .status)) {
           <small id="status-error" role="alert">{{ statusMessage }}</small>
         }
       </label>
@@ -88,7 +107,10 @@
   <p class="section-description">
     {{ (servicesOnly ? 'reservations.form.servicesOnlyHint' : 'reservations.form.servicesDescription') | transloco }}
   </p>
-  @if (form.controls.serviceIds.getError("server"); as serviceError) {
+  @if (form
+    .controls
+    .serviceIds
+    .getError("server"); as serviceError) {
     <p class="services-error" role="alert">{{ serviceError }}</p>
   }
   <div class="service-options">

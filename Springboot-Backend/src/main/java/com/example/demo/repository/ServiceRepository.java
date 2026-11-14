@@ -1,7 +1,7 @@
 package com.example.demo.repository;
 
-import com.example.demo.dto.ServiceCatalogDTO;
-import com.example.demo.dto.ServiceListDTO;
+import com.example.demo.dto.response.ServiceCatalogDTO;
+import com.example.demo.dto.response.ServiceListDTO;
 import com.example.demo.entities.Service;
 import com.example.demo.entities.enums.ActivationStatus;
 import java.util.List;
@@ -22,7 +22,7 @@ public interface ServiceRepository extends JpaRepository<Service, Integer> {
 
     // Servicios activos e inactivos del panel, sin descripción ni galería.
     @Query("""
-            SELECT new com.example.demo.dto.ServiceListDTO(
+            SELECT new com.example.demo.dto.response.ServiceListDTO(
                 service.serviceId,
                 service.name,
                 service.summary,
@@ -38,7 +38,7 @@ public interface ServiceRepository extends JpaRepository<Service, Integer> {
 
     // Servicios activos para los huéspedes, sin la galería.
     @Query("""
-            SELECT new com.example.demo.dto.ServiceCatalogDTO(
+            SELECT new com.example.demo.dto.response.ServiceCatalogDTO(
                 service.serviceId,
                 service.name,
                 service.summary,

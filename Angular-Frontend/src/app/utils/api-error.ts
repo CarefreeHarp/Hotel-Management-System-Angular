@@ -1,3 +1,4 @@
+import { ApiErrorDTO } from '../models/dto/response/api-error-dto';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   AbstractControl,
@@ -7,22 +8,13 @@ import {
 } from '@angular/forms';
 import { translate } from '@jsverse/transloco';
 
-/** Cuerpo de error que devuelve ApiExceptionHandler en Spring Boot. */
-export interface ApiError {
-  status: number;
-  error: string;
-  message: string;
-  path?: string;
-  fieldErrors?: Record<string, string>;
-}
-
 /** El cuerpo HTTP es externo: solo se aceptan mensajes y errores de campo que sean texto. */
-function apiBody(error: unknown): Partial<ApiError> {
+function apiBody(error: unknown): Partial<ApiErrorDTO> {
   const body: unknown = error instanceof HttpErrorResponse ? error.error : undefined;
   if (!body || typeof body !== 'object') {
     return {};
   }
-  const result: Partial<ApiError> = {};
+  const result: Partial<ApiErrorDTO> = {};
   if ('message' in body && typeof body.message === 'string') {
     result.message = body.message;
   }
@@ -59,7 +51,9 @@ export function apiErrorMessage(
   if (error.status >= 500) {
     return translate('api.serverError');
   }
-  const message = apiBody(error).message?.trim();
+  const message = apiBody(error)
+    .message
+    ?.trim();
   if (message) {
     return message;
   }
@@ -119,7 +113,9 @@ export function showApiErrors(
  */
 export function clearApiErrors(control: AbstractControl): void {
   if (control instanceof FormGroup || control instanceof FormArray) {
-    Object.values(control.controls).forEach(clearApiErrors);
+    Object
+      .values(control.controls)
+      .forEach(clearApiErrors);
   }
   // onlySelf evita recalcular el padre antes de acabar sus hijos. emitEvent impide disparar flujos por esta limpieza.
   control.updateValueAndValidity({ onlySelf: true, emitEvent: false });

@@ -10,7 +10,9 @@
         [label]="'common.fields.name' | transloco"
         [placeholder]="'administrators.form.namePlaceholder' | transloco"
         [hint]="'common.upToChars' | transloco: { max: 60 }"
-        [control]="form.controls.name"
+        [control]="form
+          .controls
+          .name"
         [maxlength]="60"
         [submitted]="submitted"
         [messages]="messages.name"
@@ -21,7 +23,9 @@
         type="email"
         placeholder="name@atlansuites.com"
         [hint]="'account.staffEmailHint' | transloco"
-        [control]="form.controls.email"
+        [control]="form
+          .controls
+          .email"
         [maxlength]="100"
         [submitted]="submitted"
         [messages]="messages.email"
@@ -41,7 +45,9 @@
           type="password"
           [hint]="'account.passwordHint' | transloco"
           [error]="'validation.password.invalid' | transloco"
-          [control]="form.controls.password"
+          [control]="form
+            .controls
+            .password"
           [maxlength]="255"
           [submitted]="submitted"
         />

@@ -1,6 +1,6 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.ReservationDetailDTO;
+import com.example.demo.dto.response.ReservationDetailDTO;
 import java.io.*;
 import org.apache.pdfbox.pdmodel.*;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
@@ -27,7 +27,9 @@ public class ReservationPdfService {
                     lines.write("Estado de la reserva: " + reservation.getStatus(), 11);
                     lines.write("Alojamiento: COP " + detail.nightlyPrice() + " por noche", 11);
                     lines.write("Servicios contratados", 14);
-                    if (detail.charges().isEmpty()) lines.write("Sin servicios adicionales.", 11);
+                    if (detail
+                        .charges()
+                        .isEmpty()) lines.write("Sin servicios adicionales.", 11);
                     for (var charge : detail.charges()) {
                         lines.write(charge.concept() + " x " + charge.quantity() + " - COP " + charge.subtotal(), 11);
                     }
@@ -77,7 +79,9 @@ public class ReservationPdfService {
         void write(String text, int size) throws IOException {
             StringBuilder line = new StringBuilder();
             // Omite controles e identifica glifos ausentes antes de dibujar para evitar PDFs corruptos.
-            for (int point : text.codePoints().toArray()) {
+            for (int point : text
+                .codePoints()
+                .toArray()) {
                 String character = Character.isISOControl(point) ? " " : new String(Character.toChars(point));
                 try { font.encode(character); } catch (IllegalArgumentException exception) { character = "?"; }
                 if (font.getStringWidth(line + character) * size / 1000 > 495) {

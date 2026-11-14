@@ -18,13 +18,21 @@ export class ServiceGalleryComponent {
   }
   open(photo: string): void {
     this.selectedPhoto = photo;
-    this.lightbox?.nativeElement.showModal();
+    this
+      .lightbox
+      ?.nativeElement
+      .showModal();
   }
   close(): void {
-    this.lightbox?.nativeElement.close();
+    this
+      .lightbox
+      ?.nativeElement
+      .close();
   }
   backdrop(event: MouseEvent): void {
-    if (event.target === this.lightbox?.nativeElement) {
+    if (event.target === this
+      .lightbox
+      ?.nativeElement) {
       this.close();
     }
   }

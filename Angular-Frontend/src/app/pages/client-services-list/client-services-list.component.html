@@ -59,7 +59,9 @@
             [class.active]="state.selectedCategory === 'ALL'"
             (click)="selectCategory('ALL')"
           >
-            {{ 'list.all' | transloco }} ({{ state.services.length }})
+            {{ 'list.all' | transloco }} ({{ state
+              .services
+              .length }})
           </button>
           @for (cat of state.categories; track cat) {
             <button
@@ -79,7 +81,9 @@
         <app-skeleton variant="cards" [label]="'catalog.loading' | transloco" />
       } @else {
         <!-- Cuadrícula de resultados -->
-        @if (state.filteredServices.length > 0) {
+        @if (state
+          .filteredServices
+          .length > 0) {
           <div class="services-grid">
             @for (service of state.filteredServices; track service.serviceId) {
               <article class="service-card">
@@ -188,7 +192,6 @@
                   <footer class="card-footer">
                     <a
                       appButton
-                      [queryParams]="authParams"
                       [routerLink]="[
                         base,
                         'services-catalog',

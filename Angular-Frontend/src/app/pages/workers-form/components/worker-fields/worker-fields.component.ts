@@ -22,7 +22,10 @@ export class WorkerFieldsComponent {
 
   // El selector de tipo usa la misma regla de visibilidad de errores que los demás campos.
   get typeInvalid(): boolean {
-    const type = this.form?.controls.type;
+    const type = this
+      .form
+      ?.controls
+      .type;
     return !!type && type.invalid && (type.touched || this.submitted);
   }
 }

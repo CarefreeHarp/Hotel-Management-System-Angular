@@ -5,7 +5,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { stayNights } from '../../../../models/booking';
 import { RoomStatus } from '../../../../models/enums/room-status';
-import { FrontDeskStay } from '../../../../models/front-desk';
+import { StayDTO } from '../../../../models/dto/response/front-desk-response-dto';
 
 export type StayListKind = 'arrival' | 'in-house' | 'departure';
 
@@ -24,15 +24,19 @@ interface StayTag {
 })
 export class FrontDeskStaysComponent {
   @Input({ required: true }) kind: StayListKind = 'arrival';
-  @Input({ required: true }) stays: FrontDeskStay[] = [];
+  @Input({ required: true }) stays: StayDTO[] = [];
   // Fecha del servidor: decide las llegadas atrasadas y las salidas vencidas.
   @Input({ required: true }) today = '';
   @Input({ required: true }) base = '';
   @Input() busy = false;
-  protected readonly checkInSubject = new Subject<FrontDeskStay>();
-  protected readonly checkOutSubject = new Subject<FrontDeskStay>();
-  @Output('checkIn') readonly checkIn$ = this.checkInSubject.asObservable();
-  @Output('checkOut') readonly checkOut$ = this.checkOutSubject.asObservable();
+  protected readonly checkInSubject = new Subject<StayDTO>();
+  protected readonly checkOutSubject = new Subject<StayDTO>();
+  @Output('checkIn') readonly checkIn$ = this
+    .checkInSubject
+    .asObservable();
+  @Output('checkOut') readonly checkOut$ = this
+    .checkOutSubject
+    .asObservable();
   // El detalle ofrece el cobro en efectivo y vuelve al tablero.
   readonly detailParams = { from: 'front-desk' };
 
@@ -45,38 +49,65 @@ export class FrontDeskStaysComponent {
     return `frontDesk.stays.${this.kind}.empty`;
   }
 
-  nights(stay: FrontDeskStay): number {
-    return stayNights(stay.checkInDate, stay.checkOutDate);
+  nights(stay: StayDTO): number {
+    return stayNights(
+      stay.checkInDate,
+      stay.checkOutDate
+    );
   }
 
   /** Llegada atrasada, salida de hoy o salida vencida. */
-  dateTag(stay: FrontDeskStay): StayTag | undefined {
+  dateTag(stay: StayDTO): StayTag | undefined {
     if (this.kind === 'arrival') {
       return stay.checkInDate < this.today
-        ? { labelKey: 'frontDesk.tags.lateArrival', css: 'chip--warning' }
+        ? {
+          labelKey: 'frontDesk.tags.lateArrival',
+          css: 'chip--warning'
+        }
         : undefined;
     }
     if (stay.checkOutDate < this.today) {
-      return { labelKey: 'frontDesk.tags.overdueDeparture', css: 'chip--alert' };
+      return {
+        labelKey: 'frontDesk.tags.overdueDeparture',
+        css: 'chip--alert'
+      };
     }
     return this.kind === 'in-house' && stay.checkOutDate === this.today
-      ? { labelKey: 'frontDesk.tags.departsToday', css: 'chip--cleaning' }
+      ? {
+        labelKey: 'frontDesk.tags.departsToday',
+        css: 'chip--cleaning'
+      }
       : undefined;
   }
 
   /** El check-in solo se ofrece con la habitación disponible. El backend repite la comprobación. */
-  roomTag(stay: FrontDeskStay): StayTag {
+  roomTag(stay: StayDTO): StayTag {
     switch (stay.roomStatus) {
       case RoomStatus.AVAILABLE:
-        return { labelKey: 'frontDesk.tags.roomReady', css: 'chip--ready' };
+        return {
+          labelKey: 'frontDesk.tags.roomReady',
+          css: 'chip--ready'
+        };
       case RoomStatus.CLEANING:
-        return { labelKey: 'frontDesk.tags.beingCleaned', css: 'chip--cleaning' };
+        return {
+          labelKey: 'frontDesk.tags.beingCleaned',
+          css: 'chip--cleaning'
+        };
       case RoomStatus.MAINTENANCE:
-        return { labelKey: 'frontDesk.tags.underMaintenance', css: 'chip--maintenance' };
+        return {
+          labelKey: 'frontDesk.tags.underMaintenance',
+          css: 'chip--maintenance'
+        };
       case RoomStatus.OCCUPIED:
-        return { labelKey: 'frontDesk.tags.stillOccupied', css: 'chip--alert' };
+        return {
+          labelKey: 'frontDesk.tags.stillOccupied',
+          css: 'chip--alert'
+        };
       default:
-        return { labelKey: 'frontDesk.tags.noRoom', css: 'chip--alert' };
+        return {
+          labelKey: 'frontDesk.tags.noRoom',
+          css: 'chip--alert'
+        };
     }
   }
 }

@@ -1,0 +1,35 @@
+package com.example.demo.dto.response;
+
+import com.example.demo.entities.Client;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * Datos del detalle, formulario y perfil que necesita el navegador.
+ * Omite la contraseña, el identificador de Google y el estado interno de verificación.
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ClientDetailDTO {
+    private Integer clientId;
+    private String name;
+    private String lastName;
+    private String nationalId;
+    private String phone;
+    private String email;
+    private String profilePhoto;
+
+    public static ClientDetailDTO fromClient(Client client) {
+        return new ClientDetailDTO(
+            client.getClientId(),
+            client.getName(),
+            client.getLastName(),
+            client.getNationalId(),
+            client.getPhone(),
+            client.getEmail(),
+            client.getProfilePhoto()
+        );
+    }
+}

@@ -11,7 +11,7 @@ import { PageHeadingComponent } from '../../components/page-heading/page-heading
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
 import { RoomTypeService } from '../../services/room-type.service';
 import { basePath, isAdminArea } from '../../utils/base-path';
-import { clientQuery } from '../../utils/client-query';
+
 import { catchErrorPage, showErrorPage } from '../../utils/error-page';
 import { RoomTypeInfoComponent } from './components/room-type-info/room-type-info.component';
 
@@ -33,9 +33,6 @@ import { RoomTypeInfoComponent } from './components/room-type-info/room-type-inf
   styleUrl: './room-type-detail.component.scss',
 })
 export class RoomTypeDetailComponent {
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
-  }
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly service = inject(RoomTypeService);
@@ -44,7 +41,10 @@ export class RoomTypeDetailComponent {
   }
   readonly adminArea = isAdminArea(this.route);
   // Una id inválida muestra la pantalla 400. Si la carga falla, la que corresponda (404, 500…).
-  readonly roomType$ = this.route.paramMap.pipe(
+  readonly roomType$ = this
+    .route
+    .paramMap
+    .pipe(
     // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
     switchMap((params) => {
       const id = Number(params.get('id'));
@@ -52,12 +52,16 @@ export class RoomTypeDetailComponent {
         showErrorPage(this.router, this.route, 400);
         return EMPTY;
       }
-      return this.service
+      return this
+        .service
         .getById(id)
         .pipe(catchErrorPage(this.router, this.route), startWith(null));
     }),
   );
-  readonly saved$ = this.route.queryParamMap.pipe(
+  readonly saved$ = this
+    .route
+    .queryParamMap
+    .pipe(
     map((params) => params.get('saved') === 'true'),
   );
 }

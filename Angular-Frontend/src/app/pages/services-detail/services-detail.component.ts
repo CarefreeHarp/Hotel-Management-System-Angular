@@ -8,7 +8,7 @@ import { ButtonComponent } from '../../components/button/button.component';
 import { GalleryComponent } from '../../components/gallery/gallery.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { ServiceDetailDTO } from '../../models/dto/service-detail-dto';
+import { ServiceDetailDTO } from '../../models/dto/response/service-detail-dto';
 import { ServiceService } from '../../services/service.service';
 import { basePath } from '../../utils/base-path';
 import { catchErrorPage, showErrorPage } from '../../utils/error-page';
@@ -39,7 +39,10 @@ export class ServicesDetailComponent {
   }
   // Una id inválida muestra la pantalla 400. Si la carga falla, la que corresponda (404, 500…).
   readonly state$: Observable<{ service?: ServiceDetailDTO; loading: boolean }> =
-    this.route.paramMap.pipe(
+    this
+      .route
+      .paramMap
+      .pipe(
       // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
       switchMap((params) => {
         const id = Number(params.get('id'));
@@ -47,14 +50,20 @@ export class ServicesDetailComponent {
           showErrorPage(this.router, this.route, 400);
           return EMPTY;
         }
-        return this.service.getById(id).pipe(
+        return this
+          .service
+          .getById(id)
+          .pipe(
           map((service) => ({ service, loading: false })),
           catchErrorPage(this.router, this.route),
           startWith({ loading: true }),
         );
       }),
     );
-  readonly saved$ = this.route.queryParamMap.pipe(
+  readonly saved$ = this
+    .route
+    .queryParamMap
+    .pipe(
     map((params) => params.get('saved') === 'true'),
   );
 }

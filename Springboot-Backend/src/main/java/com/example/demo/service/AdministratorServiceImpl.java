@@ -1,7 +1,8 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.AdministratorDTO;
-import com.example.demo.dto.AdministratorListDTO;
+
+import com.example.demo.dto.response.AdministratorDTO;
+import com.example.demo.dto.response.AdministratorListDTO;
 import com.example.demo.entities.Administrator;
 import com.example.demo.exception.FieldException;
 import com.example.demo.repository.AdministratorRepository;
@@ -9,6 +10,7 @@ import com.example.demo.repository.OperatorRepository;
 import com.example.demo.repository.WorkerRepository;
 import com.example.demo.service.interfaces.AdministratorService;
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,22 +22,40 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdministratorServiceImpl implements AdministratorService {
 
     private final AdministratorRepository administratorRepository;
+    private final PasswordEncoder passwords;
+    private final RoleService roles;
 
     private final OperatorRepository operatorRepository;
 
     private final WorkerRepository workerRepository;
 
-    public AdministratorServiceImpl(AdministratorRepository administratorRepository,
-            OperatorRepository operatorRepository, WorkerRepository workerRepository) {
+    public AdministratorServiceImpl(
+        AdministratorRepository administratorRepository,
+        OperatorRepository operatorRepository,
+        WorkerRepository workerRepository,
+        PasswordEncoder passwords
+    , RoleService roles) {
         this.administratorRepository = administratorRepository;
         this.operatorRepository = operatorRepository;
         this.workerRepository = workerRepository;
+        this.passwords = passwords;
+        this.roles = roles;
     }
 
     @Override
     public void create(Administrator administrator) {
         administrator.setAdminId(null);
         checkEmailIsFree(administrator.getEmail(), null);
+        roles.checkEmailAvailable(
+            administrator.getEmail(),
+            null
+        );
+        administrator.setPassword(passwords.encode(administrator.getPassword()));
+        administrator.setUser(roles.createUser(
+            administrator.getEmail(),
+            administrator.getPassword(),
+            "ADMIN"
+        ));
         administratorRepository.save(administrator);
     }
 
@@ -53,6 +73,7 @@ public class AdministratorServiceImpl implements AdministratorService {
         }
 
         administratorRepository.delete(administrator);
+        roles.removeProfile(administrator.getUser(), "ADMIN");
     }
 
     @Override
@@ -67,12 +88,13 @@ public class AdministratorServiceImpl implements AdministratorService {
 
     @Override
     public AdministratorDTO findDetail(Integer adminId) {
-        return AdministratorDTO.from(findById(adminId));
+        return AdministratorDTO.fromAdministrator(findById(adminId));
     }
 
     @Override
     public Administrator findById(Integer adminId) {
-        return administratorRepository.findById(adminId)
+        return administratorRepository
+            .findById(adminId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Administrator not found."));
     }
 
@@ -85,21 +107,21 @@ public class AdministratorServiceImpl implements AdministratorService {
         // Se conserva el id para que save() actualice la fila que ya existe en vez
         // de insertar una nueva, y la contraseña porque el CRUD REST no la modifica.
         administrator.setAdminId(registeredAdministrator.getAdminId());
+        roles.checkEmailAvailable(
+            administrator.getEmail(),
+            registeredAdministrator
+                .getUser()
+                .getId()
+        );
         administrator.setPassword(registeredAdministrator.getPassword());
+        administrator.setUser(registeredAdministrator.getUser());
+        administrator
+            .getUser()
+            .setEmail(administrator.getEmail());
 
         administratorRepository.save(administrator);
     }
 
-    @Override
-    public AdministratorDTO login(String email, String password) {
-        // Un correo inexistente o una contraseña incorrecta producen el mismo rechazo de acceso.
-        Administrator account = administratorRepository.findByEmailIgnoreCase(email == null ? "" : email.trim())
-                .orElse(null);
-        if (account == null || !account.getPassword().equals(password)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Incorrect email or password.");
-        }
-        return AdministratorDTO.from(account);
-    }
 
     /**
      * Un correo solo puede ser de una cuenta del staff: se busca en administradores
@@ -108,10 +130,18 @@ public class AdministratorServiceImpl implements AdministratorService {
      */
     private void checkEmailIsFree(String email, Integer adminId) {
         String normalizedEmail = email == null ? "" : email.trim();
-        Administrator sameRole = administratorRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);
-        boolean usedBySameRole = sameRole != null && !sameRole.getAdminId().equals(adminId);
-        boolean usedByOtherRole = operatorRepository.findByEmailIgnoreCase(normalizedEmail).isPresent()
-                || workerRepository.findByEmailIgnoreCase(normalizedEmail).isPresent();
+        Administrator sameRole = administratorRepository
+            .findByEmailIgnoreCase(normalizedEmail)
+            .orElse(null);
+        boolean usedBySameRole = sameRole != null && !sameRole
+            .getAdminId()
+            .equals(adminId);
+        boolean usedByOtherRole = operatorRepository
+            .findByEmailIgnoreCase(normalizedEmail)
+            .isPresent()
+                || workerRepository
+                    .findByEmailIgnoreCase(normalizedEmail)
+                    .isPresent();
         if (usedBySameRole || usedByOtherRole) {
             throw new FieldException(HttpStatus.CONFLICT, "email", "Another staff account already uses this email.");
         }

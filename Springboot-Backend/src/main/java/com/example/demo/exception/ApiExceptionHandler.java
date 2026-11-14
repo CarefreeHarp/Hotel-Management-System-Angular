@@ -1,10 +1,12 @@
 package com.example.demo.exception;
 
 import com.example.demo.service.TimeService;
+import com.example.demo.dto.response.ApiErrorDTO;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +33,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import tools.jackson.core.JacksonException;
 
 /**
- * Convierte cualquier error de la API en el mismo JSON (ApiError). Los errores de
+ * Convierte cualquier error de la API en el mismo JSON (ApiErrorDTO). Los errores de
  * validación y de negocio indican en fieldErrors el mensaje de cada campo. Los
  * errores inesperados responden 500 sin detalles técnicos (ni SQL ni trazas) y el
  * detalle queda en el log del servidor.
@@ -55,15 +57,21 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> fields = new LinkedHashMap<>();
-        Object target = ex.getBindingResult().getTarget();
-        List<String> order = new java.util.ArrayList<>();
+        Object target = ex
+            .getBindingResult()
+            .getTarget();
+        List<String> order = new ArrayList<>();
         // La reflexión permite leer el orden de los campos sin escribir una lista por cada entidad.
         if (target != null) {
-            for (Field field : target.getClass().getDeclaredFields()) {
+            for (Field field : target
+                .getClass()
+                .getDeclaredFields()) {
                 order.add(field.getName());
             }
         }
-        List<FieldError> errors = new java.util.ArrayList<>(ex.getBindingResult().getFieldErrors());
+        List<FieldError> errors = new ArrayList<>(ex
+            .getBindingResult()
+            .getFieldErrors());
         errors.sort((first, second) -> Integer.compare(
                 declaredIndex(order, first.getField()), declaredIndex(order, second.getField())));
         for (FieldError error : errors) {
@@ -77,11 +85,15 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException ex,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> fields = new LinkedHashMap<>();
-        ex.getParameterValidationResults().forEach(result -> {
+        ex
+            .getParameterValidationResults()
+            .forEach(result -> {
             for (MessageSourceResolvable error : result.getResolvableErrors()) {
                 String field = error instanceof FieldError fieldError
                         ? fieldError.getField()
-                        : result.getMethodParameter().getParameterName();
+                        : result
+                            .getMethodParameter()
+                            .getParameterName();
                 addFieldError(fields, field, error.getDefaultMessage(), lastCode(error));
             }
         });
@@ -131,9 +143,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         Map<String, String> fields = new LinkedHashMap<>();
         for (ConstraintViolation<?> violation : ex.getConstraintViolations()) {
             // secondaryPhotos[0].<list element> se informa como secondaryPhotos[0].
-            String field = violation.getPropertyPath().toString().replaceAll("\\.<[^>]+>", "");
+            String field = violation
+                .getPropertyPath()
+                .toString()
+                .replaceAll("\\.<[^>]+>", "");
             addFieldError(fields, field, violation.getMessage(),
-                    violation.getConstraintDescriptor().getAnnotation().annotationType().getSimpleName());
+                    violation
+                        .getConstraintDescriptor()
+                        .getAnnotation()
+                        .annotationType()
+                        .getSimpleName());
         }
         return respond(ex, HttpStatus.BAD_REQUEST, null, fields, new HttpHeaders(), request);
     }
@@ -170,16 +189,29 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
      * Las demás excepciones de Spring (ResponseStatusException, rutas inexistentes,
-     * métodos no permitidos...) llegan aquí con un ProblemDetail. Se convierte en ApiError.
+     * métodos no permitidos...) llegan aquí con un ProblemDetail. Se convierte en ApiErrorDTO.
      */
     @Override
-    protected ResponseEntity<Object> createResponseEntity(Object body, HttpHeaders headers,
-            HttpStatusCode statusCode, WebRequest request) {
-        if (!(body instanceof ApiError)) {
+    protected ResponseEntity<Object> createResponseEntity(
+        Object body,
+        HttpHeaders headers,
+        HttpStatusCode statusCode,
+        WebRequest request
+    ) {
+        if (!(body instanceof ApiErrorDTO)) {
             String detail = body instanceof ProblemDetail problem ? problem.getDetail() : null;
-            body = apiError(statusCode, statusCode.is5xxServerError() ? UNEXPECTED : detail, Map.of(), request);
+            body = apiError(
+                statusCode,
+                statusCode.is5xxServerError() ? UNEXPECTED : detail,
+                Map.of(),
+                request
+            );
         }
-        return new ResponseEntity<>(body, headers, statusCode);
+        return new ResponseEntity<>(
+            body,
+            headers,
+            statusCode
+        );
     }
 
     private ResponseEntity<Object> respond(Exception ex, HttpStatusCode status, String message,
@@ -188,13 +220,27 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /** Sin mensaje propio, el mensaje general reúne los de los campos. */
-    private ApiError apiError(HttpStatusCode status, String message, Map<String, String> fields, WebRequest request) {
+    private ApiErrorDTO apiError(
+        HttpStatusCode status,
+        String message,
+        Map<String, String> fields,
+        WebRequest request
+    ) {
         HttpStatus known = HttpStatus.resolve(status.value());
         String error = known == null ? "Error" : known.getReasonPhrase();
         String text = message != null && !message.isBlank() ? message
-                : fields.isEmpty() ? error : String.join(" ", fields.values());
-        return new ApiError(timeService.getCurrentDateTime(), status.value(), error, text, path(request),
-                fields.isEmpty() ? null : fields);
+                : fields.isEmpty() ? error : String.join(
+                    " ",
+                    fields.values()
+                );
+        return new ApiErrorDTO(
+            timeService.getCurrentDateTime(),
+            status.value(),
+            error,
+            text,
+            path(request),
+            fields.isEmpty() ? null : fields
+        );
     }
 
     private static void addFieldError(Map<String, String> fields, String field, String message, String rule) {
@@ -223,9 +269,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         StringBuilder field = new StringBuilder();
         for (JacksonException.Reference reference : jackson.getPath()) {
             if (reference.getPropertyName() != null) {
-                field.append(field.isEmpty() ? "" : ".").append(reference.getPropertyName());
+                field
+                    .append(field.isEmpty() ? "" : ".")
+                    .append(reference.getPropertyName());
             } else if (reference.getIndex() >= 0) {
-                field.append('[').append(reference.getIndex()).append(']');
+                field
+                    .append('[')
+                    .append(reference.getIndex())
+                    .append(']');
             }
         }
         return field.isEmpty() ? null : field.toString();
@@ -243,6 +294,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private static String path(WebRequest request) {
-        return request instanceof ServletWebRequest servlet ? servlet.getRequest().getRequestURI() : null;
+        return request instanceof ServletWebRequest servlet ? servlet
+            .getRequest()
+            .getRequestURI() : null;
     }
 }

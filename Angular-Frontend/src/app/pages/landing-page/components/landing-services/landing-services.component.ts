@@ -5,9 +5,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { fromEvent } from 'rxjs';
 import { SkeletonComponent } from '../../../../components/skeleton/skeleton.component';
 import { OptimizedImageDirective } from '../../../../directives/optimized-image.directive';
-import { ServiceCatalogDTO } from '../../../../models/dto/service-catalog-dto';
+import { ServiceCatalogDTO } from '../../../../models/dto/response/service-catalog-dto';
 import { ServiceService } from '../../../../services/service.service';
-import { clientQuery } from '../../../../utils/client-query';
+
 import { ServiceCardComponent } from './components/service-card/service-card.component';
 @Component({
   selector: 'app-landing-services',
@@ -34,22 +34,27 @@ export class LandingServicesComponent implements OnInit {
   visibleCount = this.count();
 
   constructor() {
-    fromEvent(window, 'resize').pipe(takeUntilDestroyed()).subscribe(() => this.resize());
+    fromEvent(window, 'resize')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.resize());
   }
   get featured(): ServiceCatalogDTO | undefined {
     return this.services[0];
   }
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
-  }
   get maxIndex(): number {
-    return Math.max(0, this.services.length - this.visibleCount);
+    return Math.max(0, this
+      .services
+      .length - this.visibleCount);
   }
   get transform(): string {
     return `translateX(calc(-${this.index} * (100% + 1.5rem) / ${this.visibleCount}))`;
   }
   ngOnInit(): void {
-    this.service.getCatalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this
+      .service
+      .getCatalog()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (items) => {
         this.services = items;
         this.loading = false;
@@ -71,10 +76,14 @@ export class LandingServicesComponent implements OnInit {
     this.index = Math.min(this.index, this.maxIndex);
   }
   private count(): number {
-    if (window.matchMedia('(min-width:1280px)').matches) {
+    if (window
+      .matchMedia('(min-width:1280px)')
+      .matches) {
       return 4;
     }
-    if (window.matchMedia('(min-width:640px)').matches) {
+    if (window
+      .matchMedia('(min-width:640px)')
+      .matches) {
       return 2;
     }
     return 1;

@@ -1,8 +1,8 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.ServiceCatalogDTO;
-import com.example.demo.dto.ServiceDetailDTO;
-import com.example.demo.dto.ServiceListDTO;
+import com.example.demo.dto.response.ServiceCatalogDTO;
+import com.example.demo.dto.response.ServiceDetailDTO;
+import com.example.demo.dto.response.ServiceListDTO;
 import com.example.demo.entities.Service;
 import com.example.demo.entities.enums.ActivationStatus;
 import com.example.demo.entities.enums.ReservationStatus;
@@ -13,12 +13,13 @@ import com.example.demo.service.interfaces.ServiceService;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Component;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Operaciones CRUD del catálogo de servicios. */
-@org.springframework.stereotype.Service
+@Component
 @Transactional
 public class ServiceServiceImpl implements ServiceService {
     private final TimeService timeService;
@@ -45,18 +46,23 @@ public class ServiceServiceImpl implements ServiceService {
 
     @Override
     public ServiceDetailDTO findDetail(Integer serviceId) {
-        return ServiceDetailDTO.from(findById(serviceId));
+        return ServiceDetailDTO.fromService(findById(serviceId));
     }
 
     @Override
     public ServiceDetailDTO findDetailByUrlName(String urlName) {
-        return ServiceDetailDTO.from(serviceRepository.findByUrlNameIgnoreCase(urlName)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Service not found.")));
+        return ServiceDetailDTO.fromService(serviceRepository
+            .findByUrlNameIgnoreCase(urlName)
+                .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Service not found."
+                )));
     }
 
     @Override
     public Service findById(Integer serviceId) {
-        return serviceRepository.findById(serviceId)
+        return serviceRepository
+            .findById(serviceId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Service not found."));
     }
 
@@ -114,8 +120,12 @@ public class ServiceServiceImpl implements ServiceService {
      * lo usa se responde 409 y el formulario muestra el motivo en el campo del nombre.
      */
     private void checkUrlNameIsFree(Service service, Integer serviceId) {
-        Service existingService = serviceRepository.findByUrlNameIgnoreCase(service.getUrlName()).orElse(null);
-        if (existingService != null && !existingService.getServiceId().equals(serviceId)) {
+        Service existingService = serviceRepository
+            .findByUrlNameIgnoreCase(service.getUrlName())
+            .orElse(null);
+        if (existingService != null && !existingService
+            .getServiceId()
+            .equals(serviceId)) {
             throw new FieldException(HttpStatus.CONFLICT, "name",
                     "Another service is already called \"" + existingService.getName() + "\".");
         }

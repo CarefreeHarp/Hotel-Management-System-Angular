@@ -1,5 +1,5 @@
 import { DOCUMENT, registerLocaleData } from '@angular/common';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
@@ -14,6 +14,7 @@ import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { routes } from './app.routes';
+import { authInterceptor } from './interceptors/auth.interceptor';
 import { ApplicationTimeService } from './services/application-time.service';
 import { TranslocoHttpLoader } from './transloco-loader';
 import { DEFAULT_LANGUAGE, LANGUAGES, savedLanguage } from './utils/language';
@@ -51,7 +52,7 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'enabled',
       }),
     ),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor])),
     // Angular espera la promesa del inicializador antes de crear las páginas que validan fechas con el reloj de negocio.
     provideAppInitializer(() => inject(ApplicationTimeService).initialize()),
     provideTransloco({
@@ -72,12 +73,18 @@ export const appConfig: ApplicationConfig = {
       const transloco = inject(TranslocoService);
       const document = inject(DOCUMENT);
       const title = inject(Title);
-      return Promise.all([
+      return Promise
+        .all([
         firstValueFrom(transloco.load(language.code)),
         loadLocaleData(language.locale),
-      ]).then(() => {
-        document.documentElement.lang = language.code;
-        document.documentElement.dir = language.dir;
+      ])
+        .then(() => {
+        document
+          .documentElement
+          .lang = language.code;
+        document
+          .documentElement
+          .dir = language.dir;
         title.setTitle(transloco.translate('app.title'));
       });
     }),

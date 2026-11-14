@@ -16,7 +16,8 @@ import { FormFieldComponent } from '../../components/form-field/form-field.compo
 import { HeaderComponent } from '../../components/header/header.component';
 // Componente independiente para el acceso con Google y el registro complementario.
 import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
-import { AuthService, StaffUser } from '../../services/auth.service';
+import { AuthService } from '../../services/auth.service';
+import { LoginResponseDTO } from '../../models/dto/response/login-response-dto';
 import {
   apiErrorMessage,
   clearApiErrors,
@@ -30,23 +31,6 @@ import {
   photoUrl,
   requiredText,
 } from '../../utils/form-validators';
-
-// Inicio de cada tipo de cuenta del staff. La id de la cuenta va a continuación.
-const STAFF_AREAS: Record<StaffUser['role'], string> = {
-  ADMINISTRATOR: '/admin',
-  OPERATOR: '/operator',
-  WORKER: '/worker',
-};
-
-// Nombre del rol en el aviso de acceso. Los trabajadores se nombran por su tipo (janitor o laborer).
-function staffRole(staff: StaffUser): string {
-  if (staff.role === 'WORKER') {
-    return translate('enums.workerType.' + staff.workerType);
-  }
-  return translate(
-    staff.role === 'ADMINISTRATOR' ? 'administrators.table.administrator' : 'operators.table.operator',
-  );
-}
 
 /** Coordina los formularios de acceso y registro. AuthService verifica las credenciales. */
 @Component({
@@ -67,25 +51,28 @@ function staffRole(staff: StaffUser): string {
 })
 export class AuthPageComponent implements OnInit {
 
-  private readonly submitSubject = new Subject<'client-login' | 'client-register' | 'staff-login'>();
+  private readonly submitSubject = new Subject<'login' | 'client-register'>();
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly authService = inject(AuthService);
 
-  activePortal: 'client' | 'staff' = 'client';
-  clientMode: 'login' | 'register' = 'login';
+  authMode: 'login' | 'register' = 'login';
   // Solo oculta los formularios tradicionales cuando hay un acceso Google en curso.
   googleActive = false;
 
-  // Los tres formularios existen desde la construcción. Sus valores de texto nunca son null.
-  readonly clientLoginForm = this.fb.group({
+  // Los formularios de acceso y registro conservan valores de texto no nulos.
+  readonly loginForm = this
+    .fb
+    .group({
     email: ['', [requiredText, emailAddress, Validators.maxLength(100)]],
     password: ['', [Validators.required]],
   });
 
-  readonly clientRegisterForm = this.fb.group({
+  readonly clientRegisterForm = this
+    .fb
+    .group({
     name: ['', [requiredText, Validators.maxLength(60)]],
     lastName: ['', [requiredText, Validators.maxLength(60)]],
     nationalId: ['', [requiredText, nationalId]],
@@ -102,14 +89,8 @@ export class AuthPageComponent implements OnInit {
     profilePhoto: ['', [Validators.maxLength(500), photoUrl]],
   });
 
-  readonly staffLoginForm = this.fb.group({
-    email: ['', [requiredText, emailAddress, Validators.maxLength(100)]],
-    password: ['', [Validators.required]],
-  });
-
-  clientLoginSubmitted = false;
+  loginSubmitted = false;
   clientRegisterSubmitted = false;
-  staffLoginSubmitted = false;
 
   isLoading = false;
   errorMessage = '';
@@ -119,51 +100,38 @@ export class AuthPageComponent implements OnInit {
 
   constructor() {
     // Un solo flujo evita enviar dos formularios a la vez. Cada error se resuelve dentro de su petición.
-    this.submitSubject.pipe(
+    this
+      .submitSubject
+      .pipe(
       exhaustMap((action) => {
-        if (action === 'client-login') {
-          return this.loginClient();
+        if (action === 'login') {
+          return this.login();
         }
-        if (action === 'client-register') {
-          return this.registerClient();
-        }
-        return this.loginStaff();
+        return this.registerClient();
       }),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   ngOnInit(): void {
-    this.route.queryParamMap
+    this
+      .route
+      .queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
-        const portalParam = params.get('portal');
         const modeParam = params.get('mode');
 
-        if (portalParam === 'staff') {
-          this.activePortal = 'staff';
-        } else if (portalParam === 'client') {
-          this.activePortal = 'client';
-        }
-
         if (modeParam === 'register') {
-          this.clientMode = 'register';
+          this.authMode = 'register';
         } else if (modeParam === 'login') {
-          this.clientMode = 'login';
+          this.authMode = 'login';
         }
       });
   }
 
-  setPortal(portal: 'client' | 'staff'): void {
-    // Al salir del portal de clientes se destruye su componente de Google.
-    if (portal !== this.activePortal) this.googleActive = false;
-    this.activePortal = portal;
-    this.errorMessage = '';
-    this.successMessage = '';
-  }
-
-  setClientMode(mode: 'login' | 'register'): void {
-    this.clientMode = mode;
+  setAuthMode(mode: 'login' | 'register'): void {
+    this.authMode = mode;
     this.errorMessage = '';
     this.successMessage = '';
   }
@@ -175,44 +143,36 @@ export class AuthPageComponent implements OnInit {
     this.successMessage = '';
   }
 
-  submitClientLogin(): void {
-    this.submitSubject.next('client-login');
+  submitLogin(): void {
+    this
+      .submitSubject
+      .next('login');
   }
 
-  private loginClient(): Observable<unknown> {
-    this.clientLoginSubmitted = true;
+  private login(): Observable<unknown> {
+    this.loginSubmitted = true;
     this.errorMessage = '';
     this.successMessage = '';
 
-    if (this.clientLoginForm.invalid) {
+    if (this
+      .loginForm
+      .invalid) {
       return EMPTY;
     }
 
-    this.isLoading = true;
-    const { email, password } = this.clientLoginForm.getRawValue();
-
-    return this.authService.loginClient(email, password).pipe(
-      tap((client) => {
-        this.isLoading = false;
-        this.successMessage = translate('auth.success.client', { name: client.name });
-      }),
-      // concatMap espera la pausa del mensaje antes de navegar. La espera termina al salir de la página.
-      concatMap((client) => timer(800).pipe(tap(() => {
-        void this.router.navigate(['/profile'], {
-          queryParams: { auth: client.clientId },
-        });
-      }))),
-      catchError((err: Error) => {
-        this.isLoading = false;
-        this.errorMessage = err.message || translate('auth.errors.signInFailed');
-
-        return EMPTY;
-      }),
+    const { email, password } = this
+      .loginForm
+      .getRawValue();
+    return this.authenticate(
+      email,
+      password
     );
   }
 
   submitClientRegister(): void {
-    this.submitSubject.next('client-register');
+    this
+      .submitSubject
+      .next('client-register');
   }
 
   private registerClient(): Observable<unknown> {
@@ -221,29 +181,50 @@ export class AuthPageComponent implements OnInit {
     this.successMessage = '';
     clearApiErrors(this.clientRegisterForm);
 
-    if (this.clientRegisterForm.invalid) {
+    if (this
+      .clientRegisterForm
+      .invalid) {
       return EMPTY;
     }
 
     this.isLoading = true;
-    const registration = this.clientRegisterForm.getRawValue();
+    const registration = this
+      .clientRegisterForm
+      .getRawValue();
 
-    const profilePhoto = registration.profilePhoto.trim();
+    const profilePhoto = registration
+      .profilePhoto
+      .trim();
     const payload = {
-      name: registration.name.trim(),
-      lastName: registration.lastName.trim(),
-      nationalId: registration.nationalId.trim(),
-      phone: registration.phone.trim(),
-      email: registration.email.trim(),
+      name: registration
+        .name
+        .trim(),
+      lastName: registration
+        .lastName
+        .trim(),
+      nationalId: registration
+        .nationalId
+        .trim(),
+      phone: registration
+        .phone
+        .trim(),
+      email: registration
+        .email
+        .trim(),
       password: registration.password,
       ...(profilePhoto ? { profilePhoto } : {}),
     };
 
-    return this.authService.registerClient(payload).pipe(
+    return this
+      .authService
+      .registerClient(payload)
+      .pipe(
       tap(() => {
         this.isLoading = false;
-        this.clientMode = 'login';
-        this.clientLoginForm.patchValue({ email: payload.email, password: '' });
+        this.authMode = 'login';
+        this
+          .loginForm
+          .patchValue({ email: payload.email, password: '' });
         this.successMessage = translate('emailAccount.registered');
       }),
       catchError((err: unknown) => {
@@ -259,77 +240,101 @@ export class AuthPageComponent implements OnInit {
     );
   }
 
-  submitStaffLogin(): void {
-    this.submitSubject.next('staff-login');
+  /** Envía las credenciales y muestra el resultado antes de navegar según los roles. */
+  private authenticate(
+    email: string,
+    password: string
+  ): Observable<unknown> {
+    this.isLoading = true;
+    return this
+      .authService
+      .login(
+        email,
+        password
+      )
+      .pipe(
+        tap((session) => {
+          this.isLoading = false;
+          this.successMessage = translate(
+            'auth.success.client',
+            { name: session.name }
+          );
+        }),
+        // La espera se cancela al destruir la página mediante la suscripción del formulario.
+        concatMap((session) => timer(800)
+          .pipe(tap(() => this.navigateAfterLogin(session)))),
+        catchError((error: Error) => {
+          this.isLoading = false;
+          this.errorMessage = error.message || translate('auth.errors.signInFailed');
+          return EMPTY;
+        })
+      );
   }
 
-  private loginStaff(): Observable<unknown> {
-    this.staffLoginSubmitted = true;
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    if (this.staffLoginForm.invalid) {
-      return EMPTY;
+  /** La navegación usa los perfiles devueltos, sin tratar sus identificadores como autenticación. */
+  private navigateAfterLogin(session: LoginResponseDTO): void {
+    // Se elige una pantalla según los perfiles devueltos. Si hay varios, ADMIN tiene prioridad.
+    // La navegación solo organiza la interfaz. No sustituye la autorización del backend.
+    if (session.roles.includes('ADMIN') && session.adminId !== undefined) {
+      void this
+        .router
+        .navigate(['/admin']);
+    } else if (session.roles.includes('OPERATOR') && session.operatorId !== undefined) {
+      void this
+        .router
+        .navigate(['/operator']);
+    } else if ((session.roles.includes('JANITOR') || session.roles.includes('LABORER')) && session.workerId !== undefined) {
+      void this
+        .router
+        .navigate(['/worker']);
+    } else if (session.roles.includes('CLIENT') && session.clientId !== undefined) {
+      void this
+        .router
+        .navigate(['/profile']);
     }
-
-    this.isLoading = true;
-    const { email, password } = this.staffLoginForm.getRawValue();
-
-    return this.authService.loginStaff(email, password).pipe(
-      tap((staff) => {
-        this.isLoading = false;
-        this.successMessage = translate('auth.success.staff', { role: staffRole(staff), name: staff.name });
-
-      }),
-      // La navegación espera el aviso de acceso exitoso. La espera pertenece al flujo y termina al destruir la página.
-      concatMap((staff) => timer(800).pipe(tap(() => {
-        this.router.navigate([STAFF_AREAS[staff.role], staff.id]);
-      }))),
-      catchError((err: Error) => {
-        this.isLoading = false;
-        this.errorMessage = err.message || translate('auth.errors.signInFailed');
-
-        return EMPTY;
-      }),
-    );
   }
 
   fillDemoClient(): void {
-    this.activePortal = 'client';
-    this.clientMode = 'login';
-    this.clientLoginForm.patchValue({
+    this.authMode = 'login';
+    this
+      .loginForm
+      .patchValue({
       email: 'emma.thompson@example.com',
       password: 'Emma2026!',
     });
   }
 
   fillDemoAdmin(): void {
-    this.activePortal = 'staff';
-    this.staffLoginForm.patchValue({
+    this
+      .loginForm
+      .patchValue({
       email: 'admin1@atlansuites.com',
       password: 'Admin2026!',
     });
   }
 
   fillDemoOperator(): void {
-    this.activePortal = 'staff';
-    this.staffLoginForm.patchValue({
+    this
+      .loginForm
+      .patchValue({
       email: 'operator1@atlansuites.com',
       password: 'Operator2026!',
     });
   }
 
   fillDemoJanitor(): void {
-    this.activePortal = 'staff';
-    this.staffLoginForm.patchValue({
+    this
+      .loginForm
+      .patchValue({
       email: 'janitor1@atlansuites.com',
       password: 'Janitor2026!',
     });
   }
 
   fillDemoLaborer(): void {
-    this.activePortal = 'staff';
-    this.staffLoginForm.patchValue({
+    this
+      .loginForm
+      .patchValue({
       email: 'laborer1@atlansuites.com',
       password: 'Laborer2026!',
     });

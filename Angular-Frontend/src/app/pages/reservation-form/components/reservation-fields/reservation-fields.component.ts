@@ -20,8 +20,8 @@ import {
   MAX_YEARS_AHEAD,
   stayNights,
 } from '../../../../models/booking';
-import { RoomTypeListDTO } from '../../../../models/dto/room-type-list-dto';
-import { ServiceListDTO } from '../../../../models/dto/service-list-dto';
+import { RoomTypeListDTO } from '../../../../models/dto/response/room-type-list-dto';
+import { ServiceListDTO } from '../../../../models/dto/response/service-list-dto';
 import { ActivationStatus } from '../../../../models/enums/activation-status';
 import { ReservationStatus } from '../../../../models/enums/reservation-status';
 import { RESERVATION_MESSAGES } from '../../../../utils/form-messages';
@@ -57,7 +57,10 @@ function checkInRule(limits: ReservationLimits): ValidatorFn {
 }
 
 function checkOutRule(control: AbstractControl): ValidationErrors | null {
-  const checkIn: string | undefined = control.parent?.get('checkIn')?.value;
+  const checkIn: string | undefined = control
+    .parent
+    ?.get('checkIn')
+    ?.value;
   const value: string = control.value;
   if (!value || !checkIn) {
     return null;
@@ -70,7 +73,10 @@ function checkOutRule(control: AbstractControl): ValidationErrors | null {
 
 function capacityRule(limits: ReservationLimits): ValidatorFn {
   return (control) => {
-    const capacity = limits.capacity(control.parent?.get('roomTypeId')?.value);
+    const capacity = limits.capacity(control
+      .parent
+      ?.get('roomTypeId')
+      ?.value);
     return capacity !== undefined && control.value > capacity
       ? { capacity: true }
       : null;
@@ -131,16 +137,38 @@ export function createReservationForm(limits: ReservationLimits = noLimits) {
   });
   // Se crea en el contexto del componente. Sus flujos terminan con él.
   // Las reglas que comparan dos campos se recalculan cuando cambia el otro.
-  form.controls.checkIn.valueChanges.pipe(takeUntilDestroyed()).subscribe(() =>
-    form.controls.checkOut.updateValueAndValidity(),
+  form
+    .controls
+    .checkIn
+    .valueChanges
+    .pipe(takeUntilDestroyed())
+    .subscribe(() =>
+    form
+      .controls
+      .checkOut
+      .updateValueAndValidity(),
   );
-  form.controls.roomTypeId.valueChanges.pipe(takeUntilDestroyed()).subscribe(() =>
-    form.controls.guests.updateValueAndValidity(),
+  form
+    .controls
+    .roomTypeId
+    .valueChanges
+    .pipe(takeUntilDestroyed())
+    .subscribe(() =>
+    form
+      .controls
+      .guests
+      .updateValueAndValidity(),
   );
   // Fechas, tipo y servicios pueden cambiar el saldo antes de guardar.
   // emitEvent false evita que revalidar el estado vuelva a emitir valueChanges y cree una cadena recursiva.
-  form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() =>
-    form.controls.status.updateValueAndValidity({ emitEvent: false }),
+  form
+    .valueChanges
+    .pipe(takeUntilDestroyed())
+    .subscribe(() =>
+    form
+      .controls
+      .status
+      .updateValueAndValidity({ emitEvent: false }),
   );
   return form;
 }
@@ -160,7 +188,9 @@ export class ReservationFieldsComponent {
   @Input() clientMode = false;
   @Input() servicesOnly = false;
   // La inasistencia la determina el coordinador al vencer la estancia, no el selector de edición.
-  readonly statuses = Object.values(ReservationStatus).filter((status) => status !== ReservationStatus.NO_SHOW);
+  readonly statuses = Object
+    .values(ReservationStatus)
+    .filter((status) => status !== ReservationStatus.NO_SHOW);
   readonly active = ActivationStatus.ACTIVE;
   protected readonly messages = RESERVATION_MESSAGES;
   // Valores de los marcadores {{ years }} y {{ nights }} de los mensajes de fechas.
@@ -170,49 +200,89 @@ export class ReservationFieldsComponent {
   get today(): string { return localDate(); }
   get lastCheckIn(): string { return latestCheckIn(); }
   get firstCheckOut(): string | null {
-    const checkIn = this.form.controls.checkIn.value;
+    const checkIn = this
+      .form
+      .controls
+      .checkIn
+      .value;
     return checkIn ? addDays(checkIn, 1) : null;
   }
   get lastCheckOut(): string | null {
-    const checkIn = this.form.controls.checkIn.value;
+    const checkIn = this
+      .form
+      .controls
+      .checkIn
+      .value;
     return checkIn ? addDays(checkIn, MAX_NIGHTS) : null;
   }
   get capacity(): number | null {
-    const roomTypeId = this.form.controls.roomTypeId.value;
+    const roomTypeId = this
+      .form
+      .controls
+      .roomTypeId
+      .value;
     return (
-      this.roomTypes.find((type) => type.roomTypeId === roomTypeId)
+      this
+        .roomTypes
+        .find((type) => type.roomTypeId === roomTypeId)
         ?.maxCapacity ?? null
     );
   }
   get statusMessage(): string {
-    const control = this.form.controls.status;
+    const control = this
+      .form
+      .controls
+      .status;
     const serverMessage = control.getError('server');
     if (typeof serverMessage === 'string') {
       return serverMessage;
     }
     if (control.hasError('pending')) {
-      return translate(this.messages.status.pending);
+      return translate(this
+        .messages
+        .status
+        .pending);
     }
     if (control.hasError('unpaid')) {
-      return translate(this.messages.status.unpaid);
+      return translate(this
+        .messages
+        .status
+        .unpaid);
     }
-    return translate(this.messages.status.required);
+    return translate(this
+      .messages
+      .status
+      .required);
   }
   invalid(control: FormControl): boolean {
     return control.invalid && (control.touched || this.submitted);
   }
   toggleService(id: number, checked: boolean): void {
-    if (this.servicesOnly && this.originalServiceIds.includes(id)) {
+    if (this.servicesOnly && this
+      .originalServiceIds
+      .includes(id)) {
       return;
     }
-    const current = this.form.controls.serviceIds.value;
+    const current = this
+      .form
+      .controls
+      .serviceIds
+      .value;
     // Set elimina identificadores duplicados sin perder la selección previa cuando se marca un servicio.
-    this.form.controls.serviceIds.setValue(
+    this
+      .form
+      .controls
+      .serviceIds
+      .setValue(
       checked
         ? [...new Set([...current, id])]
         : current.filter((value) => value !== id),
     );
     // setValue vuelve a validar el control y quita el error del backend sobre los servicios.
-    this.form.controls.serviceIds.markAsDirty();
+    this
+      .form
+      .controls
+      .serviceIds
+      .markAsDirty();
   }
 }

@@ -35,7 +35,9 @@ import org.springframework.test.context.ActiveProfiles;
  */
 @DataJpaTest
 @ActiveProfiles("test")
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase
+    .Replace
+    .NONE)
 public class ClientRepositoryTest {
 
     @Autowired
@@ -79,17 +81,44 @@ public class ClientRepositoryTest {
 
         // assert
         // La base de datos le asigna un id al guardarlo.
-        Assertions.assertThat(savedClient).isNotNull();
-        Assertions.assertThat(savedClient.getClientId()).isNotNull().isPositive();
+        Assertions
+            .assertThat(savedClient)
+            .isNotNull();
+        Assertions
+            .assertThat(savedClient.getClientId())
+            .isNotNull()
+            .isPositive();
 
         // Al leerlo de nuevo de la base de datos tiene los mismos datos.
         Optional<Client> storedClient = clientRepository.findById(savedClient.getClientId());
-        Assertions.assertThat(storedClient).isPresent();
-        Assertions.assertThat(storedClient.get().getName()).isEqualTo("Carlos");
-        Assertions.assertThat(storedClient.get().getLastName()).isEqualTo("Ruiz");
-        Assertions.assertThat(storedClient.get().getNationalId()).isEqualTo("1000000004");
-        Assertions.assertThat(storedClient.get().getPhone()).isEqualTo("3000000004");
-        Assertions.assertThat(storedClient.get().getEmail()).isEqualTo("carlos.ruiz@test.com");
+        Assertions
+            .assertThat(storedClient)
+            .isPresent();
+        Assertions
+            .assertThat(storedClient
+            .get()
+            .getName())
+            .isEqualTo("Carlos");
+        Assertions
+            .assertThat(storedClient
+            .get()
+            .getLastName())
+            .isEqualTo("Ruiz");
+        Assertions
+            .assertThat(storedClient
+            .get()
+            .getNationalId())
+            .isEqualTo("1000000004");
+        Assertions
+            .assertThat(storedClient
+            .get()
+            .getPhone())
+            .isEqualTo("3000000004");
+        Assertions
+            .assertThat(storedClient
+            .get()
+            .getEmail())
+            .isEqualTo("carlos.ruiz@test.com");
     }
 
     @Test
@@ -104,7 +133,9 @@ public class ClientRepositoryTest {
         Throwable thrown = Assertions.catchThrowable(() -> clientRepository.saveAndFlush(client));
 
         // assert
-        Assertions.assertThat(thrown).isInstanceOf(DataIntegrityViolationException.class);
+        Assertions
+            .assertThat(thrown)
+            .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
@@ -117,7 +148,9 @@ public class ClientRepositoryTest {
         Throwable thrown = Assertions.catchThrowable(() -> clientRepository.saveAndFlush(client));
 
         // assert
-        Assertions.assertThat(thrown).isInstanceOf(DataIntegrityViolationException.class);
+        Assertions
+            .assertThat(thrown)
+            .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     // ---------- Leer (Read) ----------
@@ -132,11 +165,29 @@ public class ClientRepositoryTest {
 
         // assert
         // Encuentra a Ana con los datos que guardó setUp.
-        Assertions.assertThat(client).isPresent();
-        Assertions.assertThat(client.get().getName()).isEqualTo("Ana");
-        Assertions.assertThat(client.get().getLastName()).isEqualTo("Gómez");
-        Assertions.assertThat(client.get().getNationalId()).isEqualTo("1000000001");
-        Assertions.assertThat(client.get().getEmail()).isEqualTo("ana.gomez@test.com");
+        Assertions
+            .assertThat(client)
+            .isPresent();
+        Assertions
+            .assertThat(client
+            .get()
+            .getName())
+            .isEqualTo("Ana");
+        Assertions
+            .assertThat(client
+            .get()
+            .getLastName())
+            .isEqualTo("Gómez");
+        Assertions
+            .assertThat(client
+            .get()
+            .getNationalId())
+            .isEqualTo("1000000001");
+        Assertions
+            .assertThat(client
+            .get()
+            .getEmail())
+            .isEqualTo("ana.gomez@test.com");
     }
 
     @Test
@@ -149,7 +200,9 @@ public class ClientRepositoryTest {
         Optional<Client> client = clientRepository.findById(index);
 
         // assert
-        Assertions.assertThat(client).isEmpty();
+        Assertions
+            .assertThat(client)
+            .isEmpty();
     }
 
     @Test
@@ -165,10 +218,24 @@ public class ClientRepositoryTest {
         // assert
         // Debe recuperar a Ana y conservar el correo original almacenado en la base de
         // datos.
-        Assertions.assertThat(client).isPresent();
-        Assertions.assertThat(client.get().getClientId()).isEqualTo(ana.getClientId());
-        Assertions.assertThat(client.get().getName()).isEqualTo("Ana");
-        Assertions.assertThat(client.get().getEmail()).isEqualTo("ana.gomez@test.com");
+        Assertions
+            .assertThat(client)
+            .isPresent();
+        Assertions
+            .assertThat(client
+            .get()
+            .getClientId())
+            .isEqualTo(ana.getClientId());
+        Assertions
+            .assertThat(client
+            .get()
+            .getName())
+            .isEqualTo("Ana");
+        Assertions
+            .assertThat(client
+            .get()
+            .getEmail())
+            .isEqualTo("ana.gomez@test.com");
     }
 
     @Test
@@ -182,7 +249,9 @@ public class ClientRepositoryTest {
 
         // assert
         // Una búsqueda sin coincidencias no debe devolver otro cliente.
-        Assertions.assertThat(client).isEmpty();
+        Assertions
+            .assertThat(client)
+            .isEmpty();
     }
 
     @Test
@@ -197,10 +266,24 @@ public class ClientRepositoryTest {
         // assert
         // La coincidencia debe corresponder a Luis, con su identificador y cédula
         // persistidos.
-        Assertions.assertThat(client).isPresent();
-        Assertions.assertThat(client.get().getClientId()).isEqualTo(luis.getClientId());
-        Assertions.assertThat(client.get().getName()).isEqualTo("Luis");
-        Assertions.assertThat(client.get().getNationalId()).isEqualTo(nationalId);
+        Assertions
+            .assertThat(client)
+            .isPresent();
+        Assertions
+            .assertThat(client
+            .get()
+            .getClientId())
+            .isEqualTo(luis.getClientId());
+        Assertions
+            .assertThat(client
+            .get()
+            .getName())
+            .isEqualTo("Luis");
+        Assertions
+            .assertThat(client
+            .get()
+            .getNationalId())
+            .isEqualTo(nationalId);
     }
 
     @Test
@@ -214,7 +297,9 @@ public class ClientRepositoryTest {
 
         // assert
         // La ausencia se representa con Optional vacío, sin devolver otro cliente.
-        Assertions.assertThat(client).isEmpty();
+        Assertions
+            .assertThat(client)
+            .isEmpty();
     }
 
     @Test
@@ -231,10 +316,17 @@ public class ClientRepositoryTest {
 
         // assert
         // Solo están los 5 clientes de la prueba: la base no tiene datos reales.
-        Assertions.assertThat(clients).isNotNull();
-        Assertions.assertThat(clients.size()).isGreaterThan(0);
-        Assertions.assertThat(clients.size()).isEqualTo(5);
-        Assertions.assertThat(clients)
+        Assertions
+            .assertThat(clients)
+            .isNotNull();
+        Assertions
+            .assertThat(clients.size())
+            .isGreaterThan(0);
+        Assertions
+            .assertThat(clients.size())
+            .isEqualTo(5);
+        Assertions
+            .assertThat(clients)
                 .extracting(Client::getEmail)
                 .containsExactlyInAnyOrder(
                         "ana.gomez@test.com",
@@ -250,10 +342,14 @@ public class ClientRepositoryTest {
     public void ClientRepository_save_UpdatesExistingClient() {
         // arrange
         // Se cambian el apellido, el teléfono y el correo de Luis.
-        Client client = clientRepository.findById(luis.getClientId()).orElseThrow();
+        Client client = clientRepository
+            .findById(luis.getClientId())
+            .orElseThrow();
         client.setLastName("Pérez Gómez");
         client.setPhone("3009999999");
-        client.setEmail("luis.nuevo@test.com");
+        client
+            .getUser()
+            .setEmail("luis.nuevo@test.com");
 
         // act
         // save con un cliente que ya tiene id lo actualiza. flushAndClear envía el
@@ -264,15 +360,29 @@ public class ClientRepositoryTest {
         // assert
         // Al leerlo de la base de datos tiene los datos nuevos y conserva los que no
         // cambiaron.
-        Client updatedClient = clientRepository.findById(luis.getClientId()).orElseThrow();
-        Assertions.assertThat(updatedClient.getLastName()).isEqualTo("Pérez Gómez");
-        Assertions.assertThat(updatedClient.getPhone()).isEqualTo("3009999999");
-        Assertions.assertThat(updatedClient.getEmail()).isEqualTo("luis.nuevo@test.com");
-        Assertions.assertThat(updatedClient.getName()).isEqualTo("Luis");
-        Assertions.assertThat(updatedClient.getNationalId()).isEqualTo("1000000002");
+        Client updatedClient = clientRepository
+            .findById(luis.getClientId())
+            .orElseThrow();
+        Assertions
+            .assertThat(updatedClient.getLastName())
+            .isEqualTo("Pérez Gómez");
+        Assertions
+            .assertThat(updatedClient.getPhone())
+            .isEqualTo("3009999999");
+        Assertions
+            .assertThat(updatedClient.getEmail())
+            .isEqualTo("luis.nuevo@test.com");
+        Assertions
+            .assertThat(updatedClient.getName())
+            .isEqualTo("Luis");
+        Assertions
+            .assertThat(updatedClient.getNationalId())
+            .isEqualTo("1000000002");
 
         // Actualizar no crea otro cliente: siguen siendo los 3 de setUp.
-        Assertions.assertThat(clientRepository.count()).isEqualTo(3);
+        Assertions
+            .assertThat(clientRepository.count())
+            .isEqualTo(3);
     }
 
     // ---------- Eliminar (Delete) ----------
@@ -289,10 +399,18 @@ public class ClientRepositoryTest {
 
         // assert
         // Sofía ya no existe y los otros dos clientes siguen guardados.
-        Assertions.assertThat(clientRepository.findById(index)).isEmpty();
-        Assertions.assertThat(clientRepository.count()).isEqualTo(2);
-        Assertions.assertThat(clientRepository.existsById(ana.getClientId())).isTrue();
-        Assertions.assertThat(clientRepository.existsById(luis.getClientId())).isTrue();
+        Assertions
+            .assertThat(clientRepository.findById(index))
+            .isEmpty();
+        Assertions
+            .assertThat(clientRepository.count())
+            .isEqualTo(2);
+        Assertions
+            .assertThat(clientRepository.existsById(ana.getClientId()))
+            .isTrue();
+        Assertions
+            .assertThat(clientRepository.existsById(luis.getClientId()))
+            .isTrue();
     }
 
     @Test
@@ -307,7 +425,9 @@ public class ClientRepositoryTest {
         flushAndClear();
 
         // assert
-        Assertions.assertThat(clientRepository.count()).isEqualTo(3);
+        Assertions
+            .assertThat(clientRepository.count())
+            .isEqualTo(3);
     }
 
     // ---------- Utilidades ----------
@@ -317,13 +437,23 @@ public class ClientRepositoryTest {
      * las pruebas.
      */
     private Client newClient(String name, String lastName, String nationalId, String phone, String email) {
-        return Client.builder()
+        return Client
+            .builder()
                 .name(name)
                 .lastName(lastName)
                 .nationalId(nationalId)
                 .phone(phone)
                 .email(email)
                 .password("password123")
+                .user(com
+                    .example
+                    .demo
+                    .entities
+                    .User
+                    .builder()
+                    .email(email)
+                    .password("password123")
+                    .build())
                 .build();
     }
 

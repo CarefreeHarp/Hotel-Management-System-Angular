@@ -5,6 +5,11 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.Transient;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -26,8 +31,8 @@ import lombok.ToString;
 @Data
 @Entity
 @Table(name = "client")
-// El JSON usa el constructor vacío: los campos internos omitidos no se interpretan como parámetros obligatorios.
-// Esto también permite recibir una referencia de cliente con solo clientId al reservar después de entrar con Google.
+// El constructor vacío permite crear la entidad a partir de los DTO de solicitud.
+// El identificador también puede representar una referencia durante la reserva.
 @NoArgsConstructor(onConstructor_ = @JsonCreator)
 @AllArgsConstructor
 @Builder
@@ -68,13 +73,13 @@ public class Client {
     @Pattern(regexp = "(\\+?[0-9]{7,15})?", message = "Enter a phone number with 7 to 15 digits, without spaces; it may start with +.")
     // Teléfono de contacto. Restricciones: Obligatorio. Entre 7 y 15 dígitos, con + opcional al inicio.
     private String phone;
-    @Column(nullable = false, unique = true, length = 100)
+    @Transient
     @NotBlank(message = "Enter the email address.")
     @Size(max = 100, message = "The email address cannot exceed 100 characters.")
     @Email(regexp = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+", message = "Enter a valid email address, for example name@example.com.")
     // Correo electrónico de contacto e inicio de sesión. Restricciones: Obligatorio. Formato de correo. Máximo 100 caracteres. Único.
     private String email;
-    @Column(nullable = false, length = 255)
+    @Transient
     @NotBlank(groups = OnCreate.class, message = "Enter a password.")
     @Size(min = 8, max = 255, groups = OnCreate.class, message = "The password must have between 8 and 255 characters.")
     // Contraseña de la cuenta. Restricciones: Obligatoria al crear, entre 8 y 255 caracteres. Se conserva al actualizar.
@@ -90,5 +95,17 @@ public class Client {
     @Builder.Default
     // Reservas hechas por el cliente. Restricciones: Lado inverso de Reservation.client. No se envía en el JSON: se piden aparte con GET /reservations?clientId=. Al borrar el cliente sus reservas quedan con client_id en null.
     private List<Reservation> reservations = new ArrayList<>();
+
+    @JsonIgnore
+    @OneToOne(optional = false, cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    // Cuenta con las credenciales persistidas. El perfil mantiene su propio identificador.
+    private User user;
+
+    @PostLoad
+    private void loadCredentials() {
+        email = user.getEmail();
+        password = user.getPassword();
+    }
 
 }

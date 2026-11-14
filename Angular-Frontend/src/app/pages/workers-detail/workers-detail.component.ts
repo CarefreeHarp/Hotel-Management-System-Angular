@@ -7,7 +7,7 @@ import { AdminHeaderComponent } from '../../components/admin-header/admin-header
 import { ButtonComponent } from '../../components/button/button.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { WorkerDTO } from '../../models/dto/worker-dto';
+import { WorkerDTO } from '../../models/dto/response/worker-dto';
 import { WorkerService } from '../../services/worker.service';
 import { basePath } from '../../utils/base-path';
 import { errorPageCode, showErrorPage } from '../../utils/error-page';
@@ -40,24 +40,35 @@ export class WorkersDetailComponent implements OnInit {
   saved = false;
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(
+    this
+      .route
+      .paramMap
+      .pipe(
       // Cambiar de registro cancela sus lecturas anteriores y conserva solo el resultado vigente.
       switchMap((params) => this.loadRecord(params)),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   private loadRecord(params: ParamMap): Observable<unknown> {
     this.isLoading = true;
     this.item = undefined;
     const id = Number(params.get('id'));
-    this.saved = this.route.snapshot.queryParamMap.get('saved') === 'true';
+    this.saved = this
+      .route
+      .snapshot
+      .queryParamMap
+      .get('saved') === 'true';
     // Una id inválida muestra la pantalla 400. Si la carga falla, la que corresponda (404, 500…).
     if (!Number.isSafeInteger(id) || id <= 0) {
       showErrorPage(this.router, this.route, 400);
       return EMPTY;
     }
-    return this.workerService.getById(id).pipe(
+    return this
+      .workerService
+      .getById(id)
+      .pipe(
       tap((worker) => {
         this.item = worker;
         this.isLoading = false;

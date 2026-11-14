@@ -14,7 +14,9 @@ import type { ServicesFormComponent } from '../../services-form.component';
 })
 export class ServiceFieldsComponent {
   // Se traduce al crear el componente: el idioma no cambia sin recargar la página.
-  readonly activationOptions = Object.values(ActivationStatus).map((value) => ({
+  readonly activationOptions = Object
+    .values(ActivationStatus)
+    .map((value) => ({
     value,
     label: translate(`enums.activationStatus.${value}`),
   }));

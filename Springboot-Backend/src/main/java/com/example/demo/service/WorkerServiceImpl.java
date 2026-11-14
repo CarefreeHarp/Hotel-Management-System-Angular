@@ -1,7 +1,8 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.FrontDeskBoard.RoomToPrepare;
-import com.example.demo.dto.WorkerDTO;
+
+import com.example.demo.dto.response.FrontDeskBoardDTO.RoomToPrepareDTO;
+import com.example.demo.dto.response.WorkerDTO;
 import com.example.demo.entities.Worker;
 import com.example.demo.exception.FieldException;
 import com.example.demo.repository.AdministratorRepository;
@@ -10,6 +11,7 @@ import com.example.demo.repository.WorkerRepository;
 import com.example.demo.service.interfaces.FrontDeskService;
 import com.example.demo.service.interfaces.WorkerService;
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,34 +26,55 @@ import org.springframework.web.server.ResponseStatusException;
 public class WorkerServiceImpl implements WorkerService {
 
     private final WorkerRepository workerRepository;
+    private final PasswordEncoder passwords;
+    private final RoleService roles;
     private final AdministratorRepository administratorRepository;
     private final OperatorRepository operatorRepository;
     private final FrontDeskService frontDeskService;
 
-    public WorkerServiceImpl(WorkerRepository workerRepository, AdministratorRepository administratorRepository,
-            OperatorRepository operatorRepository, FrontDeskService frontDeskService) {
+    public WorkerServiceImpl(
+        WorkerRepository workerRepository,
+        AdministratorRepository administratorRepository,
+        OperatorRepository operatorRepository,
+        FrontDeskService frontDeskService,
+        PasswordEncoder passwords
+    , RoleService roles) {
         this.workerRepository = workerRepository;
         this.administratorRepository = administratorRepository;
         this.operatorRepository = operatorRepository;
         this.frontDeskService = frontDeskService;
+        this.passwords = passwords;
+        this.roles = roles;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<WorkerDTO> listWorkers() {
-        return workerRepository.findAllByOrderByWorkerIdAsc().stream().map(WorkerDTO::from).toList();
+        return workerRepository
+            .findAllByOrderByWorkerIdAsc()
+            .stream()
+            .map(WorkerDTO::fromWorker)
+            .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public WorkerDTO findDetail(Integer workerId) {
-        return WorkerDTO.from(findById(workerId));
+        return WorkerDTO.fromWorker(findById(workerId));
     }
 
     @Override
     public void create(Worker worker) {
         worker.setWorkerId(null);
         checkEmailIsFree(worker.getEmail(), null);
+        roles.checkEmailAvailable(
+            worker.getEmail(),
+            null
+        );
+        worker.setPassword(passwords.encode(worker.getPassword()));
+        worker.setUser(roles.createUser(worker.getEmail(), worker.getPassword(), worker
+            .getType()
+            .name()));
         workerRepository.save(worker);
     }
 
@@ -61,35 +84,44 @@ public class WorkerServiceImpl implements WorkerService {
         checkEmailIsFree(worker.getEmail(), registeredWorker.getWorkerId());
         // Se conserva el id para que save() actualice la fila existente, y la contraseña porque el CRUD no la modifica.
         worker.setWorkerId(registeredWorker.getWorkerId());
+        roles.checkEmailAvailable(
+            worker.getEmail(),
+            registeredWorker
+                .getUser()
+                .getId()
+        );
         worker.setPassword(registeredWorker.getPassword());
+        worker.setUser(registeredWorker.getUser());
+        worker
+            .getUser()
+            .setEmail(worker.getEmail());
+        roles.changeWorkerRole(worker.getUser(), worker
+            .getType()
+            .name());
         workerRepository.save(worker);
     }
 
     @Override
     public void delete(Integer workerId) {
-        // WORKER no tiene relaciones: se puede borrar sin afectar otros registros.
-        workerRepository.delete(findById(workerId));
+        Worker worker = findById(workerId);
+        workerRepository.delete(worker);
+        roles.removeProfile(worker.getUser(), worker
+            .getType()
+            .name());
     }
+
 
     @Override
     @Transactional(readOnly = true)
-    public WorkerDTO login(String email, String password) {
-        // Un correo inexistente o una contraseña incorrecta producen el mismo rechazo de acceso.
-        Worker account = workerRepository.findByEmailIgnoreCase(email == null ? "" : email.trim()).orElse(null);
-        if (account == null || !account.getPassword().equals(password)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Incorrect email or password.");
-        }
-        return WorkerDTO.from(account);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<RoomToPrepare> listRooms(Integer workerId) {
-        return frontDeskService.readRooms(findById(workerId).getType().getRoomStatus());
+    public List<RoomToPrepareDTO> listRooms(Integer workerId) {
+        return frontDeskService.readRooms(findById(workerId)
+            .getType()
+            .getRoomStatus());
     }
 
     private Worker findById(Integer workerId) {
-        return workerRepository.findById(workerId)
+        return workerRepository
+            .findById(workerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Worker not found."));
     }
 
@@ -99,10 +131,18 @@ public class WorkerServiceImpl implements WorkerService {
      */
     private void checkEmailIsFree(String email, Integer workerId) {
         String normalizedEmail = email == null ? "" : email.trim();
-        Worker sameRole = workerRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);
-        boolean usedBySameRole = sameRole != null && !sameRole.getWorkerId().equals(workerId);
-        boolean usedByOtherRole = administratorRepository.findByEmailIgnoreCase(normalizedEmail).isPresent()
-                || operatorRepository.findByEmailIgnoreCase(normalizedEmail).isPresent();
+        Worker sameRole = workerRepository
+            .findByEmailIgnoreCase(normalizedEmail)
+            .orElse(null);
+        boolean usedBySameRole = sameRole != null && !sameRole
+            .getWorkerId()
+            .equals(workerId);
+        boolean usedByOtherRole = administratorRepository
+            .findByEmailIgnoreCase(normalizedEmail)
+            .isPresent()
+                || operatorRepository
+                    .findByEmailIgnoreCase(normalizedEmail)
+                    .isPresent();
         if (usedBySameRole || usedByOtherRole) {
             throw new FieldException(HttpStatus.CONFLICT, "email", "Another staff account already uses this email.");
         }

@@ -1,3 +1,4 @@
+import { SessionService } from '../../services/session.service';
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,25 +18,33 @@ import { ApplicationTimeService } from '../../services/application-time.service'
   styleUrl: './control-time.component.scss',
 })
 export class ControlTimeComponent {
+  private readonly session = inject(SessionService);
   private readonly clock = inject(ApplicationTimeService);
   private readonly route = inject(ActivatedRoute);
   private readonly advanceSubject = new Subject<void>();
-  readonly state$ = this.clock.state$;
+  readonly state$ = this
+    .clock
+    .state$;
   destination = '';
   busy = false;
   error = '';
 
   constructor() {
-    this.advanceSubject.pipe(
+    this
+      .advanceSubject
+      .pipe(
       // exhaustMap ignora otro envío mientras responde la petición inicial. El avance continúa después en el backend.
       exhaustMap(() => {
-        const adminId = Number(this.route.snapshot.paramMap.get('adminId'));
+        const adminId = Number(this.session.profile()?.adminId);
         if (!Number.isSafeInteger(adminId) || adminId < 1 || !this.destination) {
           return EMPTY;
         }
         this.busy = true;
         this.error = '';
-        return this.clock.advance(adminId, this.destination).pipe(
+        return this
+          .clock
+          .advance(adminId, this.destination)
+          .pipe(
           catchError(() => {
             this.error = translate('controlTime.error');
             return EMPTY;
@@ -45,10 +54,13 @@ export class ControlTimeComponent {
         );
       }),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   advance(): void {
-    this.advanceSubject.next();
+    this
+      .advanceSubject
+      .next();
   }
 }

@@ -27,6 +27,8 @@ Angular-Frontend/
     components/                     Components shared across pages
     services/                       HTTP communication
     models/                         TypeScript interfaces and enums
+      dto/request/                  API request interfaces
+      dto/response/                 API response interfaces
     utils/                          Shared form and navigation helpers
     app.routes.ts                   Route definitions and lazy loading
   public/                           Static runtime assets
@@ -40,7 +42,9 @@ Springboot-Backend/
     service/                        Application logic and transactions
     repository/                     Spring Data JPA queries
     entities/                       Persistent domain model
-    dto/                            API read models and reporting aggregates
+    dto/                            API contracts
+      request/                      Operation-specific request models and entity conversion
+      response/                     Read models and reporting aggregates
     exception/                      Structured API error handling
   src/main/resources/
     application.properties          Server, persistence and API configuration
@@ -57,6 +61,10 @@ Springboot-Backend/
       Mock/                         ReservationServiceTestMock and BookingServiceTestMock with Mockito
 readme-assets/                      README images and PlantUML diagram source
 ```
+
+### Postman collection
+
+Import [`postman/Atlan-Suites.postman_collection.json`](postman/Atlan-Suites.postman_collection.json) into Postman. The collection groups the REST controller endpoints by feature. In its **Variables** tab, set `baseUrl`, `email`, `password` and the identifiers and dates needed for your test data. The login request stores the returned JWT and profile identifiers in collection variables. Protected requests inherit the bearer token, while public requests do not send it. The JWT lasts 20 seconds: run **Autenticación → Renovar JWT** before expiry or sign in again. Renewal and logout revoke the previous token. Google requests require a valid Google credential. The card examples are simulated, and write requests affect the configured backend database. Avoid sharing a collection export containing your credentials or tokens.
 
 ## Architecture and API contracts
 
@@ -75,11 +83,11 @@ flowchart LR
     Repositories <--> Database[(H2)]
 ```
 
-Read DTOs and repository projections select the fields needed by each screen instead of returning complete persistence graphs. Java dates use ISO strings in Angular, with date-only values kept as `YYYY-MM-DD`. TypeScript models use explicit enum values matching Java and optional properties for absent data. Strict null checking, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and Angular strict template checking are enabled.
+Request DTOs describe the data accepted by each operation and convert it to entities for the service layer. Response DTOs and repository projections select the fields needed by each screen instead of returning complete persistence graphs. Passwords and card details are accepted only when needed and are not returned. Angular request and response interfaces follow the corresponding API contracts. Entity relationships also use `@JsonIgnore` as a safeguard against nested entity serialization. API responses still use DTOs and projections, which explicitly choose the fields returned. Traditional login uses `POST /auth/login` with the email and password in a JSON body. Spring Security checks BCrypt credentials and the response contains a signed JWT valid for 20 seconds, roles and profile identifiers. The JWT carries the account ID and expiry, without roles. Angular stores it in localStorage and retrieves the authenticated profile from `GET /auth/me`. On the home route, Angular calls that endpoint for an existing session and redirects to the appropriate role area. Without a valid session or when the API cannot be reached, the public landing remains available. Angular renews the JWT ten seconds before expiry using `POST /auth/renew`. The backend revokes the previous token by storing its SHA-256 hash and expiry in `revoked_jwt`. `POST /auth/logout` revokes the current token before local logout. Expired revocations are cleaned at midnight UTC using real time. Because development uses `create-drop`, every backend restart invalidates earlier JWTs using a per-instance marker, so erased revocations cannot become valid again. This setup assumes a single backend instance. If renewal cannot complete before expiry, the user must sign in again. A stateless security filter validates bearer tokens and loads current roles from the database. Missing or invalid credentials produce 401 and insufficient permissions produce 403. An Angular interceptor attaches it to backend requests, and route guards guide navigation according to the stored roles. Backend access checks compare the authenticated account with the requested client, worker, operator or reservation. Passwords are stored with Spring Security BCrypt. Java dates use ISO strings in Angular, with date-only values kept as `YYYY-MM-DD`. TypeScript models use explicit enum values matching Java and optional properties for absent data. Strict null checking, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and Angular strict template checking are enabled.
 
 API resources use paths such as `/clients`, `/rooms` and `/reservations`, without an `/api` prefix. Controllers allow the fixed development origin `http://localhost:4200`. API errors carry `status`, `error`, `message`, `path` and optional `fieldErrors`; shared frontend helpers map field errors and page-loading failures into the interface.
 
-The application currently uses route identifiers as user context rather than authenticated sessions or role guards. Administrator, operator and worker routes organize the interface but do not constitute an authorization boundary. Payments and refunds are simulated, with no external payment gateway.
+Angular keeps the session and profile identifiers locally and uses route guards for navigation. These identifiers and guards do not constitute an authorization boundary. The backend validates the token, roles and ownership for the protected operations. Payments and refunds are simulated, with no external payment gateway.
 
 ## Angular composition and reactive state
 
@@ -110,7 +118,7 @@ Booking navigation uses an explicit `step` query parameter. The draft persists a
 
 ## Translations
 
-The interface is available in English, Spanish, French, Portuguese, Simplified Chinese, Russian, Arabic and Hebrew. **Language** at the end of the public header menu lists the available languages and marks the current one. Choosing another language saves its code in `localStorage` (`atlan-language`) and reloads the page; the saved choice applies to every page, including the staff area. This is the only value the application keeps in browser storage.
+The interface is available in English, Spanish, French, Portuguese, Simplified Chinese, Russian, Arabic and Hebrew. **Language** at the end of the public header menu lists the available languages and marks the current one. Choosing another language saves its code in `localStorage` (`atlan-language`) and reloads the page; the saved choice applies to every page, including the staff area. The access token is also stored in `localStorage` after traditional or Google login.
 
 `app.config.ts` reads the saved language before Angular starts. It configures Transloco, sets `LOCALE_ID` (for example `en-US`, `es-CO` or `ar`) and, before the first render, loads the dictionary and that language's Angular locale data, so the date, number and currency pipes follow the language. Locale data is downloaded only for the chosen language, keeping it out of the initial bundle. Arabic and Hebrew also set `dir="rtl"` on the page, and flex and grid layouts mirror automatically. English is the fallback: a key missing from another dictionary shows its English text.
 
@@ -154,11 +162,11 @@ Edits lock the reservation and the relevant room type. Retained nightly rates an
 
 Clients can open **Modify** from their reservation history or **Edit reservation** from its detail. `PUT /reservations/{id}/client?clientId=...` changes dates, guest count and selected services for pending or confirmed reservations whose arrival has not passed. The server checks the reservation owner and preserves the booked room type, owner and status; payment coverage can update the status automatically. Availability and capacity are checked again when saving. The form previews the new total and any refund.
 
-The client profile links to **Payments & refunds**, a chronological view of payments and refunds across all of that client's reservations. It uses the existing `GET /reservations/history?clientId=...` response, shows approved paid, refunded and net totals, and lets the client filter the records or open the related reservation. The current URL-based client context applies to this page as well.
+The client profile links to **Payments & refunds**, a chronological view of payments and refunds across all of that client's reservations. It uses the existing `GET /reservations/history?clientId=...` response, shows approved paid, refunded and net totals, and lets the client filter the records or open the related reservation. The backend checks that the requested client belongs to the authenticated account.
 
 When an edit reduces the total below net paid, the difference is recorded as an approved `MODIFICATION` refund. Existing `PAYMENT` rows remain unchanged. Previous approved refunds are deducted before calculating a new refund, including a later cancellation. Equal totals do not generate refunds. Fully covered pending reservations become confirmed; a price increase on a fully paid reservation creates an outstanding balance and returns it to pending.
 
-**Add card payment** in the client reservation detail reuses the booking card form. `POST /reservations/{id}/payments?clientId=...` accepts an amount and transient card details, validates the owner and the current balance under the reservation lock, and inserts a new approved `CARD` payment. Cancelled and checked-out reservations cannot receive payments, nor can pending or confirmed stays whose departure date has arrived. Checked-in guests can pay until check-out, including on the departure day or after an overdue departure. The usual minimum is COP 100,000; if the remaining balance is smaller, it must be paid in full. Overpayments are rejected. Paying the full balance marks the folio paid and confirms a pending reservation. Card data is neither persisted nor returned. These are simulated operations under the existing URL-based user context, not a payment gateway or authenticated session.
+**Add card payment** in the client reservation detail reuses the booking card form. `POST /reservations/{id}/payments?clientId=...` accepts an amount and transient card details, validates the owner and the current balance under the reservation lock, and inserts a new approved `CARD` payment. Cancelled and checked-out reservations cannot receive payments, nor can pending or confirmed stays whose departure date has arrived. Checked-in guests can pay until check-out, including on the departure day or after an overdue departure. The usual minimum is COP 100,000; if the remaining balance is smaller, it must be paid in full. Overpayments are rejected. Paying the full balance marks the folio paid and confirms a pending reservation. Card data is neither persisted nor returned. These are simulated operations, not a payment gateway. The authenticated client must own the reservation.
 
 An operator can choose **Receive cash payment** on a reservation's detail page. `POST /reservations/{id}/cash-payments?operatorId=...` validates the operator and the current balance under the same reservation lock, then records an approved `CASH` payment with that operator. It applies the same amount limits and accepts the exact remaining balance when below COP 100,000. The API sets the method, status and operator from server-side data; values supplied for those fields in the request body are ignored. Card and cash payments share the folio and reduce one balance. If a later edit or cancellation requires a refund, cash paid is returned as `CASH` first and any remainder as `CARD`, with both methods recorded in `REFUND`.
 
@@ -171,7 +179,7 @@ Net paid is approved payments minus approved refunds. Active reservation balance
 
 ## AtlanPlus+ subscriptions
 
-`/profile?auth=<clientId>` shows the current plan or **Subscribe to AtlanPlus+**. `/atlan-plus?auth=<clientId>` presents the offer, concise policies, the reused card-payment form and subscription receipts. All texts are translated into the eight supported languages. Card inputs are transient and never retained.
+`/profile` and `/atlan-plus` provide the subscription pages. These personalized flows require the authenticated client to own the requested data. All texts are translated into the eight supported languages. Card inputs are transient and never retained.
 
 Administrator and operator client lists mark subscribers with a gold star beside their name in both table and card views. The client detail also shows an AtlanPlus+ membership badge. Both include subscriptions in the delayed-payment grace period.
 
@@ -210,7 +218,7 @@ Other user operations remain available while time advances. Outside acceleration
 
 At each application midnight, pending or confirmed reservations whose departure date has arrived become `NO_SHOW` if no check-in occurred. The same reconciliation runs after demonstration data loads at startup. These closed reservations remain visible in history as no-shows, with their original totals, folios and payments preserved. No automatic charge or refund is generated, and editing, cancellation and additional payments are unavailable. Checked-in, checked-out and cancelled reservations remain unchanged. The rule also runs at every intermediate midnight during Control time acceleration.
 
-After signing in, operators land on the front desk at `/operator/:operatorId`; their profile is at `/operator/:operatorId/profile`. `GET /front-desk` follows `FrontDeskController → FrontDeskServiceImpl → repositories` and returns four lists for the server date in one read-only, repeatable-read transaction:
+After signing in, operators land on the front desk at `/operator`; their profile is at `/operator/profile`. `GET /front-desk` follows `FrontDeskController → FrontDeskServiceImpl → repositories` and returns four lists for the server date in one read-only, repeatable-read transaction:
 
 | List | Contents |
 | --- | --- |
@@ -233,9 +241,9 @@ The staff reservation form still changes the status manually without touching th
 
 ## Janitor and laborer portal
 
-`WORKER` stores the hotel's cleaning and maintenance staff with a required `type`: `JANITOR` or `LABORER`. Workers sign in from the same staff form as administrators and operators. Angular tries `/administrators/login`, then `/operators/login` and finally `/workers/login`, moving to the next account type only after a `401`. Staff emails are unique across administrators, operators and workers.
+`WORKER` stores the hotel's cleaning and maintenance staff with a required `type`: `JANITOR` or `LABORER`. Clients, administrators, operators, janitors and laborers sign in through the same Angular form, which submits one request to `/auth/login`. Account emails are unique across clients and staff.
 
-After signing in, a worker lands on `/worker/:workerId`. `GET /workers/{id}/rooms` follows `WorkerController → WorkerServiceImpl → FrontDeskServiceImpl` and returns the same "rooms to prepare" rows as the operator board, filtered by the worker type:
+After signing in, a worker lands on `/worker`. `GET /workers/{id}/rooms` follows `WorkerController → WorkerServiceImpl → FrontDeskServiceImpl` and returns the same "rooms to prepare" rows as the operator board, filtered by the worker type:
 
 | Type | Rooms shown | Action |
 | --- | --- | --- |
@@ -244,7 +252,7 @@ After signing in, a worker lands on `/worker/:workerId`. `GET /workers/{id}/room
 
 The server derives the room status from the worker type, so the client cannot request the other list. Rooms assigned to a pending arrival come first and show **Guest arriving**. Both actions call the existing `PUT /rooms/{id}/ready`, and the list reloads after each one. The portal has no profile page or other sections. `DataLoader` creates `janitor1@atlansuites.com` to `janitor3@atlansuites.com` (`Janitor2026!`) and `laborer1@atlansuites.com` to `laborer2@atlansuites.com` (`Laborer2026!`). Rooms 306 and 408 also start in cleaning.
 
-Administrators manage workers from **Workers** at `/admin/:adminId/workers`, with the same list, card view, detail, form and delete flow as operators. The list can be filtered by type. `GET /workers`, `POST /workers`, `PUT /workers/{id}` and `DELETE /workers/{id}` follow `WorkerController → WorkerServiceImpl → WorkerRepository`. The password is required only on creation and is kept on update. A duplicate staff email returns `409` on the email field. `WORKER` has no relationships, so deletion is permanent and affects no other records. The worker pages are lazy-loaded, and the administrator section bar now appears from 2100 px wide, the width needed by the longest language. Below that width, the sections open from **Menu**.
+Administrators manage workers from **Workers** at `/admin/workers`, with the same list, card view, detail, form and delete flow as operators. The list can be filtered by type. `GET /workers`, `POST /workers`, `PUT /workers/{id}` and `DELETE /workers/{id}` follow `WorkerController → WorkerServiceImpl → WorkerRepository`. The password is required only on creation and is kept on update. A duplicate staff email returns `409` on the email field. A worker profile references its user account. Deleting the last profile for an account also removes that account, while shared accounts are retained. The worker pages are lazy-loaded, and the administrator section bar now appears from 2100 px wide, the width needed by the longest language. Below that width, the sections open from **Menu**.
 
 ## Reporting and Apache ECharts
 
@@ -262,7 +270,7 @@ These aggregates are current snapshots over retained records. Net collections ar
 
 ## Database model
 
-Hibernate maps users, accommodation, reservations, subscriptions, services, folios, payments, refunds and ratings to H2. A reservation has its own folio. A subscription has a folio per billed period, with multiple payment attempts when needed. Each folio stores a required `concept` enum (`RESERVATION` or `SUBSCRIPTION`) and a required final `total`. Reservation edits keep that folio total synchronized with the contracted reservation amount, including its historical discount. Folio links to reservations and subscriptions are nullable to support subscription invoices and retained history after a plan ends. A subscription folio keeps its original `billingDate`, even when `Payment.paidAt` records a later manual payment. Ratings belong to reservations. `WORKER` has no foreign keys; its `type` decides which rooms the worker sees.
+Hibernate maps users, accommodation, reservations, subscriptions, services, folios, payments, refunds and ratings to H2. A reservation has its own folio. A subscription has a folio per billed period, with multiple payment attempts when needed. Each folio stores a required `concept` enum (`RESERVATION` or `SUBSCRIPTION`) and a required final `total`. Reservation edits keep that folio total synchronized with the contracted reservation amount, including its historical discount. Folio links to reservations and subscriptions are nullable to support subscription invoices and retained history after a plan ends. A subscription folio keeps its original `billingDate`, even when `Payment.paidAt` records a later manual payment. Ratings belong to reservations. `USERS` stores each account’s email and BCrypt password. `ROLES` contains `ADMIN`, `OPERATOR`, `CLIENT`, `JANITOR` and `LABORER`, and `USER_ROLES` links accounts to roles. Client, administrator, operator and worker profiles reference a user through `user_id`. Worker `type` decides which rooms the worker sees and determines its corresponding role.
 
 ![Atlan Suites entity–relationship diagram](readme-assets/entity-relationship.png)
 
@@ -272,7 +280,7 @@ The diagram source is [`entity-relationship.puml`](readme-assets/entity-relation
 java -jar plantuml.jar -tpng readme-assets/entity-relationship.puml
 ```
 
-The development datasource is `jdbc:h2:file:./data/atlan-suites`, relative to `Springboot-Backend/`, with username `sa` and an empty password. The current `hibernate.ddl-auto=create-drop` configuration recreates the schema for the application lifecycle; the file datasource does not imply durable data across restarts. `DataLoader` supplies demonstration data only under `@Profile("default")`. The H2 console is exposed at `/h2` in that profile.
+The development datasource is `jdbc:h2:file:./data/atlan-suites`, relative to `Springboot-Backend/`, with username `sa` and an empty password. The current `hibernate.ddl-auto=create-drop` configuration recreates the schema for the application lifecycle; the file datasource does not imply durable data across restarts. `DataLoader` supplies demonstration data only under `@Profile("default")`. The H2 console is exposed at `/h2` in that profile. Spring Security allows explicitly public routes and limits private routes by role. CORS is centralized in `CorsConfig.java` for `http://localhost:4200` and also applies to security responses. H2 remains publicly accessible for local development and must not be exposed in production. The filter chain currently disables CSRF and frame-options headers. JWT request validation and ownership checks are active for protected operations.
 
 The subscription examples give Emma an up-to-date plan and Liam a delayed plan with an approved initial invoice and a rejected renewal attempted at today's midnight. Emma's additional reservation `ATL-2026-0020` has a fully paid 20% benefit, while her earlier reservations stay unchanged. Every seeded reservation and subscription folio has its concept and final total populated. The delayed example can be paid immediately or allowed to expire by advancing three days in Control time.
 
@@ -288,17 +296,25 @@ Application assets remain under `Angular-Frontend/public/`. README illustrations
 
 ### Correos: reserva PDF, confirmación y recuperación
 
-El backend incluye tres envíos: al crear una reserva encola su comprobante PDF; al registrar un cliente con contraseña encola un enlace de confirmación; al solicitar recuperación encola un enlace para elegir otra contraseña. El SMTP está **desactivado por defecto** porque todavía no hay una cuenta remitente configurada. No se enviarán mensajes reales hasta completar la configuración.
+El backend incluye tres envíos: al crear una reserva encola su comprobante PDF; al registrar un cliente con contraseña encola un enlace de confirmación; al solicitar recuperación encola un enlace para elegir otra contraseña. El perfil normal habilita SMTP por defecto y necesita una contraseña configurada. El perfil de pruebas mantiene los envíos desactivados.
 
 Los clientes nuevos con contraseña deben confirmar su correo antes de iniciar sesión. El formulario de acceso ofrece **Recuperar contraseña** y **Reenviar confirmación**. Los clientes anteriores conservan su estado de acceso y las cuentas de Google aprovechan el correo que Google ya verificó. Cambiar el correo en el perfil exige confirmar el nuevo buzón. No se envía la contraseña actual ni una contraseña nueva por correo.
 
-Las contraseñas nuevas se guardan con PBKDF2-HMAC-SHA256, sal aleatoria y 210.000 iteraciones. Las contraseñas antiguas se migran después de un acceso correcto. Los enlaces tienen 32 bytes aleatorios; `account_token` guarda un resumen SHA-256, propósito, cliente, correo y caducidad. La confirmación dura 24 horas y la recuperación 30 minutos, medidos con hora real para que Control time no los invalide. Son de un solo uso y cambiar la contraseña invalida las otras recuperaciones pendientes. Los reenvíos se limitan a uno por minuto por cuenta, correo y propósito. Las solicitudes de recuperación o reenvío responden igual para correos existentes e inexistentes.
+Las contraseñas se guardan con BCrypt. Los enlaces tienen 32 bytes aleatorios; `account_token` guarda un resumen SHA-256, propósito, cliente, correo y caducidad. La confirmación dura 24 horas y la recuperación 30 minutos, medidos con hora real para que Control time no los invalide. Son de un solo uso y cambiar la contraseña invalida las otras recuperaciones pendientes. Los reenvíos se limitan a uno por minuto por cuenta, correo y propósito. Las solicitudes de recuperación o reenvío responden igual para correos existentes e inexistentes.
 
 La tabla `outgoing_mail` guarda los mensajes pendientes dentro de la misma transacción que crea el cliente o la reserva. El envío comienza después de guardar los datos: revisa cada 15 segundos, procesa lotes de hasta 10 y hace hasta cinco intentos con esperas crecientes. Un fallo SMTP conserva la reserva y su mensaje pendiente. Los enlaces caducados no se envían; se solicita otro desde la interfaz. Los mensajes agotados permanecen pendientes de revisión en la tabla y no se reintentan indefinidamente. Tras enviar, se borran el contenido y el adjunto de esa fila. Como en otras colas SMTP, un fallo entre la aceptación del servidor y la confirmación local puede ocasionar un envío duplicado.
 
 El PDF incluye código, cliente, habitación, fechas, huéspedes, servicios, descuento, total contratado, pagos y saldo al crear la reserva. No se presenta una reserva pendiente como pagada. Se genera con PDFBox y una fuente libre incrustada; admite varias páginas. El comprobante y los mensajes se redactan en español; las pantallas de cuenta tienen traducción en los ocho idiomas.
 
-Configura estas variables **antes de iniciar el backend** en la misma terminal. Sustituye los valores de ejemplo por los de tu proveedor SMTP; no guardes la contraseña en el repositorio ni la compartas por el chat:
+La firma del JWT requiere `JWT_SECRET`, una clave de al menos 32 bytes codificada en Base64. Puede generarse con `openssl rand -base64 32` y guardarse en `Springboot-Backend/.env` como `JWT_SECRET=<clave>`, o configurarse como variable de entorno. Conserva esta clave privada y fuera de Git. Cambiarla invalida los tokens emitidos con la anterior.
+
+La contraseña puede configurarse en `Springboot-Backend/.env`, excluido de Git. Spring importa ese archivo opcional al arrancar desde `Springboot-Backend/`. El formato es el de un archivo de propiedades Java y no necesita comillas:
+
+```properties
+spring.mail.password=CONTRASENA_DE_APLICACION
+```
+
+Como alternativa, `SPRING_MAIL_PASSWORD` proporciona la contraseña mediante una variable de entorno y tiene prioridad sobre el archivo local. Configura estas variables **antes de iniciar el backend** en la misma terminal. Sustituye los valores de ejemplo por los de tu proveedor SMTP y no compartas contraseñas:
 
 ```powershell
 # PowerShell: ejemplo genérico para SMTP con STARTTLS, normalmente puerto 587.
@@ -307,7 +323,7 @@ $env:MAIL_FROM="atlansuites@gmail.com"
 $env:SMTP_HOST="smtp.gmail.com"
 $env:SMTP_PORT="587"
 $env:SMTP_USERNAME="atlansuites@gmail.com"
-$env:SMTP_PASSWORD="CONTRASENA_SMTP_DEL_PROVEEDOR"
+$env:SPRING_MAIL_PASSWORD="CONTRASENA_SMTP_DEL_PROVEEDOR"
 $env:FRONTEND_URL="http://localhost:4200"
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--spring.jpa.hibernate.ddl-auto=update"
 ```
@@ -319,14 +335,14 @@ export MAIL_FROM='atlansuites@gmail.com'
 export SMTP_HOST='smtp.gmail.com'
 export SMTP_PORT=587
 export SMTP_USERNAME='atlansuites@gmail.com'
-export SMTP_PASSWORD='CONTRASENA_SMTP_DEL_PROVEEDOR'
+export SPRING_MAIL_PASSWORD='CONTRASENA_SMTP_DEL_PROVEEDOR'
 export FRONTEND_URL='http://localhost:4200'
 ./mvnw spring-boot:run -Dspring-boot.run.arguments=--spring.jpa.hibernate.ddl-auto=update
 ```
 
 `SMTP_AUTH` y `SMTP_STARTTLS` son `true` por defecto; solo se desactivan para un servidor local de captura sin autenticación. En producción, `FRONTEND_URL` debe ser la dirección HTTPS pública del frontend. El remitente debe estar autorizado por el proveedor. No se utiliza el secreto OAuth del inicio de sesión con Google para enviar correo. El perfil `test` desactiva los envíos incluso si existen variables SMTP en el equipo.
 
-API incorporada: `GET /account-email/config`, `POST /account-email/forgot`, `/resend`, `/verify` y `/reset`. La pantalla `/account-email` recibe los enlaces y requiere pulsar un botón para consumirlos: abrir un correo o un previsualizador no cambia la contraseña ni confirma la cuenta. Los tokens se retiran de la barra del navegador al abrir la pantalla. Esta funcionalidad conserva el mecanismo de contexto por identificador del proyecto; no añade sesiones ni autorización general a las otras rutas existentes.
+API incorporada: `GET /account-email/config`, `POST /account-email/forgot`, `/resend`, `/verify` y `/reset`. La pantalla `/account-email` recibe los enlaces y requiere pulsar un botón para consumirlos: abrir un correo o un previsualizador no cambia la contraseña ni confirma la cuenta. Los tokens se retiran de la barra del navegador al abrir la pantalla. Los enlaces de confirmación y recuperación funcionan independientemente de la sesión de acceso.
 
 ### Inicio de sesión con Google
 
@@ -345,15 +361,15 @@ $env:GOOGLE_CLIENT_ID="TU_ID.apps.googleusercontent.com"
 .\mvnw.cmd spring-boot:run
 ```
 
-5. Inicia Angular como de costumbre y abre el portal de clientes en `http://localhost:4200`. Selecciona Google y una cuenta autorizada.
+5. Inicia Angular como de costumbre y abre la página de acceso en `http://localhost:4200`. Selecciona Google y una cuenta autorizada.
 
-Sin `GOOGLE_CLIENT_ID`, el acceso tradicional sigue disponible y la interfaz informa que Google todavía no está configurado. El frontend obtiene el ID público desde `GET /auth/google/config` y envía el token mediante `POST /auth/google`; no guarda el token en la URL ni en almacenamiento del navegador.
+El perfil de desarrollo incluye un ID público de Google predeterminado y `GOOGLE_CLIENT_ID` permite reemplazarlo. Si no hay un ID configurado para el perfil activo, el acceso tradicional sigue disponible. El frontend obtiene el ID público desde `GET /auth/google/config` y envía el token mediante `POST /auth/google`; no guarda el token de Google en la URL ni en almacenamiento del navegador. Tras verificarlo, el backend emite el JWT propio de la aplicación y Angular lo guarda en `localStorage`.
 
 En el primer acceso se precargan el nombre y apellido disponibles en el token verificado de Google; el cliente puede corregirlos y completa cédula y teléfono. Si Google omite algún nombre, se solicita manualmente. El correo y la foto opcional provienen exclusivamente del token verificado. La columna opcional y única `client.google_subject` conserva la identidad estable de Google; editar el perfil no la borra. Se genera una contraseña aleatoria que no se comunica al usuario, por lo que esa cuenta accede con Google. Los tokens nunca se guardan como contraseñas.
 
 Una cuenta existente con el mismo Gmail o correo Workspace verificado se vincula a Google. Para cuentas Google con correos de proveedores externos no se realiza una vinculación automática: deben usar su contraseña local. Esto sigue las [indicaciones de Google sobre verificación de identidad](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Los accesos posteriores usan la identidad estable, aunque cambie el correo en Google.
 
-El acceso conserva el contexto de usuario por identificador que ya utiliza este proyecto; no introduce sesiones autenticadas ni autorización de las demás rutas. La base de desarrollo mantiene `create-drop`: al reiniciar se recrean los datos, incluidas las vinculaciones Google.
+El acceso tradicional y el de Google emiten el mismo tipo de JWT. El filtro valida las peticiones que lo incluyen y carga los roles actuales de la base de datos. Angular envía el token mediante un interceptor y usa guards para la navegación. El backend comprueba la propiedad de los recursos en las operaciones protegidas. La base de desarrollo mantiene `create-drop`: al reiniciar se recrean los datos, incluidas las vinculaciones Google.
 
 La prueba manual con una cuenta real requiere configurar el ID anterior. Para validar: entrar con una cuenta nueva, completar el perfil, repetir el acceso y comprobar que vuelve al mismo cliente; verificar también que cédulas repetidas y datos inválidos se rechazan. Documentación oficial de [configuración de Google](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
 

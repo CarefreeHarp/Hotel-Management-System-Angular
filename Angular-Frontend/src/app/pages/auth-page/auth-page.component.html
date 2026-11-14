@@ -1,4 +1,4 @@
-<!-- Los IDs de los controles permiten probar ambos accesos desde Selenium sin XPath. -->
+<!-- Los IDs de los controles permiten probar el formulario desde Selenium sin XPath. -->
 <app-header [solid]="true" />
 
 <main class="auth-page">
@@ -10,71 +10,12 @@
       <header class="auth-card__header">
         <p class="eyebrow">{{ 'auth.eyebrow' | transloco }}</p>
         <h1 class="auth-title">
-          {{
-            (activePortal === "client"
-              ? clientMode === "login"
-                ? 'auth.titles.guestSignIn'
-                : 'auth.titles.guestRegistration'
-              : 'auth.titles.staff'
-            ) | transloco
-          }}
+          {{ (authMode === 'login' ? 'auth.signIn' : 'auth.titles.guestRegistration') | transloco }}
         </h1>
         <p class="auth-subtitle">
-          {{ (activePortal === "client" ? 'auth.subtitles.guest' : 'auth.subtitles.staff') | transloco }}
+          {{ (authMode === 'login' ? 'auth.subtitles.unified' : 'auth.subtitles.guest') | transloco }}
         </p>
       </header>
-
-      <!-- Selector principal de portal: Clientes vs Staff -->
-      <nav class="portal-nav" [attr.aria-label]="'auth.selectPortal' | transloco">
-        <button
-          type="button"
-          class="portal-nav-btn"
-          [class.active]="activePortal === 'client'"
-          (click)="setPortal('client')"
-        >
-          <svg
-            class="portal-icon"
-            viewBox="0 0 24 24"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-          {{ 'auth.portals.guests' | transloco }}
-        </button>
-        <button
-          id="staff-portal-tab"
-          type="button"
-          class="portal-nav-btn"
-          [class.active]="activePortal === 'staff'"
-          (click)="setPortal('staff')"
-        >
-          <svg
-            class="portal-icon"
-            viewBox="0 0 24 24"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="7.5" cy="15.5" r="5.5"></circle>
-            <path d="M21 2l-9.6 9.6"></path>
-            <path d="M15.5 7.5l3 3L22 7l-3-3"></path>
-          </svg>
-          {{ 'auth.portals.staff' | transloco }}
-        </button>
-      </nav>
 
       <!-- La plantilla comparte el aviso general y lo coloca después del envío de cada formulario. -->
       <ng-template #formError let-invalid="invalid">
@@ -111,18 +52,16 @@
         </div>
       }
 
-      <!-- PORTAL CLIENTES -->
-      @if (activePortal === "client") {
-        <div class="client-auth-section">
-          <!-- Toggle Iniciar Sesión / Registrarse -->
+      <div class="client-auth-section">
+          <!-- Pestañas para el acceso y el registro de clientes. -->
           <div class="sub-toggle" role="tablist">
             <button
               type="button"
               class="sub-toggle-btn"
-              [class.active]="clientMode === 'login'"
-              (click)="setClientMode('login')"
+              [class.active]="authMode === 'login'"
+              (click)="setAuthMode('login')"
               role="tab"
-              [attr.aria-selected]="clientMode === 'login'"
+              [attr.aria-selected]="authMode === 'login'"
             >
               {{ 'auth.signIn' | transloco }}
             </button>
@@ -130,53 +69,53 @@
               id="client-register-tab"
               type="button"
               class="sub-toggle-btn"
-              [class.active]="clientMode === 'register'"
-              (click)="setClientMode('register')"
+              [class.active]="authMode === 'register'"
+              (click)="setAuthMode('register')"
               role="tab"
-              [attr.aria-selected]="clientMode === 'register'"
+              [attr.aria-selected]="authMode === 'register'"
             >
               {{ 'auth.register' | transloco }}
             </button>
           </div>
 
-          <!-- CLIENTE: LOGIN -->
-          <!-- El acceso de Google pertenece al portal de clientes, tanto en ingreso como en registro. -->
+          <!-- Un solo acceso tradicional para clientes y personal. -->
+          <!-- Google mantiene su flujo de acceso y registro para clientes. -->
           <!-- Se carga por separado para no aumentar el paquete inicial de toda la aplicación. -->
           @defer (on immediate) {
             <app-google-sign-in (googleActive)="onGoogleActive($event)" />
           }
           <!-- Con Google no se solicita otra contraseña ni se permite enviar un acceso tradicional. -->
-          @if (clientMode === "login" && !googleActive) {
+          @if (authMode === "login" && !googleActive) {
             <form
-              [formGroup]="clientLoginForm"
-              (ngSubmit)="submitClientLogin()"
+              [formGroup]="loginForm"
+              (ngSubmit)="submitLogin()"
               class="auth-form"
               novalidate
             >
               <app-form-field
-                fieldId="client-login-email"
+                fieldId="login-email"
                 [label]="'common.fields.email' | transloco"
                 type="email"
                 placeholder="example@email.com"
-                [control]="$any(clientLoginForm.controls['email'])"
-                [submitted]="clientLoginSubmitted"
+                [control]="$any(loginForm.controls['email'])"
+                [submitted]="loginSubmitted"
                 [maxlength]="100"
                 [messages]="loginMessages.email"
               />
 
               <app-form-field
-                fieldId="client-login-password"
+                fieldId="login-password"
                 [label]="'common.fields.password' | transloco"
                 type="password"
                 placeholder="••••••••"
-                [control]="$any(clientLoginForm.controls['password'])"
-                [submitted]="clientLoginSubmitted"
+                [control]="$any(loginForm.controls['password'])"
+                [submitted]="loginSubmitted"
                 [error]="'validation.login.password.required' | transloco"
               />
 
               <div class="auth-actions">
                 <button
-                  id="client-login-submit"
+                  id="login-submit"
                   appButton
                   type="submit"
                   class="btn-full"
@@ -187,7 +126,7 @@
               </div>
               <ng-container
                 [ngTemplateOutlet]="formError"
-                [ngTemplateOutletContext]="{ invalid: clientLoginSubmitted && clientLoginForm.invalid }"
+                [ngTemplateOutletContext]="{ invalid: loginSubmitted && loginForm.invalid }"
               />
 
               <div class="auth-switch-prompt">
@@ -198,28 +137,38 @@
                 <button
                   type="button"
                   class="link-btn"
-                  (click)="setClientMode('register')"
+                  (click)="setAuthMode('register')"
                 >
                   {{ 'auth.registerHere' | transloco }}
                 </button>
               </div>
 
-              <!-- Quick demo fill -->
+              <!-- Cuentas de demostración para los roles disponibles. -->
               <div class="demo-helpers">
                 <p class="demo-title">{{ 'auth.demo.title' | transloco }}</p>
-                <button
-                  type="button"
-                  class="demo-chip"
-                  (click)="fillDemoClient()"
-                >
-                  {{ 'auth.demo.fillClient' | transloco }}
-                </button>
+                <div class="demo-chips-group">
+                  <button type="button" class="demo-chip" (click)="fillDemoClient()">
+                    {{ 'auth.demo.fillClient' | transloco }}
+                  </button>
+                  <button type="button" class="demo-chip" (click)="fillDemoAdmin()">
+                    {{ 'auth.demo.fillAdmin' | transloco }}
+                  </button>
+                  <button type="button" class="demo-chip" (click)="fillDemoOperator()">
+                    {{ 'auth.demo.fillOperator' | transloco }}
+                  </button>
+                  <button type="button" class="demo-chip" (click)="fillDemoJanitor()">
+                    {{ 'auth.demo.fillJanitor' | transloco }}
+                  </button>
+                  <button type="button" class="demo-chip" (click)="fillDemoLaborer()">
+                    {{ 'auth.demo.fillLaborer' | transloco }}
+                  </button>
+                </div>
               </div>
             </form>
           }
 
-          <!-- CLIENTE: REGISTER -->
-          @if (clientMode === "register" && !googleActive) {
+          <!-- El registro crea únicamente cuentas de cliente. -->
+          @if (authMode === "register" && !googleActive) {
             <form
               [formGroup]="clientRegisterForm"
               (ngSubmit)="submitClientRegister()"
@@ -332,119 +281,15 @@
                 <button
                   type="button"
                   class="link-btn"
-                  (click)="setClientMode('login')"
+                  (click)="setAuthMode('login')"
                 >
                   {{ 'auth.signIn' | transloco }}
                 </button>
               </div>
             </form>
           }
-        </div>
-      }
+      </div>
 
-      <!-- PORTAL STAFF (ADMINISTRADORES Y OPERADORES) -->
-      @if (activePortal === "staff") {
-        <div class="staff-auth-section">
-          <div class="staff-badge-notice">
-            <svg
-              class="staff-key-icon"
-              viewBox="0 0 24 24"
-              width="24"
-              height="24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-            <div>
-              <strong>{{ 'auth.staffNotice' | transloco }}</strong>
-            </div>
-          </div>
-
-          <form
-            [formGroup]="staffLoginForm"
-            (ngSubmit)="submitStaffLogin()"
-            class="auth-form"
-            novalidate
-          >
-            <app-form-field
-              fieldId="staff-login-email"
-              [label]="'auth.fields.staffEmail' | transloco"
-              type="email"
-              [placeholder]="'auth.placeholders.staffEmail' | transloco"
-              [control]="$any(staffLoginForm.controls['email'])"
-              [submitted]="staffLoginSubmitted"
-              [maxlength]="100"
-              [messages]="loginMessages.email"
-            />
-
-            <app-form-field
-              fieldId="staff-login-password"
-              [label]="'auth.fields.staffPassword' | transloco"
-              type="password"
-              placeholder="••••••••"
-              [control]="$any(staffLoginForm.controls['password'])"
-              [submitted]="staffLoginSubmitted"
-              [error]="'auth.errors.staffPassword' | transloco"
-            />
-
-            <div class="auth-actions">
-              <button
-                id="staff-login-submit"
-                appButton
-                type="submit"
-                class="btn-full"
-                [disabled]="isLoading"
-              >
-                {{ (isLoading ? 'auth.verifying' : 'auth.enterStaff') | transloco }}
-              </button>
-            </div>
-            <ng-container
-              [ngTemplateOutlet]="formError"
-              [ngTemplateOutletContext]="{ invalid: staffLoginSubmitted && staffLoginForm.invalid }"
-            />
-
-            <!-- Quick demo helpers -->
-            <div class="demo-helpers">
-              <p class="demo-title">{{ 'auth.demo.quickTitle' | transloco }}</p>
-              <div class="demo-chips-group">
-                <button
-                  type="button"
-                  class="demo-chip"
-                  (click)="fillDemoAdmin()"
-                >
-                  {{ 'auth.demo.fillAdmin' | transloco }}
-                </button>
-                <button
-                  type="button"
-                  class="demo-chip"
-                  (click)="fillDemoOperator()"
-                >
-                  {{ 'auth.demo.fillOperator' | transloco }}
-                </button>
-                <button
-                  type="button"
-                  class="demo-chip"
-                  (click)="fillDemoJanitor()"
-                >
-                  {{ 'auth.demo.fillJanitor' | transloco }}
-                </button>
-                <button
-                  type="button"
-                  class="demo-chip"
-                  (click)="fillDemoLaborer()"
-                >
-                  {{ 'auth.demo.fillLaborer' | transloco }}
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-      }
     </div>
   </div>
 </main>

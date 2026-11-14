@@ -1,3 +1,4 @@
+import { SessionService } from '../../services/session.service';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -6,7 +7,7 @@ import { EMPTY, catchError, forkJoin, of, switchMap } from 'rxjs';
 import { AdminHeaderComponent } from '../../components/admin-header/admin-header.component';
 import { ButtonComponent } from '../../components/button/button.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { PanelCounts } from '../../models/panel-counts';
+import { PanelCountsDTO } from '../../models/dto/response/panel-counts-response-dto';
 import { AdministratorService } from '../../services/administrator.service';
 import { PanelService } from '../../services/panel.service';
 import { basePath } from '../../utils/base-path';
@@ -14,8 +15,8 @@ import { errorPageCode, showErrorPage } from '../../utils/error-page';
 
 // Las propiedades terminadas en Key guardan claves de traducción.
 interface PanelCard {
-  // Contabilidad y reloj no tienen un total de registros en PanelCounts.
-  key?: keyof PanelCounts;
+  // Contabilidad y reloj no tienen un total de registros en PanelCountsDTO.
+  key?: keyof PanelCountsDTO;
   titleKey: string;
   descriptionKey: string;
   path: string;
@@ -30,13 +31,14 @@ interface PanelCard {
   styleUrl: './admin-panel.component.scss',
 })
 export class AdminPanelComponent implements OnInit {
+  private readonly session = inject(SessionService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly administrators = inject(AdministratorService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   administratorName = '';
   private readonly panelService = inject(PanelService);
-  // /admin/:adminId: las tarjetas enlazan a las secciones de este administrador.
+  // /admin: las tarjetas enlazan a las secciones de este administrador.
   get base(): string {
     return basePath(this.route);
   }
@@ -109,15 +111,18 @@ export class AdminPanelComponent implements OnInit {
     },
   ];
 
-  counts: PanelCounts | undefined;
+  counts: PanelCountsDTO | undefined;
   loading = true;
   loadError = false;
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(
+    this
+      .route
+      .paramMap
+      .pipe(
       // Si cambia el administrador de la ruta, switchMap descarta su lectura pendiente antes de mostrar el nuevo panel.
       switchMap((params) => {
-        const id = Number(params.get('adminId'));
+        const id = Number(this.session.profile()?.adminId);
         this.loading = true;
         this.loadError = false;
         this.counts = undefined;
@@ -128,8 +133,13 @@ export class AdminPanelComponent implements OnInit {
         }
         // El administrador es obligatorio. Si fallan los totales, los enlaces del panel siguen disponibles.
         return forkJoin({
-          administrator: this.administrators.getById(id),
-          counts: this.panelService.getCounts().pipe(
+          administrator: this
+            .administrators
+            .getById(id),
+          counts: this
+            .panelService
+            .getCounts()
+            .pipe(
             catchError(() => {
               this.loadError = true;
               return of(undefined);
@@ -141,7 +151,8 @@ export class AdminPanelComponent implements OnInit {
         }));
       }),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe(({ administrator, counts }) => {
+    )
+      .subscribe(({ administrator, counts }) => {
       this.administratorName = administrator.name;
       this.counts = counts;
       this.loading = false;

@@ -101,7 +101,9 @@ export class OptimizedImageDirective {
   @HostBinding('attr.decoding') readonly decoding = 'async';
   private get variants(): ImageVariant[] | undefined {
     return this.src
-      ? localImages[this.src.startsWith('/') ? this.src : '/' + this.src]
+      ? localImages[this
+        .src
+        .startsWith('/') ? this.src : '/' + this.src]
       : undefined;
   }
   // Solo Unsplash permite ajustar el tamaño por URL. Las demás fuentes se conservan intactas.
@@ -114,9 +116,15 @@ export class OptimizedImageDirective {
       if (url.hostname !== 'images.unsplash.com') {
         return undefined;
       }
-      url.searchParams.set('auto', 'format');
-      url.searchParams.set('w', String(width));
-      url.searchParams.set('q', '80');
+      url
+        .searchParams
+        .set('auto', 'format');
+      url
+        .searchParams
+        .set('w', String(width));
+      url
+        .searchParams
+        .set('q', '80');
       return url.toString();
     } catch {
       // new URL rechaza rutas relativas o mal formadas. En ese caso se conserva la fuente sin modificarla.
@@ -136,7 +144,8 @@ export class OptimizedImageDirective {
   }
   @HostBinding('attr.srcset') get sourceSet(): string | undefined {
     if (this.variants) {
-      return this.variants
+      return this
+        .variants
         .map((item) => `${item.src} ${item.width}w`)
         .join(', ');
     }

@@ -11,7 +11,9 @@
             {{ 'booking.services.title' | transloco }}
           </h1>
           <p class="services-hero-text">
-            {{ quote.roomType.name }} · {{ quote.checkInDate | date: "mediumDate" }} —
+            {{ quote
+              .roomType
+              .name }} · {{ quote.checkInDate | date: "mediumDate" }} —
             {{ quote.checkOutDate | date: "mediumDate" }} ·
             {{ (quote.guestCount === 1 ? 'common.guestsOne' : 'common.guestsMany') | transloco: { count: quote.guestCount } }}
           </p>
@@ -65,11 +67,15 @@
                   <button
                     class="select-service-button"
                     type="button"
-                    [disabled]="state.ids.includes(service.serviceId)"
+                    [disabled]="state
+                      .ids
+                      .includes(service.serviceId)"
                     (click)="add(service.serviceId)"
                   >
                     {{
-                      (state.ids.includes(service.serviceId)
+                      (state
+                        .ids
+                        .includes(service.serviceId)
                         ? 'booking.services.selected'
                         : 'booking.services.select'
                       ) | transloco
@@ -100,7 +106,9 @@
                 class="service-pagination__button"
                 [class.is-active]="state.page === 1"
                 type="button"
-                [disabled]="state.filtered.length <= state.pageSize"
+                [disabled]="state
+                  .filtered
+                  .length <= state.pageSize"
                 (click)="changePage(1)"
               >
                 2</button
@@ -121,7 +129,9 @@
         <aside class="service-cart" aria-labelledby="cart-title">
           <p class="eyebrow">{{ 'booking.services.yourSelection' | transloco }}</p>
           <h2 id="cart-title">{{ 'booking.services.cart' | transloco }}</h2>
-          @if (!state.cart.length) {
+          @if (!state
+            .cart
+            .length) {
             <p class="service-cart__empty">{{ 'booking.services.cartEmpty' | transloco }}</p>
           }
           <ul class="service-cart__items" aria-live="polite">
@@ -149,7 +159,9 @@
           <button
             class="service-cart__clear"
             type="button"
-            [disabled]="!state.cart.length"
+            [disabled]="!state
+              .cart
+              .length"
             (click)="clear()"
           >
             {{ 'booking.services.clearCart' | transloco }}</button
@@ -163,7 +175,9 @@
           ><button
             class="service-cart__submit"
             type="button"
-            [disabled]="!state.cart.length"
+            [disabled]="!state
+              .cart
+              .length"
             (click)="selectedSubject.next(state.ids)"
           >
             {{ 'booking.services.addSelected' | transloco }} →

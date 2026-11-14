@@ -1,3 +1,4 @@
+import { CardPaymentRequestDTO } from '../../models/dto/request/card-payment-request-dto';
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject } from '@angular/core';
@@ -16,21 +17,14 @@ import {
 } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import {
-  BookingDraft,
-  BookingQuote,
-  BookingStay,
-  BookingStep,
-  CardPayment,
-  RoomTypeAvailability,
-  validStay,
-} from '../../models/booking';
-import { ServiceCatalogDTO } from '../../models/dto/service-catalog-dto';
+import { BookingQuoteDTO, RoomTypeAvailabilityDTO } from '../../models/dto/response/booking-response-dto';
+import { BookingDraft, BookingStay, BookingStep, validStay } from '../../models/booking';
+import { ServiceCatalogDTO } from '../../models/dto/response/service-catalog-dto';
 import { ReservationService } from '../../services/reservation.service';
 import { ServiceService } from '../../services/service.service';
 import { SubscriptionService } from '../../services/subscription.service';
 import { apiErrorMessage, apiFieldErrors } from '../../utils/api-error';
-import { clientQuery } from '../../utils/client-query';
+import { SessionService } from '../../services/session.service';
 import { errorPageCode, showErrorPage } from '../../utils/error-page';
 import { BookingCheckoutComponent } from './components/booking-checkout/booking-checkout.component';
 import { BookingDatesComponent } from './components/booking-dates/booking-dates.component';
@@ -58,8 +52,12 @@ import { AtlanPlusOfferDialogComponent } from './components/atlan-plus-offer-dia
   styleUrl: './book-now.component.scss',
 })
 export class BookNowComponent {
+  private readonly session = inject(SessionService);
+  get currentClientId(): number | undefined {
+    return this.session.clientId();
+  }
 
-  private readonly confirmSubject = new Subject<CardPayment | undefined>();
+  private readonly confirmSubject = new Subject<CardPaymentRequestDTO | undefined>();
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly reservations = inject(ReservationService);
@@ -76,9 +74,9 @@ export class BookNowComponent {
   step: BookingStep = 'dates';
   stay: BookingStay = { checkIn: '', checkOut: '', guests: 1 };
   draft: BookingDraft | undefined;
-  types: RoomTypeAvailability[] = [];
+  types: RoomTypeAvailabilityDTO[] = [];
   catalog: ServiceCatalogDTO[] = [];
-  quote: BookingQuote | undefined;
+  quote: BookingQuoteDTO | undefined;
   loading = false;
   busy = false;
   showPlanOffer = false;
@@ -92,19 +90,22 @@ export class BookNowComponent {
 
   constructor() {
     // exhaustMap mantiene un solo guardado activo sin cancelar una reserva por otro clic.
-    this.confirmSubject.pipe(
+    this
+      .confirmSubject
+      .pipe(
       exhaustMap((payment) => this.createReservation(payment)),
       takeUntilDestroyed(),
-    ).subscribe();
-  }
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
+    )
+      .subscribe();
   }
 
   ngOnInit(): void {
     // distinctUntilChanged consulta el plan solo al entrar o cambiar de cliente, no al navegar entre pasos.
-    this.route.queryParamMap.pipe(
-      map(() => this.authParams.auth),
+    this
+      .route
+      .queryParamMap
+      .pipe(
+      map(() => this.session.clientId()),
       distinctUntilChanged(),
       switchMap((clientId) => {
         this.showPlanOffer = false;
@@ -113,15 +114,21 @@ export class BookNowComponent {
           return EMPTY;
         }
         // Si falla esta lectura opcional, se puede seguir reservando sin mostrar una oferta basada en un estado desconocido.
-        return this.subscriptions.read(clientId).pipe(catchError(() => EMPTY));
+        return this
+          .subscriptions
+          .read(clientId)
+          .pipe(catchError(() => EMPTY));
       }),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe((subscription) => {
+    )
+      .subscribe((subscription) => {
       // DELAYED también conserva el beneficio. Solo la ausencia de una suscripción permite mostrar la invitación.
       this.hasSubscription = subscription !== undefined;
       this.showPlanOffer = subscription === undefined;
     });
-    this.route.queryParamMap
+    this
+      .route
+      .queryParamMap
       .pipe(
         // Solo la lectura del paso se cancela al navegar. Guardar una reserva es una operación aparte.
         // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
@@ -132,9 +139,11 @@ export class BookNowComponent {
   }
   /** Reconstruye el borrador desde la URL y corrige los pasos que aún no tienen sus datos previos. */
   private loadBookingStep(params: ParamMap): Observable<null> {
-    this.clientId = clientQuery(this.route).auth;
+    this.clientId = this.session.clientId();
     if (this.clientId === undefined) {
-      void this.router.navigate(['/login'], { replaceUrl: true });
+      void this
+        .router
+        .navigate(['/login'], { replaceUrl: true });
       return of(null);
     }
     const step = params.get('step');
@@ -181,7 +190,10 @@ export class BookNowComponent {
   private loadStepData(draft: BookingDraft): Observable<null> {
     this.loading = true;
     if (this.step === 'room-types') {
-      return this.reservations.available(this.stay).pipe(
+      return this
+        .reservations
+        .available(this.stay)
+        .pipe(
         map((types) => {
           this.types = types;
           return null;
@@ -191,8 +203,12 @@ export class BookNowComponent {
     }
     // forkJoin espera que terminen todas estas consultas y entrega sus resultados juntos.
     return forkJoin({
-      quote: this.reservations.quote(draft, this.authParams.auth),
-      catalog: this.services.getCatalog(),
+      quote: this
+        .reservations
+        .quote(draft, this.session.clientId()),
+      catalog: this
+        .services
+        .getCatalog(),
     }).pipe(
       map((data) => {
         this.quote = data.quote;
@@ -235,7 +251,9 @@ export class BookNowComponent {
     queryParams: Params = {},
     replaceUrl = false,
   ): Promise<boolean> {
-    return this.router.navigate([], {
+    return this
+      .router
+      .navigate([], {
       relativeTo: this.route,
       queryParams: { ...queryParams, step },
       queryParamsHandling: 'merge',
@@ -262,31 +280,41 @@ export class BookNowComponent {
   }
 
   back(): void {
-    const index = this.steps.indexOf(this.step);
+    const index = this
+      .steps
+      .indexOf(this.step);
     const previous = this.steps[index - 1];
     if (previous) {
       void this.go(previous);
     }
   }
   // El pago se envía en el cuerpo de la petición. La URL solo conserva el contexto del cliente.
-  confirm(payment?: CardPayment): void {
-    this.confirmSubject.next(payment);
+  confirm(payment?: CardPaymentRequestDTO): void {
+    this
+      .confirmSubject
+      .next(payment);
   }
 
-  private createReservation(payment?: CardPayment): Observable<unknown> {
+  private createReservation(payment?: CardPaymentRequestDTO): Observable<unknown> {
     if (!this.draft || !this.quote || this.busy || this.clientId === undefined) {
       return EMPTY;
     }
     this.busy = true;
     this.error = '';
     this.paymentErrors = {};
-    return this.reservations
-      .create(this.clientId, this.draft, payment)
+    return this
+      .reservations
+      .create(
+        this.clientId,
+        this.draft,
+        payment
+      )
       .pipe(
         tap((detail) => {
           this.busy = false;
-          void this.router.navigate(['/profile'], {
-            queryParams: { auth: detail.clientId },
+          void this
+            .router
+            .navigate(['/profile'], {
             replaceUrl: true,
           });
         }),
@@ -319,7 +347,9 @@ export class BookNowComponent {
       }
     }
     this.paymentErrors = payment;
-    this.error = Object.keys(payment).length
+    this.error = Object
+      .keys(payment)
+      .length
       ? others.join(' ')
       : this.bookingError(error);
   }

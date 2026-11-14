@@ -1,6 +1,6 @@
 package com.example.demo.repository;
 
-import com.example.demo.dto.ReservationDTO;
+import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.entities.Reservation;
 import com.example.demo.entities.enums.ReservationStatus;
 import jakarta.persistence.LockModeType;
@@ -17,6 +17,9 @@ import org.springframework.stereotype.Repository;
 /** Consultas y proyecciones de lectura de Reservation. */
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Integer> {
+    // La cuenta asociada al recurso permite comprobar su propiedad sin cargar todos sus datos.
+    boolean existsByReservationIdAndClient_User_Id(Integer reservationId, Integer userId);
+
 
     // El UPDATE solo afecta estancias vencidas sin check-in. No modifica folios, pagos ni habitaciones.
     // El filtro de estado se aplica en la BD para respetar un check-in concurrente ya confirmado.
@@ -45,7 +48,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Intege
      * 3. Ordena por llegada, de la más reciente a la más antigua.
      */
     @Query("""
-            SELECT new com.example.demo.dto.ReservationDTO(
+            SELECT new com.example.demo.dto.response.ReservationDTO(
                 reservation.reservationId,
                 reservation.reservationCode,
                 reservation.checkInDate,
@@ -74,7 +77,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Intege
      * 2. Arma los DTO y los ordena de la llegada más reciente a la más antigua.
      */
     @Query("""
-            SELECT new com.example.demo.dto.ReservationDTO(
+            SELECT new com.example.demo.dto.response.ReservationDTO(
                 reservation.reservationId,
                 reservation.reservationCode,
                 reservation.checkInDate,

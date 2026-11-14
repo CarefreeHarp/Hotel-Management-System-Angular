@@ -1,7 +1,7 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.RoomDetailDTO;
-import com.example.demo.dto.RoomListDTO;
+import com.example.demo.dto.response.RoomDetailDTO;
+import com.example.demo.dto.response.RoomListDTO;
 import com.example.demo.entities.Room;
 import com.example.demo.entities.enums.ActivationStatus;
 import com.example.demo.entities.enums.ReservationStatus;
@@ -14,6 +14,8 @@ import com.example.demo.service.interfaces.RoomService;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -46,18 +48,20 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public RoomDetailDTO findDetail(int roomId) {
-        return RoomDetailDTO.from(findById(roomId));
+        return RoomDetailDTO.fromRoom(findById(roomId));
     }
 
     @Override
     public Room findById(int roomId) {
-        return roomRepository.findById(roomId)
+        return roomRepository
+            .findById(roomId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found."));
     }
 
     @Override
     public Room findByNumber(int number) {
-        return roomRepository.findByNumber(number)
+        return roomRepository
+            .findByNumber(number)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found."));
     }
 
@@ -106,6 +110,30 @@ public class RoomServiceImpl implements RoomService {
     @Override
     public void markReady(int roomId) {
         Room registeredRoom = findById(roomId);
+        // Recepción puede atender ambos estados. Cada trabajador solo puede atender el de su oficio.
+        Authentication authentication = SecurityContextHolder
+            .getContext()
+            .getAuthentication();
+        boolean operator = authentication != null && authentication
+            .getAuthorities()
+            .stream()
+            .anyMatch(authority -> "OPERATOR".equals(authority.getAuthority()));
+        boolean janitor = authentication != null && authentication
+            .getAuthorities()
+            .stream()
+            .anyMatch(authority -> "JANITOR".equals(authority.getAuthority()));
+        boolean laborer = authentication != null && authentication
+            .getAuthorities()
+            .stream()
+            .anyMatch(authority -> "LABORER".equals(authority.getAuthority()));
+        if (!operator && (registeredRoom.getActivationStatus() != ActivationStatus.ACTIVE ||
+            (!(janitor && registeredRoom.getStatus() == RoomStatus.CLEANING) &&
+            !(laborer && registeredRoom.getStatus() == RoomStatus.MAINTENANCE)))) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Access is denied."
+            );
+        }
         if (registeredRoom.getStatus() != RoomStatus.CLEANING && registeredRoom.getStatus() != RoomStatus.MAINTENANCE) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Room " + registeredRoom.getNumber() + " is not in cleaning or maintenance.");
@@ -126,19 +154,26 @@ public class RoomServiceImpl implements RoomService {
 
     /** El tipo es un campo del formulario: si falta o ya no existe, el error va en ese campo. */
     private void resolveRoomType(Room room) {
-        Integer roomTypeId = room.getRoomType() == null ? null : room.getRoomType().getRoomTypeId();
+        Integer roomTypeId = room.getRoomType() == null ? null : room
+            .getRoomType()
+            .getRoomTypeId();
         if (roomTypeId == null) {
             throw new FieldException(HttpStatus.BAD_REQUEST, "roomType", "Select a room type.");
         }
-        room.setRoomType(roomTypeRepository.findById(roomTypeId)
+        room.setRoomType(roomTypeRepository
+            .findById(roomTypeId)
                 .orElseThrow(() -> new FieldException(HttpStatus.BAD_REQUEST, "roomType",
                         "The selected room type no longer exists.")));
     }
 
     /** El número físico es único: si otra habitación ya lo usa se responde 409 y la pantalla muestra el motivo. */
     private void checkNumberIsFree(Integer number, Integer roomId) {
-        Room existingRoom = roomRepository.findByNumber(number).orElse(null);
-        if (existingRoom != null && !existingRoom.getRoomId().equals(roomId)) {
+        Room existingRoom = roomRepository
+            .findByNumber(number)
+            .orElse(null);
+        if (existingRoom != null && !existingRoom
+            .getRoomId()
+            .equals(roomId)) {
             throw new FieldException(HttpStatus.CONFLICT, "number", "Room number " + number + " is already in use.");
         }
     }

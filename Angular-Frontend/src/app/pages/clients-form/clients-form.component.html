@@ -23,7 +23,6 @@
         <a
           appButton
           variant="secondary"
-          [queryParams]="isProfile ? authParams : {}"
           [routerLink]="isProfile ? ['/profile'] : [base, 'clients']"
           >{{ (isProfile ? 'clients.form.backToProfile' : 'common.actions.backToList') | transloco }}</a
         >
@@ -50,7 +49,6 @@
           <a
             appButton
             variant="secondary"
-            [queryParams]="isProfile ? authParams : {}"
             [routerLink]="
               isProfile
                 ? ['/profile']

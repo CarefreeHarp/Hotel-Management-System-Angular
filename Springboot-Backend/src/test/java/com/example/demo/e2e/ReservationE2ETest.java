@@ -36,13 +36,17 @@ import org.springframework.test.context.ActiveProfiles;
  * Ejecutar: ./mvnw -Dtest=ReservationE2ETest test
  * Corre en cámara lenta (1 segundo antes de cada acción). A velocidad normal: ./mvnw -Dtest=ReservationE2ETest -De2e.pause=0 test
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT, properties = {
+@SpringBootTest(webEnvironment = SpringBootTest
+    .WebEnvironment
+    .DEFINED_PORT, properties = {
         "server.port=8080",
         "spring.datasource.url=jdbc:h2:mem:e2edb;DB_CLOSE_DELAY=-1",
         "app.mail.enabled=false"
 })
 @ActiveProfiles("test")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
+@DirtiesContext(classMode = DirtiesContext
+    .ClassMode
+    .BEFORE_EACH_TEST_METHOD)
 public class ReservationE2ETest {
 
     private static final String BASE_URL = "http://localhost:4200";
@@ -68,7 +72,9 @@ public class ReservationE2ETest {
 
     @BeforeEach
     public void init() {
-        WebDriverManager.chromedriver().setup();
+        WebDriverManager
+            .chromedriver()
+            .setup();
 
         ChromeOptions chromeOptions = new ChromeOptions();
         chromeOptions.addArguments("--disable-notifications");
@@ -87,118 +93,217 @@ public class ReservationE2ETest {
                 ? new EventFiringDecorator<>(new PauseBeforeActions()).decorate(chrome)
                 : chrome;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        this.roomTypeId = roomTypes.findAllForOptions().get(0).getRoomTypeId();
+        this.roomTypeId = roomTypes
+            .findAllForOptions()
+            .get(0)
+            .getRoomTypeId();
     }
 
     @Test
     public void UserCase_registerAndBookOverlappingStays_AssignsDifferentRooms() {
         // 1. Un visitante llega a la landing y abre el formulario de registro.
         driver.get(BASE_URL);
-        wait.until(ExpectedConditions.elementToBeClickable(By.id("header-login"))).click();
-        wait.until(ExpectedConditions.elementToBeClickable(By.id("client-register-tab"))).click();
+        wait
+            .until(ExpectedConditions.elementToBeClickable(By.id("header-login")))
+            .click();
+        wait
+            .until(ExpectedConditions.elementToBeClickable(By.id("client-register-tab")))
+            .click();
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("client-reg-name"))).sendKeys("New");
-        driver.findElement(By.id("client-reg-lastname")).sendKeys("Guest");
-        driver.findElement(By.id("client-reg-nationalid")).sendKeys("E2E100001");
-        driver.findElement(By.id("client-reg-phone")).sendKeys("3001234567");
+        wait
+            .until(ExpectedConditions.visibilityOfElementLocated(By.id("client-reg-name")))
+            .sendKeys("New");
+        driver
+            .findElement(By.id("client-reg-lastname"))
+            .sendKeys("Guest");
+        driver
+            .findElement(By.id("client-reg-nationalid"))
+            .sendKeys("E2E100001");
+        driver
+            .findElement(By.id("client-reg-phone"))
+            .sendKeys("3001234567");
         WebElement email = driver.findElement(By.id("client-reg-email"));
         email.sendKeys("new.guest@invalid");
-        driver.findElement(By.id("client-reg-password")).sendKeys("Guest2026!");
-        driver.findElement(By.id("client-register-submit")).click();
+        driver
+            .findElement(By.id("client-reg-password"))
+            .sendKeys("Guest2026!");
+        driver
+            .findElement(By.id("client-register-submit"))
+            .click();
 
         // 2. El correo inválido muestra su mensaje y no crea un cliente.
         String expectedError = "Enter a valid email address, for example name@example.com.";
         wait.until(ExpectedConditions.textToBe(By.id("client-reg-email-error"), expectedError));
         WebElement emailError = driver.findElement(By.id("client-reg-email-error"));
-        Assertions.assertThat(emailError.getText()).isEqualTo(expectedError);
-        Assertions.assertThat(clients.count()).isZero();
-        Assertions.assertThat(driver.getCurrentUrl()).contains("/login");
+        Assertions
+            .assertThat(emailError.getText())
+            .isEqualTo(expectedError);
+        Assertions
+            .assertThat(clients.count())
+            .isZero();
+        Assertions
+            .assertThat(driver.getCurrentUrl())
+            .contains("/login");
 
         // 3. Corrige el formulario y confirma el enlace guardado en la cola aislada.
         // El correo está desactivado para que la prueba no dependa de SMTP ni envíe mensajes.
         email.clear();
         email.sendKeys(EMAIL);
-        driver.findElement(By.id("client-register-submit")).click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("client-login-password")));
-        String mailBody = outgoingMail.findAll().stream()
+        driver
+            .findElement(By.id("client-register-submit"))
+            .click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("login-password")));
+        String mailBody = outgoingMail
+            .findAll()
+            .stream()
                 .filter(mail -> EMAIL.equals(mail.getRecipient()))
                 .findFirst()
                 .orElseThrow()
                 .getBody();
-        Matcher confirmationLink = Pattern.compile("http://localhost:4200/account-email\\?mode=verify&token=[^\\s]+")
+        Matcher confirmationLink = Pattern
+            .compile("http://localhost:4200/account-email\\?mode=verify&token=[^\\s]+")
                 .matcher(mailBody);
-        Assertions.assertThat(confirmationLink.find()).isTrue();
+        Assertions
+            .assertThat(confirmationLink.find())
+            .isTrue();
         driver.get(confirmationLink.group());
-        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("main form button[type='submit']"))).click();
+        wait
+            .until(ExpectedConditions.elementToBeClickable(By.cssSelector("main form button[type='submit']")))
+            .click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("main [role='status']")));
-        Assertions.assertThat(clients.findByEmailIgnoreCase(EMAIL)).get()
-                .satisfies(client -> Assertions.assertThat(client.isEmailVerified()).isTrue());
+        Assertions
+            .assertThat(clients.findByEmailIgnoreCase(EMAIL))
+            .get()
+                .satisfies(client -> Assertions
+                    .assertThat(client.isEmailVerified())
+                    .isTrue());
 
         // El acceso tradicional solo permite continuar después de verificar el correo.
         driver.get(BASE_URL + "/login");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("client-login-email"))).sendKeys(EMAIL);
-        driver.findElement(By.id("client-login-password")).sendKeys("Guest2026!");
-        driver.findElement(By.cssSelector("form.auth-form button[type='submit']")).click();
+        wait
+            .until(ExpectedConditions.visibilityOfElementLocated(By.id("login-email")))
+            .sendKeys(EMAIL);
+        driver
+            .findElement(By.id("login-password"))
+            .sendKeys("Guest2026!");
+        driver
+            .findElement(By.cssSelector("form.auth-form button[type='submit']"))
+            .click();
         wait.until(ExpectedConditions.urlContains("/profile?auth="));
         wait.until(ExpectedConditions.textToBe(By.id("client-email"), EMAIL));
-        Assertions.assertThat(driver.findElement(By.id("client-email")).getText()).isEqualTo(EMAIL);
-        Assertions.assertThat(clients.findByEmailIgnoreCase(EMAIL)).isPresent();
-        Assertions.assertThat(clients.count()).isEqualTo(1);
+        Assertions
+            .assertThat(driver
+            .findElement(By.id("client-email"))
+            .getText())
+            .isEqualTo(EMAIL);
+        Assertions
+            .assertThat(clients.findByEmailIgnoreCase(EMAIL))
+            .isPresent();
+        Assertions
+            .assertThat(clients.count())
+            .isEqualTo(1);
 
         // 4. Primera reserva para la semana siguiente, con tres noches de estancia.
-        LocalDate firstCheckIn = timeService.getCurrentDate().plusDays(7);
+        LocalDate firstCheckIn = timeService
+            .getCurrentDate()
+            .plusDays(7);
         LocalDate firstCheckOut = firstCheckIn.plusDays(3);
         int firstRoomNumber = reserveStay(firstCheckIn, firstCheckOut, 1, 2);
-        Assertions.assertThat(firstRoomNumber).isIn(901, 902);
+        Assertions
+            .assertThat(firstRoomNumber)
+            .isIn(901, 902);
 
         // 5. La segunda estancia cruza la primera. Solo debe quedar la otra habitación.
         LocalDate secondCheckIn = firstCheckIn.plusDays(1);
         LocalDate secondCheckOut = firstCheckOut.plusDays(1);
         List<Room> availableRooms = rooms.findAvailableForBooking(secondCheckIn, secondCheckOut, 1, null);
-        Assertions.assertThat(availableRooms).hasSize(1);
-        Assertions.assertThat(availableRooms).extracting(Room::getNumber).doesNotContain(firstRoomNumber);
+        Assertions
+            .assertThat(availableRooms)
+            .hasSize(1);
+        Assertions
+            .assertThat(availableRooms)
+            .extracting(Room::getNumber)
+            .doesNotContain(firstRoomNumber);
 
         int secondRoomNumber = reserveStay(secondCheckIn, secondCheckOut, 2, 1);
-        Assertions.assertThat(secondRoomNumber).isIn(901, 902).isNotEqualTo(firstRoomNumber);
+        Assertions
+            .assertThat(secondRoomNumber)
+            .isIn(901, 902)
+            .isNotEqualTo(firstRoomNumber);
 
         // Con ambas reservas persistidas, ninguna de las dos habitaciones está libre en el cruce.
-        Assertions.assertThat(rooms.findAvailableForBooking(secondCheckIn, firstCheckOut, 1, null)).isEmpty();
+        Assertions
+            .assertThat(rooms.findAvailableForBooking(secondCheckIn, firstCheckOut, 1, null))
+            .isEmpty();
     }
 
     /** Repite el mismo recorrido real de reserva; no crea datos mediante repositorios ni llamadas HTTP. */
     private int reserveStay(LocalDate checkIn, LocalDate checkOut, int expectedReservations, int expectedAvailableRooms) {
-        wait.until(ExpectedConditions.elementToBeClickable(By.id("header-book-now"))).click();
-        wait.until(ExpectedConditions.elementToBeClickable(By.id("atlan-plus-offer-skip"))).click();
+        wait
+            .until(ExpectedConditions.elementToBeClickable(By.id("header-book-now")))
+            .click();
+        wait
+            .until(ExpectedConditions.elementToBeClickable(By.id("atlan-plus-offer-skip")))
+            .click();
         wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("atlan-plus-offer-dialog")));
 
-        wait.until(ExpectedConditions.elementToBeClickable(By.id("booking-day-" + checkIn))).click();
-        driver.findElement(By.id("booking-day-" + checkOut)).click();
-        driver.findElement(By.id("booking-check-availability")).click();
+        wait
+            .until(ExpectedConditions.elementToBeClickable(By.id("booking-day-" + checkIn)))
+            .click();
+        driver
+            .findElement(By.id("booking-day-" + checkOut))
+            .click();
+        driver
+            .findElement(By.id("booking-check-availability"))
+            .click();
 
         WebElement availability = wait.until(
                 ExpectedConditions.visibilityOfElementLocated(By.id("available-rooms-" + roomTypeId)));
-        Assertions.assertThat(availability.getDomAttribute("data-available-rooms"))
+        Assertions
+            .assertThat(availability.getDomAttribute("data-available-rooms"))
                 .isEqualTo(String.valueOf(expectedAvailableRooms));
-        driver.findElement(By.id("select-room-type-" + roomTypeId)).click();
-        wait.until(ExpectedConditions.elementToBeClickable(By.id("booking-skip-services"))).click();
-        wait.until(ExpectedConditions.elementToBeClickable(By.id("booking-pay-later"))).click();
+        driver
+            .findElement(By.id("select-room-type-" + roomTypeId))
+            .click();
+        wait
+            .until(ExpectedConditions.elementToBeClickable(By.id("booking-skip-services")))
+            .click();
+        wait
+            .until(ExpectedConditions.elementToBeClickable(By.id("booking-pay-later")))
+            .click();
 
         wait.until(ExpectedConditions.urlContains("/profile?auth="));
-        wait.until(browser -> browser.findElements(By.className("booking-card")).size() == expectedReservations);
+        wait.until(browser -> browser
+            .findElements(By.className("booking-card"))
+            .size() == expectedReservations);
         List<WebElement> reservations = driver.findElements(By.className("booking-card"));
-        Assertions.assertThat(reservations.size()).isEqualTo(expectedReservations);
+        Assertions
+            .assertThat(reservations.size())
+            .isEqualTo(expectedReservations);
 
         // El historial ordena por llegada descendente: la reserva recién creada aparece primero.
-        String detailsId = reservations.get(0).getDomAttribute("id")
+        String detailsId = reservations
+            .get(0)
+            .getDomAttribute("id")
                 .replace("reservation-card-", "reservation-details-");
-        wait.until(ExpectedConditions.elementToBeClickable(By.id(detailsId))).click();
+        wait
+            .until(ExpectedConditions.elementToBeClickable(By.id(detailsId)))
+            .click();
         WebElement roomNumber = wait.until(
                 ExpectedConditions.visibilityOfElementLocated(By.id("reservation-room-number")));
-        Assertions.assertThat(driver.findElement(By.id("reservation-check-in")).getDomAttribute("datetime"))
+        Assertions
+            .assertThat(driver
+            .findElement(By.id("reservation-check-in"))
+            .getDomAttribute("datetime"))
                 .isEqualTo(checkIn.toString());
-        Assertions.assertThat(driver.findElement(By.id("reservation-check-out")).getDomAttribute("datetime"))
+        Assertions
+            .assertThat(driver
+            .findElement(By.id("reservation-check-out"))
+            .getDomAttribute("datetime"))
                 .isEqualTo(checkOut.toString());
-        return Integer.parseInt(roomNumber.getText().trim());
+        return Integer.parseInt(roomNumber
+            .getText()
+            .trim());
     }
 
     @AfterEach
@@ -217,7 +322,9 @@ public class ReservationE2ETest {
         try {
             Thread.sleep(millis);
         } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
+            Thread
+                .currentThread()
+                .interrupt();
         }
     }
 

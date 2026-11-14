@@ -2,7 +2,7 @@ package com.example.demo.service.Mock;
 
 import static org.mockito.Mockito.when;
 
-import com.example.demo.dto.ReservationDTO;
+import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.Reservation;
 import com.example.demo.entities.Room;
@@ -85,22 +85,26 @@ public class ReservationServiceTestMock {
         firstSummary = newSummary(1, "TEST-001", ANA_ID, "Ana Gómez", 101, LocalDate.of(2026, 6, 10));
         laterSummary = newSummary(2, "TEST-002", ANA_ID, "Ana Gómez", 101, LocalDate.of(2026, 6, 20));
         otherClientSummary = newSummary(3, "TEST-003", 20, "Luis Pérez", 102, LocalDate.of(2026, 6, 15));
-        Client ana = Client.builder()
+        Client ana = Client
+            .builder()
                 .clientId(ANA_ID)
                 .name("Ana")
                 .lastName("Gómez")
                 .build();
-        RoomType roomType = RoomType.builder()
+        RoomType roomType = RoomType
+            .builder()
                 .roomTypeId(50)
                 .name("Standard")
                 .mainPhoto("https://example.com/room.jpg")
                 .build();
-        Room room = Room.builder()
+        Room room = Room
+            .builder()
                 .roomId(ROOM_ID)
                 .number(101)
                 .roomType(roomType)
                 .build();
-        firstReservation = Reservation.builder()
+        firstReservation = Reservation
+            .builder()
                 .reservationId(1)
                 .reservationCode("TEST-001")
                 .client(ana)
@@ -127,7 +131,9 @@ public class ReservationServiceTestMock {
 
         // assert
         // El servicio conserva los datos y el orden. El SQL se verifica en integración.
-        Assertions.assertThat(reservations).containsExactlyElementsOf(expected);
+        Assertions
+            .assertThat(reservations)
+            .containsExactlyElementsOf(expected);
     }
 
     @Test
@@ -140,7 +146,9 @@ public class ReservationServiceTestMock {
 
         // assert
         // El resultado vacío es válido y no debe transformarse en una excepción.
-        Assertions.assertThat(reservations).isEmpty();
+        Assertions
+            .assertThat(reservations)
+            .isEmpty();
     }
 
     // ---------- Listar por cliente ----------
@@ -156,8 +164,13 @@ public class ReservationServiceTestMock {
 
         // assert
         // Comprueba los DTO recibidos, sin atribuir filtrado real al mock.
-        Assertions.assertThat(reservations).containsExactlyElementsOf(expected);
-        Assertions.assertThat(reservations).extracting(ReservationDTO::getClientId).containsOnly(ANA_ID);
+        Assertions
+            .assertThat(reservations)
+            .containsExactlyElementsOf(expected);
+        Assertions
+            .assertThat(reservations)
+            .extracting(ReservationDTO::getClientId)
+            .containsOnly(ANA_ID);
     }
 
     @Test
@@ -170,7 +183,9 @@ public class ReservationServiceTestMock {
         List<ReservationDTO> reservations = reservationService.listByClient(CLIENT_WITHOUT_RESERVATIONS_ID);
 
         // assert
-        Assertions.assertThat(reservations).isEmpty();
+        Assertions
+            .assertThat(reservations)
+            .isEmpty();
     }
 
     // ---------- Contar por habitación ----------
@@ -185,7 +200,9 @@ public class ReservationServiceTestMock {
 
         // assert
         // El servicio debe devolver la cuenta proporcionada por el repositorio simulado.
-        Assertions.assertThat(count).isEqualTo(2L);
+        Assertions
+            .assertThat(count)
+            .isEqualTo(2L);
     }
 
     @Test
@@ -197,7 +214,9 @@ public class ReservationServiceTestMock {
         long count = reservationService.countByRoom(ROOM_WITHOUT_RESERVATIONS_ID);
 
         // assert
-        Assertions.assertThat(count).isZero();
+        Assertions
+            .assertThat(count)
+            .isZero();
     }
 
     // ---------- Contar por servicio ----------
@@ -211,7 +230,9 @@ public class ReservationServiceTestMock {
         long count = reservationService.countByService(BREAKFAST_ID);
 
         // assert
-        Assertions.assertThat(count).isEqualTo(2L);
+        Assertions
+            .assertThat(count)
+            .isEqualTo(2L);
     }
 
     @Test
@@ -224,7 +245,9 @@ public class ReservationServiceTestMock {
         long count = reservationService.countByService(SERVICE_WITHOUT_RESERVATIONS_ID);
 
         // assert
-        Assertions.assertThat(count).isZero();
+        Assertions
+            .assertThat(count)
+            .isZero();
     }
 
     // ---------- Desvincular cliente ----------
@@ -239,7 +262,9 @@ public class ReservationServiceTestMock {
 
         // assert
         // Verifica la cuenta afectada. La persistencia se comprueba en integración.
-        Assertions.assertThat(affectedReservations).isEqualTo(2);
+        Assertions
+            .assertThat(affectedReservations)
+            .isEqualTo(2);
     }
 
     @Test
@@ -251,7 +276,9 @@ public class ReservationServiceTestMock {
         int affectedReservations = reservationService.clearClient(CLIENT_WITHOUT_RESERVATIONS_ID);
 
         // assert
-        Assertions.assertThat(affectedReservations).isZero();
+        Assertions
+            .assertThat(affectedReservations)
+            .isZero();
     }
 
     // ---------- Consultar resumen ----------
@@ -267,7 +294,9 @@ public class ReservationServiceTestMock {
 
         // assert
         // El servicio debe mapear la entidad, no devolverla directamente ni perder datos relacionados.
-        Assertions.assertThat(detail).isEqualTo(firstSummary);
+        Assertions
+            .assertThat(detail)
+            .isEqualTo(firstSummary);
     }
 
     @Test
@@ -281,9 +310,15 @@ public class ReservationServiceTestMock {
 
         // assert
         // Se comprueba la excepción del servicio, no una respuesta HTTP del controlador.
-        Assertions.assertThat(thrown).isInstanceOfSatisfying(ResponseStatusException.class, error -> {
-            Assertions.assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-            Assertions.assertThat(error.getReason()).isEqualTo("Reservation not found.");
+        Assertions
+            .assertThat(thrown)
+            .isInstanceOfSatisfying(ResponseStatusException.class, error -> {
+            Assertions
+                .assertThat(error.getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+            Assertions
+                .assertThat(error.getReason())
+                .isEqualTo("Reservation not found.");
         });
     }
 

@@ -23,14 +23,21 @@ export class ReservationCancelDialogComponent implements AfterViewInit, OnDestro
   @ViewChild('dialog') private dialog?: ElementRef<HTMLDialogElement>;
   private readonly confirmedSubject = new Subject<void>();
   private readonly dismissedSubject = new Subject<void>();
-  @Output() readonly confirmed = this.confirmedSubject.asObservable();
-  @Output() readonly dismissed = this.dismissedSubject.asObservable();
+  @Output() readonly confirmed = this
+    .confirmedSubject
+    .asObservable();
+  @Output() readonly dismissed = this
+    .dismissedSubject
+    .asObservable();
   // La frase cambia con el idioma. se traduce al crear el diálogo.
   readonly confirmationPhrase = translate('profile.cancel.phrase');
   confirmationText = '';
 
   ngAfterViewInit(): void {
-    this.dialog?.nativeElement.showModal();
+    this
+      .dialog
+      ?.nativeElement
+      .showModal();
   }
 
   confirmCancellation(): void {
@@ -38,7 +45,9 @@ export class ReservationCancelDialogComponent implements AfterViewInit, OnDestro
     if (this.busy || this.confirmationText !== this.confirmationPhrase) {
       return;
     }
-    this.confirmedSubject.next();
+    this
+      .confirmedSubject
+      .next();
   }
 
   dismiss(event?: Event): void {
@@ -46,14 +55,26 @@ export class ReservationCancelDialogComponent implements AfterViewInit, OnDestro
     if (this.busy) {
       return;
     }
-    this.dialog?.nativeElement.close();
-    this.dismissedSubject.next();
+    this
+      .dialog
+      ?.nativeElement
+      .close();
+    this
+      .dismissedSubject
+      .next();
   }
 
   ngOnDestroy(): void {
     // Cerrar antes de retirar el diálogo permite que el navegador restituya el foco.
-    this.dialog?.nativeElement.close();
-    this.confirmedSubject.complete();
-    this.dismissedSubject.complete();
+    this
+      .dialog
+      ?.nativeElement
+      .close();
+    this
+      .confirmedSubject
+      .complete();
+    this
+      .dismissedSubject
+      .complete();
   }
 }

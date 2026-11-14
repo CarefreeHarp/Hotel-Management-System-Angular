@@ -27,7 +27,8 @@ public class DataLoaderTest implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        RoomType roomType = roomTypeRepository.save(RoomType.builder()
+        RoomType roomType = roomTypeRepository.save(RoomType
+            .builder()
                 .name("Standard E2E")
                 .description("Room type for the overlapping reservations use case.")
                 .nightlyPrice(new BigDecimal("250000.00"))
@@ -40,7 +41,8 @@ public class DataLoaderTest implements CommandLineRunner {
     }
 
     private void saveRoom(Integer number, Integer floor, RoomStatus status, RoomType roomType) {
-        roomRepository.save(Room.builder()
+        roomRepository.save(Room
+            .builder()
                 .number(number)
                 .floor(floor)
                 .status(status)

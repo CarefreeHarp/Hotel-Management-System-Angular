@@ -53,9 +53,13 @@ public class ClientMailService {
     public void deliverPending() {
         if (!enabled()) return;
         for (OutgoingMail candidate : queue.findTop10BySentAtIsNullAndAttemptsLessThanAndNextAttemptAtBeforeOrderByIdAsc(5, Instant.now())) {
-            transactions.executeWithoutResult(status -> queue.lockById(candidate.getId()).ifPresent(mail -> {
+            transactions.executeWithoutResult(status -> queue
+                .lockById(candidate.getId())
+                .ifPresent(mail -> {
                 if (mail.getSentAt() != null || mail.getAttempts() >= 5) return;
-                if (mail.getExpiresAt() != null && !Instant.now().isBefore(mail.getExpiresAt())) {
+                if (mail.getExpiresAt() != null && !Instant
+                    .now()
+                    .isBefore(mail.getExpiresAt())) {
                     // No se envían enlaces que ya hayan caducado mientras SMTP estaba desactivado.
                     queue.delete(mail);
                     return;
@@ -78,9 +82,13 @@ public class ClientMailService {
                     mail.setAttachment(null);
                 } catch (Exception exception) {
                     mail.setAttempts(mail.getAttempts() + 1);
-                    mail.setNextAttemptAt(Instant.now().plusSeconds(60L * mail.getAttempts()));
+                    mail.setNextAttemptAt(Instant
+                        .now()
+                        .plusSeconds(60L * mail.getAttempts()));
                     // No se registran destinatarios, enlaces, credenciales SMTP ni contenido del mensaje.
-                    LOG.warn("Mail {} failed on attempt {} ({})", mail.getId(), mail.getAttempts(), exception.getClass().getSimpleName());
+                    LOG.warn("Mail {} failed on attempt {} ({})", mail.getId(), mail.getAttempts(), exception
+                        .getClass()
+                        .getSimpleName());
                 }
             }));
         }

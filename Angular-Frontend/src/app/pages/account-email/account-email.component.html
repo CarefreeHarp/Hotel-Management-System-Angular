@@ -23,7 +23,16 @@
           </label>
           <p>{{ 'emailAccount.passwordHint' | transloco }}</p>
         }
-        <button type="submit" [disabled]="busy || ((mode === 'forgot' || mode === 'resend') && (!enabled || form.controls.email.invalid)) || (mode === 'reset' && (form.controls.password.invalid || form.controls.confirm.invalid))">
+        <button type="submit" [disabled]="busy || ((mode === 'forgot' || mode === 'resend') && (!enabled || form
+          .controls
+          .email
+          .invalid)) || (mode === 'reset' && (form
+          .controls
+          .password
+          .invalid || form
+          .controls
+          .confirm
+          .invalid))">
           {{ (busy ? 'common.loading' : 'emailAccount.submit') | transloco }}
         </button>
       </form>

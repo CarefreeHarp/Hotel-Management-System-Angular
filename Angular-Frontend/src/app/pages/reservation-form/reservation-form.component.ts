@@ -25,17 +25,18 @@ import { ButtonComponent } from '../../components/button/button.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { ReservationContentComponent } from '../../components/reservation-content/reservation-content.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { canModifyReservation, MILLISECONDS_PER_DAY, ReservationDetails } from '../../models/booking';
-import { ClientDetailDTO } from '../../models/dto/client-detail-dto';
-import { RoomTypeListDTO } from '../../models/dto/room-type-list-dto';
-import { ServiceListDTO } from '../../models/dto/service-list-dto';
+import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
+import { canModifyReservation, MILLISECONDS_PER_DAY } from '../../models/booking';
+import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
+import { RoomTypeListDTO } from '../../models/dto/response/room-type-list-dto';
+import { ServiceListDTO } from '../../models/dto/response/service-list-dto';
 import { ClientService } from '../../services/client.service';
 import { ReservationService } from '../../services/reservation.service';
 import { RoomTypeService } from '../../services/room-type.service';
 import { ServiceService } from '../../services/service.service';
 import { clearApiErrors, showApiErrors } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
-import { clientQuery } from '../../utils/client-query';
+import { SessionService } from '../../services/session.service';
 import { catchErrorPage, showErrorPage } from '../../utils/error-page';
 import {
   createReservationForm,
@@ -61,6 +62,7 @@ import {
   styleUrl: './reservation-form.component.scss',
 })
 export class ReservationFormComponent {
+  private readonly session = inject(SessionService);
   private readonly saveSubject = new Subject<void>();
   private readonly reservations = inject(ReservationService);
   private readonly clients = inject(ClientService);
@@ -69,7 +71,7 @@ export class ReservationFormComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  detail: ReservationDetails | undefined;
+  detail: ReservationDetailDTO | undefined;
   client: ClientDetailDTO | undefined;
   roomTypes: RoomTypeListDTO[] = [];
   services: ServiceListDTO[] = [];
@@ -77,11 +79,21 @@ export class ReservationFormComponent {
   // Las reglas consultan la llegada guardada y la capacidad de cada tipo cuando ya se cargaron.
   // Va después de roomTypes: los validadores se ejecutan al crear el formulario.
   readonly form = createReservationForm({
-    originalCheckIn: () => this.detail?.reservation.checkInDate,
-    originalStatus: () => this.detail?.reservation.status,
-    balance: () => this.previewTotal - (this.detail?.paidTotal ?? 0),
+    originalCheckIn: () => this
+      .detail
+      ?.reservation
+      .checkInDate,
+    originalStatus: () => this
+      .detail
+      ?.reservation
+      .status,
+    balance: () => this.previewTotal - (this
+      .detail
+      ?.paidTotal ?? 0),
     capacity: (roomTypeId) =>
-      this.roomTypes.find((type) => type.roomTypeId === roomTypeId)
+      this
+        .roomTypes
+        .find((type) => type.roomTypeId === roomTypeId)
         ?.maxCapacity,
   });
   loading = true;
@@ -95,21 +107,24 @@ export class ReservationFormComponent {
     if (!this.staff) {
       return '';
     }
-    return this.route.snapshot.paramMap.has('adminId')
+    return basePath(this.route) === '/admin'
       ? 'reservations.detail.adminView'
       : 'reservations.detail.operatorView';
   }
   get staff(): boolean {
-    return this.route.snapshot.paramMap.has('adminId') || this.route.snapshot.paramMap.has('operatorId');
-  }
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
+    return basePath(this.route) === '/admin' || basePath(this.route) === '/operator';
   }
   get servicesOnly(): boolean {
-    return !this.staff && this.detail?.reservation.status === 'CHECKED_IN';
+    return !this.staff && this
+      .detail
+      ?.reservation
+      .status === 'CHECKED_IN';
   }
   get detailUrl(): string {
-    const id = this.detail?.reservation.reservationId;
+    const id = this
+      .detail
+      ?.reservation
+      .reservationId;
     return this.staff ? `${this.base}/reservations/${id}` : `/reservation/${id}`;
   }
   get backUrl(): string {
@@ -117,7 +132,9 @@ export class ReservationFormComponent {
   }
   get refundPreview(): number {
     // Redondear a centavos evita mostrar residuos de las operaciones decimales de JavaScript.
-    return Math.max(0, Math.round(((this.detail?.paidTotal ?? 0) - this.previewTotal) * 100) / 100);
+    return Math.max(0, Math.round(((this
+      .detail
+      ?.paidTotal ?? 0) - this.previewTotal) * 100) / 100);
   }
   // La vista previa conserva cargos contratados y solo toma el precio actual de los servicios nuevos.
   get previewOriginalTotal(): number {
@@ -125,26 +142,38 @@ export class ReservationFormComponent {
     if (!detail) {
       return 0;
     }
-    const draft = this.form.getRawValue();
+    const draft = this
+      .form
+      .getRawValue();
     const nights = Math.max(
       0,
       (Date.parse(draft.checkOut) - Date.parse(draft.checkIn)) / MILLISECONDS_PER_DAY,
     );
     let rate = detail.nightlyPrice;
-    if (draft.roomTypeId !== detail.reservation.roomTypeId) {
-      const selectedType = this.roomTypes.find((type) => type.roomTypeId === draft.roomTypeId);
+    if (draft.roomTypeId !== detail
+      .reservation
+      .roomTypeId) {
+      const selectedType = this
+        .roomTypes
+        .find((type) => type.roomTypeId === draft.roomTypeId);
       rate = selectedType?.nightlyPrice ?? 0;
     }
     let charges = 0;
     for (const charge of detail.charges) {
-      if (charge.serviceId === undefined || draft.serviceIds.includes(charge.serviceId)) {
+      if (charge.serviceId === undefined || draft
+        .serviceIds
+        .includes(charge.serviceId)) {
         charges += charge.subtotal;
       }
     }
     let additions = 0;
     for (const service of this.services) {
-      const selected = draft.serviceIds.includes(service.serviceId);
-      const alreadyCharged = this.originalServiceIds.includes(service.serviceId);
+      const selected = draft
+        .serviceIds
+        .includes(service.serviceId);
+      const alreadyCharged = this
+        .originalServiceIds
+        .includes(service.serviceId);
       if (selected && !alreadyCharged) {
         additions += service.price;
       }
@@ -153,17 +182,26 @@ export class ReservationFormComponent {
   }
   get previewTotal(): number {
     // La vista previa conserva el beneficio histórico. El backend confirma los importes exactos.
-    return Math.round(this.previewOriginalTotal * (this.detail?.discountApplied ? 0.8 : 1) * 100) / 100;
+    return Math.round(this.previewOriginalTotal * (this
+      .detail
+      ?.discountApplied ? 0.8 : 1) * 100) / 100;
   }
 
   constructor() {
     // exhaustMap ignora nuevos envíos mientras termina el guardado actual.
-    this.saveSubject.pipe(
+    this
+      .saveSubject
+      .pipe(
       exhaustMap(() => this.saveChanges()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
 
-    combineLatest([this.route.paramMap, this.route.queryParamMap])
+    combineLatest([this
+      .route
+      .paramMap, this
+      .route
+      .queryParamMap])
       .pipe(
         // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
         switchMap(([params]) => {
@@ -172,8 +210,10 @@ export class ReservationFormComponent {
           this.detail = undefined;
           this.client = undefined;
           this.submitted = false;
-          if (!this.staff && this.authParams.auth === undefined) {
-            void this.router.navigate(['/login']);
+          if (!this.staff && this.session.clientId() === undefined) {
+            void this
+              .router
+              .navigate(['/login']);
             return EMPTY;
           }
           const id = Number(params.get('id'));
@@ -184,17 +224,28 @@ export class ReservationFormComponent {
           }
           // forkJoin espera que terminen todas estas consultas y entrega sus resultados juntos.
           return forkJoin({
-            detail: this.reservations.details(id),
-            roomTypes: this.types.getAll(),
-            services: this.hotelServices.getAll(),
+            detail: this
+              .reservations
+              .details(id),
+            roomTypes: this
+              .types
+              .getAll(),
+            services: this
+              .hotelServices
+              .getAll(),
           }).pipe(
             switchMap((data) => {
-              const clientId = data.detail.clientId;
+              const clientId = data
+                .detail
+                .clientId;
               if (clientId === undefined) {
                 return of({ ...data, client: undefined });
               }
               // La ficha es secundaria. Su ausencia no bloquea la edición de la reserva.
-              return this.clients.getById(clientId).pipe(
+              return this
+                .clients
+                .getById(clientId)
+                .pipe(
                 map((client) => ({ ...data, client })),
                 catchError(() => of({ ...data, client: undefined })),
               );
@@ -205,15 +256,23 @@ export class ReservationFormComponent {
         takeUntilDestroyed(),
       )
       .subscribe((data) => {
-        if (!this.staff && data.detail.clientId !== this.authParams.auth) {
+        if (!this.staff && data
+          .detail
+          .clientId !== this.session.clientId()) {
           showErrorPage(this.router, this.route, 404);
           return;
         }
-        if (data.detail.reservation.status === 'NO_SHOW' || (!this.staff && !canModifyReservation(data.detail))) {
-          const id = data.detail.reservation.reservationId;
-          void this.router.navigate(this.staff ? [this.base, 'reservations', id] : ['/reservation', id], {
-            queryParams: this.staff ? {} : this.authParams,
-          });
+        if (data
+          .detail
+          .reservation
+          .status === 'NO_SHOW' || (!this.staff && !canModifyReservation(data.detail))) {
+          const id = data
+            .detail
+            .reservation
+            .reservationId;
+          void this
+            .router
+            .navigate(this.staff ? [this.base, 'reservations', id] : ['/reservation', id]);
           return;
         }
         this.loading = false;
@@ -222,14 +281,24 @@ export class ReservationFormComponent {
         this.roomTypes = data.roomTypes;
         this.services = data.services;
         this.originalServiceIds = [];
-        for (const charge of data.detail.charges) {
+        for (const charge of data
+          .detail
+          .charges) {
           if (charge.serviceId !== undefined) {
-            this.originalServiceIds.push(charge.serviceId);
+            this
+              .originalServiceIds
+              .push(charge.serviceId);
           }
         }
-        const item = data.detail.reservation;
-        this.form.enable({ emitEvent: false });
-        this.form.reset({
+        const item = data
+          .detail
+          .reservation;
+        this
+          .form
+          .enable({ emitEvent: false });
+        this
+          .form
+          .reset({
           checkIn: item.checkInDate,
           checkOut: item.checkOutDate,
           guests: item.guestCount,
@@ -239,39 +308,57 @@ export class ReservationFormComponent {
         });
         if (this.servicesOnly) {
           for (const name of ['checkIn', 'checkOut', 'guests', 'roomTypeId', 'status'] as const) {
-            this.form.controls[name].disable({ emitEvent: false });
+            this
+              .form
+              .controls[name]
+              .disable({ emitEvent: false });
           }
         }
       });
   }
   save(): void {
-    this.saveSubject.next();
+    this
+      .saveSubject
+      .next();
   }
 
   private saveChanges(): Observable<unknown> {
     if (this.saving || this.loading || !this.detail) {
       return EMPTY;
     }
-    const clientId = this.authParams.auth;
+    const clientId = this.session.clientId();
     if (!this.staff && clientId === undefined) {
       return EMPTY;
     }
     this.submitted = true;
     this.error = '';
     clearApiErrors(this.form);
-    this.form.markAllAsTouched();
+    this
+      .form
+      .markAllAsTouched();
     // El orden de las fechas, las 90 noches y la capacidad ya los revisan los validadores del formulario.
-    if (this.form.invalid) {
+    if (this
+      .form
+      .invalid) {
       return EMPTY;
     }
-    const draft = this.form.getRawValue();
-    const id = this.detail.reservation.reservationId;
+    const draft = this
+      .form
+      .getRawValue();
+    const id = this
+      .detail
+      .reservation
+      .reservationId;
     const destination = this.detailUrl;
-    const queryParams = { ...this.authParams, saved: true };
+    const queryParams = { saved: true };
     this.saving = true;
     const request = !this.staff && clientId !== undefined
-      ? this.reservations.updateForClient(id, clientId, draft)
-      : this.reservations.update(id, draft);
+      ? this
+        .reservations
+        .updateForClient(id, clientId, draft)
+      : this
+        .reservations
+        .update(id, draft);
     return request
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -279,12 +366,18 @@ export class ReservationFormComponent {
         finalize(() => {
           this.saving = false;
         }),
-      ).pipe(
+      )
+      .pipe(
         tap(() => {
-          if (this.detail?.reservation.reservationId !== id || this.authParams.auth !== clientId) {
+          if (this
+            .detail
+            ?.reservation
+            .reservationId !== id || this.session.clientId() !== clientId) {
             return;
           }
-          void this.router.navigate([destination], { queryParams });
+          void this
+            .router
+            .navigate([destination], { queryParams });
         }),
         catchError((error: HttpErrorResponse) => {
           this.error = showApiErrors(this.form, error, {

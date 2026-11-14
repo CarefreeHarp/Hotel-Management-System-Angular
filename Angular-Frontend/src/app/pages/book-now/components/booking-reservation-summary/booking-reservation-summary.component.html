@@ -5,11 +5,17 @@
       <img
         appImage
         imageWidth="960"
-        [src]="quote.roomType.mainPhoto"
-        [alt]="quote.roomType.name"
+        [src]="quote
+          .roomType
+          .mainPhoto"
+        [alt]="quote
+          .roomType
+          .name"
       />
       <figcaption>
-        <strong>{{ quote.roomType.name }}</strong>
+        <strong>{{ quote
+          .roomType
+          .name }}</strong>
       </figcaption>
     </figure>
     <dl class="summary-stay">
@@ -34,7 +40,9 @@
       <div>
         <dt>
           {{
-            quote.roomType.nightlyPrice | currency: "COP" : "symbol" : "1.0-0"
+            quote
+              .roomType
+              .nightlyPrice | currency: "COP" : "symbol" : "1.0-0"
           }}
           × {{ (quote.nights === 1 ? 'common.nightsOne' : 'common.nightsMany') | transloco: { count: quote.nights } }}
         </dt>

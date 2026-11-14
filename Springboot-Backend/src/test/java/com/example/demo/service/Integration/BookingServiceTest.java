@@ -1,6 +1,6 @@
 package com.example.demo.service.Integration;
 
-import com.example.demo.dto.ReservationDetailDTO;
+import com.example.demo.dto.response.ReservationDetailDTO;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.Folio;
 import com.example.demo.entities.Reservation;
@@ -63,18 +63,31 @@ public class BookingServiceTest {
     @BeforeEach
     public void setUp() {
         // La llegada se calcula una vez por caso para cumplir las reglas de nuevas reservas.
-        checkIn = LocalDate.now().plusDays(10);
+        checkIn = LocalDate
+            .now()
+            .plusDays(10);
         checkOut = checkIn.plusDays(2);
-        client = Client.builder()
+        client = Client
+            .builder()
                 .name("Ana")
                 .lastName("Gómez")
                 .nationalId("1000000001")
                 .phone("3000000000")
                 .email("ana.booking@test.com")
                 .password("password123")
+                .user(com
+                    .example
+                    .demo
+                    .entities
+                    .User
+                    .builder()
+                    .email("ana.booking@test.com")
+                    .password("password123")
+                    .build())
                 .build();
         entityManager.persist(client);
-        roomType = RoomType.builder()
+        roomType = RoomType
+            .builder()
                 .name("Standard booking")
                 .description("Standard room for booking tests")
                 .nightlyPrice(NIGHTLY_PRICE)
@@ -101,26 +114,74 @@ public class BookingServiceTest {
 
         // assert
         // La creación sin pago queda pendiente y guarda un único folio con el saldo de dos noches.
-        Reservation stored = reservationRepository.findById(result.reservation().getReservationId()).orElseThrow();
-        Assertions.assertThat(stored.getRoom().getRoomId()).isEqualTo(firstRoom.getRoomId());
-        Assertions.assertThat(stored.getClient().getClientId()).isEqualTo(client.getClientId());
-        Assertions.assertThat(stored.getCheckInDate()).isEqualTo(checkIn);
-        Assertions.assertThat(stored.getCheckOutDate()).isEqualTo(checkOut);
-        Assertions.assertThat(stored.getGuestCount()).isEqualTo(2);
-        Assertions.assertThat(stored.getStatus()).isEqualTo(ReservationStatus.PENDING);
-        Assertions.assertThat(stored.getNightlyPrice()).isEqualByComparingTo(NIGHTLY_PRICE);
-        Assertions.assertThat(stored.getReservationCode()).startsWith("ATL-");
-        Assertions.assertThat(stored.getCreatedAt()).isNotNull();
-        Assertions.assertThat(reservationRepository.count()).isEqualTo(1L);
-        Folio folio = folioRepository.findByReservation_ReservationId(stored.getReservationId()).orElseThrow();
-        Assertions.assertThat(folio.getStatus()).isEqualTo(FolioStatus.PENDING);
-        Assertions.assertThat(folio.getFolioId()).isEqualTo(result.folioId());
-        Assertions.assertThat(folioRepository.count()).isEqualTo(1L);
-        Assertions.assertThat(result.reservation().getRoomNumber()).isEqualTo(101);
-        Assertions.assertThat(result.nights()).isEqualTo(2L);
-        Assertions.assertThat(result.total()).isEqualByComparingTo(STAY_TOTAL);
-        Assertions.assertThat(result.balance()).isEqualByComparingTo(STAY_TOTAL);
-        Assertions.assertThat(result.payments()).isEmpty();
+        Reservation stored = reservationRepository
+            .findById(result
+            .reservation()
+            .getReservationId())
+            .orElseThrow();
+        Assertions
+            .assertThat(stored
+            .getRoom()
+            .getRoomId())
+            .isEqualTo(firstRoom.getRoomId());
+        Assertions
+            .assertThat(stored
+            .getClient()
+            .getClientId())
+            .isEqualTo(client.getClientId());
+        Assertions
+            .assertThat(stored.getCheckInDate())
+            .isEqualTo(checkIn);
+        Assertions
+            .assertThat(stored.getCheckOutDate())
+            .isEqualTo(checkOut);
+        Assertions
+            .assertThat(stored.getGuestCount())
+            .isEqualTo(2);
+        Assertions
+            .assertThat(stored.getStatus())
+            .isEqualTo(ReservationStatus.PENDING);
+        Assertions
+            .assertThat(stored.getNightlyPrice())
+            .isEqualByComparingTo(NIGHTLY_PRICE);
+        Assertions
+            .assertThat(stored.getReservationCode())
+            .startsWith("ATL-");
+        Assertions
+            .assertThat(stored.getCreatedAt())
+            .isNotNull();
+        Assertions
+            .assertThat(reservationRepository.count())
+            .isEqualTo(1L);
+        Folio folio = folioRepository
+            .findByReservation_ReservationId(stored.getReservationId())
+            .orElseThrow();
+        Assertions
+            .assertThat(folio.getStatus())
+            .isEqualTo(FolioStatus.PENDING);
+        Assertions
+            .assertThat(folio.getFolioId())
+            .isEqualTo(result.folioId());
+        Assertions
+            .assertThat(folioRepository.count())
+            .isEqualTo(1L);
+        Assertions
+            .assertThat(result
+            .reservation()
+            .getRoomNumber())
+            .isEqualTo(101);
+        Assertions
+            .assertThat(result.nights())
+            .isEqualTo(2L);
+        Assertions
+            .assertThat(result.total())
+            .isEqualByComparingTo(STAY_TOTAL);
+        Assertions
+            .assertThat(result.balance())
+            .isEqualByComparingTo(STAY_TOTAL);
+        Assertions
+            .assertThat(result.payments())
+            .isEmpty();
     }
 
     @Test
@@ -137,19 +198,53 @@ public class BookingServiceTest {
 
         // assert
         // Asigna la habitación 102 sin modificar ni reemplazar la reserva que ya existía.
-        Reservation stored = reservationRepository.findById(result.reservation().getReservationId()).orElseThrow();
-        Reservation original = reservationRepository.findById(existing.getReservationId()).orElseThrow();
-        Assertions.assertThat(stored.getRoom().getRoomId()).isEqualTo(secondRoom.getRoomId());
-        Assertions.assertThat(stored.getStatus()).isEqualTo(ReservationStatus.PENDING);
-        Assertions.assertThat(original.getRoom().getRoomId()).isEqualTo(firstRoom.getRoomId());
-        Assertions.assertThat(original.getCheckInDate()).isEqualTo(checkIn.minusDays(1));
-        Assertions.assertThat(original.getCheckOutDate()).isEqualTo(checkIn.plusDays(1));
-        Assertions.assertThat(original.getStatus()).isEqualTo(ReservationStatus.CONFIRMED);
-        Assertions.assertThat(reservationRepository.count()).isEqualTo(2L);
-        Assertions.assertThat(folioRepository.findByReservation_ReservationId(stored.getReservationId())).isPresent();
-        Assertions.assertThat(folioRepository.count()).isEqualTo(1L);
-        Assertions.assertThat(result.reservation().getRoomNumber()).isEqualTo(102);
-        Assertions.assertThat(result.total()).isEqualByComparingTo(STAY_TOTAL);
+        Reservation stored = reservationRepository
+            .findById(result
+            .reservation()
+            .getReservationId())
+            .orElseThrow();
+        Reservation original = reservationRepository
+            .findById(existing.getReservationId())
+            .orElseThrow();
+        Assertions
+            .assertThat(stored
+            .getRoom()
+            .getRoomId())
+            .isEqualTo(secondRoom.getRoomId());
+        Assertions
+            .assertThat(stored.getStatus())
+            .isEqualTo(ReservationStatus.PENDING);
+        Assertions
+            .assertThat(original
+            .getRoom()
+            .getRoomId())
+            .isEqualTo(firstRoom.getRoomId());
+        Assertions
+            .assertThat(original.getCheckInDate())
+            .isEqualTo(checkIn.minusDays(1));
+        Assertions
+            .assertThat(original.getCheckOutDate())
+            .isEqualTo(checkIn.plusDays(1));
+        Assertions
+            .assertThat(original.getStatus())
+            .isEqualTo(ReservationStatus.CONFIRMED);
+        Assertions
+            .assertThat(reservationRepository.count())
+            .isEqualTo(2L);
+        Assertions
+            .assertThat(folioRepository.findByReservation_ReservationId(stored.getReservationId()))
+            .isPresent();
+        Assertions
+            .assertThat(folioRepository.count())
+            .isEqualTo(1L);
+        Assertions
+            .assertThat(result
+            .reservation()
+            .getRoomNumber())
+            .isEqualTo(102);
+        Assertions
+            .assertThat(result.total())
+            .isEqualByComparingTo(STAY_TOTAL);
     }
 
     @Test
@@ -166,21 +261,32 @@ public class BookingServiceTest {
 
         // assert
         // El servicio informa el conflicto antes de guardar una nueva reserva o crear su folio.
-        Assertions.assertThat(thrown).isInstanceOfSatisfying(ResponseStatusException.class, error -> {
-            Assertions.assertThat(error.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-            Assertions.assertThat(error.getReason()).isEqualTo(
+        Assertions
+            .assertThat(thrown)
+            .isInstanceOfSatisfying(ResponseStatusException.class, error -> {
+            Assertions
+                .assertThat(error.getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+            Assertions
+                .assertThat(error.getReason())
+                .isEqualTo(
                     "The selected room type is no longer available for these dates and guests. Please choose another room type, change the dates or reduce the number of guests.");
         });
         flushAndClear();
-        Assertions.assertThat(reservationRepository.findAll()).extracting(Reservation::getReservationId)
+        Assertions
+            .assertThat(reservationRepository.findAll())
+            .extracting(Reservation::getReservationId)
                 .containsExactlyInAnyOrder(firstExisting.getReservationId(), secondExisting.getReservationId());
-        Assertions.assertThat(folioRepository.count()).isZero();
+        Assertions
+            .assertThat(folioRepository.count())
+            .isZero();
     }
 
     // ---------- Utilidades ----------
 
     private Room saveRoom(Integer number) {
-        Room room = Room.builder()
+        Room room = Room
+            .builder()
                 .number(number)
                 .floor(1)
                 .status(RoomStatus.AVAILABLE)
@@ -192,9 +298,11 @@ public class BookingServiceTest {
 
     /** La petición selecciona un tipo. La habitación física la decide BookingService. */
     private Reservation newRequest() {
-        return Reservation.builder()
+        return Reservation
+            .builder()
                 .client(client)
-                .room(Room.builder()
+                .room(Room
+                    .builder()
                         .roomType(roomType)
                         .build())
                 .checkInDate(checkIn)
@@ -205,7 +313,8 @@ public class BookingServiceTest {
 
     /** Una reserva confirmada que cruza parcialmente bloquea esa habitación para toda la búsqueda. */
     private Reservation saveOverlappingReservation(String code, Room room) {
-        Reservation existing = Reservation.builder()
+        Reservation existing = Reservation
+            .builder()
                 .reservationCode(code)
                 .client(client)
                 .room(room)

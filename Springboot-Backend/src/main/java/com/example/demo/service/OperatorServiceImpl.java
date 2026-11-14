@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.OperatorDTO;
+
+import com.example.demo.dto.response.OperatorDTO;
 import com.example.demo.entities.Administrator;
 import com.example.demo.entities.Operator;
 import com.example.demo.exception.FieldException;
@@ -9,6 +10,7 @@ import com.example.demo.repository.OperatorRepository;
 import com.example.demo.repository.WorkerRepository;
 import com.example.demo.service.interfaces.OperatorService;
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,16 +22,24 @@ import org.springframework.web.server.ResponseStatusException;
 public class OperatorServiceImpl implements OperatorService {
 
     private final OperatorRepository operatorRepository;
+    private final PasswordEncoder passwords;
+    private final RoleService roles;
 
     private final AdministratorRepository administratorRepository;
 
     private final WorkerRepository workerRepository;
 
-    public OperatorServiceImpl(OperatorRepository operatorRepository, AdministratorRepository administratorRepository,
-            WorkerRepository workerRepository) {
+    public OperatorServiceImpl(
+        OperatorRepository operatorRepository,
+        AdministratorRepository administratorRepository,
+        WorkerRepository workerRepository,
+        PasswordEncoder passwords
+    , RoleService roles) {
         this.operatorRepository = operatorRepository;
         this.administratorRepository = administratorRepository;
         this.workerRepository = workerRepository;
+        this.passwords = passwords;
+        this.roles = roles;
     }
 
     @Override
@@ -42,12 +52,24 @@ public class OperatorServiceImpl implements OperatorService {
         operator.setOperatorId(null);
         checkEmailIsFree(operator.getEmail(), null);
         operator.setAdmin(adminInCharge(adminId));
+        roles.checkEmailAvailable(
+            operator.getEmail(),
+            null
+        );
+        operator.setPassword(passwords.encode(operator.getPassword()));
+        operator.setUser(roles.createUser(
+            operator.getEmail(),
+            operator.getPassword(),
+            "OPERATOR"
+        ));
         operatorRepository.save(operator);
     }
 
     @Override
     public void delete(Integer operatorId) {
-        operatorRepository.delete(findById(operatorId));
+        Operator operator = findById(operatorId);
+        operatorRepository.delete(operator);
+        roles.removeProfile(operator.getUser(), "OPERATOR");
     }
 
     @Override
@@ -57,12 +79,13 @@ public class OperatorServiceImpl implements OperatorService {
 
     @Override
     public OperatorDTO findDetail(Integer operatorId) {
-        return OperatorDTO.from(findById(operatorId));
+        return OperatorDTO.fromOperator(findById(operatorId));
     }
 
     @Override
     public Operator findById(Integer operatorId) {
-        return operatorRepository.findById(operatorId)
+        return operatorRepository
+            .findById(operatorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Operator not found."));
     }
 
@@ -76,21 +99,22 @@ public class OperatorServiceImpl implements OperatorService {
         // Se conserva el id para que save() actualice la fila que ya existe en vez
         // de insertar una nueva, y la contraseña porque el CRUD REST no la modifica.
         operator.setOperatorId(registeredOperator.getOperatorId());
+        roles.checkEmailAvailable(
+            operator.getEmail(),
+            registeredOperator
+                .getUser()
+                .getId()
+        );
         operator.setPassword(registeredOperator.getPassword());
+        operator.setUser(registeredOperator.getUser());
+        operator
+            .getUser()
+            .setEmail(operator.getEmail());
         operator.setAdmin(adminInCharge);
 
         operatorRepository.save(operator);
     }
 
-    @Override
-    public OperatorDTO login(String email, String password) {
-        // Un correo inexistente o una contraseña incorrecta producen el mismo rechazo de acceso.
-        Operator account = operatorRepository.findByEmailIgnoreCase(email == null ? "" : email.trim()).orElse(null);
-        if (account == null || !account.getPassword().equals(password)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Incorrect email or password.");
-        }
-        return OperatorDTO.from(account);
-    }
 
     /**
      * Un correo solo puede ser de una cuenta del staff: se busca en operarios (sin
@@ -99,10 +123,18 @@ public class OperatorServiceImpl implements OperatorService {
      */
     private void checkEmailIsFree(String email, Integer operatorId) {
         String normalizedEmail = email == null ? "" : email.trim();
-        Operator sameRole = operatorRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);
-        boolean usedBySameRole = sameRole != null && !sameRole.getOperatorId().equals(operatorId);
-        boolean usedByOtherRole = administratorRepository.findByEmailIgnoreCase(normalizedEmail).isPresent()
-                || workerRepository.findByEmailIgnoreCase(normalizedEmail).isPresent();
+        Operator sameRole = operatorRepository
+            .findByEmailIgnoreCase(normalizedEmail)
+            .orElse(null);
+        boolean usedBySameRole = sameRole != null && !sameRole
+            .getOperatorId()
+            .equals(operatorId);
+        boolean usedByOtherRole = administratorRepository
+            .findByEmailIgnoreCase(normalizedEmail)
+            .isPresent()
+                || workerRepository
+                    .findByEmailIgnoreCase(normalizedEmail)
+                    .isPresent();
         if (usedBySameRole || usedByOtherRole) {
             throw new FieldException(HttpStatus.CONFLICT, "email", "Another staff account already uses this email.");
         }
@@ -114,7 +146,8 @@ public class OperatorServiceImpl implements OperatorService {
             throw new FieldException(HttpStatus.BAD_REQUEST, "admin",
                     "Select the administrator in charge of this operator.");
         }
-        return administratorRepository.findById(adminId)
+        return administratorRepository
+            .findById(adminId)
                 .orElseThrow(() -> new FieldException(HttpStatus.BAD_REQUEST, "admin",
                         "The selected administrator no longer exists."));
     }

@@ -12,7 +12,7 @@ import {
   RecordCardsComponent,
 } from '../../components/record-cards/record-cards.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { AdministratorListDTO } from '../../models/dto/administrator-list-dto';
+import { AdministratorListDTO } from '../../models/dto/response/administrator-list-dto';
 import { AdministratorService } from '../../services/administrator.service';
 import { apiErrorMessage } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
@@ -48,9 +48,12 @@ export class AdministratorsListComponent implements OnInit {
   listState = initialListState();
   readonly filters: ListFilter[] = [];
   get filteredItems() {
-    return this.administrators
+    return this
+      .administrators
       .filter((item) =>
-        matchesSearch(this.listState.search, [
+        matchesSearch(this
+          .listState
+          .search, [
           item.adminId,
           item.name,
           item.email,
@@ -58,7 +61,9 @@ export class AdministratorsListComponent implements OnInit {
       )
       .sort((a, b) =>
         compareRecords(
-          this.listState.sort,
+          this
+            .listState
+            .sort,
           a.adminId,
           b.adminId,
           a.name,
@@ -67,7 +72,9 @@ export class AdministratorsListComponent implements OnInit {
       );
   }
   get cards(): RecordCard[] {
-    return this.filteredItems.map((item) => ({
+    return this
+      .filteredItems
+      .map((item) => ({
       id: item.adminId,
       title: item.name,
       details: [
@@ -80,7 +87,9 @@ export class AdministratorsListComponent implements OnInit {
     }));
   }
   deleteCard(id: number): void {
-    const item = this.administrators.find((item) => item.adminId === id);
+    const item = this
+      .administrators
+      .find((item) => item.adminId === id);
     if (item) {
       this.deleteAdministrator(item);
     }
@@ -99,19 +108,29 @@ export class AdministratorsListComponent implements OnInit {
 
   constructor() {
     // exhaustMap evita ejecutar otra acción mientras termina la petición actual.
-    this.actionSubject.pipe(
+    this
+      .actionSubject
+      .pipe(
       exhaustMap((item) => this.performAction(item)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
     // Una recarga sustituye la lectura anterior. Las escrituras usan un flujo independiente.
-    this.loadSubject.pipe(
+    this
+      .loadSubject
+      .pipe(
       switchMap(() => this.loadRecords()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   ngOnInit(): void {
-    if (this.route.snapshot.queryParamMap.get('created') === 'true') {
+    if (this
+      .route
+      .snapshot
+      .queryParamMap
+      .get('created') === 'true') {
       this.message = translate('administrators.list.created');
     }
     this.loadAdministrators();
@@ -120,11 +139,16 @@ export class AdministratorsListComponent implements OnInit {
   // Cada fila ya trae cuántos operadores tiene el administrador (COUNT en la consulta),
   // así que no se descarga la lista de operadores.
   loadAdministrators(): void {
-    this.loadSubject.next();
+    this
+      .loadSubject
+      .next();
   }
 
   private loadRecords(): Observable<unknown> {
-    return this.administratorService.getAll().pipe(
+    return this
+      .administratorService
+      .getAll()
+      .pipe(
       tap((administrators) => {
         this.administrators = administrators;
         this.isLoading = false;
@@ -137,7 +161,9 @@ export class AdministratorsListComponent implements OnInit {
   }
 
   deleteAdministrator(item: AdministratorListDTO): void {
-    this.actionSubject.next(item);
+    this
+      .actionSubject
+      .next(item);
   }
 
   private performAction(item: AdministratorListDTO): Observable<unknown> {
@@ -146,7 +172,10 @@ export class AdministratorsListComponent implements OnInit {
     if (!confirm(translate('administrators.list.confirmDelete', { name: item.name }))) {
       return EMPTY;
     }
-    return this.administratorService.delete(item.adminId).pipe(
+    return this
+      .administratorService
+      .delete(item.adminId)
+      .pipe(
       tap(() => {
         this.message = translate('administrators.list.deleted', { name: item.name });
         this.loadAdministrators();

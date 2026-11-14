@@ -25,7 +25,6 @@
           appButton
           [variant]="serverError ? 'secondary' : 'primary'"
           [routerLink]="home"
-          [queryParams]="homeParams"
           >{{ homeLabelKey | transloco }}</a
         >
         <button appButton variant="secondary" type="button" (click)="back()">

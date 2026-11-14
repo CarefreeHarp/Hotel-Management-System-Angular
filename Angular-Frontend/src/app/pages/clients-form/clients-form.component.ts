@@ -15,11 +15,11 @@ import { ButtonComponent } from '../../components/button/button.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { ClientDetailDTO } from '../../models/dto/client-detail-dto';
+import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
 import { ClientService } from '../../services/client.service';
 import { clearApiErrors, showApiErrors } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
-import { clientQuery } from '../../utils/client-query';
+import { SessionService } from '../../services/session.service';
 import {
   catchErrorPage,
   showErrorPage
@@ -60,15 +60,13 @@ export type ClientForm = FormGroup<{
   styleUrl: './clients-form.component.scss',
 })
 export class ClientsFormComponent implements OnInit {
+  private readonly session = inject(SessionService);
   private readonly saveSubject = new Subject<void>();
 
   private readonly service = inject(ClientService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
-  }
   get base(): string {
     return basePath(this.route);
   }
@@ -118,30 +116,45 @@ export class ClientsFormComponent implements OnInit {
 
   constructor() {
     // exhaustMap ignora nuevos envíos mientras termina el guardado actual.
-    this.saveSubject.pipe(
+    this
+      .saveSubject
+      .pipe(
       exhaustMap(() => this.saveChanges()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   ngOnInit(): void {
-    this.isProfile = this.route.snapshot.data['profile'] === true;
+    this.isProfile = this
+      .route
+      .snapshot
+      .data['profile'] === true;
     if (this.isProfile) {
       this.isCreateMode = false;
-      this.form.controls.password.disable();
-      this.route.queryParamMap
+      this
+        .form
+        .controls
+        .password
+        .disable();
+      this
+        .route
+        .queryParamMap
         .pipe(
           // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
           switchMap(() => {
-            const id = this.authParams.auth;
+            const id = this.session.clientId();
             this.clientId = undefined;
             this.isLoading = true;
             if (id === undefined) {
-              void this.router.navigate(['/login'], { replaceUrl: true });
+              void this
+                .router
+                .navigate(['/login'], { replaceUrl: true });
               return of(undefined);
             }
             // Si el perfil no carga se muestra la pantalla de error (404, 500…).
-            return this.service
+            return this
+              .service
               .getById(id)
               .pipe(catchErrorPage(this.router, this.route));
           }),
@@ -155,28 +168,45 @@ export class ClientsFormComponent implements OnInit {
         });
       return;
     }
-    this.route.paramMap.pipe(
+    this
+      .route
+      .paramMap
+      .pipe(
       // Cambiar de registro sustituye la lectura anterior para que su respuesta no sobrescriba el formulario actual.
       switchMap((params) => {
         const idParam = params.get('id');
         this.isCreateMode = idParam === null;
         this.clientId = undefined;
-        this.form.reset();
-        this.form.controls.password.enable();
+        this
+          .form
+          .reset();
+        this
+          .form
+          .controls
+          .password
+          .enable();
         this.isLoading = !this.isCreateMode;
         if (this.isCreateMode) {
           return of(undefined);
         }
-        this.form.controls.password.disable();
+        this
+          .form
+          .controls
+          .password
+          .disable();
         const id = Number(idParam);
         if (!Number.isSafeInteger(id) || id <= 0) {
           showErrorPage(this.router, this.route, 400);
           return EMPTY;
         }
-        return this.service.getById(id).pipe(catchErrorPage(this.router, this.route));
+        return this
+          .service
+          .getById(id)
+          .pipe(catchErrorPage(this.router, this.route));
       }),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe((client) => {
+    )
+      .subscribe((client) => {
       if (client) {
         this.fillForm(client);
       }
@@ -186,7 +216,9 @@ export class ClientsFormComponent implements OnInit {
 
   private fillForm(client: ClientDetailDTO): void {
     this.clientId = client.clientId;
-    this.form.patchValue({
+    this
+      .form
+      .patchValue({
       name: client.name,
       lastName: client.lastName,
       nationalId: client.nationalId,
@@ -197,25 +229,45 @@ export class ClientsFormComponent implements OnInit {
   }
 
   save(): void {
-    this.saveSubject.next();
+    this
+      .saveSubject
+      .next();
   }
 
   private saveChanges(): Observable<unknown> {
     this.submitted = true;
     this.saveError = '';
     clearApiErrors(this.form);
-    this.form.markAllAsTouched();
-    if (this.form.invalid || this.isSaving || this.isLoading) {
+    this
+      .form
+      .markAllAsTouched();
+    if (this
+      .form
+      .invalid || this.isSaving || this.isLoading) {
       return EMPTY;
     }
-    const value = this.form.getRawValue();
-    const profilePhoto = value.profilePhoto.trim();
+    const value = this
+      .form
+      .getRawValue();
+    const profilePhoto = value
+      .profilePhoto
+      .trim();
     const data = {
-      name: value.name.trim(),
-      lastName: value.lastName.trim(),
-      nationalId: value.nationalId.trim(),
-      phone: value.phone.trim(),
-      email: value.email.trim(),
+      name: value
+        .name
+        .trim(),
+      lastName: value
+        .lastName
+        .trim(),
+      nationalId: value
+        .nationalId
+        .trim(),
+      phone: value
+        .phone
+        .trim(),
+      email: value
+        .email
+        .trim(),
       ...(profilePhoto ? { profilePhoto } : {}),
     };
     if (!this.isCreateMode && this.clientId === undefined) {
@@ -223,9 +275,17 @@ export class ClientsFormComponent implements OnInit {
     }
     this.isSaving = true;
     if (this.isCreateMode) {
-      return this.service.add({ ...data, password: value.password }).pipe(
+      return this
+        .service
+        .add({
+        ...data,
+        password: value.password
+      })
+        .pipe(
         tap(() => {
-          void this.router.navigate([this.base, 'clients'], {
+          void this
+            .router
+            .navigate([this.base, 'clients'], {
             queryParams: { created: true },
           });
         }),
@@ -237,15 +297,24 @@ export class ClientsFormComponent implements OnInit {
     } else if (this.clientId !== undefined) {
       const id = this.clientId;
       // La edición no envía contraseña: el backend conserva la guardada.
-      const client: ClientDetailDTO = { ...data, clientId: id };
-      return this.service.update(id, client).pipe(
+      return this
+        .service
+        .update(
+        id,
+        data
+      )
+        .pipe(
         tap(() => {
           if (this.isProfile) {
-            void this.router.navigate(['/profile'], {
-              queryParams: { ...this.authParams, saved: true },
+            void this
+              .router
+              .navigate(['/profile'], {
+              queryParams: { saved: true },
             });
           } else {
-            void this.router.navigate([this.base, 'clients', id], {
+            void this
+              .router
+              .navigate([this.base, 'clients', id], {
               queryParams: { saved: true },
             });
           }

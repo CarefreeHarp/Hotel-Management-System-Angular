@@ -8,7 +8,7 @@
         </h2>
         <a
           routerLink="/book-now"
-          [queryParams]="{ auth: authParams.auth, step: 'dates' }"
+          [queryParams]="{ step: 'dates' }"
           class="footer-book-button"
         >
           {{ 'footer.bookNow' | transloco }}
@@ -49,13 +49,12 @@
           <li>
             <a
               routerLink="/"
-              [queryParams]="authParams"
               fragment="rooms-section"
               >{{ 'footer.discover.rooms' | transloco }}</a
             >
           </li>
           <li>
-            <a routerLink="/services-catalog" [queryParams]="authParams">{{
+            <a routerLink="/services-catalog">{{
               'footer.discover.services' | transloco
             }}</a>
           </li>

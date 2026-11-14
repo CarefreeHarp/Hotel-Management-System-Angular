@@ -16,8 +16,8 @@ import { ClientInfoComponent } from '../../components/client-info/client-info.co
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { ReservationHistoryComponent } from '../../components/reservation-history/reservation-history.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { ReservationDetails } from '../../models/booking';
-import { ClientDetailDTO } from '../../models/dto/client-detail-dto';
+import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
+import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
 import { ClientService } from '../../services/client.service';
 import { ReservationService } from '../../services/reservation.service';
 import { SubscriptionService } from '../../services/subscription.service';
@@ -51,7 +51,7 @@ export class ClientsDetailComponent implements OnInit {
   private readonly reservationsService = inject(ReservationService);
   private readonly subscriptionService = inject(SubscriptionService);
   hasSubscription = false;
-  reservations: ReservationDetails[] = [];
+  reservations: ReservationDetailDTO[] = [];
   historyError = '';
   historyLoading = true;
   client: ClientDetailDTO | undefined;
@@ -59,7 +59,11 @@ export class ClientsDetailComponent implements OnInit {
   saved = false;
 
   ngOnInit(): void {
-    combineLatest([this.route.paramMap, this.route.queryParamMap])
+    combineLatest([this
+      .route
+      .paramMap, this
+      .route
+      .queryParamMap])
       .pipe(
         // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
         switchMap(([params, query]) => {
@@ -73,22 +77,36 @@ export class ClientsDetailComponent implements OnInit {
           this.historyLoading = true;
           // Una id inválida muestra la pantalla 400. Si el cliente no carga, la que corresponda.
           if (!Number.isSafeInteger(id) || id <= 0) {
-            showErrorPage(this.router, this.route, 400);
+            showErrorPage(
+              this.router,
+              this.route,
+              400
+            );
             return EMPTY;
           }
           // forkJoin espera que terminen todas estas consultas y entrega sus resultados juntos.
           return forkJoin({
-            client: this.service.getById(id),
+            client: this
+              .service
+              .getById(id),
             // La existencia del plan cuenta también en DELAYED. Se consulta al abrir el detalle, sin sondeo.
-            subscription: this.subscriptionService.read(id),
+            subscription: this
+              .subscriptionService
+              .read(id),
             // El historial es secundario: si falla, se avisa en la página y el cliente se muestra igual.
-            reservations: this.reservationsService.history(id).pipe(
+            reservations: this
+              .reservationsService
+              .history(id)
+              .pipe(
               catchError(() => {
                 this.historyError = translate('reservationHistory.loadError');
-                return of(new Array<ReservationDetails>());
+                return of(new Array<ReservationDetailDTO>());
               }),
             ),
-          }).pipe(catchErrorPage(this.router, this.route));
+          }).pipe(catchErrorPage(
+            this.router,
+            this.route
+          ));
         }),
         takeUntilDestroyed(this.destroyRef),
       )

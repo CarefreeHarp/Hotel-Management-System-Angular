@@ -1,8 +1,8 @@
 package com.example.demo.service.interfaces;
 
-import java.util.Map;
+import com.example.demo.dto.response.PanelCountsDTO;
 
 /** Contrato de negocio. Los controladores REST no acceden a repositorios. */
 public interface PanelService {
-    Map<String, Long> countRecords();
+    PanelCountsDTO countRecords();
 }

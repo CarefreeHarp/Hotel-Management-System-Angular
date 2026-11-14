@@ -4,7 +4,9 @@
       <img
         appImage
         imageWidth="960"
-        [src]="room.roomType.mainPhoto"
+        [src]="room
+          .roomType
+          .mainPhoto"
         [alt]="'rooms.roomNumber' | transloco: { number: room.number }"
       />
     </figure>
@@ -32,22 +34,32 @@
         </div>
         <div>
           <dt>{{ 'rooms.fields.roomType' | transloco }}</dt>
-          <dd>{{ room.roomType.name }}</dd>
+          <dd>{{ room
+            .roomType
+            .name }}</dd>
         </div>
         <div>
           <dt>{{ 'rooms.fields.description' | transloco }}</dt>
-          <dd class="description">{{ room.roomType.description }}</dd>
+          <dd class="description">{{ room
+            .roomType
+            .description }}</dd>
         </div>
         <div>
           <dt>{{ 'rooms.fields.nightlyPrice' | transloco }}</dt>
-          <dd>{{ room.roomType.nightlyPrice | currency: 'COP' : 'symbol' : '1.0-2' }}</dd>
+          <dd>{{ room
+            .roomType
+            .nightlyPrice | currency: 'COP' : 'symbol' : '1.0-2' }}</dd>
         </div>
         <div>
           <dt>{{ 'rooms.fields.maxCapacity' | transloco }}</dt>
           <dd>
             {{
-              (room.roomType.maxCapacity === 1 ? 'common.guestsOne' : 'common.guestsMany')
-                | transloco: { count: room.roomType.maxCapacity }
+              (room
+                .roomType
+                .maxCapacity === 1 ? 'common.guestsOne' : 'common.guestsMany')
+                | transloco: { count: room
+                  .roomType
+                  .maxCapacity }
             }}
           </dd>
         </div>

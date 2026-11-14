@@ -40,7 +40,9 @@ export class BookingDatesComponent {
     guests: 1,
   };
   protected readonly continueBookingSubject = new Subject<BookingStay>();
-  @Output('continueBooking') readonly continueBooking$ = this.continueBookingSubject.asObservable();
+  @Output('continueBooking') readonly continueBooking$ = this
+    .continueBookingSubject
+    .asObservable();
   checkIn = '';
   checkOut = '';
   guests = 1;
@@ -58,9 +60,15 @@ export class BookingDatesComponent {
   );
   // BehaviorSubject conserva el valor actual. next publica un cambio a quienes lo observan.
   private readonly monthSubject = new BehaviorSubject(
-    new Date(ApplicationTimeService.now().getFullYear(), ApplicationTimeService.now().getMonth(), 1),
+    new Date(ApplicationTimeService
+      .now()
+      .getFullYear(), ApplicationTimeService
+      .now()
+      .getMonth(), 1),
   );
-  readonly months$ = this.monthSubject.pipe(
+  readonly months$ = this
+    .monthSubject
+    .pipe(
     map((month) => [this.buildMonth(month, 0), this.buildMonth(month, 1)]),
   );
 
@@ -92,8 +100,12 @@ export class BookingDatesComponent {
     this.guests = Math.min(Math.max(Math.trunc(value.guests) || 1, 1), MAX_GUESTS);
   }
   changeMonth(delta: number): void {
-    const current = this.monthSubject.value;
-    this.monthSubject.next(
+    const current = this
+      .monthSubject
+      .value;
+    this
+      .monthSubject
+      .next(
       new Date(current.getFullYear(), current.getMonth() + delta, 1),
     );
   }
@@ -140,7 +152,9 @@ export class BookingDatesComponent {
   }
   submit(): void {
     if (this.valid()) {
-      this.continueBookingSubject.next({
+      this
+        .continueBookingSubject
+        .next({
         checkIn: this.checkIn,
         checkOut: this.checkOut,
         guests: this.guests,

@@ -24,7 +24,9 @@ export class PhotoFieldsComponent {
   @Input() title = '';
   @Input() description = '';
   protected readonly addPhotoSubject = new Subject<void>();
-  @Output('addPhoto') readonly addPhoto$ = this.addPhotoSubject.asObservable();
+  @Output('addPhoto') readonly addPhoto$ = this
+    .addPhotoSubject
+    .asObservable();
   protected readonly messages = PHOTO_MESSAGES;
   protected readonly maxPhotos = MAX_ADDITIONAL_PHOTOS;
 }

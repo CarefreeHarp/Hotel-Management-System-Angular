@@ -19,9 +19,10 @@ import {
   PhotoFieldsComponent,
 } from '../../components/photo-fields/photo-fields.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { ServiceDetailDTO } from '../../models/dto/service-detail-dto';
+import { ServiceDetailDTO } from '../../models/dto/response/service-detail-dto';
 import { ActivationStatus } from '../../models/enums/activation-status';
-import { ServiceData, ServiceService } from '../../services/service.service';
+import { ServiceService } from '../../services/service.service';
+import { ServiceRequestDTO } from '../../models/dto/request/service-request-dto';
 import { clearApiErrors, showApiErrors } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
 import { catchErrorPage, showErrorPage } from '../../utils/error-page';
@@ -112,12 +113,17 @@ export class ServicesFormComponent {
 
   constructor() {
     // exhaustMap ignora nuevos envíos mientras termina el guardado actual.
-    this.saveSubject.pipe(
+    this
+      .saveSubject
+      .pipe(
       exhaustMap(() => this.saveChanges()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
 
-    this.route.paramMap
+    this
+      .route
+      .paramMap
       .pipe(
         // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
         switchMap((params) => {
@@ -128,8 +134,14 @@ export class ServicesFormComponent {
           this.error = '';
           this.loading = !this.isCreateMode;
           this.submitted = false;
-          this.form.controls.secondaryImageUrls.clear();
-          this.form.reset();
+          this
+            .form
+            .controls
+            .secondaryImageUrls
+            .clear();
+          this
+            .form
+            .reset();
           if (this.isCreateMode) {
             return of(undefined);
           }
@@ -138,7 +150,8 @@ export class ServicesFormComponent {
             showErrorPage(this.router, this.route, 400);
             return EMPTY;
           }
-          return this.service
+          return this
+            .service
             .getById(id)
             .pipe(catchErrorPage(this.router, this.route));
         }),
@@ -148,7 +161,9 @@ export class ServicesFormComponent {
         this.loading = false;
         this.item = item;
         if (item) {
-          this.form.patchValue({
+          this
+            .form
+            .patchValue({
             ...item,
             summary: item.summary ?? '',
             duration: item.duration ?? '',
@@ -162,10 +177,18 @@ export class ServicesFormComponent {
 
   addPhoto(value = ''): void {
     // El backend admite como mucho 10 fotos adicionales por servicio.
-    if (this.form.controls.secondaryImageUrls.length >= MAX_ADDITIONAL_PHOTOS) {
+    if (this
+      .form
+      .controls
+      .secondaryImageUrls
+      .length >= MAX_ADDITIONAL_PHOTOS) {
       return;
     }
-    this.form.controls.secondaryImageUrls.push(
+    this
+      .form
+      .controls
+      .secondaryImageUrls
+      .push(
       new FormControl(value, {
         nonNullable: true,
         validators: [Validators.maxLength(500), photoUrl],
@@ -189,7 +212,9 @@ export class ServicesFormComponent {
   }
 
   save(): void {
-    this.saveSubject.next();
+    this
+      .saveSubject
+      .next();
   }
 
   private saveChanges(): Observable<unknown> {
@@ -199,27 +224,52 @@ export class ServicesFormComponent {
     this.error = '';
     this.submitted = true;
     clearApiErrors(this.form);
-    this.form.markAllAsTouched();
-    if (this.form.invalid) {
+    this
+      .form
+      .markAllAsTouched();
+    if (this
+      .form
+      .invalid) {
       return EMPTY;
     }
-    const value = this.form.getRawValue();
+    const value = this
+      .form
+      .getRawValue();
     if (value.price === null) {
       return EMPTY;
     }
-    const data: ServiceData = {
+    const data: ServiceRequestDTO = {
       ...value,
-      name: value.name.trim(),
-      urlName: this.item?.urlName ?? this.generateUrlName(value.name),
-      description: value.description.trim(),
+      name: value
+        .name
+        .trim(),
+      urlName: this
+        .item
+        ?.urlName ?? this.generateUrlName(value.name),
+      description: value
+        .description
+        .trim(),
       price: value.price,
-      category: value.category.trim(),
-      summary: value.summary.trim(),
-      duration: value.duration.trim(),
-      availability: value.availability.trim(),
-      location: value.location.trim(),
-      mainImageUrl: value.mainImageUrl.trim(),
-      secondaryImageUrls: value.secondaryImageUrls
+      category: value
+        .category
+        .trim(),
+      summary: value
+        .summary
+        .trim(),
+      duration: value
+        .duration
+        .trim(),
+      availability: value
+        .availability
+        .trim(),
+      location: value
+        .location
+        .trim(),
+      mainImageUrl: value
+        .mainImageUrl
+        .trim(),
+      secondaryImageUrls: value
+        .secondaryImageUrls
         .map((url) => url.trim())
         .filter(Boolean),
     };
@@ -231,17 +281,29 @@ export class ServicesFormComponent {
     // Ya no se descargan todos los servicios para revisar el nombre: si se repite,
     // el backend responde 409 y su mensaje se muestra bajo el campo del nombre.
     const request = item && !this.isCreateMode
-      ? this.service.update(item.serviceId, data).pipe(map(() => item.serviceId))
-      : this.service.add(data).pipe(map((created) => created.serviceId));
+      ? this
+        .service
+        .update(
+        item.serviceId,
+        data
+      )
+        .pipe(map(() => item.serviceId))
+      : this
+        .service
+        .add(data)
+        .pipe(map((created) => created.serviceId));
     return request
       .pipe(
         // finalize restablece el estado de guardado tanto si la petición termina bien como si falla.
         finalize(() => {
           this.saving = false;
         }),
-      ).pipe(
+      )
+      .pipe(
         tap((id) => {
-          void this.router.navigate([this.base, 'services', id], {
+          void this
+            .router
+            .navigate([this.base, 'services', id], {
             queryParams: { saved: true },
           });
         }),

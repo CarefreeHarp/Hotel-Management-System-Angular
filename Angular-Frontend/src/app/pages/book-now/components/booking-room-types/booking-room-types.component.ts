@@ -3,7 +3,8 @@ import { Component, Input, Output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { OptimizedImageDirective } from '../../../../directives/optimized-image.directive';
-import { BookingStay, RoomTypeAvailability } from '../../../../models/booking';
+import { RoomTypeAvailabilityDTO } from '../../../../models/dto/response/booking-response-dto';
+import { BookingStay } from '../../../../models/booking';
 @Component({
   selector: 'app-booking-room-types',
   imports: [OptimizedImageDirective, CurrencyPipe, DatePipe, TranslocoPipe],
@@ -17,9 +18,13 @@ export class BookingRoomTypesComponent {
     guests: 1,
   };
   protected readonly changeDatesSubject = new Subject<void>();
-  @Output('changeDates') readonly changeDates$ = this.changeDatesSubject.asObservable();
-  @Input({ required: true }) types: RoomTypeAvailability[] = [];
+  @Output('changeDates') readonly changeDates$ = this
+    .changeDatesSubject
+    .asObservable();
+  @Input({ required: true }) types: RoomTypeAvailabilityDTO[] = [];
   @Input() hasSubscription = false;
   protected readonly selectedSubject = new Subject<number>();
-  @Output('selected') readonly selected$ = this.selectedSubject.asObservable();
+  @Output('selected') readonly selected$ = this
+    .selectedSubject
+    .asObservable();
 }

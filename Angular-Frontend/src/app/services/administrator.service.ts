@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Administrator } from '../models/administrator';
-import { AdministratorDTO } from '../models/dto/administrator-dto';
-import { AdministratorListDTO } from '../models/dto/administrator-list-dto';
+import { AdministratorCreateRequestDTO, AdministratorUpdateRequestDTO } from '../models/dto/request/administrator-request-dto';
+import { AdministratorDTO } from '../models/dto/response/administrator-dto';
+import { AdministratorListDTO } from '../models/dto/response/administrator-list-dto';
 
 @Injectable({
   providedIn: 'root',
@@ -15,35 +15,51 @@ export class AdministratorService {
 
   // Filas de la tabla, con cuántos operarios tiene cada uno.
   getAll(): Observable<AdministratorListDTO[]> {
-    return this.http.get<AdministratorListDTO[]>(this.apiUrl);
+    return this
+      .http
+      .get<AdministratorListDTO[]>(this.apiUrl);
   }
 
   // Id, nombre y correo, para el selector del formulario de operarios.
   getOptions(): Observable<AdministratorDTO[]> {
-    return this.http.get<AdministratorDTO[]>(`${this.apiUrl}/options`);
+    return this
+      .http
+      .get<AdministratorDTO[]>(`${this.apiUrl}/options`);
   }
 
   getById(id: number): Observable<AdministratorDTO> {
-    return this.http.get<AdministratorDTO>(`${this.apiUrl}/${id}`);
+    return this
+      .http
+      .get<AdministratorDTO>(`${this.apiUrl}/${id}`);
   }
 
   // El backend genera el id y responde sin cuerpo.
-  add(administrator: Omit<Administrator, 'adminId'>): Observable<void> {
-    return this.http.post<void>(this.apiUrl, administrator);
+  add(administrator: AdministratorCreateRequestDTO): Observable<void> {
+    return this
+      .http
+      .post<void>(
+      this.apiUrl,
+      administrator
+    );
   }
 
   // El backend conserva la contraseña guardada: solo se usa al crear.
-  update(id: number, administrator: Omit<Administrator, 'password'>): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/${id}`, administrator);
+  update(
+    id: number,
+    administrator: AdministratorUpdateRequestDTO
+  ): Observable<void> {
+    return this
+      .http
+      .put<void>(
+      `${this.apiUrl}/${id}`,
+      administrator
+    );
   }
 
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    return this
+      .http
+      .delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  // GET /administrators/login?email=...&password=...: el backend busca el correo,
-  // valida la contraseña y devuelve solo ese administrador.
-  login(email: string, password: string): Observable<AdministratorDTO> {
-    return this.http.get<AdministratorDTO>(`${this.apiUrl}/login`, { params: { email, password } });
-  }
 }

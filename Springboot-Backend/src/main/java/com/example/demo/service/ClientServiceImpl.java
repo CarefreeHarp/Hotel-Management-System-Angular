@@ -1,7 +1,8 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.ClientDetailDTO;
-import com.example.demo.dto.ClientListDTO;
+
+import com.example.demo.dto.response.ClientDetailDTO;
+import com.example.demo.dto.response.ClientListDTO;
 import com.example.demo.entities.Client;
 import com.example.demo.exception.FieldException;
 import com.example.demo.repository.ClientRepository;
@@ -10,6 +11,7 @@ import com.example.demo.service.interfaces.ReservationService;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,15 +28,17 @@ public class ClientServiceImpl implements ClientService {
     private final SubscriptionService subscriptionService;
     // Servicios separados para no mezclar SMTP ni criptografía con el CRUD.
     private final AccountEmailService accountEmail;
-    private final AccountPasswords passwords;
+    private final PasswordEncoder passwords;
+    private final RoleService roles;
 
     public ClientServiceImpl(ClientRepository clientRepository, ReservationService reservationService, SubscriptionService subscriptionService,
-            AccountEmailService accountEmail, AccountPasswords passwords) {
+            AccountEmailService accountEmail, PasswordEncoder passwords, RoleService roles) {
         this.clientRepository = clientRepository;
         this.reservationService = reservationService;
         this.subscriptionService = subscriptionService;
         this.accountEmail = accountEmail;
         this.passwords = passwords;
+        this.roles = roles;
     }
 
     @Override
@@ -44,12 +48,13 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public ClientDetailDTO findDetail(Integer clientId) {
-        return ClientDetailDTO.from(findById(clientId));
+        return ClientDetailDTO.fromClient(findById(clientId));
     }
 
     @Override
     public Client findById(Integer clientId) {
-        return clientRepository.findById(clientId)
+        return clientRepository
+            .findById(clientId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Client not found."));
     }
 
@@ -64,7 +69,16 @@ public class ClientServiceImpl implements ClientService {
         checkUniqueFields(client, null);
         // Solo el servidor decide si el correo está confirmado y guarda una contraseña derivada.
         client.setEmailVerified(false);
+        roles.checkEmailAvailable(
+            client.getEmail(),
+            null
+        );
         client.setPassword(passwords.encode(client.getPassword()));
+        client.setUser(roles.createUser(
+            client.getEmail(),
+            client.getPassword(),
+            "CLIENT"
+        ));
         clientRepository.save(client);
         accountEmail.confirmation(client);
     }
@@ -78,11 +92,23 @@ public class ClientServiceImpl implements ClientService {
         // Se conserva el id para que save() actualice la fila que ya existe en vez
         // de insertar una nueva, y la contraseña porque el CRUD REST no la modifica.
         client.setClientId(registeredClient.getClientId());
+        roles.checkEmailAvailable(
+            client.getEmail(),
+            registeredClient
+                .getUser()
+                .getId()
+        );
         client.setPassword(registeredClient.getPassword());
+        client.setUser(registeredClient.getUser());
+        client
+            .getUser()
+            .setEmail(client.getEmail());
         // Editar el perfil conserva la vinculación verificada previamente con Google.
         client.setGoogleSubject(registeredClient.getGoogleSubject());
         // Cambiar el correo exige confirmar el nuevo buzón; no hereda la verificación anterior.
-        boolean emailChanged = !registeredClient.getEmail().equalsIgnoreCase(client.getEmail());
+        boolean emailChanged = !registeredClient
+            .getEmail()
+            .equalsIgnoreCase(client.getEmail());
         client.setEmailVerified(!emailChanged && registeredClient.isEmailVerified());
 
         clientRepository.save(client);
@@ -99,22 +125,9 @@ public class ClientServiceImpl implements ClientService {
         reservationService.clearClient(registeredClient.getClientId());
 
         clientRepository.delete(registeredClient);
+        roles.removeProfile(registeredClient.getUser(), "CLIENT");
     }
 
-    @Override
-    public ClientDetailDTO login(String email, String password) {
-        // Un correo inexistente o una contraseña incorrecta producen el mismo rechazo de acceso.
-        Client account = clientRepository.findByEmailIgnoreCase(email == null ? "" : email.trim()).orElse(null);
-        if (account == null || !passwords.matches(password, account.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Incorrect email or password.");
-        }
-        if (!account.isEmailVerified()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Confirm your email before signing in.");
-        }
-        // Migra los clientes de demostración y registros antiguos cuando usan su contraseña correcta.
-        if (!account.getPassword().startsWith("pbkdf2$")) account.setPassword(passwords.encode(password));
-        return ClientDetailDTO.from(account);
-    }
 
     /**
      * El correo y el documento son únicos. La base de datos los busca: no hace falta
@@ -123,12 +136,20 @@ public class ClientServiceImpl implements ClientService {
      */
     private void checkUniqueFields(Client client, Integer clientId) {
         Map<String, String> conflicts = new LinkedHashMap<>();
-        Client sameEmail = clientRepository.findByEmailIgnoreCase(client.getEmail()).orElse(null);
-        if (sameEmail != null && !sameEmail.getClientId().equals(clientId)) {
+        Client sameEmail = clientRepository
+            .findByEmailIgnoreCase(client.getEmail())
+            .orElse(null);
+        if (sameEmail != null && !sameEmail
+            .getClientId()
+            .equals(clientId)) {
             conflicts.put("email", "This email is already registered.");
         }
-        Client sameNationalId = clientRepository.findByNationalId(client.getNationalId()).orElse(null);
-        if (sameNationalId != null && !sameNationalId.getClientId().equals(clientId)) {
+        Client sameNationalId = clientRepository
+            .findByNationalId(client.getNationalId())
+            .orElse(null);
+        if (sameNationalId != null && !sameNationalId
+            .getClientId()
+            .equals(clientId)) {
             conflicts.put("nationalId", "This national ID is already registered.");
         }
         if (!conflicts.isEmpty()) {

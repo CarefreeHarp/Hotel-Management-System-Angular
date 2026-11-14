@@ -17,23 +17,38 @@ export class AtlanPlusOfferDialogComponent implements AfterViewInit, OnDestroy {
   @Input({ required: true }) clientId = 0;
   @ViewChild('dialog') private dialog?: ElementRef<HTMLDialogElement>;
   private readonly dismissedSubject = new Subject<void>();
-  @Output() readonly dismissed = this.dismissedSubject.asObservable();
+  @Output() readonly dismissed = this
+    .dismissedSubject
+    .asObservable();
   readonly price = ATLAN_PLUS_PRICE;
 
   ngAfterViewInit(): void {
     // El diálogo nativo restringe el foco a la oferta y permite cerrarla con Escape, igual que la confirmación de cancelación.
-    this.dialog?.nativeElement.showModal();
+    this
+      .dialog
+      ?.nativeElement
+      .showModal();
   }
 
   dismiss(event?: Event): void {
     event?.preventDefault();
-    this.dialog?.nativeElement.close();
-    this.dismissedSubject.next();
+    this
+      .dialog
+      ?.nativeElement
+      .close();
+    this
+      .dismissedSubject
+      .next();
   }
 
   ngOnDestroy(): void {
     // Al navegar o continuar la reserva, se libera la capa modal y el navegador puede restituir el foco.
-    this.dialog?.nativeElement.close();
-    this.dismissedSubject.complete();
+    this
+      .dialog
+      ?.nativeElement
+      .close();
+    this
+      .dismissedSubject
+      .complete();
   }
 }

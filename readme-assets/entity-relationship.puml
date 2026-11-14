@@ -13,12 +13,29 @@ skinparam nodesep 40
 skinparam ranksep 60
 
 ' ───────────── Usuarios ─────────────
+entity "USERS" as users {
+  * id : INT <<PK, auto_increment>>
+  --
+  * email : VARCHAR(100) [NOT NULL, UNIQUE]
+  * password : VARCHAR(255) [NOT NULL]
+}
+
+entity "ROLES" as roles {
+  * id : INT <<PK, auto_increment>>
+  --
+  * name : VARCHAR(20) [NOT NULL, UNIQUE]
+}
+
+entity "USER_ROLES" as user_roles {
+  * user_id : INT <<PK, FK>> [NOT NULL]
+  * role_id : INT <<PK, FK>> [NOT NULL]
+}
+
 entity "ADMINISTRATOR" as administrator {
   * admin_id : INT <<PK, auto_increment>>
   --
   * name : VARCHAR(60) [NOT NULL]
-  * email : VARCHAR(100) [NOT NULL, UNIQUE]
-  * password : VARCHAR(255) [NOT NULL]
+  * user_id : INT <<FK>> [NOT NULL, UNIQUE]
 }
 
 entity "OPERATOR" as operator {
@@ -26,19 +43,17 @@ entity "OPERATOR" as operator {
   --
   * name : VARCHAR(60) [NOT NULL]
   * last_name : VARCHAR(60) [NOT NULL]
-  * email : VARCHAR(100) [NOT NULL, UNIQUE]
-  * password : VARCHAR(255) [NOT NULL]
+  * user_id : INT <<FK>> [NOT NULL, UNIQUE]
   * admin_id : INT <<FK>> [NOT NULL] -- [ON DELETE RESTRICT]
 }
 
-' Janitors (limpieza) y laborers (mantenimiento). No tiene relaciones: ve las habitaciones según su tipo.
+' Janitors (limpieza) y laborers (mantenimiento) comparten la tabla de perfiles de trabajadores.
 entity "WORKER" as worker {
   * worker_id : INT <<PK, auto_increment>>
   --
   * name : VARCHAR(60) [NOT NULL]
   * last_name : VARCHAR(60) [NOT NULL]
-  * email : VARCHAR(100) [NOT NULL, UNIQUE]
-  * password : VARCHAR(255) [NOT NULL]
+  * user_id : INT <<FK>> [NOT NULL, UNIQUE]
   * type : VARCHAR(20) [NOT NULL] -- JANITOR, LABORER
 }
 
@@ -49,8 +64,9 @@ entity "CLIENT" as client {
   * last_name : VARCHAR(60) [NOT NULL]
   * national_id : VARCHAR(20) [NOT NULL, UNIQUE]
   * phone : VARCHAR(20) [NOT NULL]
-  * email : VARCHAR(100) [NOT NULL, UNIQUE]
-  * password : VARCHAR(255) [NOT NULL]
+  * user_id : INT <<FK>> [NOT NULL, UNIQUE]
+  google_subject : VARCHAR(255) [NULLABLE, UNIQUE]
+  * email_verified : BOOLEAN [NOT NULL]
   profile_photo : VARCHAR(500) [NULLABLE]
 }
 
@@ -193,6 +209,12 @@ entity "REFUND" as refund {
 }
 
 ' ───────────── Relaciones ─────────────
+users ||--o{ user_roles : "has"
+roles ||--o{ user_roles : "assigned to"
+users ||--o| administrator : "administrator profile"
+users ||--o| operator : "operator profile"
+users ||--o| worker : "worker profile"
+users ||--o| client : "client profile"
 room_type ||-right-o{ room_type_photo : "has [ON DELETE CASCADE]"
 room_type ||--o{ room : "classifies [ON DELETE RESTRICT]"
 administrator ||--o{ operator : "creates [ON DELETE RESTRICT]"

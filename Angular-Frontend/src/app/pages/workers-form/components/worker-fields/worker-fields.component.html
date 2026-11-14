@@ -8,7 +8,9 @@
         [label]="'common.fields.firstName' | transloco"
         [placeholder]="'workers.form.firstNamePlaceholder' | transloco"
         [hint]="'common.upToChars' | transloco: { max: 60 }"
-        [control]="form.controls.name"
+        [control]="form
+          .controls
+          .name"
         [maxlength]="60"
         [submitted]="submitted"
         [messages]="messages.name"
@@ -18,7 +20,9 @@
         [label]="'common.fields.lastName' | transloco"
         [placeholder]="'workers.form.lastNamePlaceholder' | transloco"
         [hint]="'common.upToChars' | transloco: { max: 60 }"
-        [control]="form.controls.lastName"
+        [control]="form
+          .controls
+          .lastName"
         [maxlength]="60"
         [submitted]="submitted"
         [messages]="messages.lastName"
@@ -35,7 +39,9 @@
         type="email"
         placeholder="name@atlansuites.com"
         [hint]="'account.staffEmailHint' | transloco"
-        [control]="form.controls.email"
+        [control]="form
+          .controls
+          .email"
         [maxlength]="100"
         [submitted]="submitted"
         [messages]="messages.email"
@@ -46,7 +52,9 @@
           <select
             id="type"
             class="field-input"
-            [formControl]="form.controls.type"
+            [formControl]="form
+              .controls
+              .type"
             [attr.aria-invalid]="typeInvalid"
             aria-describedby="type-hint type-error"
           >
@@ -59,7 +67,12 @@
         <p class="field-hint" id="type-hint">{{ 'workers.form.typeHint' | transloco }}</p>
         <p class="field-error" id="type-error">
           @if (typeInvalid) {
-            {{ form.controls.type.getError("server") ?? (messages.type.required | transloco) }}
+            {{ form
+              .controls
+              .type
+              .getError("server") ?? (messages
+              .type
+              .required | transloco) }}
           }
         </p>
       </div>
@@ -76,7 +89,9 @@
           type="password"
           [hint]="'account.passwordHint' | transloco"
           [error]="'validation.password.invalid' | transloco"
-          [control]="form.controls.password"
+          [control]="form
+            .controls
+            .password"
           [maxlength]="255"
           [submitted]="submitted"
         />

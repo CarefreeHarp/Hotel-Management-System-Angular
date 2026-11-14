@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { StaffAvatarComponent } from '../../../../components/staff-avatar/staff-avatar.component';
-import { AdministratorListDTO } from '../../../../models/dto/administrator-list-dto';
+import { AdministratorListDTO } from '../../../../models/dto/response/administrator-list-dto';
 import { basePath } from '../../../../utils/base-path';
 
 @Component({
@@ -15,7 +15,9 @@ import { basePath } from '../../../../utils/base-path';
 export class AdministratorTableComponent {
   @Input({ required: true }) administrators: AdministratorListDTO[] = [];
   protected readonly deleteSubject = new Subject<AdministratorListDTO>();
-  @Output('delete') readonly delete$ = this.deleteSubject.asObservable();
+  @Output('delete') readonly delete$ = this
+    .deleteSubject
+    .asObservable();
   private readonly route = inject(ActivatedRoute);
   get base(): string {
     return basePath(this.route);

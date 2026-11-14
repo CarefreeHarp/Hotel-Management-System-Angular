@@ -10,11 +10,12 @@
         appButton
         variant="secondary"
         [routerLink]="backUrl"
-        [queryParams]="authParams"
         >{{ backLabelKey | transloco }}</a
       >
-      @if ((detail && detail.reservation.status !== 'NO_SHOW' && staff && clientHistoryId === undefined) || canModify) {
-        <a id="reservation-edit" appButton [routerLink]="editUrl" [queryParams]="authParams">{{
+      @if ((detail && detail
+        .reservation
+        .status !== 'NO_SHOW' && staff && clientHistoryId === undefined) || canModify) {
+        <a id="reservation-edit" appButton [routerLink]="editUrl">{{
           'reservationContent.editEyebrow' | transloco
         }}</a>
       }

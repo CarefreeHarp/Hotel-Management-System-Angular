@@ -7,6 +7,6 @@
   <p class="plan-price">{{ price | currency: 'COP' : 'symbol' : '1.0-0' }} · {{ 'atlanPlus.period' | transloco }}</p>
   <footer>
     <button id="atlan-plus-offer-skip" appButton variant="secondary" type="button" autofocus (click)="dismiss()">{{ 'atlanPlus.offerSkip' | transloco }}</button>
-    <a appButton routerLink="/atlan-plus" [queryParams]="{ auth: clientId }">{{ 'atlanPlus.offerAction' | transloco }}</a>
+    <a appButton routerLink="/atlan-plus">{{ 'atlanPlus.offerAction' | transloco }}</a>
   </footer>
 </dialog>

@@ -77,7 +77,9 @@ public class BookingPaymentValidator {
             errors.put(field, "Enter the amount to pay.");
         }
         // Se ignoran los ceros finales antes de contar los decimales del importe.
-        else if (amount.stripTrailingZeros().scale() > 2) {
+        else if (amount
+            .stripTrailingZeros()
+            .scale() > 2) {
             errors.put(field, "The amount can have at most two decimals.");
         } else if (amount.compareTo(minimum) < 0 || amount.compareTo(total) > 0) {
             errors.put(field, "Payment must be at least " + cop(minimum)
@@ -117,7 +119,9 @@ public class BookingPaymentValidator {
                     Integer.parseInt(expiry.substring(0, 2)));
             if (expires.isBefore(timeService.getCurrentYearMonth())) {
                 errors.put("initialPayment.expiryDate", "The card has expired.");
-            } else if (expires.isAfter(timeService.getCurrentYearMonth().plusYears(20))) {
+            } else if (expires.isAfter(timeService
+                .getCurrentYearMonth()
+                .plusYears(20))) {
                 errors.put("initialPayment.expiryDate", "Enter a valid expiry date.");
             }
         }

@@ -5,7 +5,7 @@
 }
 <main class="reservation-page">
   <div class="reservation-container">
-    <a appButton variant="secondary" [routerLink]="backUrl" [queryParams]="authParams">{{
+    <a appButton variant="secondary" [routerLink]="backUrl">{{
       (staff ? 'reservations.detail.backToReservations' : 'reservations.detail.backToMyReservations') | transloco
     }}</a>
     @if (loading) {
@@ -29,7 +29,7 @@
               <button id="reservation-save" appButton type="submit" [disabled]="saving">{{
                 (saving ? 'common.saving' : 'reservations.form.save') | transloco
               }}</button>
-              <a appButton variant="secondary" [routerLink]="detailUrl" [queryParams]="authParams">{{
+              <a appButton variant="secondary" [routerLink]="detailUrl">{{
                 'common.actions.cancel' | transloco
               }}</a>
             </div>

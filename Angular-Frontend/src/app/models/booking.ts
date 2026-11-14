@@ -1,18 +1,11 @@
+import { ReservationDetailDTO } from './dto/response/booking-response-dto';
 import { ApplicationTimeService } from '../services/application-time.service';
-import { ReservationDTO } from './dto/reservation-dto';
-import { RoomTypeListDTO } from './dto/room-type-list-dto';
-import { ServiceCatalogDTO } from './dto/service-catalog-dto';
 export type BookingStep =
   | 'dates'
   | 'room-types'
   | 'services'
   | 'checkout'
   | 'payment';
-// El conteo corresponde a fechas y huéspedes concretos. No es el inventario total del tipo.
-export interface RoomTypeAvailability {
-  roomType: RoomTypeListDTO;
-  availableRooms: number;
-}
 export interface BookingStay {
   checkIn: string;
   checkOut: string;
@@ -23,78 +16,10 @@ export interface BookingDraft extends BookingStay {
   roomTypeId: number;
   serviceIds: number[];
 }
-export interface CardPayment {
-  amount: number;
-  cardholderName: string;
-  cardNumber: string;
-  expiryDate: string;
-  securityCode: string;
-}
-export interface BookingQuote {
-  roomType: RoomTypeListDTO;
-  checkInDate: string;
-  checkOutDate: string;
-  guestCount: number;
-  nights: number;
-  stayTotal: number;
-  services: ServiceCatalogDTO[];
-  servicesTotal: number;
-  subtotal: number;
-  total: number;
-  discountApplied: boolean;
-}
-export interface ReservationCharge {
-  itemId?: number;
-  serviceId?: number;
-  concept: string;
-  quantity: number;
-  unitPrice: number;
-  subtotal: number;
-  chargedAt?: string;
-}
+
 // El backend envía este nombre cuando el cliente pagó o pidió el reembolso sin un operario.
 export const CLIENT_SELF_SERVICE = 'Client self-service';
-export interface ReservationPayment {
-  paymentId: number;
-  amount: number;
-  paymentMethod: string;
-  status: string;
-  paidAt: string;
-  operatorName: string;
-}
-export interface ReservationRefund {
-  refundId: number;
-  amount: number;
-  refundMethod: string;
-  reason: string;
-  status: string;
-  notes: string;
-  refundedAt: string;
-  operatorName: string;
-}
-export interface ReservationDetails {
-  reservation: ReservationDTO;
-  clientId?: number;
-  roomFloor?: number;
-  roomTypeMainPhoto?: string;
-  maxCapacity?: number;
-  createdAt: string;
-  nightlyPrice: number;
-  nights: number;
-  folioId?: number;
-  folioStatus?: string;
-  issuedAt?: string;
-  subtotal: number;
-  total: number;
-  discountApplied: boolean;
-  // Pagado neto: pagos aprobados menos reembolsos aprobados.
-  paidTotal: number;
-  refundedTotal: number;
-  balance: number;
-  charges: ReservationCharge[];
-  payments: ReservationPayment[];
-  refunds: ReservationRefund[];
-}
+
 export const MILLISECONDS_PER_DAY = 86_400_000;
 
 // Límites de una reserva y del pago simulado: los mismos que BookingService en el backend.
@@ -105,7 +30,7 @@ export const MAX_GUESTS = 10;
 export const MIN_PAYMENT = 100000;
 export const MAX_PAYMENT = 99999999.99;
 // Las mismas reglas se comprueban en el servidor antes de modificar o cobrar.
-export function canModifyReservation(detail: ReservationDetails): boolean {
+export function canModifyReservation(detail: ReservationDetailDTO): boolean {
   const reservation = detail.reservation;
   return reservation.roomTypeId !== undefined &&
     (reservation.status === 'CHECKED_IN' ||
@@ -113,7 +38,7 @@ export function canModifyReservation(detail: ReservationDetails): boolean {
         reservation.checkInDate >= localDate()));
 }
 // Un huésped alojado puede saldar su cuenta hasta el check-out, también el día de salida.
-export function canPayReservation(detail: ReservationDetails): boolean {
+export function canPayReservation(detail: ReservationDetailDTO): boolean {
   const reservation = detail.reservation;
   const upcoming = (reservation.status === 'PENDING' || reservation.status === 'CONFIRMED') &&
     reservation.checkOutDate > localDate();

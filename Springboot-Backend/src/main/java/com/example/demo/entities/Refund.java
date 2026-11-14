@@ -1,5 +1,6 @@
 package com.example.demo.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.example.demo.entities.enums.PaymentStatus;
 import com.example.demo.entities.enums.RefundReason;
 import jakarta.persistence.Column;
@@ -47,12 +48,14 @@ public class Refund {
     @Column(name = "refund_id")
     // Identificador del reembolso: clave primaria autogenerada.
     private Integer refundId;
+    @JsonIgnore
     @ManyToOne(optional = false)
     @JoinColumn(name = "folio_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     @NotNull(message = "Select the folio to refund.")
     // Folio obligatorio del que sale el dinero, igual que en PAYMENT. Se borra con el folio.
     private Folio folio;
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "operator_id")
     @OnDelete(action = OnDeleteAction.SET_NULL)

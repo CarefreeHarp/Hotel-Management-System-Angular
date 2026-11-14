@@ -1,8 +1,8 @@
 package com.example.demo.service.interfaces;
 
-import com.example.demo.dto.RoomTypeDetailDTO;
-import com.example.demo.dto.RoomTypeListDTO;
-import com.example.demo.dto.RoomTypeOptionDTO;
+import com.example.demo.dto.response.RoomTypeDetailDTO;
+import com.example.demo.dto.response.RoomTypeListDTO;
+import com.example.demo.dto.response.RoomTypeOptionDTO;
 import com.example.demo.entities.RoomType;
 import java.util.List;
 

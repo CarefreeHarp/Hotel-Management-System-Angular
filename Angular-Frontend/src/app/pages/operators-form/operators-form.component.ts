@@ -14,8 +14,8 @@ import { AdminHeaderComponent } from '../../components/admin-header/admin-header
 import { ButtonComponent } from '../../components/button/button.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { AdministratorDTO } from '../../models/dto/administrator-dto';
-import { OperatorDTO } from '../../models/dto/operator-dto';
+import { AdministratorDTO } from '../../models/dto/response/administrator-dto';
+import { OperatorDTO } from '../../models/dto/response/operator-dto';
 import { AdministratorService } from '../../services/administrator.service';
 import { OperatorService } from '../../services/operator.service';
 import { clearApiErrors, showApiErrors } from '../../utils/api-error';
@@ -86,31 +86,48 @@ export class OperatorsFormComponent implements OnInit {
 
   constructor() {
     // exhaustMap ignora nuevos envíos mientras termina el guardado actual.
-    this.saveSubject.pipe(
+    this
+      .saveSubject
+      .pipe(
       exhaustMap(() => this.saveChanges()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(
+    this
+      .route
+      .paramMap
+      .pipe(
       // Cambiar de registro cancela sus lecturas anteriores y conserva solo el resultado vigente.
       switchMap((params) => this.loadRecord(params)),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   private loadRecord(params: ParamMap): Observable<unknown> {
     this.item = undefined;
     this.isLoading = true;
-    this.form.reset();
-    this.form.controls.password.enable();
+    this
+      .form
+      .reset();
+    this
+      .form
+      .controls
+      .password
+      .enable();
     const idParam = params.get('id');
     const id = Number(idParam);
     this.isCreateMode = idParam === null;
     if (!this.isCreateMode) {
       // Al editar no se pide contraseña: el backend conserva la guardada.
-      this.form.controls.password.disable();
+      this
+        .form
+        .controls
+        .password
+        .disable();
     }
     // Una id inválida muestra la pantalla 400. Si la carga falla, la que corresponda.
     if (!this.isCreateMode && (!Number.isSafeInteger(id) || id <= 0)) {
@@ -122,32 +139,54 @@ export class OperatorsFormComponent implements OnInit {
     // así que también al crear un fallo muestra la pantalla de error.
     // forkJoin espera que terminen todas estas consultas y entrega sus resultados juntos.
     return forkJoin({
-      administrators: this.administratorService.getOptions(),
+      administrators: this
+        .administratorService
+        .getOptions(),
       operator: this.isCreateMode
         ? of(undefined)
-        : this.operatorService.getById(id),
+        : this
+          .operatorService
+          .getById(id),
     }).pipe(
       tap(({ administrators, operator }) => {
         this.administrators = administrators;
         this.item = operator;
         if (this.item) {
-          this.form.patchValue({
-            name: this.item.name,
-            lastName: this.item.lastName,
-            email: this.item.email,
-            adminId: this.item.adminId,
+          this
+            .form
+            .patchValue({
+            name: this
+              .item
+              .name,
+            lastName: this
+              .item
+              .lastName,
+            email: this
+              .item
+              .email,
+            adminId: this
+              .item
+              .adminId,
           });
         } else if (this.isCreateMode) {
           // El detalle de un administrador envía ?adminId= para preseleccionarlo.
           const adminId = Number(
-            this.route.snapshot.queryParamMap.get('adminId'),
+            this
+              .route
+              .snapshot
+              .queryParamMap
+              .get('adminId'),
           );
           if (
             administrators.some(
               (administrator) => administrator.adminId === adminId,
             )
           ) {
-            this.form.controls.adminId.setValue(adminId);
+            this
+              .form
+              .controls
+              .adminId
+              .setValue(adminId);
           }
         }
         this.isLoading = false;
@@ -160,34 +199,52 @@ export class OperatorsFormComponent implements OnInit {
   }
 
   save(): void {
-    this.saveSubject.next();
+    this
+      .saveSubject
+      .next();
   }
 
   private saveChanges(): Observable<unknown> {
     this.submitted = true;
     this.saveError = '';
     clearApiErrors(this.form);
-    this.form.markAllAsTouched();
-    if (this.form.invalid || this.isSaving) {
+    this
+      .form
+      .markAllAsTouched();
+    if (this
+      .form
+      .invalid || this.isSaving) {
       return EMPTY;
     }
-    const value = this.form.getRawValue();
+    const value = this
+      .form
+      .getRawValue();
     if (value.adminId === null) {
       return EMPTY;
     }
     // Del administrador solo se envía la id: el backend lo busca para asignarlo.
     const data = {
-      name: value.name.trim(),
-      lastName: value.lastName.trim(),
-      email: value.email.trim(),
+      name: value
+        .name
+        .trim(),
+      lastName: value
+        .lastName
+        .trim(),
+      email: value
+        .email
+        .trim(),
       admin: { adminId: value.adminId },
     };
     this.isSaving = true;
     if (this.isCreateMode) {
-      return this.operatorService
-        .add({ ...data, password: value.password }).pipe(
+      return this
+        .operatorService
+        .add({ ...data, password: value.password })
+        .pipe(
           tap(() => {
-            void this.router.navigate([this.base, 'operators'], {
+            void this
+              .router
+              .navigate([this.base, 'operators'], {
               queryParams: { created: true },
             });
           }),
@@ -197,10 +254,17 @@ export class OperatorsFormComponent implements OnInit {
           }),
         );
     } else if (this.item) {
-      const id = this.item.operatorId;
-      return this.operatorService.update(id, data).pipe(
+      const id = this
+        .item
+        .operatorId;
+      return this
+        .operatorService
+        .update(id, data)
+        .pipe(
         tap(() => {
-          void this.router.navigate([this.base, 'operators', id], {
+          void this
+            .router
+            .navigate([this.base, 'operators', id], {
             queryParams: { saved: true },
           });
         }),

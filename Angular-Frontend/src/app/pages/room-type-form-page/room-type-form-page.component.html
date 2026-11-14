@@ -21,8 +21,12 @@
         />
         <app-photo-fields
           class="form-section"
-          [mainPhoto]="form.controls.mainPhoto"
-          [photos]="form.controls.secondaryPhotos"
+          [mainPhoto]="form
+            .controls
+            .mainPhoto"
+          [photos]="form
+            .controls
+            .secondaryPhotos"
           [description]="'roomTypes.form.photosDescription' | transloco"
           [submitted]="submitted"
           (addPhoto)="addPhoto()"

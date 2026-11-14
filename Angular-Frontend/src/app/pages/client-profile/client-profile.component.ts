@@ -13,17 +13,18 @@ import { HeaderComponent } from '../../components/header/header.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { ReservationHistoryComponent } from '../../components/reservation-history/reservation-history.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { ReservationDetails } from '../../models/booking';
-import { ClientDetailDTO } from '../../models/dto/client-detail-dto';
+import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
+import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
 import { ClientService } from '../../services/client.service';
+import { AuthService } from '../../services/auth.service';
 import { ReservationService } from '../../services/reservation.service';
 import { apiErrorMessage } from '../../utils/api-error';
-import { clientQuery } from '../../utils/client-query';
+import { SessionService } from '../../services/session.service';
 import { catchErrorPage } from '../../utils/error-page';
 import { SubscriptionStatusComponent } from './components/subscription-status/subscription-status.component';
 import { ReservationCancelDialogComponent } from './components/reservation-cancel-dialog/reservation-cancel-dialog.component';
 
-/** Carga el cliente indicado por auth y reutiliza el historial compartido para presentar sus reservas. */
+// Carga el cliente de la sesión y reutiliza el historial compartido para presentar sus reservas.
 @Component({
   selector: 'app-client-profile',
   imports: [
@@ -42,6 +43,8 @@ import { ReservationCancelDialogComponent } from './components/reservation-cance
   styleUrl: './client-profile.component.scss',
 })
 export class ClientProfileComponent implements OnInit {
+  private readonly session = inject(SessionService);
+  private readonly auth = inject(AuthService);
 
   private readonly cancellationSubject = new Subject<number>();
   pendingCancellationId: number | undefined;
@@ -55,7 +58,7 @@ export class ClientProfileComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   client: ClientDetailDTO | undefined;
-  reservations: ReservationDetails[] = [];
+  reservations: ReservationDetailDTO[] = [];
   isLoading = true;
   isDeleting = false;
   saved = false;
@@ -63,25 +66,30 @@ export class ClientProfileComponent implements OnInit {
 
   constructor() {
     // Una confirmación en curso no debe iniciar otra escritura ni cancelarse por un segundo clic.
-    this.cancellationSubject.pipe(
+    this
+      .cancellationSubject
+      .pipe(
       exhaustMap((id) => this.performCancellation(id)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
     // exhaustMap evita ejecutar otra acción mientras termina la petición actual.
-    this.actionSubject.pipe(
+    this
+      .actionSubject
+      .pipe(
       exhaustMap(() => this.performAction()),
       takeUntilDestroyed(),
-    ).subscribe();
-  }
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
+    )
+      .subscribe();
   }
   ngOnInit(): void {
-    this.route.queryParamMap
+    this
+      .route
+      .queryParamMap
       .pipe(
         // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
         switchMap((params) => {
-          const id = this.authParams.auth;
+          const id = this.session.clientId();
           this.pendingCancellationId = undefined;
           this.cancellationError = '';
           this.client = undefined;
@@ -89,14 +97,20 @@ export class ClientProfileComponent implements OnInit {
           this.isLoading = true;
           this.saved = params.get('saved') === 'true';
           if (id === undefined) {
-            void this.router.navigate(['/login'], { replaceUrl: true });
+            void this
+              .router
+              .navigate(['/login'], { replaceUrl: true });
             return of(undefined);
           }
-          // Si auth apunta a un cliente que no existe o falla el servidor, se muestra la pantalla de error.
+          // Si falla la consulta del perfil o de sus reservas, se muestra la pantalla de error correspondiente.
           // forkJoin espera que terminen todas estas consultas y entrega sus resultados juntos.
           return forkJoin({
-            client: this.clients.getById(id),
-            reservations: this.reservationsService.history(id),
+            client: this
+              .clients
+              .getById(id),
+            reservations: this
+              .reservationsService
+              .history(id),
           }).pipe(catchErrorPage(this.router, this.route));
         }),
         takeUntilDestroyed(this.destroyRef),
@@ -107,9 +121,13 @@ export class ClientProfileComponent implements OnInit {
         this.isLoading = false;
       });
   }
-  get pendingCancellation(): ReservationDetails | undefined {
-    return this.reservations.find((detail) =>
-      detail.reservation.reservationId === this.pendingCancellationId,
+  get pendingCancellation(): ReservationDetailDTO | undefined {
+    return this
+      .reservations
+      .find((detail) =>
+      detail
+        .reservation
+        .reservationId === this.pendingCancellationId,
     );
   }
 
@@ -131,33 +149,44 @@ export class ClientProfileComponent implements OnInit {
 
   confirmCancellation(): void {
     if (this.pendingCancellationId !== undefined && !this.isCancelling) {
-      this.cancellationSubject.next(this.pendingCancellationId);
+      this
+        .cancellationSubject
+        .next(this.pendingCancellationId);
     }
   }
 
   /** Cancela y vuelve a leer el detalle para actualizar tarjeta y filtros con el estado persistido. */
   private performCancellation(id: number): Observable<unknown> {
-    const clientId = this.authParams.auth;
+    const clientId = this.session.clientId();
     if (clientId === undefined) {
       return EMPTY;
     }
     this.isCancelling = true;
     this.cancellationError = '';
-    return this.reservationsService.cancel(id).pipe(
+    return this
+      .reservationsService
+      .cancel(id)
+      .pipe(
       // La lectura espera la escritura. Un cambio de filtro no interrumpe la cancelación.
-      concatMap(() => this.reservationsService.details(id)),
+      concatMap(() => this
+        .reservationsService
+        .details(id)),
       tap((detail) => {
-        // Una respuesta tardía no debe modificar el perfil de otro cliente tras cambiar auth.
-        if (this.authParams.auth !== clientId) {
+        // Una respuesta tardía no debe modificar el perfil de otro cliente tras cambiar la sesión.
+        if (this.session.clientId() !== clientId) {
           return;
         }
-        this.reservations = this.reservations.map((current) =>
-          current.reservation.reservationId === id ? detail : current,
+        this.reservations = this
+          .reservations
+          .map((current) =>
+          current
+            .reservation
+            .reservationId === id ? detail : current,
         );
         this.pendingCancellationId = undefined;
       }),
       catchError((error: HttpErrorResponse) => {
-        if (this.authParams.auth === clientId) {
+        if (this.session.clientId() === clientId) {
           this.cancellationError = apiErrorMessage(error, 'profile.cancel.error');
         }
         return EMPTY;
@@ -169,7 +198,9 @@ export class ClientProfileComponent implements OnInit {
   }
 
   deleteAccount(): void {
-    this.actionSubject.next();
+    this
+      .actionSubject
+      .next();
   }
 
   private performAction(): Observable<unknown> {
@@ -182,11 +213,18 @@ export class ClientProfileComponent implements OnInit {
     }
     this.isDeleting = true;
     this.errorMessage = '';
-    return this.clients
-      .delete(this.client.clientId)
+    return this
+      .clients
+      .delete(this
+        .client
+        .clientId)
       .pipe(
         tap(() => {
-          void this.router.navigate(['/']);
+          // Al borrar la cuenta también se elimina la credencial que ya no representa una cuenta existente.
+          this.auth.clearDeletedAccount();
+          void this
+            .router
+            .navigate(['/']);
         }),
         catchError((error: HttpErrorResponse) => {
           this.errorMessage = apiErrorMessage(error, 'profile.deleteError');

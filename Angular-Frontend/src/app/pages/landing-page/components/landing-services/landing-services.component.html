@@ -9,7 +9,6 @@
       <a
         class="experience-feature-card"
         [routerLink]="['/services-catalog', item.serviceId]"
-        [queryParams]="authParams"
         ><img
           appImage
           imageWidth="960"
@@ -34,7 +33,6 @@
       </p>
       <a
         routerLink="/services-catalog"
-        [queryParams]="authParams"
         class="btn btn-gold explore-services-btn"
         >{{ 'landing.services.viewAll' | transloco }}
       </a>
@@ -60,7 +58,7 @@
           [style.--visible]="visibleCount"
         >
           @for (item of services; track item.serviceId) {
-            <app-service-card [service]="item" [auth]="authParams.auth" />
+            <app-service-card [service]="item" />
           }
         </div>
       </div>

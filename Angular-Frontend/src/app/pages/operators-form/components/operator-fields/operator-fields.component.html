@@ -8,7 +8,9 @@
         [label]="'common.fields.firstName' | transloco"
         [placeholder]="'operators.form.firstNamePlaceholder' | transloco"
         [hint]="'common.upToChars' | transloco: { max: 60 }"
-        [control]="form.controls.name"
+        [control]="form
+          .controls
+          .name"
         [maxlength]="60"
         [submitted]="submitted"
         [messages]="messages.name"
@@ -18,7 +20,9 @@
         [label]="'common.fields.lastName' | transloco"
         [placeholder]="'operators.form.lastNamePlaceholder' | transloco"
         [hint]="'common.upToChars' | transloco: { max: 60 }"
-        [control]="form.controls.lastName"
+        [control]="form
+          .controls
+          .lastName"
         [maxlength]="60"
         [submitted]="submitted"
         [messages]="messages.lastName"
@@ -37,7 +41,9 @@
         type="email"
         placeholder="name@atlansuites.com"
         [hint]="'account.staffEmailHint' | transloco"
-        [control]="form.controls.email"
+        [control]="form
+          .controls
+          .email"
         [maxlength]="100"
         [submitted]="submitted"
         [messages]="messages.email"
@@ -48,7 +54,9 @@
           <select
             id="adminId"
             class="field-input"
-            [formControl]="form.controls.adminId"
+            [formControl]="form
+              .controls
+              .adminId"
             [attr.aria-invalid]="adminInvalid"
             aria-describedby="adminId-hint adminId-error"
           >
@@ -73,8 +81,13 @@
         <p class="field-error" id="adminId-error">
           @if (adminInvalid) {
             {{
-              form.controls.adminId.getError("server") ??
-                (messages.adminId.required | transloco)
+              form
+                .controls
+                .adminId
+                .getError("server") ??
+                (messages
+                  .adminId
+                  .required | transloco)
             }}
           }
         </p>
@@ -94,7 +107,9 @@
           type="password"
           [hint]="'account.passwordHint' | transloco"
           [error]="'validation.password.invalid' | transloco"
-          [control]="form.controls.password"
+          [control]="form
+            .controls
+            .password"
           [maxlength]="255"
           [submitted]="submitted"
         />

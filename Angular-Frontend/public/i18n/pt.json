@@ -821,6 +821,7 @@
       "staff": "Portal da equipe"
     },
     "subtitles": {
+      "unified": "Entre com sua conta para acessar os serviços disponíveis.",
       "guest": "Bem-vindo a uma experiência inesquecível. Entre para gerenciar sua estadia e seus serviços.",
       "staff": "Acesso restrito a administradores, operadores, auxiliares de limpeza e técnicos de manutenção do hotel."
     },
@@ -876,6 +877,7 @@
       "checkFields": "Revise os campos destacados.",
       "securePassword": "Informe uma senha segura de pelo menos 8 caracteres.",
       "staffPassword": "Informe a senha da equipe.",
+      "signOutFailed": "Não foi possível encerrar a sessão no servidor. Verifique sua conexão e tente novamente.",
       "signInFailed": "Não foi possível entrar. Tente novamente.",
       "registrationFailed": "Não foi possível cadastrar o hóspede.",
       "invalidClient": "E-mail ou senha incorretos.",
@@ -1239,18 +1241,21 @@
     "goToAdminPanel": "Ir para o painel de administração",
     "goToHome": "Ir para a página inicial",
     "labels": {
+      "403": "Acesso negado",
       "400": "Solicitação inválida",
       "404": "Não encontrada",
       "500": "Erro do servidor",
       "503": "Servidor indisponível"
     },
     "titles": {
+      "403": "Você não tem permissão de acesso",
       "400": "Este endereço não é válido",
       "404": "Não encontramos esta página",
       "500": "Algo deu errado do nosso lado",
       "503": "Não conseguimos acessar o servidor"
     },
     "messages": {
+      "403": "Sua conta não tem permissão para ver estas informações ou realizar esta ação.",
       "400": "O link contém um valor que o hotel não consegue ler, como um identificador que não é um número. Verifique o endereço ou volte.",
       "404": "A página ou o registro que você procura não existe ou foi removido.",
       "500": "O servidor não conseguiu concluir a solicitação. Tente novamente em alguns instantes.",

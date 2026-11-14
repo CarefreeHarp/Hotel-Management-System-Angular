@@ -30,6 +30,29 @@
         <java.version>17</java.version>
     </properties>
     <dependencies>
+        <!-- Configura el filtro HTTP y el codificador BCrypt de Spring Security. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- Firma de JWT mediante una biblioteca especializada. -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>0.13.0</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>0.13.0</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>0.13.0</version>
+            <scope>runtime</scope>
+        </dependency>
         <!-- SMTP para confirmaciones, recuperación y adjuntos de reservas. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

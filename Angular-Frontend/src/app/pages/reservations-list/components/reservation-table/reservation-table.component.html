@@ -30,7 +30,9 @@
               >
             </th>
             <td [attr.data-label]="'reservations.fields.guest' | transloco">
-              {{ item.clientName?.trim() || ('common.deletedGuest' | transloco) }}
+              {{ item
+                .clientName
+                ?.trim() || ('common.deletedGuest' | transloco) }}
             </td>
             <td [attr.data-label]="'reservations.fields.stay' | transloco">
               <time [attr.datetime]="item.checkInDate">{{

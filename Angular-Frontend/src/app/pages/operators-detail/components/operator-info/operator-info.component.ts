@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonComponent } from '../../../../components/button/button.component';
 import { StaffAvatarComponent } from '../../../../components/staff-avatar/staff-avatar.component';
-import { OperatorDTO } from '../../../../models/dto/operator-dto';
+import { OperatorDTO } from '../../../../models/dto/response/operator-dto';
 import { basePath } from '../../../../utils/base-path';
 
 @Component({
@@ -15,7 +15,7 @@ import { basePath } from '../../../../utils/base-path';
 export class OperatorInfoComponent {
   @Input({ required: true }) operator?: OperatorDTO;
   private readonly route = inject(ActivatedRoute);
-  readonly isOperatorProfile = this.route.snapshot.paramMap.has('operatorId');
+  readonly isOperatorProfile = basePath(this.route) === '/operator';
   get base(): string {
     return basePath(this.route);
   }

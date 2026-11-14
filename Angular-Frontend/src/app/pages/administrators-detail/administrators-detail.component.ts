@@ -7,8 +7,8 @@ import { AdminHeaderComponent } from '../../components/admin-header/admin-header
 import { ButtonComponent } from '../../components/button/button.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { AdministratorDTO } from '../../models/dto/administrator-dto';
-import { OperatorDTO } from '../../models/dto/operator-dto';
+import { AdministratorDTO } from '../../models/dto/response/administrator-dto';
+import { OperatorDTO } from '../../models/dto/response/operator-dto';
 import { AdministratorService } from '../../services/administrator.service';
 import { OperatorService } from '../../services/operator.service';
 import { basePath } from '../../utils/base-path';
@@ -46,32 +46,44 @@ export class AdministratorsDetailComponent implements OnInit {
   saved = false;
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(
+    this
+      .route
+      .paramMap
+      .pipe(
       // Cambiar de registro cancela sus lecturas anteriores y conserva solo el resultado vigente.
       switchMap((params) => this.loadRecord(params)),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   private loadRecord(params: ParamMap): Observable<unknown> {
     this.isLoading = true;
     this.item = undefined;
     const id = Number(params.get('id'));
-    this.saved = this.route.snapshot.queryParamMap.get('saved') === 'true';
+    this.saved = this
+      .route
+      .snapshot
+      .queryParamMap
+      .get('saved') === 'true';
     // Una id inválida muestra la pantalla 400. Si la carga falla, la que corresponda (404, 500…).
     if (!Number.isSafeInteger(id) || id <= 0) {
       showErrorPage(this.router, this.route, 400);
       return EMPTY;
     }
     // Primero llega el administrador y después se piden sus operadores.
-    return this.administratorService
+    return this
+      .administratorService
       .getById(id)
       .pipe(
         switchMap((administrator) => {
           this.item = administrator;
-          return this.operatorService.getByAdministrator(id);
+          return this
+            .operatorService
+            .getByAdministrator(id);
         }),
-      ).pipe(
+      )
+      .pipe(
         tap((operators) => {
           this.operators = operators;
           this.isLoading = false;

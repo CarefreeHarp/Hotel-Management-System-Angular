@@ -66,35 +66,50 @@ export class AnalyticsChartComponent
   @ViewChild('container') private container?: ElementRef<HTMLDivElement>;
   private readonly zone = inject(NgZone);
   // es-CO → ES, en-US → EN, zh-Hans → ZH, ar → AR.
-  private readonly chartLocale = inject(LOCALE_ID).slice(0, 2).toUpperCase();
+  private readonly chartLocale = inject(LOCALE_ID)
+    .slice(0, 2)
+    .toUpperCase();
   private chart: EChartsType | undefined;
   private observer: ResizeObserver | undefined;
 
   ngAfterViewInit(): void {
-    const element = this.container?.nativeElement;
+    const element = this
+      .container
+      ?.nativeElement;
     if (!element) {
       return;
     }
     // El movimiento del puntero no necesita disparar detección de cambios en Angular.
-    this.zone.runOutsideAngular(() => {
+    this
+      .zone
+      .runOutsideAngular(() => {
       this.chart = init(element, undefined, { renderer: 'svg', locale: this.chartLocale });
       this.render();
       // ResizeObserver detecta cambios del contenedor, no solo de la ventana, y adapta el gráfico a su nuevo espacio.
-      this.observer = new ResizeObserver(() => this.chart?.resize());
-      this.observer.observe(element);
+      this.observer = new ResizeObserver(() => this
+        .chart
+        ?.resize());
+      this
+        .observer
+        .observe(element);
     });
   }
 
   ngOnChanges(): void {
-    this.zone.runOutsideAngular(() => this.render());
+    this
+      .zone
+      .runOutsideAngular(() => this.render());
   }
 
   private render(): void {
     if (this.options) {
-      this.chart?.setOption(
+      this
+        .chart
+        ?.setOption(
         {
           ...this.options,
-          animation: !window.matchMedia('(prefers-reduced-motion: reduce)')
+          animation: !window
+            .matchMedia('(prefers-reduced-motion: reduce)')
             .matches,
         },
         // Reemplaza las opciones previas para no conservar series o etiquetas de filtros anteriores.
@@ -105,7 +120,11 @@ export class AnalyticsChartComponent
 
   ngOnDestroy(): void {
     // El observador y ECharts son recursos externos a Angular. Hay que desconectarlos al abandonar la página.
-    this.observer?.disconnect();
-    this.chart?.dispose();
+    this
+      .observer
+      ?.disconnect();
+    this
+      .chart
+      ?.dispose();
   }
 }

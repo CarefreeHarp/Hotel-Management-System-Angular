@@ -1,3 +1,5 @@
+import { EmailRequestDTO, VerificationRequestDTO, PasswordResetRequestDTO } from '../../models/dto/request/account-request-dto';
+import { EmailConfigDTO } from '../../models/dto/response/account-response-dto';
 import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -28,14 +30,20 @@ export class AccountEmailComponent {
   busy = false;
   done = false;
   message = '';
-  readonly form = this.fb.group({
+  readonly form = this
+    .fb
+    .group({
     email: ['', [requiredText, emailAddress, Validators.maxLength(100)]],
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(255)]],
     confirm: ['', Validators.required],
   });
 
   constructor() {
-    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+    this
+      .route
+      .queryParamMap
+      .pipe(takeUntilDestroyed())
+      .subscribe(params => {
       const mode = params.get('mode');
       this.mode = mode === 'resend' || mode === 'reset' || mode === 'verify' ? mode : 'forgot';
       this.token = params.get('token') ?? '';
@@ -44,32 +52,79 @@ export class AccountEmailComponent {
       // Elimina el token de la barra y del historial actual sin enviarlo a rutas externas.
       if (this.token) history.replaceState(history.state, '', location.pathname + '?mode=' + this.mode);
     });
-    this.http.get<{ enabled: boolean }>(`${this.url}/config`).pipe(takeUntilDestroyed()).subscribe({
+    this
+      .http
+      .get<EmailConfigDTO>(`${this.url}/config`)
+      .pipe(takeUntilDestroyed())
+      .subscribe({
       next: config => { this.enabled = config.enabled; this.checked = true; },
       error: () => { this.checked = true; this.message = translate('emailAccount.error'); },
     });
-    this.destroy.onDestroy(() => { this.token = ''; });
+    this
+      .destroy
+      .onDestroy(() => { this.token = ''; });
   }
 
   submit(): void {
     if (this.busy || this.done) return;
     const requesting = this.mode === 'forgot' || this.mode === 'resend';
-    if (requesting && (!this.enabled || this.form.controls.email.invalid)) return;
-    if (this.mode === 'reset' && (this.form.controls.password.invalid || this.form.controls.confirm.invalid)) return;
-    if (this.mode === 'reset' && this.form.controls.password.value !== this.form.controls.confirm.value) {
+    if (requesting && (!this.enabled || this
+      .form
+      .controls
+      .email
+      .invalid)) return;
+    if (this.mode === 'reset' && (this
+      .form
+      .controls
+      .password
+      .invalid || this
+      .form
+      .controls
+      .confirm
+      .invalid)) return;
+    if (this.mode === 'reset' && this
+      .form
+      .controls
+      .password
+      .value !== this
+      .form
+      .controls
+      .confirm
+      .value) {
       this.message = translate('emailAccount.mismatch');
       return;
     }
     this.busy = true;
     this.message = '';
-    const payload = requesting ? { email: this.form.controls.email.value.trim() }
-      : { token: this.token, ...(this.mode === 'reset' ? { password: this.form.controls.password.value } : {}) };
-    this.http.post<void>(`${this.url}/${this.mode}`, payload).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    const payload: EmailRequestDTO | VerificationRequestDTO | PasswordResetRequestDTO = requesting ? { email: this
+      .form
+      .controls
+      .email
+      .value
+      .trim() }
+      : {
+        token: this.token,
+        ...(this.mode === 'reset' ? { password: this
+          .form
+          .controls
+          .password
+          .value } : {})
+      };
+    this
+      .http
+      .post<void>(
+      `${this.url}/${this.mode}`,
+      payload
+    )
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
       next: () => {
         this.busy = false;
         this.done = true;
         this.token = '';
-        this.form.reset();
+        this
+          .form
+          .reset();
         this.message = translate(requesting ? 'emailAccount.requested' : 'emailAccount.completed');
       },
       error: () => {

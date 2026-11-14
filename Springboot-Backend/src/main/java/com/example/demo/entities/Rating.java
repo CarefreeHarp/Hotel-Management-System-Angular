@@ -1,5 +1,6 @@
 package com.example.demo.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -35,6 +36,7 @@ public class Rating {
     @Column(name = "rating_id")
     // Identificador de la calificación: clave primaria autogenerada.
     private Integer ratingId;
+    @JsonIgnore
     @OneToOne(optional = false)
     @JoinColumn(name = "reservation_id", nullable = false, unique = true)
     @OnDelete(action = OnDeleteAction.CASCADE)

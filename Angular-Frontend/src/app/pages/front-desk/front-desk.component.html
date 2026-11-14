@@ -32,25 +32,35 @@
         <nav class="desk-summary" [attr.aria-label]="'frontDesk.summaryLabel' | transloco">
           <a class="desk-tile" [routerLink]="[]" fragment="arrivals">
             <span class="desk-tile__label">{{ 'frontDesk.tiles.arrivals' | transloco }}</span>
-            <strong>{{ board.arrivals.length }}</strong>
+            <strong>{{ board
+              .arrivals
+              .length }}</strong>
             <small>{{ 'frontDesk.tiles.readyArrivals' | transloco: { count: summary.readyArrivals } }}</small>
           </a>
           <a class="desk-tile" [routerLink]="[]" fragment="in-house">
             <span class="desk-tile__label">{{ 'frontDesk.inHouse.title' | transloco }}</span>
             <strong>{{ summary.guests }}</strong>
             <small>{{
-              (board.inHouse.length === 1 ? 'frontDesk.tiles.occupiedOne' : 'frontDesk.tiles.occupiedMany')
-                | transloco: { count: board.inHouse.length }
+              (board
+                .inHouse
+                .length === 1 ? 'frontDesk.tiles.occupiedOne' : 'frontDesk.tiles.occupiedMany')
+                | transloco: { count: board
+                  .inHouse
+                  .length }
             }}</small>
           </a>
           <a class="desk-tile" [routerLink]="[]" fragment="departures">
             <span class="desk-tile__label">{{ 'frontDesk.departures.title' | transloco }}</span>
-            <strong>{{ board.departures.length }}</strong>
+            <strong>{{ board
+              .departures
+              .length }}</strong>
             <small>{{ 'frontDesk.tiles.withBalance' | transloco: { count: summary.departuresWithBalance } }}</small>
           </a>
           <a class="desk-tile" [routerLink]="[]" fragment="rooms">
             <span class="desk-tile__label">{{ 'frontDesk.tiles.roomsToPrepare' | transloco }}</span>
-            <strong>{{ board.rooms.length }}</strong>
+            <strong>{{ board
+              .rooms
+              .length }}</strong>
             <small>{{
               'frontDesk.tiles.cleaningMaintenance'
                 | transloco: { cleaning: summary.cleaning, maintenance: summary.maintenance }

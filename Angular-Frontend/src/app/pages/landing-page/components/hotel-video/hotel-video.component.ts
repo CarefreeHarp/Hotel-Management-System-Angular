@@ -21,7 +21,9 @@ export class HotelVideoComponent implements AfterViewInit, OnDestroy {
 
   @ViewChild('hotelVideo') hotelVideo?: ElementRef<HTMLVideoElement>;
   protected readonly fullscreenChangeSubject = new Subject<boolean>();
-  @Output('fullscreenChange') readonly fullscreenChange$ = this.fullscreenChangeSubject.asObservable();
+  @Output('fullscreenChange') readonly fullscreenChange$ = this
+    .fullscreenChangeSubject
+    .asObservable();
 
   private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private videoObserver?: IntersectionObserver;
@@ -30,7 +32,9 @@ export class HotelVideoComponent implements AfterViewInit, OnDestroy {
   private isFullscreen = false;
 
   constructor() {
-    fromEvent(window, 'scroll').pipe(takeUntilDestroyed()).subscribe(() => this.updateFullscreen());
+    fromEvent(window, 'scroll')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.updateFullscreen());
   }
 
   // Al entrar, el video solo empieza desde cero si aún no se ha reproducido o si ya terminó.
@@ -47,28 +51,41 @@ export class HotelVideoComponent implements AfterViewInit, OnDestroy {
       },
       { threshold: 0.2 },
     );
-    this.videoObserver.observe(this.elementRef.nativeElement);
+    this
+      .videoObserver
+      .observe(this
+      .elementRef
+      .nativeElement);
   }
 
   ngOnDestroy(): void {
-    this.videoObserver?.disconnect();
+    this
+      .videoObserver
+      ?.disconnect();
   }
 
   // Avisa a la landing cuando el video cubre toda la pantalla para ocultar el header.
   updateFullscreen(): void {
     const { top, bottom } =
-      this.elementRef.nativeElement.getBoundingClientRect();
+      this
+        .elementRef
+        .nativeElement
+        .getBoundingClientRect();
     const tolerance = this.isFullscreen ? 32 : 8;
     const isFullscreen =
       top <= tolerance && bottom >= window.innerHeight - tolerance;
     if (isFullscreen !== this.isFullscreen) {
       this.isFullscreen = isFullscreen;
-      this.fullscreenChangeSubject.next(isFullscreen);
+      this
+        .fullscreenChangeSubject
+        .next(isFullscreen);
     }
   }
 
   private startVideo(): void {
-    const video = this.hotelVideo?.nativeElement;
+    const video = this
+      .hotelVideo
+      ?.nativeElement;
     if (!video || (this.hasStarted && !video.ended)) {
       return;
     }
@@ -77,7 +94,9 @@ export class HotelVideoComponent implements AfterViewInit, OnDestroy {
     video.muted = true;
     video.playbackRate = 2;
     video.currentTime = 0;
-    void video.play().catch(() => {
+    void video
+      .play()
+      .catch(() => {
       this.hasStarted = false;
     });
   }

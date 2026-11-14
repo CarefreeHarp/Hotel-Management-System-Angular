@@ -9,7 +9,7 @@
         [title]="client.name + ' ' + client.lastName"
         [description]="'profile.description' | transloco"
         ><div class="profile-actions">
-          <a appButton routerLink="/profile/edit" [queryParams]="authParams"
+          <a appButton routerLink="/profile/edit"
             >{{ 'clients.form.editProfile' | transloco }}</a
           >
         </div></app-page-heading
@@ -19,7 +19,7 @@
       }
       <app-client-info [client]="client" />
       <app-subscription-status [clientId]="client.clientId" />
-      <a class="payments-link" routerLink="/profile/payments" [queryParams]="authParams">
+      <a class="payments-link" routerLink="/profile/payments">
         {{ 'profile.paymentsLink' | transloco }} <span aria-hidden="true">→</span>
       </a>
       @if (errorMessage) {
@@ -47,7 +47,9 @@
 
 @if (pendingCancellation; as cancellation) {
   <app-reservation-cancel-dialog
-    [reservationCode]="cancellation.reservation.reservationCode"
+    [reservationCode]="cancellation
+      .reservation
+      .reservationCode"
     [busy]="isCancelling"
     [errorMessage]="cancellationError"
     (confirmed)="confirmCancellation()"

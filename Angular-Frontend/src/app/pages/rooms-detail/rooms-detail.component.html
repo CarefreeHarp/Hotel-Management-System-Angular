@@ -9,7 +9,9 @@
           <app-page-heading
             [eyebrow]="'rooms.detail.eyebrow' | transloco"
             [title]="'rooms.roomNumber' | transloco: { number: room.number }"
-            [description]="room.roomType.name"
+            [description]="room
+              .roomType
+              .name"
           >
             <a appButton [routerLink]="[base, 'rooms', room.roomId, 'edit']"
               >{{ 'rooms.detail.edit' | transloco }}</a
@@ -19,10 +21,15 @@
             <p class="saved-alert" role="status">{{ 'rooms.detail.saved' | transloco }}</p>
           }
           <app-room-info [room]="room" />
-          @if (room.roomType.secondaryPhotos.length) {
+          @if (room
+            .roomType
+            .secondaryPhotos
+            .length) {
             <app-gallery
               [name]="'rooms.roomNumber' | transloco: { number: room.number }"
-              [photos]="room.roomType.secondaryPhotos"
+              [photos]="room
+                .roomType
+                .secondaryPhotos"
             />
           }
         }

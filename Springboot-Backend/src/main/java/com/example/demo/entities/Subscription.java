@@ -1,5 +1,6 @@
 package com.example.demo.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.example.demo.entities.enums.SubscriptionStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,6 +34,7 @@ public class Subscription {
     private Integer subscriptionId;
 
     // Un cliente existente solo puede tener una suscripción. No se guarda una bandera premium duplicada.
+    @JsonIgnore
     @OneToOne(optional = false)
     @JoinColumn(name = "client_id", nullable = false, unique = true)
     private Client client;

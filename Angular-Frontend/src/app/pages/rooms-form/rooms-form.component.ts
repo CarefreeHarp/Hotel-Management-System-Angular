@@ -14,12 +14,13 @@ import { AdminHeaderComponent } from '../../components/admin-header/admin-header
 import { ButtonComponent } from '../../components/button/button.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { RoomDetailDTO } from '../../models/dto/room-detail-dto';
-import { RoomTypeOptionDTO } from '../../models/dto/room-type-option-dto';
+import { RoomDetailDTO } from '../../models/dto/response/room-detail-dto';
+import { RoomTypeOptionDTO } from '../../models/dto/response/room-type-option-dto';
 import { ActivationStatus } from '../../models/enums/activation-status';
 import { RoomStatus } from '../../models/enums/room-status';
 import { RoomTypeService } from '../../services/room-type.service';
-import { RoomData, RoomService } from '../../services/room.service';
+import { RoomService } from '../../services/room.service';
+import { RoomRequestDTO } from '../../models/dto/request/room-request-dto';
 import { clearApiErrors, showApiErrors } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
 import { catchErrorPage, showErrorPage } from '../../utils/error-page';
@@ -82,7 +83,9 @@ export class RoomsFormComponent {
       validators: [
         Validators.required,
         (control) =>
-          Object.values(RoomStatus).includes(control.value)
+          Object
+            .values(RoomStatus)
+            .includes(control.value)
             ? null
             : { status: true },
       ],
@@ -92,12 +95,17 @@ export class RoomsFormComponent {
 
   constructor() {
     // exhaustMap ignora nuevos envíos mientras termina el guardado actual.
-    this.saveSubject.pipe(
+    this
+      .saveSubject
+      .pipe(
       exhaustMap(() => this.saveChanges()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
 
-    this.route.paramMap
+    this
+      .route
+      .paramMap
       .pipe(
         // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
         switchMap((params) => {
@@ -109,7 +117,9 @@ export class RoomsFormComponent {
           this.item = undefined;
           this.roomTypes = [];
           this.submitted = false;
-          this.form.reset();
+          this
+            .form
+            .reset();
           // Una id inválida muestra la pantalla 400. Si la carga falla, la que corresponda.
           if (!this.isCreateMode && (!Number.isSafeInteger(id) || id <= 0)) {
             showErrorPage(this.router, this.route, 400);
@@ -118,8 +128,12 @@ export class RoomsFormComponent {
           // El selector solo necesita id y nombre de cada tipo.
           // forkJoin espera que terminen todas estas consultas y entrega sus resultados juntos.
           return forkJoin({
-            roomTypes: this.roomTypeService.getOptions(),
-            item: this.isCreateMode ? of(undefined) : this.service.getById(id),
+            roomTypes: this
+              .roomTypeService
+              .getOptions(),
+            item: this.isCreateMode ? of(undefined) : this
+              .service
+              .getById(id),
           }).pipe(catchErrorPage(this.router, this.route));
         }),
         takeUntilDestroyed(),
@@ -129,33 +143,47 @@ export class RoomsFormComponent {
         this.roomTypes = roomTypes;
         this.item = item;
         if (item) {
-          this.form.patchValue({
+          this
+            .form
+            .patchValue({
             number: item.number,
             floor: item.floor,
             status: item.status,
             activationStatus: item.activationStatus,
-            roomTypeId: item.roomType.roomTypeId,
+            roomTypeId: item
+              .roomType
+              .roomTypeId,
           });
         }
       });
   }
 
   save(): void {
-    this.saveSubject.next();
+    this
+      .saveSubject
+      .next();
   }
 
   private saveChanges(): Observable<unknown> {
-    if (this.saving || this.loading || !this.roomTypes.length) {
+    if (this.saving || this.loading || !this
+      .roomTypes
+      .length) {
       return EMPTY;
     }
     this.submitted = true;
     this.error = '';
     clearApiErrors(this.form);
-    this.form.markAllAsTouched();
-    if (this.form.invalid) {
+    this
+      .form
+      .markAllAsTouched();
+    if (this
+      .form
+      .invalid) {
       return EMPTY;
     }
-    const value = this.form.getRawValue();
+    const value = this
+      .form
+      .getRawValue();
     if (
       value.number === null ||
       value.floor === null ||
@@ -163,7 +191,9 @@ export class RoomsFormComponent {
     ) {
       return EMPTY;
     }
-    if (!this.roomTypes.some((type) => type.roomTypeId === value.roomTypeId)) {
+    if (!this
+      .roomTypes
+      .some((type) => type.roomTypeId === value.roomTypeId)) {
       this.error = translate('rooms.form.selectExistingType');
       return EMPTY;
     }
@@ -171,7 +201,7 @@ export class RoomsFormComponent {
     if (!this.isCreateMode && !item) {
       return EMPTY;
     }
-    const data: RoomData = {
+    const data: RoomRequestDTO = {
       number: value.number,
       floor: value.floor,
       status: value.status,
@@ -181,17 +211,29 @@ export class RoomsFormComponent {
     this.saving = true;
     // Las dos peticiones terminan en la id de la habitación guardada.
     const request = item && !this.isCreateMode
-      ? this.service.update(item.roomId, data).pipe(map(() => item.roomId))
-      : this.service.add(data).pipe(map((created) => created.roomId));
+      ? this
+        .service
+        .update(
+        item.roomId,
+        data
+      )
+        .pipe(map(() => item.roomId))
+      : this
+        .service
+        .add(data)
+        .pipe(map((created) => created.roomId));
     return request
       .pipe(
         // finalize restablece el estado de guardado tanto si la petición termina bien como si falla.
         finalize(() => {
           this.saving = false;
         }),
-      ).pipe(
+      )
+      .pipe(
         tap((id) => {
-          void this.router.navigate([this.base, 'rooms', id], {
+          void this
+            .router
+            .navigate([this.base, 'rooms', id], {
             queryParams: { saved: true },
           });
         }),

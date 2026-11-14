@@ -3,7 +3,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { OptimizedImageDirective } from '../../../../directives/optimized-image.directive';
-import { BookingQuote } from '../../../../models/booking';
+import { BookingQuoteDTO } from '../../../../models/dto/response/booking-response-dto';
 @Component({
   selector: 'app-booking-reservation-summary',
   imports: [AtlanBenefitComponent, CurrencyPipe, DatePipe, OptimizedImageDirective, TranslocoPipe],
@@ -11,5 +11,5 @@ import { BookingQuote } from '../../../../models/booking';
   styleUrl: './booking-reservation-summary.component.scss',
 })
 export class BookingReservationSummaryComponent {
-  @Input({ required: true }) quote: BookingQuote | undefined;
+  @Input({ required: true }) quote: BookingQuoteDTO | undefined;
 }

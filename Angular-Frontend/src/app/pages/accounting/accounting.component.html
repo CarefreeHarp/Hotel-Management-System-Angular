@@ -66,7 +66,9 @@
                 />{{ 'accounting.stays.averageStay' | transloco }}
               </dt>
               <dd>
-                {{ data.stays.averageNights | number: "1.0-1" }}
+                {{ data
+                  .stays
+                  .averageNights | number: "1.0-1" }}
                 <small>{{ 'accounting.stays.nights' | transloco }}</small>
               </dd>
             </div>
@@ -80,7 +82,9 @@
                 />{{ 'accounting.stays.averageGuests' | transloco }}
               </dt>
               <dd>
-                {{ data.stays.averageGuests | number: "1.0-1" }}
+                {{ data
+                  .stays
+                  .averageGuests | number: "1.0-1" }}
               </dd>
             </div>
           </dl>
@@ -161,7 +165,9 @@
               <header>
                 <h2 id="rooms-title">{{ 'accounting.roomTypes.title' | transloco }}</h2>
               </header>
-              @if (data.roomTypes.length > 0) {
+              @if (data
+                .roomTypes
+                .length > 0) {
                 <app-analytics-chart
                   [options]="charts.roomTypes"
                   [label]="'accounting.roomTypes.chartLabel' | transloco"
@@ -202,7 +208,9 @@
               <header>
                 <h2 id="services-title">{{ 'accounting.services.title' | transloco }}</h2>
               </header>
-              @if (data.services.length > 0) {
+              @if (data
+                .services
+                .length > 0) {
                 <app-analytics-chart
                   [options]="charts.services"
                   [label]="'accounting.services.chartLabel' | transloco"

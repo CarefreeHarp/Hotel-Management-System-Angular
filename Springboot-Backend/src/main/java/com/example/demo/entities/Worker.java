@@ -1,9 +1,15 @@
 package com.example.demo.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.example.demo.entities.enums.WorkerType;
 import com.example.demo.validation.OnCreate;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.Transient;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -18,6 +24,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 /**
  * Trabajador de limpieza (janitor) o de mantenimiento (laborer). Inicia sesión desde
@@ -45,20 +52,33 @@ public class Worker {
     @Size(max = 60, message = "The last name cannot exceed 60 characters.")
     // Apellido de la persona. Restricciones: Obligatorio. Máximo 60 caracteres.
     private String lastName;
-    @Column(nullable = false, unique = true, length = 100)
+    @Transient
     @NotBlank(message = "Enter the email address.")
     @Size(max = 100, message = "The email address cannot exceed 100 characters.")
     @Email(regexp = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+", message = "Enter a valid email address, for example name@atlansuites.com.")
     // Correo electrónico de inicio de sesión. Restricciones: Obligatorio. Formato de correo. Máximo 100 caracteres. Único en todo el staff.
     private String email;
-    @Column(nullable = false, length = 255)
+    @Transient
     @NotBlank(groups = OnCreate.class, message = "Enter a password.")
     @Size(min = 8, max = 255, groups = OnCreate.class, message = "The password must have between 8 and 255 characters.")
     // Contraseña de la cuenta. Restricciones: Obligatoria al crear, entre 8 y 255 caracteres. Se conserva al actualizar.
+    @ToString.Exclude
     private String password;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @NotNull(message = "Select the worker type.")
     // Oficio del trabajador. Restricciones: Obligatorio. Enum JANITOR (limpieza) o LABORER (mantenimiento).
     private WorkerType type;
+    @JsonIgnore
+    @OneToOne(optional = false, cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    // Cuenta con las credenciales persistidas. El perfil mantiene su propio identificador.
+    private User user;
+
+    @PostLoad
+    private void loadCredentials() {
+        email = user.getEmail();
+        password = user.getPassword();
+    }
+
 }

@@ -6,9 +6,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
-import { canModifyReservation, MILLISECONDS_PER_DAY, ReservationDetails } from '../../models/booking';
+import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
+import { canModifyReservation, MILLISECONDS_PER_DAY } from '../../models/booking';
 import { basePath } from '../../utils/base-path';
-import { clientQuery } from '../../utils/client-query';
+
 import { ButtonComponent } from '../button/button.component';
 
 @Component({
@@ -20,22 +21,32 @@ import { ButtonComponent } from '../button/button.component';
 export class ReservationCardComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
-  }
-  @Input({ required: true }) detail: ReservationDetails | undefined;
+  @Input({ required: true }) detail: ReservationDetailDTO | undefined;
   @Input({ required: true }) guestName: string = '';
   @Input() staff = false;
   private readonly cancellationRequestedSubject = new Subject<number>();
-  @Output() readonly cancellationRequested = this.cancellationRequestedSubject.asObservable();
+  @Output() readonly cancellationRequested = this
+    .cancellationRequestedSubject
+    .asObservable();
 
   /** Solicita confirmación al perfil. La tarjeta no modifica ni elimina la reserva. */
   requestCancellation(): void {
-    if (this.staff || !this.detail || this.detail.reservation.status === 'CANCELLED'
-        || this.detail.reservation.status === 'NO_SHOW') {
+    if (this.staff || !this.detail || this
+      .detail
+      .reservation
+      .status === 'CANCELLED'
+        || this
+          .detail
+          .reservation
+          .status === 'NO_SHOW') {
       return;
     }
-    this.cancellationRequestedSubject.next(this.detail.reservation.reservationId);
+    this
+      .cancellationRequestedSubject
+      .next(this
+      .detail
+      .reservation
+      .reservationId);
   }
 
   readonly stars = [1, 2, 3, 4, 5];
@@ -47,49 +58,77 @@ export class ReservationCardComponent {
     if (!this.detail || !this.canModify) {
       return;
     }
-    void this.router.navigate(['/reservation', this.detail.reservation.reservationId, 'edit'], {
-      queryParams: this.authParams,
-    });
+    void this
+      .router
+      .navigate(['/reservation', this
+      .detail
+      .reservation
+      .reservationId, 'edit']);
   }
   openDetails(event?: MouseEvent): void {
     if (!this.detail) {
       return;
     }
-    if (event?.target instanceof Element && event.target.closest('button, a')) {
+    if (event?.target instanceof Element && event
+      .target
+      .closest('button, a')) {
       // closest reconoce controles anidados. Su clic debe ejecutar la acción propia sin abrir también la tarjeta.
       return;
     }
-    void this.router.navigate(
+    void this
+      .router
+      .navigate(
       this.staff
         ? [
           basePath(this.route),
           'reservations',
-          this.detail.reservation.reservationId,
+          this
+            .detail
+            .reservation
+            .reservationId,
         ]
-        : ['/reservation', this.detail.reservation.reservationId],
+        : ['/reservation', this
+          .detail
+          .reservation
+          .reservationId],
       {
         queryParams: this.staff
-          ? { clientId: this.detail.clientId }
-          : this.authParams,
+          ? { clientId: this
+            .detail
+            .clientId }
+          : {},
       },
     );
   }
   get otherGuests(): number {
-    return Math.max(0, (this.detail?.reservation.guestCount ?? 1) - 1);
+    return Math.max(0, (this
+      .detail
+      ?.reservation
+      .guestCount ?? 1) - 1);
   }
   get services(): string {
     return (
-      this.detail?.charges.map((charge) => charge.concept).join(', ') ?? ''
+      this
+        .detail
+        ?.charges
+        .map((charge) => charge.concept)
+        .join(', ') ?? ''
     );
   }
   get servicesPreview(): string {
-    return this.services.length > 50
-      ? this.services.slice(0, 50) + '...'
+    return this
+      .services
+      .length > 50
+      ? this
+        .services
+        .slice(0, 50) + '...'
       : this.services;
   }
   // El texto se arma en TS: translate usa el idioma con el que arrancó la página.
   get countdown(): string {
-    const reservation = this.detail?.reservation;
+    const reservation = this
+      .detail
+      ?.reservation;
     if (!reservation) {
       return '';
     }

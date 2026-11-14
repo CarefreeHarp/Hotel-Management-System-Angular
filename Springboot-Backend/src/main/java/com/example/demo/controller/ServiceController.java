@@ -1,15 +1,14 @@
 package com.example.demo.controller;
 
-import com.example.demo.dto.ServiceCatalogDTO;
-import com.example.demo.dto.ServiceDetailDTO;
-import com.example.demo.dto.ServiceListDTO;
-import com.example.demo.entities.Service;
+import com.example.demo.dto.response.ServiceCatalogDTO;
+import com.example.demo.dto.response.ServiceDetailDTO;
+import com.example.demo.dto.response.ServiceListDTO;
+import com.example.demo.dto.request.ServiceRequestDTO;
 import com.example.demo.service.interfaces.ServiceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import java.util.List;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/services")
-@CrossOrigin("http://localhost:4200")
 public class ServiceController {
 
     private final ServiceService service;
@@ -49,16 +47,30 @@ public class ServiceController {
     }
 
     @PostMapping("")
-    @Operation(summary = "Crear un servicio", description = "El servidor genera el identificador. La respuesta exitosa no tiene cuerpo.")
-    public void createService(@Valid @RequestBody Service hotelService) {
-        service.create(hotelService);
+    @Operation(
+        summary = "Crear un servicio",
+        description = "El servidor genera el identificador. La respuesta exitosa no tiene cuerpo."
+    )
+    public void createService(@Valid @RequestBody ServiceRequestDTO hotelService) {
+        service.create(hotelService.toService());
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Actualizar un servicio", description = "Reemplaza los campos editables. El identificador de la ruta se mantiene.")
-    public void updateService(@Parameter(description = "Generated resource ID", example = "1") @PathVariable Integer id,
-            @Valid @RequestBody Service hotelService) {
-        service.update(id, hotelService);
+    @Operation(
+        summary = "Actualizar un servicio",
+        description = "Reemplaza los campos editables. El identificador de la ruta se mantiene."
+    )
+    public void updateService(
+        @Parameter(
+            description = "Generated resource ID",
+            example = "1"
+        ) @PathVariable Integer id,
+        @Valid @RequestBody ServiceRequestDTO hotelService
+    ) {
+        service.update(
+            id,
+            hotelService.toService()
+        );
     }
 
     @PutMapping("/{id}/deactivate")

@@ -1,5 +1,6 @@
 package com.example.demo.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.example.demo.entities.enums.FolioConcept;
 import com.example.demo.entities.enums.FolioStatus;
 import jakarta.persistence.Column;
@@ -37,6 +38,7 @@ public class Folio {
     @Column(name = "folio_id")
     // Identificador del folio. Clave primaria autogenerada para reservas y suscripciones.
     private Integer folioId;
+    @JsonIgnore
     @OneToOne
     @JoinColumn(name = "reservation_id", unique = true)
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -44,6 +46,7 @@ public class Folio {
     private Reservation reservation;
 
     // Suscripción opcional. Una mensualidad tiene un folio y puede registrar varios intentos de pago.
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "subscription_id")
     private Subscription subscription;

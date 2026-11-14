@@ -4,7 +4,7 @@
     class="booking-container"
     [class.checkout-container]="step === 'checkout'"
   >
-    <a class="profile-back" [routerLink]="profileUrl" [queryParams]="authParams"
+    <a class="profile-back" [routerLink]="profileUrl"
       >← {{ 'header.myProfile' | transloco }}</a
     >
     @if (step === "dates" || step === "room-types") {
@@ -115,7 +115,7 @@
   </div>
 </main>
 @if (showPlanOffer) {
-  @if (authParams.auth; as authId) {
+  @if (currentClientId; as authId) {
     <app-atlan-plus-offer-dialog [clientId]="authId" (dismissed)="showPlanOffer = false" />
   }
 }

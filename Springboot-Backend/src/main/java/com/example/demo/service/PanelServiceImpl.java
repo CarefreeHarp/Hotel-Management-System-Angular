@@ -10,8 +10,7 @@ import com.example.demo.repository.RoomTypeRepository;
 import com.example.demo.repository.ServiceRepository;
 import com.example.demo.repository.WorkerRepository;
 import com.example.demo.service.interfaces.PanelService;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import com.example.demo.dto.response.PanelCountsDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,18 +53,18 @@ public class PanelServiceImpl implements PanelService {
     }
 
     @Override
-    public Map<String, Long> countRecords() {
-        Map<String, Long> counts = new LinkedHashMap<>();
-        // Los servicios y habitaciones desactivados no se cuentan, igual que en sus listas.
-        counts.put("services", serviceRepository.countByActivationStatus(ActivationStatus.ACTIVE));
-        counts.put("roomTypes", roomTypeRepository.count());
-        counts.put("rooms", roomRepository.countByActivationStatus(ActivationStatus.ACTIVE));
-        counts.put("clients", clientRepository.count());
-        counts.put("administrators", administratorRepository.count());
-        counts.put("operators", operatorRepository.count());
-        counts.put("workers", workerRepository.count());
-        counts.put("reservations", reservationRepository.count());
-        return counts;
+    public PanelCountsDTO countRecords() {
+        // Los servicios y habitaciones desactivados no se cuentan en el panel.
+        return new PanelCountsDTO(
+            serviceRepository.countByActivationStatus(ActivationStatus.ACTIVE),
+            roomTypeRepository.count(),
+            roomRepository.countByActivationStatus(ActivationStatus.ACTIVE),
+            clientRepository.count(),
+            administratorRepository.count(),
+            operatorRepository.count(),
+            workerRepository.count(),
+            reservationRepository.count()
+        );
     }
 
 }

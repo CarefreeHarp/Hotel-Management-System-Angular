@@ -1,10 +1,12 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.BookingQuote;
-import com.example.demo.dto.ReservationDetailDTO;
-import com.example.demo.dto.RoomTypeAvailability;
-import com.example.demo.dto.RoomTypeListDTO;
-import com.example.demo.dto.ServiceCatalogDTO;
+import com.example.demo.dto.response.BookingQuoteDTO;
+import com.example.demo.dto.response.QuoteRoomTypeDTO;
+import com.example.demo.dto.response.QuoteServiceDTO;
+import com.example.demo.dto.response.ReservationDetailDTO;
+import com.example.demo.dto.response.RoomTypeAvailabilityDTO;
+import com.example.demo.dto.response.RoomTypeListDTO;
+import com.example.demo.dto.response.ServiceCatalogDTO;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Reservation;
@@ -27,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -35,7 +38,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Prepara y crea reservas nuevas: disponibilidad, cotización y asignación
  * de habitación dentro de la transacción de creación.
  */
-@org.springframework.stereotype.Service
+@Component
 // La transacción confirma todos los cambios juntos o los revierte si falla una etapa.
 @Transactional
 public class BookingService {
@@ -71,32 +74,63 @@ public class BookingService {
      * Valida la estancia y cuenta las habitaciones disponibles por tipo para todas
      * las noches y huéspedes de la búsqueda. Explica si no hay opciones.
      */
-    public List<RoomTypeAvailability> listAvailableRoomTypes(LocalDate checkIn, LocalDate checkOut, Integer guests) {
-        reservationRules.checkNewStay(checkIn, checkOut, guests);
-        Map<Integer, RoomTypeAvailability> result = new LinkedHashMap<>();
-        for (Room room : roomRepository.findAvailableForBooking(checkIn, checkOut, guests, null)) {
+    public List<RoomTypeAvailabilityDTO> listAvailableRoomTypes(
+        LocalDate checkIn,
+        LocalDate checkOut,
+        Integer guests
+    ) {
+        reservationRules.checkNewStay(
+            checkIn,
+            checkOut,
+            guests
+        );
+        Map<Integer, RoomTypeAvailabilityDTO> result = new LinkedHashMap<>();
+        for (Room room : roomRepository.findAvailableForBooking(
+            checkIn,
+            checkOut,
+            guests,
+            null
+        )) {
             RoomType type = room.getRoomType();
-            RoomTypeAvailability current = result.get(type.getRoomTypeId());
+            RoomTypeAvailabilityDTO current = result.get(type.getRoomTypeId());
             // La misma consulta determina las opciones y su conteo. No cuenta habitaciones ocupadas en parte de la estancia.
             if (current == null) {
-                result.put(type.getRoomTypeId(), new RoomTypeAvailability(typeView(type), 1));
+                result.put(
+                    type.getRoomTypeId(),
+                    new RoomTypeAvailabilityDTO(
+                        RoomTypeListDTO.fromRoomType(type),
+                        1
+                    )
+                );
             } else {
-                result.put(type.getRoomTypeId(),
-                        new RoomTypeAvailability(current.roomType(), current.availableRooms() + 1));
+                result.put(
+                    type.getRoomTypeId(),
+                    new RoomTypeAvailabilityDTO(
+                        current.roomType(),
+                        current.availableRooms() + 1
+                    )
+                );
             }
         }
         if (result.isEmpty()) {
             Integer maximum = roomRepository.findMaximumBookableCapacity();
             if (maximum == null) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "No rooms are currently enabled for booking. Please contact the hotel.");
+                throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No rooms are currently enabled for booking. Please contact the hotel."
+                );
             }
             if (guests > maximum) {
-                throw invalid("guestCount", "No bookable room can accommodate " + guests + " guests. The maximum is "
-                        + maximum + ". Please reduce the number of guests.");
+                throw invalid(
+                    "guestCount",
+                    "No bookable room can accommodate " + guests + " guests. The maximum is "
+                        + maximum + ". Please reduce the number of guests."
+                );
             }
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "No rooms are available for the selected dates and guest count. Please change the dates or the number of guests.");
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "No rooms are available for the selected dates and guest count. Please change the dates or the number of guests."
+            );
         }
         return new ArrayList<>(result.values());
     }
@@ -105,26 +139,63 @@ public class BookingService {
      * Valida fechas, capacidad y servicios. Calcula noches, alojamiento y total sin
      * guardar nada.
      */
-    public BookingQuote quoteReservation(Integer roomTypeId, LocalDate checkIn, LocalDate checkOut, Integer guests,
-            List<Integer> serviceIds, Integer clientId) {
-        reservationRules.checkNewStay(checkIn, checkOut, guests);
-        RoomType type = roomTypeRepository.findById(roomTypeId)
-                .orElseThrow(() -> invalid("roomType", "The selected room type does not exist."));
-        reservationRules.checkCapacity(type, guests);
+    public BookingQuoteDTO quoteReservation(
+        Integer roomTypeId,
+        LocalDate checkIn,
+        LocalDate checkOut,
+        Integer guests,
+        List<Integer> serviceIds,
+        Integer clientId
+    ) {
+        reservationRules.checkNewStay(
+            checkIn,
+            checkOut,
+            guests
+        );
+        RoomType type = roomTypeRepository
+            .findById(roomTypeId)
+                .orElseThrow(() -> invalid(
+                    "roomType",
+                    "The selected room type does not exist."
+                ));
+        reservationRules.checkCapacity(
+            type,
+            guests
+        );
         List<Service> selected = reservationRules.selectedServices(serviceIds);
-        long nights = ChronoUnit.DAYS.between(checkIn, checkOut);
-        BigDecimal stayTotal = type.getNightlyPrice().multiply(BigDecimal.valueOf(nights));
+        long nights = ChronoUnit
+            .DAYS
+            .between(
+            checkIn,
+            checkOut
+        );
+        BigDecimal stayTotal = type
+            .getNightlyPrice()
+            .multiply(BigDecimal.valueOf(nights));
         BigDecimal servicesTotal = BigDecimal.ZERO;
-        List<ServiceCatalogDTO> serviceOptions = new ArrayList<>();
+        List<QuoteServiceDTO> serviceOptions = new ArrayList<>();
         for (Service service : selected) {
             servicesTotal = servicesTotal.add(service.getPrice());
-            serviceOptions.add(serviceView(service));
+            serviceOptions.add(QuoteServiceDTO.fromService(service));
         }
         BigDecimal subtotal = stayTotal.add(servicesTotal);
         // La existencia del plan concede el beneficio incluso en DELAYED. La cotización no lo guarda en reservas anteriores.
         boolean discountApplied = clientId != null && subscriptions.existsByClient_ClientId(clientId);
-        return new BookingQuote(typeView(type), checkIn, checkOut, guests, nights, stayTotal,
-                serviceOptions, servicesTotal, subtotal, Reservation.discountedTotal(subtotal, discountApplied), discountApplied);
+        return new BookingQuoteDTO(
+            QuoteRoomTypeDTO.fromRoomType(type),
+            checkIn,
+            checkOut,
+            guests,
+            nights,
+            stayTotal,
+            serviceOptions,
+            subtotal,
+            Reservation.discountedTotal(
+                subtotal,
+                discountApplied
+            ),
+            discountApplied
+        );
     }
 
     /**
@@ -136,24 +207,50 @@ public class BookingService {
         Client client = client(input);
         // El bloqueo se mantiene hasta terminar la transacción. Después se consulta la
         // disponibilidad real.
-        roomTypeRepository.lockForBooking(typeId)
-                .orElseThrow(() -> invalid("roomType", "The selected room type does not exist."));
+        roomTypeRepository
+            .lockForBooking(typeId)
+                .orElseThrow(() -> invalid(
+                    "roomType",
+                    "The selected room type does not exist."
+                ));
         List<Integer> serviceIds = reservationRules.serviceIds(input);
-        BookingQuote quote = quoteReservation(typeId, input.getCheckInDate(), input.getCheckOutDate(),
-                input.getGuestCount(), serviceIds, client.getClientId());
-        Room room = selectAvailableRoom(input, typeId);
+        BookingQuoteDTO quote = quoteReservation(
+            typeId,
+            input.getCheckInDate(),
+            input.getCheckOutDate(),
+            input.getGuestCount(),
+            serviceIds,
+            client.getClientId()
+        );
+        Room room = selectAvailableRoom(
+            input,
+            typeId
+        );
         Payment initial = input.getInitialPayment();
         if (initial != null) {
-            paymentValidator.validate(initial, quote.total());
+            paymentValidator.validate(
+                initial,
+                quote.total()
+            );
         }
         LocalDateTime now = timeService.getCurrentDateTime();
         // UUID genera un valor aleatorio del que se toman ocho caracteres para el código visible, no para el ID de la BD.
-        Reservation reservation = reservationRepository.save(Reservation.builder()
-                .reservationCode("ATL-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
+        Reservation reservation = reservationRepository.save(Reservation
+            .builder()
+                .reservationCode("ATL-" + UUID
+                    .randomUUID()
+                    .toString()
+                    .substring(
+                    0,
+                    8
+                )
+                    .toUpperCase())
                 .checkInDate(input.getCheckInDate())
                 .checkOutDate(input.getCheckOutDate())
                 .guestCount(input.getGuestCount())
-                .nightlyPrice(quote.roomType().getNightlyPrice())
+                .nightlyPrice(quote
+                    .roomType()
+                    .nightlyPrice())
                 .discountApplied(quote.discountApplied())
                 .total(quote.total())
                 .createdAt(now)
@@ -162,9 +259,16 @@ public class BookingService {
                 .room(room)
                 .services(reservationRules.selectedServices(serviceIds))
                 .build());
-        billingService.createFolio(reservation, initial, quote.total());
+        billingService.createFolio(
+            reservation,
+            initial,
+            quote.total()
+        );
         ReservationDetailDTO detail = billingService.detail(reservation);
-        reservationMail.enqueue(client.getEmail(), detail);
+        reservationMail.enqueue(
+            client.getEmail(),
+            detail
+        );
         return detail;
     }
 
@@ -173,7 +277,10 @@ public class BookingService {
         List<Room> availableRooms = roomRepository.findAvailableForBooking(
                 input.getCheckInDate(), input.getCheckOutDate(), input.getGuestCount(), null);
         for (Room room : availableRooms) {
-            if (room.getRoomType().getRoomTypeId().equals(typeId)) {
+            if (room
+                .getRoomType()
+                .getRoomTypeId()
+                .equals(typeId)) {
                 return room;
             }
         }
@@ -183,11 +290,15 @@ public class BookingService {
 
     /** Resuelve el cliente persistido a partir del identificador recibido. */
     private Client client(Reservation input) {
-        Integer id = input.getClient() == null ? null : input.getClient().getClientId();
+        Integer id = input.getClient() == null ? null : input
+            .getClient()
+            .getClientId();
         if (id == null) {
             throw problem("Sign in to make a reservation.");
         }
-        return clientRepository.findById(id).orElseThrow(() -> problem("Client not found. Please sign in again."));
+        return clientRepository
+            .findById(id)
+            .orElseThrow(() -> problem("Client not found. Please sign in again."));
     }
 
     /** Mantiene la respuesta general de error del contrato existente. */
@@ -200,19 +311,4 @@ public class BookingService {
         return new FieldException(HttpStatus.BAD_REQUEST, field, message);
     }
 
-    /**
-     * Proyecta el tipo a los datos utilizados en el catálogo y en la cotización.
-     */
-    // El constructor recibe los datos que necesita la pantalla, sin enviar la entidad completa.
-    private RoomTypeListDTO typeView(RoomType type) {
-        return new RoomTypeListDTO(type.getRoomTypeId(), type.getName(), type.getDescription(), type.getNightlyPrice(),
-                type.getMaxCapacity(), type.getMainPhoto());
-    }
-
-    /** Proyecta un servicio del catálogo sin exponer relaciones de persistencia. */
-    private ServiceCatalogDTO serviceView(Service service) {
-        return new ServiceCatalogDTO(service.getServiceId(), service.getName(), service.getSummary(),
-                service.getDescription(), service.getCategory(), service.getPrice(), service.getDuration(),
-                service.getAvailability(), service.getLocation(), service.getMainImageUrl());
-    }
 }

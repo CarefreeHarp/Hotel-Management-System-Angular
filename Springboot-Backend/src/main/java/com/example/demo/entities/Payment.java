@@ -1,5 +1,6 @@
 package com.example.demo.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.example.demo.entities.enums.PaymentStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,11 +36,13 @@ public class Payment {
     @Column(name = "payment_id")
     // Identificador del pago: clave primaria autogenerada.
     private Integer paymentId;
+    @JsonIgnore
     @ManyToOne(optional = false)
     @JoinColumn(name = "folio_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     // Folio obligatorio al que se aplica el pago aprobado.
     private Folio folio;
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "operator_id")
     @OnDelete(action = OnDeleteAction.SET_NULL)

@@ -1,17 +1,17 @@
 package com.example.demo.controller;
 
-import com.example.demo.dto.AdministratorDTO;
-import com.example.demo.dto.AdministratorListDTO;
-import com.example.demo.entities.Administrator;
+
+import com.example.demo.dto.response.AdministratorDTO;
+import com.example.demo.dto.response.AdministratorListDTO;
+import com.example.demo.dto.request.AdministratorCreateRequestDTO;
+import com.example.demo.dto.request.AdministratorUpdateRequestDTO;
 import com.example.demo.service.interfaces.AdministratorService;
 import com.example.demo.validation.OnCreate;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,12 +19,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/administrators")
-@CrossOrigin("http://localhost:4200")
 public class AdministratorController {
 
     private final AdministratorService service;
@@ -53,17 +51,30 @@ public class AdministratorController {
     }
 
     @PostMapping("")
-    @Operation(summary = "Crear un administrador", description = "El servidor genera el identificador. La respuesta exitosa no tiene cuerpo.")
-    public void createAdministrator(@Validated(OnCreate.class) @RequestBody Administrator administrator) {
-        service.create(administrator);
+    @Operation(
+        summary = "Crear un administrador",
+        description = "El servidor genera el identificador. La respuesta exitosa no tiene cuerpo."
+    )
+    public void createAdministrator(@Validated(OnCreate.class) @RequestBody AdministratorCreateRequestDTO administrator) {
+        service.create(administrator.toAdministrator());
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Actualizar un administrador", description = "Reemplaza los campos editables. El identificador de la ruta se mantiene. Se conserva la contraseña existente; el campo password solo se utiliza al crear el registro.")
+    @Operation(
+        summary = "Actualizar un administrador",
+        description = "Reemplaza los campos editables. El identificador de la ruta se mantiene. Se conserva la contraseña existente; el campo password solo se utiliza al crear el registro."
+    )
     public void updateAdministrator(
-            @Parameter(description = "Generated resource ID", example = "1") @PathVariable Integer id,
-            @Valid @RequestBody Administrator administrator) {
-        service.update(id, administrator);
+        @Parameter(
+            description = "Generated resource ID",
+            example = "1"
+        ) @PathVariable Integer id,
+        @Valid @RequestBody AdministratorUpdateRequestDTO administrator
+    ) {
+        service.update(
+            id,
+            administrator.toAdministrator()
+        );
     }
 
     @DeleteMapping("/{id}")
@@ -73,10 +84,4 @@ public class AdministratorController {
         service.delete(id);
     }
 
-    @GetMapping("/login")
-    @Operation(summary = "Iniciar sesión como administrador", description = "Recibe el correo y la contraseña como parámetros de la URL (?email=&password=) y devuelve el administrador; su id va en la URL del panel.")
-    public AdministratorDTO loginAdministrator(@RequestParam @NotBlank(message = "Enter your email address.") String email,
-            @RequestParam @NotBlank(message = "Enter your password.") String password) {
-        return service.login(email, password);
-    }
 }

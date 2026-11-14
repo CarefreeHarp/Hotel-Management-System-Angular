@@ -1,3 +1,4 @@
+import { SessionService } from '../../services/session.service';
 import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,7 +22,7 @@ import {
 import { AdminHeaderComponent } from '../../components/admin-header/admin-header.component';
 import { ButtonComponent } from '../../components/button/button.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { FrontDeskRoom } from '../../models/front-desk';
+import { RoomToPrepareDTO } from '../../models/dto/response/front-desk-response-dto';
 import { RoomService } from '../../services/room.service';
 import { WorkerService } from '../../services/worker.service';
 import { apiErrorMessage } from '../../utils/api-error';
@@ -30,7 +31,7 @@ import { FrontDeskRoomsComponent } from '../front-desk/components/front-desk-roo
 
 interface WorkerBoardState {
   loading: boolean;
-  rooms?: FrontDeskRoom[];
+  rooms?: RoomToPrepareDTO[];
   error: string;
 }
 
@@ -59,45 +60,61 @@ interface WorkerNotice {
   styleUrl: './worker-board.component.scss',
 })
 export class WorkerBoardComponent {
+  private readonly session = inject(SessionService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly workers = inject(WorkerService);
   private readonly rooms = inject(RoomService);
   private readonly reloadSubject = new Subject<void>();
-  private readonly readySubject = new Subject<FrontDeskRoom>();
+  private readonly readySubject = new Subject<RoomToPrepareDTO>();
   private readonly toastSubject = new Subject<void>();
   private readonly dismissToastSubject = new Subject<void>();
   busy = false;
   notice: WorkerNotice | null = null;
 
   // La id de la URL. Si no es un entero positivo vale null.
-  private readonly workerId$ = this.route.paramMap.pipe(
+  private readonly workerId$ = this
+    .route
+    .paramMap
+    .pipe(
     map((params) => {
-      const id = Number(params.get('workerId'));
+      const id = Number(this.session.profile()?.workerId);
       return Number.isSafeInteger(id) && id > 0 ? id : null;
     }),
   );
 
   // Igual que el tablero del operario: una id inválida o inexistente muestra la pantalla de error.
-  readonly worker$ = this.workerId$.pipe(
+  readonly worker$ = this
+    .workerId$
+    .pipe(
     switchMap((id) => {
       if (id === null) {
         showErrorPage(this.router, this.route, 400);
         return EMPTY;
       }
-      return this.workers.getById(id).pipe(catchErrorPage(this.router, this.route));
+      return this
+        .workers
+        .getById(id)
+        .pipe(catchErrorPage(this.router, this.route));
     }),
   );
 
-  readonly state$: Observable<WorkerBoardState> = this.workerId$.pipe(
+  readonly state$: Observable<WorkerBoardState> = this
+    .workerId$
+    .pipe(
     switchMap((id) =>
       id === null
         ? EMPTY
-        : this.reloadSubject.pipe(
+        : this
+          .reloadSubject
+          .pipe(
           startWith(undefined),
           // switchMap descarta una lectura anterior. La lista visible se conserva hasta que llega la nueva.
           switchMap(() =>
-            this.workers.getRooms(id).pipe(
+            this
+              .workers
+              .getRooms(id)
+              .pipe(
               map((rooms) => ({ loading: false, rooms, error: '' })),
               // El error queda dentro de la lectura: "Try again" sigue funcionando.
               catchError(() => of({ loading: false, error: translate('workerBoard.loadError') })),
@@ -110,43 +127,63 @@ export class WorkerBoardComponent {
 
   constructor() {
     // exhaustMap ignora clics repetidos mientras termina la acción actual.
-    this.readySubject.pipe(
+    this
+      .readySubject
+      .pipe(
       exhaustMap((room) => this.markRoomReady(room)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
     // Un aviso de éxito se cierra a los 4,5 segundos. Los errores esperan a que el trabajador los cierre.
-    this.toastSubject.pipe(
+    this
+      .toastSubject
+      .pipe(
       switchMap(() => timer(4500).pipe(takeUntil(this.dismissToastSubject))),
       takeUntilDestroyed(),
-    ).subscribe(() => (this.notice = null));
+    )
+      .subscribe(() => (this.notice = null));
   }
 
-  markReady(room: FrontDeskRoom): void {
-    this.readySubject.next(room);
+  markReady(room: RoomToPrepareDTO): void {
+    this
+      .readySubject
+      .next(room);
   }
 
   refresh(): void {
-    this.reloadSubject.next();
+    this
+      .reloadSubject
+      .next();
   }
 
   dismissNotice(): void {
     this.notice = null;
-    this.dismissToastSubject.next();
+    this
+      .dismissToastSubject
+      .next();
   }
 
   // Usa el mismo endpoint que el tablero: PUT /rooms/{id}/ready deja la habitación disponible (u ocupada si tiene huésped).
-  private markRoomReady(room: FrontDeskRoom): Observable<unknown> {
+  private markRoomReady(room: RoomToPrepareDTO): Observable<unknown> {
     this.busy = true;
     this.dismissNotice();
-    const label = translate('rooms.roomNumber', { number: room.number });
-    return this.rooms.markReady(room.roomId).pipe(
+    const label = translate(
+      'rooms.roomNumber',
+      { number: room.number }
+    );
+    return this
+      .rooms
+      .markReady(room.roomId)
+      .pipe(
       tap(() => {
         this.notice = {
           title: translate('workerBoard.updated'),
           message: translate('frontDesk.notice.ready', { label }),
           error: false,
         };
-        this.toastSubject.next();
+        this
+          .toastSubject
+          .next();
       }),
       catchError((error: unknown) => {
         this.notice = {
@@ -159,7 +196,9 @@ export class WorkerBoardComponent {
       // Con éxito o error se vuelve a leer la lista para mostrar el estado actual.
       finalize(() => {
         this.busy = false;
-        this.reloadSubject.next();
+        this
+          .reloadSubject
+          .next();
       }),
     );
   }

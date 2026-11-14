@@ -8,7 +8,9 @@
       <app-form-field
         fieldId="name"
         [label]="'roomTypes.fields.name' | transloco"
-        [control]="form.controls.name"
+        [control]="form
+          .controls
+          .name"
         [maxlength]="50"
         [submitted]="submitted"
         [messages]="messages.name"
@@ -17,7 +19,9 @@
         fieldId="maxCapacity"
         [label]="'roomTypes.fields.maxCapacity' | transloco"
         type="number"
-        [control]="form.controls.maxCapacity"
+        [control]="form
+          .controls
+          .maxCapacity"
         [min]="1"
         [max]="10"
         [step]="1"
@@ -30,7 +34,9 @@
         fieldId="description"
         [label]="'roomTypes.fields.description' | transloco"
         [multiline]="true"
-        [control]="form.controls.description"
+        [control]="form
+          .controls
+          .description"
         [maxlength]="500"
         [hint]="'roomTypes.form.descriptionHint' | transloco"
         [submitted]="submitted"
@@ -41,7 +47,9 @@
         [label]="'roomTypes.fields.pricePerNightCop' | transloco"
         type="number"
         prefix="$"
-        [control]="form.controls.nightlyPrice"
+        [control]="form
+          .controls
+          .nightlyPrice"
         [min]="0.01"
         [max]="99999999.99"
         [step]="0.01"

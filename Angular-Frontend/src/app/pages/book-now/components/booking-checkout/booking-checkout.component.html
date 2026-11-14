@@ -4,7 +4,9 @@
     <header class="checkout-intro">
       <p class="eyebrow">{{ 'booking.checkout.eyebrow' | transloco }}</p>
       <h1 id="checkout-title">{{ 'booking.checkout.title' | transloco }}</h1>
-      <p>{{ quote.roomType.name }} · {{ nightsText }}</p>
+      <p>{{ quote
+        .roomType
+        .name }} · {{ nightsText }}</p>
     </header>
     <div class="checkout-options">
       <article class="checkout-option">
@@ -30,7 +32,9 @@
             <span
               >{{ 'booking.checkout.accommodation' | transloco }} ·
               {{
-                quote.roomType.nightlyPrice
+                quote
+                  .roomType
+                  .nightlyPrice
                   | currency: "COP" : "symbol" : "1.0-0"
               }}
               × {{ nightsText }}</span

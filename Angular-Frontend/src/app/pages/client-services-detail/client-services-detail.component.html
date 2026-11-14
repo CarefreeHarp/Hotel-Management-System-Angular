@@ -10,7 +10,6 @@
         <div class="nav-bar-wrapper">
           <div class="nav-container">
             <a
-              [queryParams]="authParams"
               [routerLink]="[base, 'services-catalog']"
               class="back-link"
             >
@@ -151,7 +150,9 @@
                 <h2 class="section-heading">{{ 'catalog.detail.about' | transloco }}</h2>
                 <div class="description-text">
                   @for (
-                    paragraph of item.description.split("\n\n");
+                    paragraph of item
+                      .description
+                      .split("\n\n");
                     track paragraph
                   ) {
                     <p>{{ paragraph }}</p>
@@ -176,7 +177,7 @@
                   <a
                     appButton
                     routerLink="/book-now"
-                    [queryParams]="{ auth: authParams.auth, step: 'dates' }"
+                    [queryParams]="{ step: 'dates' }"
                     >{{ 'catalog.detail.bookRoom' | transloco }}</a
                   >
                 </div>

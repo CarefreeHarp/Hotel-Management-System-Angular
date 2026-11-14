@@ -1,7 +1,8 @@
 package com.example.demo.service.interfaces;
 
-import com.example.demo.dto.FrontDeskBoard.RoomToPrepare;
-import com.example.demo.dto.WorkerDTO;
+
+import com.example.demo.dto.response.FrontDeskBoardDTO.RoomToPrepareDTO;
+import com.example.demo.dto.response.WorkerDTO;
 import com.example.demo.entities.Worker;
 import java.util.List;
 
@@ -17,8 +18,6 @@ public interface WorkerService {
 
     void delete(Integer workerId);
 
-    WorkerDTO login(String email, String password);
-
     /** Habitaciones que el trabajador debe atender: limpieza para JANITOR y mantenimiento para LABORER. */
-    List<RoomToPrepare> listRooms(Integer workerId);
+    List<RoomToPrepareDTO> listRooms(Integer workerId);
 }

@@ -30,14 +30,24 @@ class DemoApplicationTests {
         // Se consulta la conexión real del contexto, además de las propiedades configuradas.
         try (var connection = dataSource.getConnection()) {
             // act
-            String databaseUrl = connection.getMetaData().getURL();
-            String[] activeProfiles = applicationContext.getEnvironment().getActiveProfiles();
+            String databaseUrl = connection
+                .getMetaData()
+                .getURL();
+            String[] activeProfiles = applicationContext
+                .getEnvironment()
+                .getActiveProfiles();
 
             // assert
             // El arranque no debe abrir el archivo real ni registrar el inicializador de demostración.
-            Assertions.assertThat(activeProfiles).containsExactly("test");
-            Assertions.assertThat(databaseUrl).startsWith("jdbc:h2:mem:testdb");
-            Assertions.assertThat(applicationContext.getBeansOfType(DataLoader.class)).isEmpty();
+            Assertions
+                .assertThat(activeProfiles)
+                .containsExactly("test");
+            Assertions
+                .assertThat(databaseUrl)
+                .startsWith("jdbc:h2:mem:testdb");
+            Assertions
+                .assertThat(applicationContext.getBeansOfType(DataLoader.class))
+                .isEmpty();
         }
     }
 }

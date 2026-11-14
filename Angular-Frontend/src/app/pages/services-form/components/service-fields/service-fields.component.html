@@ -8,7 +8,9 @@
       <app-form-field
         fieldId="activationStatus"
         [label]="'common.fields.activation' | transloco"
-        [control]="form.controls.activationStatus"
+        [control]="form
+          .controls
+          .activationStatus"
         [options]="activationOptions"
       />
       @for (field of textFields; track field.key) {
@@ -27,7 +29,9 @@
         [label]="'services.fields.priceCop' | transloco"
         type="number"
         prefix="$"
-        [control]="form.controls.price"
+        [control]="form
+          .controls
+          .price"
         [min]="0"
         [max]="99999999.99"
         [step]="0.01"
@@ -41,7 +45,9 @@
         [label]="'services.fields.description' | transloco"
         [multiline]="true"
         [rows]="6"
-        [control]="form.controls.description"
+        [control]="form
+          .controls
+          .description"
         [maxlength]="5000"
         [hint]="'services.form.descriptionHint' | transloco"
         [submitted]="submitted"

@@ -20,7 +20,9 @@
 <section class="rooms-section" aria-labelledby="available-rooms-title">
   <h2 id="available-rooms-title">{{ 'booking.roomTypes.available' | transloco }}</h2>
   <div class="rooms-grid">
-    @for (availability of types; track availability.roomType.roomTypeId) {
+    @for (availability of types; track availability
+      .roomType
+      .roomTypeId) {
       @let type = availability.roomType;
       <article class="room-card">
         <figure class="room-gallery">

@@ -1,6 +1,6 @@
 import { translate } from '@jsverse/transloco';
 import type { EChartsOption } from 'echarts';
-import { AccountingDashboard } from '../../models/accounting';
+import { AccountingDashboardDTO } from '../../models/dto/response/accounting-response-dto';
 
 export interface AccountingCharts {
   statuses: EChartsOption;
@@ -36,18 +36,41 @@ function baseOptions(): EChartsOption {
 }
 
 /** Convierte los agregados en opciones de presentación. No calcula estadísticas de negocio. */
-export function buildAccountingCharts(data: AccountingDashboard): AccountingCharts {
+export function buildAccountingCharts(data: AccountingDashboardDTO): AccountingCharts {
   const base = baseOptions();
   return {
-    statuses: statusChartOptions(data, base),
-    trend: trendChartOptions(data, base),
-    roomTypes: roomTypeChartOptions(data, base),
-    services: serviceChartOptions(data, base),
+    statuses: statusChartOptions(
+      data,
+      base
+    ),
+    trend: trendChartOptions(
+      data,
+      base
+    ),
+    roomTypes: roomTypeChartOptions(
+      data,
+      base
+    ),
+    services: serviceChartOptions(
+      data,
+      base
+    ),
   };
 }
 
-function statusChartOptions(data: AccountingDashboard, base: EChartsOption): EChartsOption {
-  const total = data.statuses.reduce((sum, item) => sum + item.reservations, 0);
+function statusChartOptions(
+  data: AccountingDashboardDTO,
+  base: EChartsOption
+): EChartsOption {
+  const total = data
+    .statuses
+    .reduce(
+    (
+      sum,
+      item
+    ) => sum + item.reservations,
+    0
+  );
   return {
     ...base,
     tooltip: {
@@ -56,7 +79,11 @@ function statusChartOptions(data: AccountingDashboard, base: EChartsOption): ECh
       confine: true,
       formatter: '{b}: {c} ({d}%)',
     },
-    legend: { bottom: 0, type: 'scroll', textStyle: { color: '#40545c' } },
+    legend: {
+      bottom: 0,
+      type: 'scroll',
+      textStyle: { color: '#40545c' }
+    },
     graphic: [
       {
         type: 'text',
@@ -72,7 +99,11 @@ function statusChartOptions(data: AccountingDashboard, base: EChartsOption): ECh
         type: 'text',
         left: 'center',
         top: '51%',
-        style: { text: translate('accounting.charts.reservationsUnit'), fill: '#677b81', font: '12px Inter' },
+        style: {
+          text: translate('accounting.charts.reservationsUnit'),
+          fill: '#677b81',
+          font: '12px Inter'
+        },
       },
     ],
     series: [
@@ -92,9 +123,15 @@ function statusChartOptions(data: AccountingDashboard, base: EChartsOption): ECh
         label: { show: false },
         emphasis: {
           scaleSize: 8,
-          label: { show: true, formatter: '{b}\n{d}%', fontWeight: 'bold' },
+          label: {
+            show: true,
+            formatter: '{b}\n{d}%',
+            fontWeight: 'bold'
+          },
         },
-        data: data.statuses.map((item) => ({
+        data: data
+          .statuses
+          .map((item) => ({
           name: statusLabel(item.status),
           value: item.reservations,
         })),
@@ -103,13 +140,23 @@ function statusChartOptions(data: AccountingDashboard, base: EChartsOption): ECh
   };
 }
 
-function trendChartOptions(data: AccountingDashboard, base: EChartsOption): EChartsOption {
+function trendChartOptions(
+  data: AccountingDashboardDTO,
+  base: EChartsOption
+): EChartsOption {
   return {
     ...base,
-    grid: { left: 45, right: 20, top: 45, bottom: 85 },
+    grid: {
+      left: 45,
+      right: 20,
+      top: 45,
+      bottom: 85
+    },
     xAxis: {
       type: 'category',
-      data: data.trend.map((item) => item.date),
+      data: data
+        .trend
+        .map((item) => item.date),
       boundaryGap: false,
       axisLabel: { hideOverlap: true },
     },
@@ -119,7 +166,10 @@ function trendChartOptions(data: AccountingDashboard, base: EChartsOption): ECha
     },
     // El zoom ofrece gesto y deslizador. filterMode none cambia la ventana visible sin retirar puntos de la serie.
     dataZoom: [
-      { type: 'inside', filterMode: 'none' },
+      {
+        type: 'inside',
+        filterMode: 'none'
+      },
       {
         type: 'slider',
         bottom: 10,
@@ -135,17 +185,31 @@ function trendChartOptions(data: AccountingDashboard, base: EChartsOption): ECha
         symbolSize: 7,
         areaStyle: { opacity: 0.12 },
         lineStyle: { width: 3 },
-        data: data.trend.map((item) => item.reservations),
+        data: data
+          .trend
+          .map((item) => item.reservations),
       },
     ],
   };
 }
 
-function roomTypeChartOptions(data: AccountingDashboard, base: EChartsOption): EChartsOption {
+function roomTypeChartOptions(
+  data: AccountingDashboardDTO,
+  base: EChartsOption
+): EChartsOption {
   return {
     ...base,
-    legend: { bottom: 0, textStyle: { color: '#40545c' } },
-    grid: { left: 10, right: 25, top: 45, bottom: 55, containLabel: true },
+    legend: {
+      bottom: 0,
+      textStyle: { color: '#40545c' }
+    },
+    grid: {
+      left: 10,
+      right: 25,
+      top: 45,
+      bottom: 55,
+      containLabel: true
+    },
     xAxis: {
       type: 'value',
       minInterval: 1,
@@ -153,30 +217,48 @@ function roomTypeChartOptions(data: AccountingDashboard, base: EChartsOption): E
     yAxis: {
       type: 'category',
       inverse: true,
-      data: data.roomTypes.map((item) => item.name),
-      axisLabel: { width: 125, overflow: 'truncate' },
+      data: data
+        .roomTypes
+        .map((item) => item.name),
+      axisLabel: {
+        width: 125,
+        overflow: 'truncate'
+      },
     },
     series: [
       {
         name: translate('accounting.charts.reservations'),
         type: 'bar',
-        data: data.roomTypes.map((item) => item.reservations),
+        data: data
+          .roomTypes
+          .map((item) => item.reservations),
         barMaxWidth: 16,
       },
       {
         name: translate('accounting.charts.bookedNights'),
         type: 'bar',
-        data: data.roomTypes.map((item) => item.nights),
+        data: data
+          .roomTypes
+          .map((item) => item.nights),
         barMaxWidth: 16,
       },
     ],
   };
 }
 
-function serviceChartOptions(data: AccountingDashboard, base: EChartsOption): EChartsOption {
+function serviceChartOptions(
+  data: AccountingDashboardDTO,
+  base: EChartsOption
+): EChartsOption {
   return {
     ...base,
-    grid: { left: 10, right: 30, top: 40, bottom: 15, containLabel: true },
+    grid: {
+      left: 10,
+      right: 30,
+      top: 40,
+      bottom: 15,
+      containLabel: true
+    },
     xAxis: {
       type: 'value',
       minInterval: 1,
@@ -184,16 +266,26 @@ function serviceChartOptions(data: AccountingDashboard, base: EChartsOption): EC
     yAxis: {
       type: 'category',
       inverse: true,
-      data: data.services.map((item) => item.name),
-      axisLabel: { width: 125, overflow: 'truncate' },
+      data: data
+        .services
+        .map((item) => item.name),
+      axisLabel: {
+        width: 125,
+        overflow: 'truncate'
+      },
     },
     series: [
       {
         name: translate('accounting.charts.unitsContracted'),
         type: 'bar',
         barMaxWidth: 20,
-        itemStyle: { color: '#467e88', borderRadius: [0, 4, 4, 0] },
-        data: data.services.map((item) => item.quantity),
+        itemStyle: {
+          color: '#467e88',
+          borderRadius: [0, 4, 4, 0]
+        },
+        data: data
+          .services
+          .map((item) => item.quantity),
       },
     ],
   };

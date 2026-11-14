@@ -5,7 +5,8 @@ import { RouterLink } from '@angular/router';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { BehaviorSubject, catchError, distinctUntilChanged, EMPTY, exhaustMap, finalize, Subject, switchMap, tap } from 'rxjs';
 import { ButtonComponent } from '../../../../components/button/button.component';
-import { ATLAN_PLUS_PRICE, SubscriptionDetail } from '../../../../models/subscription';
+import { SubscriptionDetailDTO } from '../../../../models/dto/response/subscription-response-dto';
+import { ATLAN_PLUS_PRICE } from '../../../../models/subscription';
 import { SubscriptionService } from '../../../../services/subscription.service';
 import { ReservationCancelDialogComponent } from '../reservation-cancel-dialog/reservation-cancel-dialog.component';
 
@@ -29,9 +30,11 @@ export class SubscriptionStatusComponent {
       this.cancellationOpen = false;
     }
     this.id = value;
-    this.clientSubject.next(value);
+    this
+      .clientSubject
+      .next(value);
   }
-  subscription: SubscriptionDetail | undefined;
+  subscription: SubscriptionDetailDTO | undefined;
   loading = true;
   busy = false;
   cancellationOpen = false;
@@ -40,14 +43,19 @@ export class SubscriptionStatusComponent {
   readonly price = ATLAN_PLUS_PRICE;
 
   constructor() {
-    this.clientSubject.pipe(
+    this
+      .clientSubject
+      .pipe(
       // Evita repetir la lectura del mismo cliente y descarta la anterior si cambia el identificador.
       distinctUntilChanged(),
       switchMap((id) => {
         if (id === undefined) {
           return EMPTY;
         }
-        return this.service.read(id).pipe(
+        return this
+          .service
+          .read(id)
+          .pipe(
           tap(() => { this.loadError = ''; }),
           catchError(() => {
             this.loading = false;
@@ -57,20 +65,28 @@ export class SubscriptionStatusComponent {
         );
       }),
       takeUntilDestroyed(),
-    ).subscribe((subscription) => {
+    )
+      .subscribe((subscription) => {
       this.subscription = subscription;
       this.loading = false;
     });
-    this.cancelSubject.pipe(
+    this
+      .cancelSubject
+      .pipe(
       // exhaustMap evita cancelaciones simultáneas desde este componente mientras termina la petición actual.
       exhaustMap(() => {
-        if (this.id === undefined || this.subscription?.status !== 'UP_TO_DATE' ||
+        if (this.id === undefined || this
+          .subscription
+          ?.status !== 'UP_TO_DATE' ||
             !this.cancellationOpen) {
           return EMPTY;
         }
         this.busy = true;
         this.error = '';
-        return this.service.cancel(this.id).pipe(
+        return this
+          .service
+          .cancel(this.id)
+          .pipe(
           tap(() => {
             this.subscription = undefined;
             this.cancellationOpen = false;
@@ -84,11 +100,14 @@ export class SubscriptionStatusComponent {
         );
       }),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   cancel(): void {
-    if (!this.busy && this.subscription?.status === 'UP_TO_DATE') {
+    if (!this.busy && this
+      .subscription
+      ?.status === 'UP_TO_DATE') {
       this.error = '';
       this.cancellationOpen = true;
     }
@@ -96,7 +115,9 @@ export class SubscriptionStatusComponent {
 
   confirmCancellation(): void {
     if (!this.busy && this.cancellationOpen) {
-      this.cancelSubject.next();
+      this
+        .cancelSubject
+        .next();
     }
   }
 

@@ -12,7 +12,7 @@ import {
   RecordCardsComponent,
 } from '../../components/record-cards/record-cards.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { WorkerDTO } from '../../models/dto/worker-dto';
+import { WorkerDTO } from '../../models/dto/response/worker-dto';
 import { WorkerType } from '../../models/enums/worker-type';
 import { WorkerService } from '../../services/worker.service';
 import { apiErrorMessage } from '../../utils/api-error';
@@ -64,7 +64,9 @@ export class WorkersListComponent implements OnInit {
       {
         key: 'type',
         labelKey: 'workers.fields.type',
-        options: Object.values(WorkerType).map((type) => ({
+        options: Object
+          .values(WorkerType)
+          .map((type) => ({
           value: type,
           label: translate('enums.workerType.' + type),
         })),
@@ -73,20 +75,29 @@ export class WorkersListComponent implements OnInit {
   }
 
   get filteredItems(): WorkerDTO[] {
-    return this.workers
+    return this
+      .workers
       .filter(
         (item) =>
-          matchesSearch(this.listState.search, [
+          matchesSearch(this
+            .listState
+            .search, [
             item.workerId,
             item.name,
             item.lastName,
             item.email,
           ]) &&
-          (!this.listState.filters['type'] || item.type === this.listState.filters['type']),
+          (!this
+            .listState
+            .filters['type'] || item.type === this
+            .listState
+            .filters['type']),
       )
       .sort((a, b) =>
         compareRecords(
-          this.listState.sort,
+          this
+            .listState
+            .sort,
           a.workerId,
           b.workerId,
           a.name + ' ' + a.lastName,
@@ -96,7 +107,9 @@ export class WorkersListComponent implements OnInit {
   }
 
   get cards(): RecordCard[] {
-    return this.filteredItems.map((item) => ({
+    return this
+      .filteredItems
+      .map((item) => ({
       id: item.workerId,
       title: item.name + ' ' + item.lastName,
       details: [
@@ -111,41 +124,60 @@ export class WorkersListComponent implements OnInit {
 
   constructor() {
     // exhaustMap evita ejecutar otra acción mientras termina la petición actual.
-    this.actionSubject.pipe(
+    this
+      .actionSubject
+      .pipe(
       exhaustMap((item) => this.performAction(item)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
     // Una recarga sustituye la lectura anterior. Las escrituras usan un flujo independiente.
-    this.loadSubject.pipe(
+    this
+      .loadSubject
+      .pipe(
       switchMap(() => this.loadRecords()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   ngOnInit(): void {
-    if (this.route.snapshot.queryParamMap.get('created') === 'true') {
+    if (this
+      .route
+      .snapshot
+      .queryParamMap
+      .get('created') === 'true') {
       this.message = translate('workers.list.created');
     }
     this.loadWorkers();
   }
 
   loadWorkers(): void {
-    this.loadSubject.next();
+    this
+      .loadSubject
+      .next();
   }
 
   deleteWorker(item: WorkerDTO): void {
-    this.actionSubject.next(item);
+    this
+      .actionSubject
+      .next(item);
   }
 
   deleteCard(id: number): void {
-    const item = this.workers.find((worker) => worker.workerId === id);
+    const item = this
+      .workers
+      .find((worker) => worker.workerId === id);
     if (item) {
       this.deleteWorker(item);
     }
   }
 
   private loadRecords(): Observable<unknown> {
-    return this.workerService.getAll().pipe(
+    return this
+      .workerService
+      .getAll()
+      .pipe(
       tap((workers) => {
         this.workers = workers;
         this.isLoading = false;
@@ -164,7 +196,10 @@ export class WorkersListComponent implements OnInit {
     if (!confirm(translate('workers.list.confirmDelete', { name: fullName }))) {
       return EMPTY;
     }
-    return this.workerService.delete(item.workerId).pipe(
+    return this
+      .workerService
+      .delete(item.workerId)
+      .pipe(
       tap(() => {
         this.message = translate('workers.list.deleted', { name: fullName });
         this.loadWorkers();

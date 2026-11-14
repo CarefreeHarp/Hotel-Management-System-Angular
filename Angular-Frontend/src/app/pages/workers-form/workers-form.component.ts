@@ -14,7 +14,7 @@ import { AdminHeaderComponent } from '../../components/admin-header/admin-header
 import { ButtonComponent } from '../../components/button/button.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { WorkerDTO } from '../../models/dto/worker-dto';
+import { WorkerDTO } from '../../models/dto/response/worker-dto';
 import { WorkerType } from '../../models/enums/worker-type';
 import { WorkerService } from '../../services/worker.service';
 import { clearApiErrors, showApiErrors } from '../../utils/api-error';
@@ -78,35 +78,54 @@ export class WorkersFormComponent implements OnInit {
 
   constructor() {
     // exhaustMap ignora nuevos envíos mientras termina el guardado actual.
-    this.saveSubject.pipe(
+    this
+      .saveSubject
+      .pipe(
       exhaustMap(() => this.saveChanges()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(
+    this
+      .route
+      .paramMap
+      .pipe(
       // Cambiar de registro cancela sus lecturas anteriores y conserva solo el resultado vigente.
       switchMap((params) => this.loadRecord(params)),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   save(): void {
-    this.saveSubject.next();
+    this
+      .saveSubject
+      .next();
   }
 
   private loadRecord(params: ParamMap): Observable<unknown> {
     this.item = undefined;
     this.isLoading = true;
-    this.form.reset();
-    this.form.controls.password.enable();
+    this
+      .form
+      .reset();
+    this
+      .form
+      .controls
+      .password
+      .enable();
     const idParam = params.get('id');
     const id = Number(idParam);
     this.isCreateMode = idParam === null;
     if (!this.isCreateMode) {
       // Al editar no se pide contraseña: el backend conserva la guardada.
-      this.form.controls.password.disable();
+      this
+        .form
+        .controls
+        .password
+        .disable();
     }
     if (!this.isCreateMode && (!Number.isSafeInteger(id) || id <= 0)) {
       showErrorPage(this.router, this.route, 400);
@@ -114,12 +133,16 @@ export class WorkersFormComponent implements OnInit {
     }
     const worker$: Observable<WorkerDTO | undefined> = this.isCreateMode
       ? of(undefined)
-      : this.workerService.getById(id);
+      : this
+        .workerService
+        .getById(id);
     return worker$.pipe(
       tap((worker) => {
         this.item = worker;
         if (worker) {
-          this.form.patchValue({
+          this
+            .form
+            .patchValue({
             name: worker.name,
             lastName: worker.lastName,
             email: worker.email,
@@ -139,22 +162,39 @@ export class WorkersFormComponent implements OnInit {
     this.submitted = true;
     this.saveError = '';
     clearApiErrors(this.form);
-    this.form.markAllAsTouched();
-    const value = this.form.getRawValue();
-    if (this.form.invalid || this.isSaving || value.type === null) {
+    this
+      .form
+      .markAllAsTouched();
+    const value = this
+      .form
+      .getRawValue();
+    if (this
+      .form
+      .invalid || this.isSaving || value.type === null) {
       return EMPTY;
     }
     const data = {
-      name: value.name.trim(),
-      lastName: value.lastName.trim(),
-      email: value.email.trim(),
+      name: value
+        .name
+        .trim(),
+      lastName: value
+        .lastName
+        .trim(),
+      email: value
+        .email
+        .trim(),
       type: value.type,
     };
     this.isSaving = true;
     if (this.isCreateMode) {
-      return this.workerService.add({ ...data, password: value.password }).pipe(
+      return this
+        .workerService
+        .add({ ...data, password: value.password })
+        .pipe(
         tap(() => {
-          void this.router.navigate([this.base, 'workers'], { queryParams: { created: true } });
+          void this
+            .router
+            .navigate([this.base, 'workers'], { queryParams: { created: true } });
         }),
         catchError((error: HttpErrorResponse) => {
           this.showSaveError(error);
@@ -163,10 +203,17 @@ export class WorkersFormComponent implements OnInit {
       );
     }
     if (this.item) {
-      const id = this.item.workerId;
-      return this.workerService.update(id, data).pipe(
+      const id = this
+        .item
+        .workerId;
+      return this
+        .workerService
+        .update(id, data)
+        .pipe(
         tap(() => {
-          void this.router.navigate([this.base, 'workers', id], { queryParams: { saved: true } });
+          void this
+            .router
+            .navigate([this.base, 'workers', id], { queryParams: { saved: true } });
         }),
         catchError((error: HttpErrorResponse) => {
           this.showSaveError(error);

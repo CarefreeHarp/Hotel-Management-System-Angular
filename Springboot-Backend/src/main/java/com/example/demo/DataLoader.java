@@ -32,12 +32,14 @@ import com.example.demo.repository.ServiceRepository;
 import com.example.demo.service.SubscriptionService;
 import com.example.demo.service.TimeService;
 import jakarta.persistence.EntityManager;
+import com.example.demo.service.RoleService;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -49,6 +51,8 @@ import org.springframework.stereotype.Component;
 @Transactional
 public class DataLoader implements CommandLineRunner {
     private final TimeService timeService;
+    private final PasswordEncoder passwords;
+    private final RoleService roles;
 
     private final RoomTypeRepository roomTypeRepository;
 
@@ -64,10 +68,18 @@ public class DataLoader implements CommandLineRunner {
 
     private final EntityManager entityManager;
 
-    public DataLoader(TimeService timeService, RoomTypeRepository roomTypeRepository, ClientRepository clientRepository,
-            RoomRepository roomRepository, ServiceRepository serviceRepository,
-            ReservationRepository reservationRepository, FolioRepository folioRepository,
-            EntityManager entityManager) {
+    public DataLoader(
+        TimeService timeService,
+        RoomTypeRepository roomTypeRepository,
+        ClientRepository clientRepository,
+        RoomRepository roomRepository,
+        ServiceRepository serviceRepository,
+        ReservationRepository reservationRepository,
+        FolioRepository folioRepository,
+        EntityManager entityManager,
+        PasswordEncoder passwords,
+        RoleService roles
+    ) {
         this.timeService = timeService;
         this.roomTypeRepository = roomTypeRepository;
         this.clientRepository = clientRepository;
@@ -76,11 +88,14 @@ public class DataLoader implements CommandLineRunner {
         this.reservationRepository = reservationRepository;
         this.folioRepository = folioRepository;
         this.entityManager = entityManager;
+        this.passwords = passwords;
+        this.roles = roles;
     }
 
     /** Crea catálogos, personas y reservas en una sola transacción, respetando sus dependencias. */
     @Override
     public void run(String... args) {
+        roles.ensureRoles();
 
         // Con ddl-auto=update los datos sobreviven al reinicio. No se vuelven a
         // insertar ejemplos si la base ya contiene registros: evita duplicados
@@ -88,8 +103,12 @@ public class DataLoader implements CommandLineRunner {
         if (roomTypeRepository.count() > 0 || clientRepository.count() > 0
                 || roomRepository.count() > 0 || serviceRepository.count() > 0
                 || reservationRepository.count() > 0 || folioRepository.count() > 0
-                || entityManager.createQuery("SELECT COUNT(a) FROM Administrator a", Long.class).getSingleResult() > 0
-                || entityManager.createQuery("SELECT COUNT(o) FROM Operator o", Long.class).getSingleResult() > 0) {
+                || entityManager
+                    .createQuery("SELECT COUNT(a) FROM Administrator a", Long.class)
+                    .getSingleResult() > 0
+                || entityManager
+                    .createQuery("SELECT COUNT(o) FROM Operator o", Long.class)
+                    .getSingleResult() > 0) {
             return;
         }
 
@@ -392,10 +411,13 @@ public class DataLoader implements CommandLineRunner {
     private void seedStaffExamples() {
         List<Administrator> administrators = new ArrayList<>();
         for (int index = 0; index < 5; index++) {
-            Administrator administrator = Administrator.builder()
+            String encodedPassword = passwords.encode("Admin2026!");
+            Administrator administrator = Administrator
+                .builder()
                     .name("Administrator " + (index + 1))
                     .email("admin" + (index + 1) + "@atlansuites.com")
-                    .password("Admin2026!")
+                    .password(encodedPassword)
+                    .user(roles.createUser("admin" + (index + 1) + "@atlansuites.com", encodedPassword, "ADMIN"))
                     .build();
             entityManager.persist(administrator);
             administrators.add(administrator);
@@ -404,11 +426,14 @@ public class DataLoader implements CommandLineRunner {
         entityManager.flush();
 
         for (int index = 0; index < 15; index++) {
-            Operator operator = Operator.builder()
+            String encodedPassword = passwords.encode("Operator2026!");
+            Operator operator = Operator
+                .builder()
                     .name("Operator")
                     .lastName(String.format("%02d", index + 1))
                     .email("operator" + (index + 1) + "@atlansuites.com")
-                    .password("Operator2026!")
+                    .password(encodedPassword)
+                    .user(roles.createUser("operator" + (index + 1) + "@atlansuites.com", encodedPassword, "OPERATOR"))
                     .admin(administrators.get(index % administrators.size()))
                     .build();
             entityManager.persist(operator);
@@ -416,20 +441,26 @@ public class DataLoader implements CommandLineRunner {
 
         // Trabajadores: los janitors ven las habitaciones en limpieza y los laborers las de mantenimiento.
         for (int index = 0; index < 3; index++) {
-            entityManager.persist(Worker.builder()
+            String encodedPassword = passwords.encode("Janitor2026!");
+            entityManager.persist(Worker
+                .builder()
                     .name("Janitor")
                     .lastName(String.format("%02d", index + 1))
                     .email("janitor" + (index + 1) + "@atlansuites.com")
-                    .password("Janitor2026!")
+                    .password(encodedPassword)
+                    .user(roles.createUser("janitor" + (index + 1) + "@atlansuites.com", encodedPassword, "JANITOR"))
                     .type(WorkerType.JANITOR)
                     .build());
         }
         for (int index = 0; index < 2; index++) {
-            entityManager.persist(Worker.builder()
+            String encodedPassword = passwords.encode("Laborer2026!");
+            entityManager.persist(Worker
+                .builder()
                     .name("Laborer")
                     .lastName(String.format("%02d", index + 1))
                     .email("laborer" + (index + 1) + "@atlansuites.com")
-                    .password("Laborer2026!")
+                    .password(encodedPassword)
+                    .user(roles.createUser("laborer" + (index + 1) + "@atlansuites.com", encodedPassword, "LABORER"))
                     .type(WorkerType.LABORER)
                     .build());
         }
@@ -518,18 +549,32 @@ public class DataLoader implements CommandLineRunner {
         LocalDateTime now = timeService.getCurrentDateTime();
         Subscription currentPlan = saveSubscriptionExample("emma.thompson@example.com",
                 now.minusDays(2), SubscriptionStatus.UP_TO_DATE);
-        saveSubscriptionExample("liam.anderson@example.com", now.toLocalDate().minusDays(30).atStartOfDay(),
+        saveSubscriptionExample("liam.anderson@example.com", now
+            .toLocalDate()
+            .minusDays(30)
+            .atStartOfDay(),
                 SubscriptionStatus.DELAYED);
 
         // La reserva se creó después de contratar el plan. Las reservas anteriores de Emma siguen sin descuento.
-        Room room = roomRepository.findByNumber(101).orElseThrow();
-        Service breakfast = serviceRepository.findByUrlNameIgnoreCase("breakfast-buffet").orElseThrow();
-        Reservation reservation = reservationRepository.save(Reservation.builder()
+        Room room = roomRepository
+            .findByNumber(101)
+            .orElseThrow();
+        Service breakfast = serviceRepository
+            .findByUrlNameIgnoreCase("breakfast-buffet")
+            .orElseThrow();
+        Reservation reservation = reservationRepository.save(Reservation
+            .builder()
                 .reservationCode("ATL-2026-0020")
-                .checkInDate(now.toLocalDate().plusDays(10))
-                .checkOutDate(now.toLocalDate().plusDays(13))
+                .checkInDate(now
+                    .toLocalDate()
+                    .plusDays(10))
+                .checkOutDate(now
+                    .toLocalDate()
+                    .plusDays(13))
                 .guestCount(2)
-                .nightlyPrice(room.getRoomType().getNightlyPrice())
+                .nightlyPrice(room
+                    .getRoomType()
+                    .getNightlyPrice())
                 .discountApplied(true)
                 .status(ReservationStatus.CONFIRMED)
                 .createdAt(now.minusDays(1))
@@ -542,18 +587,25 @@ public class DataLoader implements CommandLineRunner {
 
     /** El primer pago precede a la afiliación. Un caso atrasado añade un intento rechazado en su vencimiento. */
     private Subscription saveSubscriptionExample(String email, LocalDateTime joinedAt, SubscriptionStatus status) {
-        Client client = clientRepository.findByEmailIgnoreCase(email).orElseThrow();
+        Client client = clientRepository
+            .findByEmailIgnoreCase(email)
+            .orElseThrow();
         Folio firstFolio = saveSubscriptionFolio(client, null, joinedAt, PaymentStatus.APPROVED);
-        Subscription subscription = Subscription.builder()
+        Subscription subscription = Subscription
+            .builder()
                 .client(client)
-                .renewalDate(joinedAt.toLocalDate().plusDays(30))
+                .renewalDate(joinedAt
+                    .toLocalDate()
+                    .plusDays(30))
                 .status(SubscriptionStatus.UP_TO_DATE)
                 .build();
         // persist registra una entidad nueva en JPA. Los cambios siguientes del folio administrado se sincronizan al confirmar.
         entityManager.persist(subscription);
         firstFolio.setSubscription(subscription);
         if (status == SubscriptionStatus.DELAYED) {
-            saveSubscriptionFolio(client, subscription, subscription.getRenewalDate().atStartOfDay(),
+            saveSubscriptionFolio(client, subscription, subscription
+                .getRenewalDate()
+                .atStartOfDay(),
                     PaymentStatus.REJECTED);
             subscription.setStatus(SubscriptionStatus.DELAYED);
         }
@@ -563,7 +615,8 @@ public class DataLoader implements CommandLineRunner {
     /** Cada mensualidad tiene un folio y un intento. Los rechazados no se contabilizan como ingresos. */
     private Folio saveSubscriptionFolio(Client client, Subscription subscription,
             LocalDateTime paidAt, PaymentStatus paymentStatus) {
-        Folio folio = Folio.builder()
+        Folio folio = Folio
+            .builder()
                 .subscription(subscription)
                 .billingClientId(client.getClientId())
                 .concept(FolioConcept.SUBSCRIPTION)
@@ -574,7 +627,8 @@ public class DataLoader implements CommandLineRunner {
                 .build();
         // Estas entidades siguen administradas. Por eso el folio inicial puede enlazarse al plan después del primer pago.
         entityManager.persist(folio);
-        entityManager.persist(Payment.builder()
+        entityManager.persist(Payment
+            .builder()
                 .folio(folio)
                 .amount(SubscriptionService.PRICE)
                 .paymentMethod("CARD")
@@ -587,7 +641,8 @@ public class DataLoader implements CommandLineRunner {
     /** Guarda un tipo de habitación creado mediante su builder. */
     private RoomType saveRoomType(String name, String description, BigDecimal nightlyPrice,
             Integer maxCapacity, String mainPhoto, List<String> secondaryPhotos) {
-        return roomTypeRepository.save(RoomType.builder()
+        return roomTypeRepository.save(RoomType
+            .builder()
                 .name(name)
                 .description(description)
                 .nightlyPrice(nightlyPrice)
@@ -600,20 +655,24 @@ public class DataLoader implements CommandLineRunner {
     /** Guarda un cliente creado mediante su builder. */
     private void saveClient(String name, String lastName, String nationalId, String phone,
             String email, String password, String profilePhoto) {
-        clientRepository.save(Client.builder()
+        String encodedPassword = passwords.encode(password);
+        clientRepository.save(Client
+            .builder()
                 .name(name)
                 .lastName(lastName)
                 .nationalId(nationalId)
                 .phone(phone)
                 .email(email)
-                .password(password)
+                .password(encodedPassword)
+                .user(roles.createUser(email, encodedPassword, "CLIENT"))
                 .profilePhoto(profilePhoto)
                 .build());
     }
 
     /** Guarda una habitación creada mediante su builder. */
     private void saveRoom(Integer number, Integer floor, RoomStatus status, RoomType roomType) {
-        roomRepository.save(Room.builder()
+        roomRepository.save(Room
+            .builder()
                 .number(number)
                 .floor(floor)
                 .status(status)
@@ -626,22 +685,31 @@ public class DataLoader implements CommandLineRunner {
     private Reservation saveReservation(String code, String clientEmail, Integer roomNumber, LocalDate checkIn,
             LocalDate checkOut, Integer guestCount, ReservationStatus status, List<String> serviceUrlNames,
             BigDecimal... paymentAmounts) {
-        Room room = roomRepository.findByNumber(roomNumber).get();
+        Room room = roomRepository
+            .findByNumber(roomNumber)
+            .get();
         List<Service> services = new ArrayList<>();
-        serviceUrlNames.forEach(urlName -> services.add(serviceRepository.findByUrlNameIgnoreCase(urlName).get()));
+        serviceUrlNames.forEach(urlName -> services.add(serviceRepository
+            .findByUrlNameIgnoreCase(urlName)
+            .get()));
         LocalDate createdOn = checkIn.minusDays(14);
         if (createdOn.isAfter(LocalDate.of(2026, 10, 1))) {
             createdOn = LocalDate.of(2026, 10, 1);
         }
-        Reservation reservation = reservationRepository.save(Reservation.builder()
+        Reservation reservation = reservationRepository.save(Reservation
+            .builder()
                 .reservationCode(code)
                 .checkInDate(checkIn)
                 .checkOutDate(checkOut)
                 .guestCount(guestCount)
-                .nightlyPrice(room.getRoomType().getNightlyPrice())
+                .nightlyPrice(room
+                    .getRoomType()
+                    .getNightlyPrice())
                 .status(status)
                 .createdAt(createdOn.atTime(10, 0))
-                .client(clientRepository.findByEmailIgnoreCase(clientEmail).get())
+                .client(clientRepository
+                    .findByEmailIgnoreCase(clientEmail)
+                    .get())
                 .room(room)
                 .services(services)
                 .build());
@@ -651,19 +719,26 @@ public class DataLoader implements CommandLineRunner {
 
     /** Guarda la calificación de una estadía terminada, hecha el día siguiente a la salida. */
     private void saveRating(Reservation reservation, Integer score, String comment) {
-        entityManager.persist(Rating.builder()
+        entityManager.persist(Rating
+            .builder()
                 .reservation(reservation)
                 .score(score)
                 .comment(comment)
-                .createdAt(reservation.getCheckOutDate().plusDays(1).atTime(9, 0))
+                .createdAt(reservation
+                    .getCheckOutDate()
+                    .plusDays(1)
+                    .atTime(9, 0))
                 .build());
     }
 
     /** Guarda un reembolso aprobado sobre el folio de la reserva, pedido por el cliente (sin operador). */
     private void saveRefund(Reservation reservation, BigDecimal amount, String refundMethod, RefundReason reason,
             LocalDateTime refundedAt, String notes) {
-        entityManager.persist(Refund.builder()
-                .folio(folioRepository.findByReservation_ReservationId(reservation.getReservationId()).get())
+        entityManager.persist(Refund
+            .builder()
+                .folio(folioRepository
+                    .findByReservation_ReservationId(reservation.getReservationId())
+                    .get())
                 .amount(amount)
                 .refundMethod(refundMethod)
                 .reason(reason)
@@ -690,7 +765,8 @@ public class DataLoader implements CommandLineRunner {
         }
         FolioStatus status = reservation.getStatus() == ReservationStatus.CANCELLED ? FolioStatus.CANCELLED
                 : paid.compareTo(total) == 0 ? FolioStatus.PAID : FolioStatus.PENDING;
-        Folio folio = Folio.builder()
+        Folio folio = Folio
+            .builder()
                 .reservation(reservation)
                 .concept(FolioConcept.RESERVATION)
                 .total(total)
@@ -699,13 +775,27 @@ public class DataLoader implements CommandLineRunner {
                 .build();
         entityManager.persist(folio);
         for (Service service : reservation.getServices()) {
-            entityManager.persist(FolioItem.builder().folio(folio).service(service).concept(service.getName())
-                    .unitPrice(service.getPrice()).quantity(1).chargedAt(reservation.getCreatedAt()).build());
+            entityManager.persist(FolioItem
+                .builder()
+                .folio(folio)
+                .service(service)
+                .concept(service.getName())
+                    .unitPrice(service.getPrice())
+                .quantity(1)
+                .chargedAt(reservation.getCreatedAt())
+                .build());
         }
         for (int index = 0; index < installments.size(); index++) {
-            entityManager.persist(Payment.builder().folio(folio).amount(installments.get(index))
-                    .paymentMethod("CARD").status(PaymentStatus.APPROVED)
-                    .paidAt(reservation.getCreatedAt().plusDays(index + 1)).build());
+            entityManager.persist(Payment
+                .builder()
+                .folio(folio)
+                .amount(installments.get(index))
+                    .paymentMethod("CARD")
+                .status(PaymentStatus.APPROVED)
+                    .paidAt(reservation
+                        .getCreatedAt()
+                        .plusDays(index + 1))
+                .build());
         }
     }
 
@@ -713,7 +803,8 @@ public class DataLoader implements CommandLineRunner {
     private void saveService(String name, String urlName, String description, BigDecimal price,
             String category, ActivationStatus activationStatus, String summary, String duration,
             String availability, String location, String mainImageUrl) {
-        serviceRepository.save(Service.builder()
+        serviceRepository.save(Service
+            .builder()
                 .name(name)
                 .urlName(urlName)
                 .description(description)
@@ -740,7 +831,9 @@ public class DataLoader implements CommandLineRunner {
                 + " Our team prepares the service with the same care given to every guest request, "
                 + "so the experience feels personal whether you are visiting for business, rest, or a special occasion."
                 + "\n\nThe service is offered at " + service.getLocation() + " and is "
-                + service.getAvailability().toLowerCase() + ". Its usual duration is "
+                + service
+                    .getAvailability()
+                    .toLowerCase() + ". Its usual duration is "
                 + service.getDuration()
                 + ", and our concierge can help coordinate any details before or during your stay.";
     }

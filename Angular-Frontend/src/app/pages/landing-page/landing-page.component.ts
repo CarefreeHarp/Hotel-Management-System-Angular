@@ -38,7 +38,9 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
   private fadeObserver?: IntersectionObserver;
 
   constructor() {
-    fromEvent(window, 'scroll').pipe(takeUntilDestroyed()).subscribe(() => this.updateScrollProgress());
+    fromEvent(window, 'scroll')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.updateScrollProgress());
   }
 
   // Los elementos con la clase fade-in aparecen una sola vez al entrar en pantalla.
@@ -48,7 +50,10 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
+            entry
+              .target
+              .classList
+              .add('is-visible');
             fadeObserver.unobserve(entry.target);
           }
         });
@@ -56,7 +61,9 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
       { threshold: 0.15, rootMargin: '0px 0px -60px 0px' },
     );
 
-    this.elementRef.nativeElement
+    this
+      .elementRef
+      .nativeElement
       .querySelectorAll('.fade-in')
       .forEach((element) => fadeObserver.observe(element));
     this.fadeObserver = fadeObserver;
@@ -64,11 +71,15 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     // El observador nativo no pertenece al ciclo de suscripciones de RxJS y se desconecta explícitamente.
-    this.fadeObserver?.disconnect();
+    this
+      .fadeObserver
+      ?.disconnect();
   }
   updateScrollProgress(): void {
     const maxScroll =
-      document.documentElement.scrollHeight - window.innerHeight;
+      document
+        .documentElement
+        .scrollHeight - window.innerHeight;
     this.scrollProgress =
       maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
   }

@@ -1,7 +1,7 @@
 package com.example.demo.service.interfaces;
 
-import com.example.demo.dto.ReservationDTO;
-import com.example.demo.dto.ReservationDetailDTO;
+import com.example.demo.dto.response.ReservationDTO;
+import com.example.demo.dto.response.ReservationDetailDTO;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Reservation;
 import java.time.LocalDate;

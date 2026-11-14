@@ -4,8 +4,8 @@ import { Component, Input, Output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BehaviorSubject, combineLatest, map, Subject } from 'rxjs';
 import { OptimizedImageDirective } from '../../../../directives/optimized-image.directive';
-import { BookingQuote } from '../../../../models/booking';
-import { ServiceCatalogDTO } from '../../../../models/dto/service-catalog-dto';
+import { BookingQuoteDTO } from '../../../../models/dto/response/booking-response-dto';
+import { ServiceCatalogDTO } from '../../../../models/dto/response/service-catalog-dto';
 /** Mantiene la selección local y emite sus identificadores al paso padre, sin guardar la reserva. */
 @Component({
   selector: 'app-booking-services',
@@ -14,7 +14,7 @@ import { ServiceCatalogDTO } from '../../../../models/dto/service-catalog-dto';
   styleUrl: './booking-services.component.scss',
 })
 export class BookingServicesComponent {
-  @Input({ required: true }) quote: BookingQuote | undefined;
+  @Input({ required: true }) quote: BookingQuoteDTO | undefined;
   // BehaviorSubject guarda el valor actual. next avisa a la vista cuando cambia.
   private readonly servicesSubject = new BehaviorSubject<ServiceCatalogDTO[]>(
     [],
@@ -23,13 +23,19 @@ export class BookingServicesComponent {
   private readonly categorySubject = new BehaviorSubject('all');
   private readonly pageSubject = new BehaviorSubject(0);
   @Input({ required: true }) set services(value: ServiceCatalogDTO[]) {
-    this.servicesSubject.next(value);
+    this
+      .servicesSubject
+      .next(value);
   }
   @Input({ required: true }) set initialIds(value: number[]) {
-    this.idsSubject.next([...value]);
+    this
+      .idsSubject
+      .next([...value]);
   }
   protected readonly selectedSubject = new Subject<number[]>();
-  @Output('selected') readonly selected$ = this.selectedSubject.asObservable();
+  @Output('selected') readonly selected$ = this
+    .selectedSubject
+    .asObservable();
   // combineLatest recalcula la vista con los últimos datos y filtros, sin repetir la consulta HTTP.
   readonly state$ = combineLatest([
     this.servicesSubject,
@@ -70,22 +76,39 @@ export class BookingServicesComponent {
     }),
   );
   filter(value: string): void {
-    this.pageSubject.next(0);
-    this.categorySubject.next(value);
+    this
+      .pageSubject
+      .next(0);
+    this
+      .categorySubject
+      .next(value);
   }
   changePage(value: number): void {
-    this.pageSubject.next(value);
+    this
+      .pageSubject
+      .next(value);
   }
   clear(): void {
-    this.idsSubject.next([]);
+    this
+      .idsSubject
+      .next([]);
   }
   add(id: number): void {
-    const ids = this.idsSubject.value;
+    const ids = this
+      .idsSubject
+      .value;
     if (!ids.includes(id)) {
-      this.idsSubject.next([...ids, id]);
+      this
+        .idsSubject
+        .next([...ids, id]);
     }
   }
   remove(id: number): void {
-    this.idsSubject.next(this.idsSubject.value.filter((value) => value !== id));
+    this
+      .idsSubject
+      .next(this
+      .idsSubject
+      .value
+      .filter((value) => value !== id));
   }
 }

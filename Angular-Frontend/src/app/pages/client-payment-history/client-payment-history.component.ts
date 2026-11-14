@@ -8,11 +8,12 @@ import { ButtonComponent } from '../../components/button/button.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { CLIENT_SELF_SERVICE, ReservationDetails } from '../../models/booking';
-import { ClientDetailDTO } from '../../models/dto/client-detail-dto';
+import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
+import { CLIENT_SELF_SERVICE } from '../../models/booking';
+import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
 import { ClientService } from '../../services/client.service';
 import { ReservationService } from '../../services/reservation.service';
-import { clientQuery } from '../../utils/client-query';
+import { SessionService } from '../../services/session.service';
 import { catchErrorPage } from '../../utils/error-page';
 
 type MovementFilter = 'all' | 'payment' | 'refund';
@@ -48,6 +49,7 @@ interface MoneyMovement {
   styleUrl: './client-payment-history.component.scss',
 })
 export class ClientPaymentHistoryComponent implements OnInit {
+  private readonly session = inject(SessionService);
   private readonly clients = inject(ClientService);
   private readonly reservations = inject(ReservationService);
   private readonly route = inject(ActivatedRoute);
@@ -61,48 +63,61 @@ export class ClientPaymentHistoryComponent implements OnInit {
   // Texto fijo que envía el backend cuando el pago lo hizo el propio cliente.
   readonly selfService = CLIENT_SELF_SERVICE;
 
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
-  }
 
   get filteredMovements(): MoneyMovement[] {
     return this.selectedFilter === 'all'
       ? this.movements
-      : this.movements.filter((movement) => movement.kind === this.selectedFilter);
+      : this
+        .movements
+        .filter((movement) => movement.kind === this.selectedFilter);
   }
 
   ngOnInit(): void {
-    this.route.queryParamMap.pipe(
+    this
+      .route
+      .queryParamMap
+      .pipe(
       // Si cambia el cliente en la URL, se descarta la lectura anterior.
       switchMap(() => {
-        const clientId = this.authParams.auth;
+        const clientId = this.session.clientId();
         this.client = undefined;
         this.movements = [];
         this.isLoading = true;
         if (clientId === undefined) {
-          void this.router.navigate(['/login'], { replaceUrl: true });
+          void this
+            .router
+            .navigate(['/login'], { replaceUrl: true });
           return of(undefined);
         }
         // Ambas lecturas HTTP son independientes. forkJoin espera a que terminen para componer el historial del cliente.
         return forkJoin({
-          client: this.clients.getById(clientId),
-          history: this.reservations.history(clientId),
+          client: this
+            .clients
+            .getById(clientId),
+          history: this
+            .reservations
+            .history(clientId),
         }).pipe(catchErrorPage(this.router, this.route));
       }),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe((data) => {
+    )
+      .subscribe((data) => {
       this.client = data?.client;
       this.buildHistory(data?.history ?? []);
       this.isLoading = false;
     });
   }
 
-  private buildHistory(history: ReservationDetails[]): void {
+  private buildHistory(history: ReservationDetailDTO[]): void {
     const movements: MoneyMovement[] = [];
 
     for (const detail of history) {
-      const reservationId = detail.reservation.reservationId;
-      const reservationCode = detail.reservation.reservationCode;
+      const reservationId = detail
+        .reservation
+        .reservationId;
+      const reservationCode = detail
+        .reservation
+        .reservationCode;
       for (const payment of detail.payments) {
         movements.push({
           key: `payment-${payment.paymentId}`,
@@ -136,7 +151,9 @@ export class ClientPaymentHistoryComponent implements OnInit {
 
     // Las fechas del backend son ISO locales. ordenarlas como texto deja primero la más reciente.
     this.movements = movements.sort((first, second) =>
-      second.date.localeCompare(first.date) || second.id - first.id,
+      second
+        .date
+        .localeCompare(first.date) || second.id - first.id,
     );
   }
 }

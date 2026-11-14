@@ -1,6 +1,7 @@
 package com.example.demo.service.interfaces;
 
-import com.example.demo.dto.OperatorDTO;
+
+import com.example.demo.dto.response.OperatorDTO;
 import com.example.demo.entities.Operator;
 import java.util.List;
 
@@ -22,6 +23,4 @@ public interface OperatorService {
     void update(Integer operatorId, Operator operator, Integer adminId);
 
     void delete(Integer operatorId);
-
-    OperatorDTO login(String email, String password);
 }

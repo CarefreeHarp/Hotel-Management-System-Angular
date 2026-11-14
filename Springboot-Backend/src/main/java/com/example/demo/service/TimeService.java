@@ -1,6 +1,6 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.TimeState;
+import com.example.demo.dto.response.TimeStateDTO;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,7 +37,9 @@ public class TimeService {
     // synchronized protege cada lectura o cambio de la base frente a peticiones HTTP y al coordinador.
     // Entre pasos o ante un error entrega la base. Fuera del avance suma el desfase a la hora real consultada.
     public synchronized LocalDateTime getCurrentDateTime() {
-        return advancing || error != null ? base : LocalDateTime.now(APPLICATION_ZONE).plus(accumulatedAdvance);
+        return advancing || error != null ? base : LocalDateTime
+            .now(APPLICATION_ZONE)
+            .plus(accumulatedAdvance);
     }
 
     public LocalDate getCurrentDate() {
@@ -49,15 +51,21 @@ public class TimeService {
     }
 
     /** Selecciona un destino futuro sin alterar el contexto de los usuarios ni cancelar sus operaciones. */
-    public TimeState advanceTo(LocalDateTime destination) {
-        TimeState initialState;
+    public TimeStateDTO advanceTo(LocalDateTime destination) {
+        TimeStateDTO initialState;
         synchronized (this) {
             if (advancing) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "The application clock is already advancing.");
+                throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "The application clock is already advancing."
+                );
             }
             LocalDateTime now = getCurrentDateTime();
             if (destination == null || !destination.isAfter(now)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a future date and time.");
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Choose a future date and time."
+                );
             }
             base = now;
             start = now;
@@ -77,7 +85,10 @@ public class TimeService {
         if (!advancing || error != null) {
             return null;
         }
-        LocalDateTime next = base.toLocalDate().plusDays(1).atStartOfDay();
+        LocalDateTime next = base
+            .toLocalDate()
+            .plusDays(1)
+            .atStartOfDay();
         if (next.isAfter(target)) {
             next = target;
         }
@@ -103,13 +114,35 @@ public class TimeService {
     }
 
     /** Porcentaje del intervalo virtual recorrido. No estima segundos reales restantes ni confirma eventos pendientes. */
-    public synchronized TimeState state() {
+    public synchronized TimeStateDTO state() {
         double progress = 0;
         if (target != null && start != null) {
-            double duration = Duration.between(start, target).toMillis();
+            double duration = Duration
+                .between(
+                start,
+                target
+            )
+                .toMillis();
             // Se usan las mismas unidades en ambos intervalos y se limita el resultado al rango de la barra.
-            progress = Math.min(100, Math.max(0, Duration.between(start, getCurrentDateTime()).toMillis() * 100.0 / duration));
+            progress = Math.min(
+                100,
+                Math.max(
+                    0,
+                    Duration
+                        .between(
+                        start,
+                        getCurrentDateTime()
+                    )
+                        .toMillis() * 100.0 / duration
+                )
+            );
         }
-        return new TimeState(getCurrentDateTime(), target, advancing, progress, error);
+        return new TimeStateDTO(
+            getCurrentDateTime(),
+            target,
+            advancing,
+            progress,
+            error
+        );
     }
 }

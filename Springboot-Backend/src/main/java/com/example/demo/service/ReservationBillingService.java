@@ -1,7 +1,7 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.ReservationDTO;
-import com.example.demo.dto.ReservationDetailDTO;
+import com.example.demo.dto.response.ReservationDTO;
+import com.example.demo.dto.response.ReservationDetailDTO;
 import com.example.demo.entities.Folio;
 import com.example.demo.entities.FolioItem;
 import com.example.demo.entities.enums.FolioConcept;
@@ -26,11 +26,12 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Component;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Folios, cargos históricos, pagos y reembolsos. Participa en la transacción de la reserva. */
-@org.springframework.stereotype.Service
+@Component
 @Transactional
 public class ReservationBillingService {
     private final TimeService timeService;
@@ -54,7 +55,8 @@ public class ReservationBillingService {
     /** Crea los cargos con su precio contratado y registra el pago inicial si existe. */
     public void createFolio(Reservation reservation, Payment initialPayment, BigDecimal total) {
         LocalDateTime createdAt = reservation.getCreatedAt();
-        Folio folio = folioRepository.save(Folio.builder()
+        Folio folio = folioRepository.save(Folio
+            .builder()
                 .reservation(reservation)
                 .concept(FolioConcept.RESERVATION)
                 .total(total)
@@ -69,10 +71,17 @@ public class ReservationBillingService {
         }
 
         // Se guardan el importe y el resultado simulado, nunca los datos de tarjeta.
-        paymentRepository.save(Payment.builder()
-                .folio(folio).amount(initialPayment.getAmount()).paymentMethod("CARD")
-                .status(PaymentStatus.APPROVED).paidAt(createdAt).build());
-        if (initialPayment.getAmount().compareTo(total) == 0) {
+        paymentRepository.save(Payment
+            .builder()
+                .folio(folio)
+            .amount(initialPayment.getAmount())
+            .paymentMethod("CARD")
+                .status(PaymentStatus.APPROVED)
+            .paidAt(createdAt)
+            .build());
+        if (initialPayment
+            .getAmount()
+            .compareTo(total) == 0) {
             folio.setStatus(FolioStatus.PAID);
             reservation.setStatus(ReservationStatus.CONFIRMED);
         }
@@ -82,9 +91,13 @@ public class ReservationBillingService {
     public ReservationStatus updateFolio(Reservation current, Reservation input,
             BigDecimal nightlyPrice, List<Service> selectedServices, boolean financialChange) {
         ReservationDetailDTO previous = detail(current);
-        Folio folio = folioRepository.findByReservation_ReservationId(current.getReservationId()).orElse(null);
+        Folio folio = folioRepository
+            .findByReservation_ReservationId(current.getReservationId())
+            .orElse(null);
         if (folio == null) {
-            folio = folioRepository.save(Folio.builder().reservation(current)
+            folio = folioRepository.save(Folio
+                .builder()
+                .reservation(current)
                     .concept(FolioConcept.RESERVATION)
                     .total(current.getTotal())
                     .issuedAt(current.getCreatedAt())
@@ -105,7 +118,9 @@ public class ReservationBillingService {
         ReservationStatus status = input.getStatus();
         // Si una reserva confirmada y pagada aumenta de precio, vuelve a quedar pendiente de pago.
         // Un huésped ya alojado sigue CHECKED_IN: su nuevo saldo se cobra antes del check-out.
-        if (financialChange && paid.signum() > 0 && previous.total().compareTo(paid) == 0
+        if (financialChange && paid.signum() > 0 && previous
+            .total()
+            .compareTo(paid) == 0
                 && total.compareTo(paid) > 0 && status == ReservationStatus.CONFIRMED) {
             status = ReservationStatus.PENDING;
         }
@@ -137,7 +152,9 @@ public class ReservationBillingService {
         }
         List<FolioItem> removed = new ArrayList<>();
         for (FolioItem charge : charges) {
-            if (charge.getService() != null && !selectedIds.contains(charge.getService().getServiceId())) {
+            if (charge.getService() != null && !selectedIds.contains(charge
+                .getService()
+                .getServiceId())) {
                 removed.add(charge);
             }
         }
@@ -149,7 +166,10 @@ public class ReservationBillingService {
         for (Service service : selectedServices) {
             boolean alreadyCharged = false;
             for (FolioItem charge : charges) {
-                if (charge.getService() != null && charge.getService().getServiceId().equals(service.getServiceId())) {
+                if (charge.getService() != null && charge
+                    .getService()
+                    .getServiceId()
+                    .equals(service.getServiceId())) {
                     alreadyCharged = true;
                     break;
                 }
@@ -166,7 +186,9 @@ public class ReservationBillingService {
      * duplica importes ya devueltos. No crea folios ni reembolsos de importe cero.
      */
     public void cancelFolio(Integer reservationId) {
-        Folio folio = folioRepository.findByReservation_ReservationId(reservationId).orElse(null);
+        Folio folio = folioRepository
+            .findByReservation_ReservationId(reservationId)
+            .orElse(null);
         if (folio == null) {
             return;
         }
@@ -196,19 +218,34 @@ public class ReservationBillingService {
 
     private void savePayment(Reservation reservation, ReservationDetailDTO previous,
             BigDecimal amount, String method, Operator operator) {
-        Folio folio = folioRepository.findByReservation_ReservationId(reservation.getReservationId()).orElse(null);
+        Folio folio = folioRepository
+            .findByReservation_ReservationId(reservation.getReservationId())
+            .orElse(null);
         if (folio == null) {
             // Las reservas de demostración pueden no tener folio. Se conservan sus servicios al crearlo.
             createFolio(reservation, null, previous.total());
-            folio = folioRepository.findByReservation_ReservationId(reservation.getReservationId()).orElseThrow();
+            folio = folioRepository
+                .findByReservation_ReservationId(reservation.getReservationId())
+                .orElseThrow();
         }
         // Cada abono crea una fila. los pagos y reembolsos anteriores se conservan.
-        paymentRepository.save(Payment.builder().folio(folio).operator(operator).amount(amount)
-                .paymentMethod(method).status(PaymentStatus.APPROVED).paidAt(timeService.getCurrentDateTime()).build());
-        BigDecimal paid = previous.paidTotal().add(amount);
+        paymentRepository.save(Payment
+            .builder()
+            .folio(folio)
+            .operator(operator)
+            .amount(amount)
+                .paymentMethod(method)
+            .status(PaymentStatus.APPROVED)
+            .paidAt(timeService.getCurrentDateTime())
+            .build());
+        BigDecimal paid = previous
+            .paidTotal()
+            .add(amount);
         folio.setStatus(folioStatus(reservation.getStatus(), previous.total(), paid));
         // compareTo compara el importe sin exigir la misma escala. 100.0 y 100.00 satisfacen el mismo total.
-        if (reservation.getStatus() == ReservationStatus.PENDING && previous.total().compareTo(paid) == 0) {
+        if (reservation.getStatus() == ReservationStatus.PENDING && previous
+            .total()
+            .compareTo(paid) == 0) {
             reservation.setStatus(ReservationStatus.CONFIRMED);
         }
     }
@@ -239,12 +276,23 @@ public class ReservationBillingService {
 
     /** PAYMENT queda intacto. cada método de devolución se registra en REFUND. */
     private void saveRefundRow(Folio folio, BigDecimal amount, String method, RefundReason reason) {
-        refundRepository.save(Refund.builder().folio(folio).operator(null).amount(amount).refundMethod(method)
-                .reason(reason).status(PaymentStatus.APPROVED).notes("").refundedAt(timeService.getCurrentDateTime()).build());
+        refundRepository.save(Refund
+            .builder()
+            .folio(folio)
+            .operator(null)
+            .amount(amount)
+            .refundMethod(method)
+                .reason(reason)
+            .status(PaymentStatus.APPROVED)
+            .notes("")
+            .refundedAt(timeService.getCurrentDateTime())
+            .build());
     }
 
     public void deleteFolio(Integer reservationId) {
-        Folio folio = folioRepository.findByReservation_ReservationId(reservationId).orElse(null);
+        Folio folio = folioRepository
+            .findByReservation_ReservationId(reservationId)
+            .orElse(null);
         if (folio == null) {
             return;
         }
@@ -258,20 +306,31 @@ public class ReservationBillingService {
 
     /** Compone el detalle con cargos, pagos y reembolsos. Devuelve pagado neto y saldo cero para reservas canceladas. */
     public ReservationDetailDTO detail(Reservation reservation) {
-        Folio folio = folioRepository.findByReservation_ReservationId(reservation.getReservationId()).orElse(null);
+        Folio folio = folioRepository
+            .findByReservation_ReservationId(reservation.getReservationId())
+            .orElse(null);
         List<FolioItem> charges = charges(folio);
         List<Payment> payments = payments(folio);
         List<Refund> refunds = refunds(folio);
-        long nights = ChronoUnit.DAYS.between(reservation.getCheckInDate(), reservation.getCheckOutDate());
+        long nights = ChronoUnit
+            .DAYS
+            .between(
+            reservation.getCheckInDate(),
+            reservation.getCheckOutDate()
+        );
         // Las reservas de demostración sin folio aún toman sus cargos de los servicios asociados.
-        List<ReservationDetailDTO.Charge> chargeViews = new ArrayList<>();
+        List<ReservationDetailDTO.ChargeDTO> chargeViews = new ArrayList<>();
         if (folio == null) {
             for (Service service : reservation.getServices()) {
-                chargeViews.add(legacyChargeView(service));
+                chargeViews.add(ReservationDetailDTO
+                    .ChargeDTO
+                    .fromService(service));
             }
         } else {
             for (FolioItem item : charges) {
-                chargeViews.add(chargeView(item));
+                chargeViews.add(ReservationDetailDTO
+                    .ChargeDTO
+                    .fromFolioItem(item));
             }
         }
         BigDecimal total = folio == null ? reservation.getTotal() : folio.getTotal();
@@ -279,32 +338,61 @@ public class ReservationBillingService {
         // El total beneficiado representa el 80 %. Dividir por 0,80 recupera el importe mostrado a dos decimales.
         BigDecimal original = total;
         if (reservation.isDiscountApplied()) {
-            original = total.divide(new BigDecimal("0.80"), 2, RoundingMode.HALF_UP);
+            original = total.divide(
+                new BigDecimal("0.80"),
+                2,
+                RoundingMode.HALF_UP
+            );
         }
         BigDecimal refunded = approvedRefundsTotal(refunds);
         // Pagado es lo aprobado menos lo devuelto. Se conservan ambos movimientos para no perder el historial.
         BigDecimal paid = approvedPaymentsTotal(payments).subtract(refunded);
-        List<ReservationDetailDTO.PaymentView> paymentViews = new ArrayList<>();
+        List<ReservationDetailDTO.PaymentViewDTO> paymentViews = new ArrayList<>();
         for (Payment payment : payments) {
-            paymentViews.add(paymentView(payment));
+            paymentViews.add(ReservationDetailDTO
+                .PaymentViewDTO
+                .fromPayment(payment));
         }
-        List<ReservationDetailDTO.RefundView> refundViews = new ArrayList<>();
+        List<ReservationDetailDTO.RefundViewDTO> refundViews = new ArrayList<>();
         for (Refund refund : refunds) {
-            refundViews.add(refundView(refund));
+            refundViews.add(ReservationDetailDTO
+                .RefundViewDTO
+                .fromRefund(refund));
         }
         // Cancelar conserva el total contratado como historial, pero ya no exige pagar la estancia.
         BigDecimal balance = reservation.getStatus() == ReservationStatus.CANCELLED
                 ? BigDecimal.ZERO : total.subtract(paid);
         Room room = reservation.getRoom();
-        return new ReservationDetailDTO(ReservationDTO.from(reservation),
-                reservation.getClient() == null ? null : reservation.getClient().getClientId(),
-                room == null ? null : room.getFloor(),
-                room == null ? null : room.getRoomType().getMaxCapacity(),
-                reservation.getCreatedAt(), reservation.getNightlyPrice(), nights,
-                folio == null ? null : folio.getFolioId(), folio == null ? null : folio.getStatus().name(),
-                folio == null ? null : folio.getIssuedAt(), original, total, paid, refunded, balance,
-                chargeViews, paymentViews, refundViews,
-                room == null ? null : room.getRoomType().getMainPhoto(), reservation.isDiscountApplied());
+        return new ReservationDetailDTO(
+            ReservationDTO.fromReservation(reservation),
+            reservation.getClient() == null ? null : reservation
+                .getClient()
+                .getClientId(),
+            room == null ? null : room.getFloor(),
+            room == null ? null : room
+                .getRoomType()
+                .getMaxCapacity(),
+            reservation.getCreatedAt(),
+            reservation.getNightlyPrice(),
+            nights,
+            folio == null ? null : folio.getFolioId(),
+            folio == null ? null : folio
+                .getStatus()
+                .name(),
+            folio == null ? null : folio.getIssuedAt(),
+            original,
+            total,
+            paid,
+            refunded,
+            balance,
+            chargeViews,
+            paymentViews,
+            refundViews,
+            room == null ? null : room
+                .getRoomType()
+                .getMainPhoto(),
+            reservation.isDiscountApplied()
+        );
     }
 
     private void checkBalance(ReservationStatus status, BigDecimal total, BigDecimal paid) {
@@ -357,17 +445,11 @@ public class ReservationBillingService {
         return total;
     }
 
-    private ReservationDetailDTO.RefundView refundView(Refund refund) {
-        String operatorName = refund.getOperator() == null ? "Client self-service"
-                : refund.getOperator().getName() + " " + refund.getOperator().getLastName();
-        return new ReservationDetailDTO.RefundView(refund.getRefundId(), refund.getAmount(),
-                refund.getRefundMethod(), refund.getReason().name(), refund.getStatus().name(),
-                refund.getNotes() == null ? "" : refund.getNotes(), refund.getRefundedAt(), operatorName);
-    }
-
     // DAYS cuenta noches entre las fechas sin incluir la salida, no horas transcurridas entre dos instantes.
     private BigDecimal stayTotal(Reservation reservation, BigDecimal nightlyPrice) {
-        long nights = ChronoUnit.DAYS.between(reservation.getCheckInDate(), reservation.getCheckOutDate());
+        long nights = ChronoUnit
+            .DAYS
+            .between(reservation.getCheckInDate(), reservation.getCheckOutDate());
         return nightlyPrice.multiply(BigDecimal.valueOf(nights));
     }
 
@@ -381,29 +463,21 @@ public class ReservationBillingService {
 
     // BigDecimal no se modifica al sumar o multiplicar. Cada operación devuelve un nuevo importe.
     private BigDecimal chargeTotal(FolioItem item) {
-        return item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+        return item
+            .getUnitPrice()
+            .multiply(BigDecimal.valueOf(item.getQuantity()));
     }
 
     private FolioItem serviceCharge(Folio folio, Service service, LocalDateTime chargedAt) {
-        return FolioItem.builder().folio(folio).service(service).concept(service.getName())
-                .unitPrice(service.getPrice()).quantity(1).chargedAt(chargedAt).build();
+        return FolioItem
+            .builder()
+            .folio(folio)
+            .service(service)
+            .concept(service.getName())
+                .unitPrice(service.getPrice())
+            .quantity(1)
+            .chargedAt(chargedAt)
+            .build();
     }
 
-    private ReservationDetailDTO.Charge legacyChargeView(Service service) {
-        return new ReservationDetailDTO.Charge(null, service.getServiceId(), service.getName(),
-                1, service.getPrice(), service.getPrice(), null);
-    }
-
-    private ReservationDetailDTO.Charge chargeView(FolioItem item) {
-        return new ReservationDetailDTO.Charge(item.getItemId(),
-                item.getService() == null ? null : item.getService().getServiceId(), item.getConcept(),
-                item.getQuantity(), item.getUnitPrice(), chargeTotal(item), item.getChargedAt());
-    }
-
-    private ReservationDetailDTO.PaymentView paymentView(Payment payment) {
-        String operatorName = payment.getOperator() == null ? "Client self-service"
-                : payment.getOperator().getName() + " " + payment.getOperator().getLastName();
-        return new ReservationDetailDTO.PaymentView(payment.getPaymentId(), payment.getAmount(),
-                payment.getPaymentMethod(), payment.getStatus().name(), payment.getPaidAt(), operatorName);
-    }
 }

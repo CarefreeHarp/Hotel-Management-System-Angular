@@ -13,7 +13,7 @@ import {
   RecordCardsComponent,
 } from '../../components/record-cards/record-cards.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { ServiceListDTO } from '../../models/dto/service-list-dto';
+import { ServiceListDTO } from '../../models/dto/response/service-list-dto';
 import { ServiceService } from '../../services/service.service';
 import { apiErrorMessage } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
@@ -68,26 +68,40 @@ export class ServicesListComponent {
   message = '';
   constructor() {
     // exhaustMap evita ejecutar otra acción mientras termina la petición actual.
-    this.actionSubject.pipe(
+    this
+      .actionSubject
+      .pipe(
       exhaustMap((item) => this.performAction(item)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
     // Una recarga sustituye la lectura anterior. Las escrituras usan un flujo independiente.
-    this.loadSubject.pipe(
+    this
+      .loadSubject
+      .pipe(
       switchMap(() => this.loadRecords()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
 
     this.load();
   }
   get priceFloor(): number {
-    return this.items.length
-      ? Math.min(...this.items.map((item) => item.price))
+    return this
+      .items
+      .length
+      ? Math.min(...this
+        .items
+        .map((item) => item.price))
       : 0;
   }
   get priceLimit(): number {
-    return this.items.length
-      ? Math.max(...this.items.map((item) => item.price))
+    return this
+      .items
+      .length
+      ? Math.max(...this
+        .items
+        .map((item) => item.price))
       : 0;
   }
   get filters(): ListFilter[] {
@@ -95,18 +109,25 @@ export class ServicesListComponent {
       {
         key: 'category',
         labelKey: 'services.fields.category',
-        options: [...new Set(this.items.map((item) => item.category))]
+        options: [...new Set(this
+          .items
+          .map((item) => item.category))]
           .sort()
           .map((value) => ({ value, label: value })),
       },
     ];
   }
   get filteredItems(): ServiceListDTO[] {
-    const f = this.listState.filters;
-    return this.items
+    const f = this
+      .listState
+      .filters;
+    return this
+      .items
       .filter(
         (item) =>
-          matchesSearch(this.listState.search, [
+          matchesSearch(this
+            .listState
+            .search, [
             item.serviceId,
             item.name,
             item.summary,
@@ -115,7 +136,9 @@ export class ServicesListComponent {
           priceMatches(item.price, this.listState),
       )
       .sort((a, b) => {
-        const sort = this.listState.sort;
+        const sort = this
+          .listState
+          .sort;
         const direction = sort.endsWith('-desc') ? -1 : 1;
         if (sort.startsWith('price-')) {
           return direction * (a.price - b.price);
@@ -124,12 +147,16 @@ export class ServicesListComponent {
       });
   }
   get activeItems(): ServiceListDTO[] {
-    return this.filteredItems.filter(
+    return this
+      .filteredItems
+      .filter(
       (item) => item.activationStatus === 'ACTIVE',
     );
   }
   get inactiveItems(): ServiceListDTO[] {
-    return this.filteredItems.filter(
+    return this
+      .filteredItems
+      .filter(
       (item) => item.activationStatus === 'INACTIVE',
     );
   }
@@ -148,7 +175,9 @@ export class ServicesListComponent {
         { labelKey: 'services.fields.category', value: item.category },
         {
           labelKey: 'services.fields.price',
-          value: this.currency.transform(item.price, 'COP', 'symbol', '1.0-2') ?? '',
+          value: this
+            .currency
+            .transform(item.price, 'COP', 'symbol', '1.0-2') ?? '',
         },
         {
           labelKey: 'common.fields.activation',
@@ -161,12 +190,17 @@ export class ServicesListComponent {
     }));
   }
   load(): void {
-    this.loadSubject.next();
+    this
+      .loadSubject
+      .next();
   }
 
   private loadRecords(): Observable<unknown> {
     this.loading = true;
-    return this.service.getAll().pipe(
+    return this
+      .service
+      .getAll()
+      .pipe(
       tap((items) => {
         this.items = items;
         this.loading = false;
@@ -178,13 +212,17 @@ export class ServicesListComponent {
     );
   }
   toggleById(id: number): void {
-    const item = this.items.find((item) => item.serviceId === id);
+    const item = this
+      .items
+      .find((item) => item.serviceId === id);
     if (item) {
       this.toggle(item);
     }
   }
   toggle(item: ServiceListDTO): void {
-    this.actionSubject.next(item);
+    this
+      .actionSubject
+      .next(item);
   }
 
   private performAction(item: ServiceListDTO): Observable<unknown> {
@@ -192,8 +230,12 @@ export class ServicesListComponent {
     this.message = '';
     const request =
       item.activationStatus === 'ACTIVE'
-        ? this.service.deactivate(item.serviceId)
-        : this.service.activate(item.serviceId);
+        ? this
+          .service
+          .deactivate(item.serviceId)
+        : this
+          .service
+          .activate(item.serviceId);
     return request.pipe(
       tap(() => {
         this.message = translate('common.activation.updated');

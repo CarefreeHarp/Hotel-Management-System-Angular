@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { FinancialSummary } from '../../../../models/accounting';
+import { FinancialSummaryDTO } from '../../../../models/dto/response/accounting-response-dto';
 
 @Component({
   selector: 'app-accounting-overview',
@@ -10,5 +10,5 @@ import { FinancialSummary } from '../../../../models/accounting';
   styleUrl: './accounting-overview.component.scss',
 })
 export class AccountingOverviewComponent {
-  @Input({ required: true }) financial: FinancialSummary | undefined;
+  @Input({ required: true }) financial: FinancialSummaryDTO | undefined;
 }

@@ -1,3 +1,4 @@
+import { CardPaymentRequestDTO } from '../../models/dto/request/card-payment-request-dto';
 import { CurrencyPipe } from '@angular/common';
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -10,13 +11,14 @@ import { ButtonComponent } from '../../components/button/button.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { ReservationContentComponent } from '../../components/reservation-content/reservation-content.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { canModifyReservation, canPayReservation, CardPayment, MAX_PAYMENT, MIN_PAYMENT, ReservationDetails } from '../../models/booking';
-import { ClientDetailDTO } from '../../models/dto/client-detail-dto';
+import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
+import { canModifyReservation, canPayReservation, MAX_PAYMENT, MIN_PAYMENT } from '../../models/booking';
+import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
 import { ClientService } from '../../services/client.service';
 import { ReservationService } from '../../services/reservation.service';
 import { apiErrorMessage, apiFieldErrors } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
-import { clientQuery } from '../../utils/client-query';
+import { SessionService } from '../../services/session.service';
 import { catchErrorPage, showErrorPage } from '../../utils/error-page';
 import { hasMaxDecimals } from '../../utils/form-validators';
 import { BookingPaymentComponent } from '../book-now/components/booking-payment/booking-payment.component';
@@ -40,14 +42,15 @@ import { BookingPaymentComponent } from '../book-now/components/booking-payment/
   styleUrl: './reservation-detail.component.scss',
 })
 export class ReservationDetailComponent implements OnInit {
-  private readonly paymentSubject = new Subject<CardPayment>();
+  private readonly session = inject(SessionService);
+  private readonly paymentSubject = new Subject<CardPaymentRequestDTO>();
   private readonly cashPaymentSubject = new Subject<number>();
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly reservations = inject(ReservationService);
   private readonly clients = inject(ClientService);
   private readonly destroyRef = inject(DestroyRef);
-  detail: ReservationDetails | undefined;
+  detail: ReservationDetailDTO | undefined;
   client: ClientDetailDTO | undefined;
   isLoading = true;
   showPayment = false;
@@ -61,14 +64,19 @@ export class ReservationDetailComponent implements OnInit {
   cashAmountError = '';
   readonly minPayment = MIN_PAYMENT;
   get operatorId(): number | undefined {
-    const id = Number(this.route.snapshot.paramMap.get('operatorId'));
+    if (basePath(this.route) !== '/operator') {
+      return undefined;
+    }
+    const id = Number(this.session.profile()?.operatorId);
     return Number.isSafeInteger(id) && id > 0 ? id : undefined;
   }
   get canTakeCash(): boolean {
     return this.operatorId !== undefined && !!this.detail && canPayReservation(this.detail);
   }
   get minimumCashPayment(): number {
-    return Math.min(MIN_PAYMENT, this.detail?.balance ?? 0);
+    return Math.min(MIN_PAYMENT, this
+      .detail
+      ?.balance ?? 0);
   }
   get cashErrorForAmount(): string {
     if (this.cashAmountError) {
@@ -84,7 +92,9 @@ export class ReservationDetailComponent implements OnInit {
     if (!hasMaxDecimals(amount, 2)) {
       return translate('validation.payment.amount.decimals');
     }
-    if (amount < this.minimumCashPayment || amount > (this.detail?.balance ?? 0)) {
+    if (amount < this.minimumCashPayment || amount > (this
+      .detail
+      ?.balance ?? 0)) {
       return translate('reservations.cash.range');
     }
     if (amount > MAX_PAYMENT) {
@@ -93,7 +103,9 @@ export class ReservationDetailComponent implements OnInit {
     return '';
   }
   get ownsReservation(): boolean {
-    return !this.staff && this.authParams.auth !== undefined && this.detail?.clientId === this.authParams.auth;
+    return !this.staff && this.session.clientId() !== undefined && this
+      .detail
+      ?.clientId === this.session.clientId();
   }
   get canModify(): boolean {
     return this.ownsReservation && !!this.detail && canModifyReservation(this.detail);
@@ -102,30 +114,42 @@ export class ReservationDetailComponent implements OnInit {
     return this.ownsReservation && !!this.detail && canPayReservation(this.detail);
   }
   get saved(): boolean {
-    return this.route.snapshot.queryParamMap.get('saved') === 'true';
+    return this
+      .route
+      .snapshot
+      .queryParamMap
+      .get('saved') === 'true';
   }
   get staff(): boolean {
     return (
-      this.route.snapshot.paramMap.has('adminId') ||
-      this.route.snapshot.paramMap.has('operatorId')
+      basePath(this.route) === '/admin' ||
+      basePath(this.route) === '/operator'
     );
   }
   get staffViewTitleKey(): string {
-    if (this.route.snapshot.paramMap.has('adminId')) {
+    if (basePath(this.route) === '/admin') {
       return 'reservations.detail.adminView';
     }
-    if (this.route.snapshot.paramMap.has('operatorId')) {
+    if (basePath(this.route) === '/operator') {
       return 'reservations.detail.operatorView';
     }
     return '';
   }
   get clientHistoryId(): number | undefined {
-    const id = Number(this.route.snapshot.queryParamMap.get('clientId'));
+    const id = Number(this
+      .route
+      .snapshot
+      .queryParamMap
+      .get('clientId'));
     return this.staff && Number.isSafeInteger(id) && id > 0 ? id : undefined;
   }
   // El tablero del operario abre el detalle con ?from=front-desk para cobrar y volver.
   get fromFrontDesk(): boolean {
-    return this.staff && this.route.snapshot.queryParamMap.get('from') === 'front-desk';
+    return this.staff && this
+      .route
+      .snapshot
+      .queryParamMap
+      .get('from') === 'front-desk';
   }
   get backUrl(): string {
     if (this.clientHistoryId !== undefined) {
@@ -147,25 +171,38 @@ export class ReservationDetailComponent implements OnInit {
   }
   get editUrl(): string {
     if (!this.staff) {
-      return `/reservation/${this.detail?.reservation.reservationId}/edit`;
+      return `/reservation/${this
+        .detail
+        ?.reservation
+        .reservationId}/edit`;
     }
-    return `${basePath(this.route)}/reservations/${this.detail?.reservation.reservationId}/edit`;
-  }
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
+    return `${basePath(this.route)}/reservations/${this
+      .detail
+      ?.reservation
+      .reservationId}/edit`;
   }
 
   ngOnInit(): void {
     // exhaustMap evita dos cobros simultáneos por clics repetidos. Al terminar se muestra el saldo del servidor.
-    this.paymentSubject.pipe(
+    this
+      .paymentSubject
+      .pipe(
       exhaustMap((payment) => this.performPayment(payment)),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe();
-    this.cashPaymentSubject.pipe(
+    )
+      .subscribe();
+    this
+      .cashPaymentSubject
+      .pipe(
       exhaustMap((amount) => this.performCashPayment(amount)),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe();
-    combineLatest([this.route.paramMap, this.route.queryParamMap])
+    )
+      .subscribe();
+    combineLatest([this
+      .route
+      .paramMap, this
+      .route
+      .queryParamMap])
       .pipe(
         // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
         switchMap(([params]) => {
@@ -183,12 +220,18 @@ export class ReservationDetailComponent implements OnInit {
             showErrorPage(this.router, this.route, 400);
             return EMPTY;
           }
-          return this.reservations.details(id).pipe(
+          return this
+            .reservations
+            .details(id)
+            .pipe(
             switchMap((detail) => {
               if (detail.clientId === undefined) {
                 return of({ detail, client: undefined });
               }
-              return this.clients.getById(detail.clientId).pipe(
+              return this
+                .clients
+                .getById(detail.clientId)
+                .pipe(
                 map((client) => ({ detail, client })),
                 // El huésped es información secundaria. Su ausencia no impide mostrar la reserva.
                 catchError(() => of({ detail, client: undefined })),
@@ -206,8 +249,10 @@ export class ReservationDetailComponent implements OnInit {
       });
   }
 
-  pay(payment: CardPayment): void {
-    this.paymentSubject.next(payment);
+  pay(payment: CardPaymentRequestDTO): void {
+    this
+      .paymentSubject
+      .next(payment);
   }
 
   togglePayment(): void {
@@ -224,7 +269,9 @@ export class ReservationDetailComponent implements OnInit {
       return;
     }
     this.showCashPayment = !this.showCashPayment;
-    this.cashAmount = this.showCashPayment ? Math.min(this.detail?.balance ?? 0, MAX_PAYMENT) : null;
+    this.cashAmount = this.showCashPayment ? Math.min(this
+      .detail
+      ?.balance ?? 0, MAX_PAYMENT) : null;
     this.cashSubmitted = false;
     this.cashAmountError = '';
     this.paymentError = '';
@@ -235,12 +282,17 @@ export class ReservationDetailComponent implements OnInit {
     if (!this.canTakeCash || this.paying || this.cashErrorForAmount || this.cashAmount === null) {
       return;
     }
-    this.cashPaymentSubject.next(this.cashAmount);
+    this
+      .cashPaymentSubject
+      .next(this.cashAmount);
   }
 
   private performCashPayment(amount: number): Observable<unknown> {
     const operatorId = this.operatorId;
-    const id = this.detail?.reservation.reservationId;
+    const id = this
+      .detail
+      ?.reservation
+      .reservationId;
     if (!this.canTakeCash || this.paying || operatorId === undefined || id === undefined) {
       return EMPTY;
     }
@@ -248,9 +300,15 @@ export class ReservationDetailComponent implements OnInit {
     this.paymentSaved = false;
     this.paymentError = '';
     this.cashAmountError = '';
-    return this.reservations.addCashPayment(id, operatorId, amount).pipe(
+    return this
+      .reservations
+      .addCashPayment(id, operatorId, amount)
+      .pipe(
       tap((detail) => {
-        if (this.operatorId !== operatorId || this.detail?.reservation.reservationId !== id) {
+        if (this.operatorId !== operatorId || this
+          .detail
+          ?.reservation
+          .reservationId !== id) {
           return;
         }
         this.detail = detail;
@@ -258,7 +316,10 @@ export class ReservationDetailComponent implements OnInit {
         this.paymentSaved = true;
       }),
       catchError((error: unknown) => {
-        if (this.operatorId !== operatorId || this.detail?.reservation.reservationId !== id) {
+        if (this.operatorId !== operatorId || this
+          .detail
+          ?.reservation
+          .reservationId !== id) {
           return EMPTY;
         }
         this.cashAmountError = apiFieldErrors(error)['amount'] ?? '';
@@ -269,9 +330,12 @@ export class ReservationDetailComponent implements OnInit {
     );
   }
 
-  private performPayment(payment: CardPayment): Observable<unknown> {
-    const clientId = this.authParams.auth;
-    const id = this.detail?.reservation.reservationId;
+  private performPayment(payment: CardPaymentRequestDTO): Observable<unknown> {
+    const clientId = this.session.clientId();
+    const id = this
+      .detail
+      ?.reservation
+      .reservationId;
     if (!this.canPay || this.paying || clientId === undefined || id === undefined) {
       return EMPTY;
     }
@@ -279,10 +343,20 @@ export class ReservationDetailComponent implements OnInit {
     this.paymentSaved = false;
     this.paymentError = '';
     this.paymentErrors = {};
-    return this.reservations.addPayment(id, clientId, payment).pipe(
+    return this
+      .reservations
+      .addPayment(
+      id,
+      clientId,
+      payment
+    )
+      .pipe(
       tap((detail) => {
         // Una respuesta tardía no debe sustituir otra reserva o cliente al cambiar la URL.
-        if (this.authParams.auth !== clientId || this.detail?.reservation.reservationId !== id) {
+        if (this.session.clientId() !== clientId || this
+          .detail
+          ?.reservation
+          .reservationId !== id) {
           return;
         }
         this.detail = detail;
@@ -290,7 +364,10 @@ export class ReservationDetailComponent implements OnInit {
         this.paymentSaved = true;
       }),
       catchError((error: unknown) => {
-        if (this.authParams.auth !== clientId || this.detail?.reservation.reservationId !== id) {
+        if (this.session.clientId() !== clientId || this
+          .detail
+          ?.reservation
+          .reservationId !== id) {
           return EMPTY;
         }
         for (const [field, message] of Object.entries(apiFieldErrors(error))) {
@@ -298,7 +375,9 @@ export class ReservationDetailComponent implements OnInit {
             this.paymentErrors[field.slice('initialPayment.'.length)] = message;
           }
         }
-        this.paymentError = Object.keys(this.paymentErrors).length ? '' : apiErrorMessage(error);
+        this.paymentError = Object
+          .keys(this.paymentErrors)
+          .length ? '' : apiErrorMessage(error);
         return EMPTY;
       }),
       // finalize restablece el botón tanto si el servidor aprueba como si rechaza el pago.

@@ -12,7 +12,7 @@ import {
   RecordCardsComponent,
 } from '../../components/record-cards/record-cards.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { ReservationDTO } from '../../models/dto/reservation-dto';
+import { ReservationDTO } from '../../models/dto/response/reservation-dto';
 import { ReservationStatus } from '../../models/enums/reservation-status';
 import { ReservationService } from '../../services/reservation.service';
 import { apiErrorMessage } from '../../utils/api-error';
@@ -70,11 +70,16 @@ export class ReservationsListComponent {
     { value: 'created-asc', labelKey: 'reservations.sort.createdAsc' },
     { value: 'created-desc', labelKey: 'reservations.sort.createdDesc' },
   ];
-  private readonly records$ = this.reloadSubject.pipe(
+  private readonly records$ = this
+    .reloadSubject
+    .pipe(
     startWith(undefined),
     // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
     switchMap(() =>
-      this.service.getAll().pipe(
+      this
+        .service
+        .getAll()
+        .pipe(
         map((items) => ({ items, loading: false })),
         // Sin la lista la página no tiene qué mostrar: se muestra la pantalla de error.
         catchErrorPage(this.router, this.route),
@@ -94,13 +99,18 @@ export class ReservationsListComponent {
 
   constructor() {
     // exhaustMap evita ejecutar otra acción mientras termina la petición actual.
-    this.actionSubject.pipe(
+    this
+      .actionSubject
+      .pipe(
       exhaustMap((id) => this.performAction(id)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
   changeControls(state: ListState): void {
-    this.listSubject.next(state);
+    this
+      .listSubject
+      .next(state);
   }
   /** Abre la confirmación compartida por las vistas de tabla y tarjetas sin iniciar el borrado. */
   remove(id: number): void {
@@ -120,7 +130,9 @@ export class ReservationsListComponent {
       return;
     }
     this.pendingDeletionId = undefined;
-    this.actionSubject.next(id);
+    this
+      .actionSubject
+      .next(id);
   }
 
   private performAction(id: number): Observable<unknown> {
@@ -130,7 +142,8 @@ export class ReservationsListComponent {
     this.deleting = true;
     this.actionError = '';
     this.message = '';
-    return this.service
+    return this
+      .service
       .delete(id)
       .pipe(
         tap(() => {
@@ -147,7 +160,9 @@ export class ReservationsListComponent {
       );
   }
   private reload(): void {
-    this.reloadSubject.next();
+    this
+      .reloadSubject
+      .next();
   }
   private filters(items: ReservationDTO[]): ListFilter[] {
     const types = new Map<number, string>();
@@ -160,7 +175,9 @@ export class ReservationsListComponent {
       {
         key: 'status',
         labelKey: 'common.fields.status',
-        options: Object.values(ReservationStatus).map((value) => ({
+        options: Object
+          .values(ReservationStatus)
+          .map((value) => ({
           value,
           label: translate(`enums.reservationStatus.${value}`),
         })),
@@ -198,16 +215,26 @@ export class ReservationsListComponent {
           (!filters['guests'] || item.guestCount >= Number(filters['guests'])),
       )
       .sort((a, b) => {
-        const direction = state.sort.endsWith('-desc') ? -1 : 1;
-        if (state.sort.startsWith('guest-')) {
+        const direction = state
+          .sort
+          .endsWith('-desc') ? -1 : 1;
+        if (state
+          .sort
+          .startsWith('guest-')) {
           return (
             direction * (a.clientName ?? '').localeCompare(b.clientName ?? '')
           );
         }
-        if (state.sort.startsWith('checkIn-')) {
-          return direction * a.checkInDate.localeCompare(b.checkInDate);
+        if (state
+          .sort
+          .startsWith('checkIn-')) {
+          return direction * a
+            .checkInDate
+            .localeCompare(b.checkInDate);
         }
-        if (state.sort.startsWith('created-')) {
+        if (state
+          .sort
+          .startsWith('created-')) {
           return (
             direction * (a.createdAt ?? '').localeCompare(b.createdAt ?? '')
           );
@@ -223,11 +250,17 @@ export class ReservationsListComponent {
       details: [
         {
           labelKey: 'reservations.fields.guest',
-          value: item.clientName?.trim() || translate('common.deletedGuest'),
+          value: item
+            .clientName
+            ?.trim() || translate('common.deletedGuest'),
         },
         {
           labelKey: 'reservations.fields.stay',
-          value: `${this.dates.transform(item.checkInDate, 'MMM d, y')} – ${this.dates.transform(item.checkOutDate, 'MMM d, y')}`,
+          value: `${this
+            .dates
+            .transform(item.checkInDate, 'MMM d, y')} – ${this
+            .dates
+            .transform(item.checkOutDate, 'MMM d, y')}`,
         },
         {
           labelKey: 'reservations.fields.room',

@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { FormFieldComponent } from '../../../../components/form-field/form-field.component';
-import { RoomTypeOptionDTO } from '../../../../models/dto/room-type-option-dto';
+import { RoomTypeOptionDTO } from '../../../../models/dto/response/room-type-option-dto';
 import { ActivationStatus } from '../../../../models/enums/activation-status';
 import { RoomStatus } from '../../../../models/enums/room-status';
 import { ROOM_MESSAGES } from '../../../../utils/form-messages';

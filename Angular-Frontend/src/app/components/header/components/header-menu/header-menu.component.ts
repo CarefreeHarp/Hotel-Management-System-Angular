@@ -51,44 +51,67 @@ export class HeaderMenuComponent implements OnDestroy {
 
   constructor() {
     // Cada cierre inicia su respaldo. La transición o un reinicio pueden cancelar esa espera.
-    this.closeSubject.pipe(
+    this
+      .closeSubject
+      .pipe(
       switchMap(() => timer(350).pipe(takeUntil(this.cancelCloseSubject))),
       takeUntilDestroyed(),
-    ).subscribe(() => this.finishClose());
+    )
+      .subscribe(() => this.finishClose());
   }
 
   open(): void {
-    const dialog = this.drawer?.nativeElement;
+    const dialog = this
+      .drawer
+      ?.nativeElement;
     if (!dialog || dialog.open) {
       return;
     }
-    this.previousOverflow = this.document.body.style.overflow;
-    this.document.body.style.overflow = 'hidden';
+    this.previousOverflow = this
+      .document
+      .body
+      .style
+      .overflow;
+    this
+      .document
+      .body
+      .style
+      .overflow = 'hidden';
     // showModal abre el dialog en la capa superior y restringe el foco al menú mientras permanece abierto.
     dialog.showModal();
     this.isOpen = true;
   }
 
   close(): void {
-    if (!this.drawer?.nativeElement.open || this.isClosing) {
+    if (!this
+      .drawer
+      ?.nativeElement
+      .open || this.isClosing) {
       return;
     }
     this.isClosing = true;
     if (
-      this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
+      this
+        .document
+        .defaultView
+        ?.matchMedia('(prefers-reduced-motion: reduce)')
         .matches
     ) {
       this.finishClose();
       return;
     }
     // Respaldo si el navegador interrumpe la transición antes de emitir transitionend.
-    this.closeSubject.next();
+    this
+      .closeSubject
+      .next();
   }
 
   finishClose(event?: TransitionEvent): void {
     if (
       event &&
-      (event.target !== this.drawer?.nativeElement ||
+      (event.target !== this
+        .drawer
+        ?.nativeElement ||
         event.propertyName !== 'transform')
     ) {
       return;
@@ -96,13 +119,18 @@ export class HeaderMenuComponent implements OnDestroy {
     if (!this.isClosing) {
       return;
     }
-    this.drawer?.nativeElement.close();
+    this
+      .drawer
+      ?.nativeElement
+      .close();
     this.resetState();
   }
 
   // Elegir otro idioma lo guarda y recarga la página. El idioma actual solo cierra la lista.
   selectLanguage(language: AppLanguage): void {
-    if (language.code === this.currentLanguage.code) {
+    if (language.code === this
+      .currentLanguage
+      .code) {
       this.languagesOpen = false;
       return;
     }
@@ -110,19 +138,28 @@ export class HeaderMenuComponent implements OnDestroy {
   }
 
   resetState(): void {
-    this.cancelCloseSubject.next();
+    this
+      .cancelCloseSubject
+      .next();
     this.isClosing = false;
     this.isOpen = false;
     this.languagesOpen = false;
     if (this.previousOverflow !== undefined) {
-      this.document.body.style.overflow = this.previousOverflow;
+      this
+        .document
+        .body
+        .style
+        .overflow = this.previousOverflow;
       this.previousOverflow = undefined;
     }
   }
 
   closeFromBackdrop(event: MouseEvent): void {
     // El fondo pertenece al dialog, por lo que se compara el clic con sus límites para distinguir exterior e interior.
-    const bounds = this.drawer?.nativeElement.getBoundingClientRect();
+    const bounds = this
+      .drawer
+      ?.nativeElement
+      .getBoundingClientRect();
     if (
       bounds &&
       (event.clientX < bounds.left ||
@@ -135,7 +172,10 @@ export class HeaderMenuComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.drawer?.nativeElement.close();
+    this
+      .drawer
+      ?.nativeElement
+      .close();
     this.resetState();
   }
 }

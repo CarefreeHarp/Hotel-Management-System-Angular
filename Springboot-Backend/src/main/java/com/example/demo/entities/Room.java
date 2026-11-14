@@ -56,6 +56,7 @@ public class Room {
     @NotNull(message = "Select the room status.")
     // Estado actual del registro. Restricciones: Obligatorio. Enum AVAILABLE, OCCUPIED, CLEANING o MAINTENANCE.
     private RoomStatus status;
+    @JsonIgnore
     @ManyToOne(optional = false)
     @JoinColumn(name = "room_type_id", nullable = false)
     @NotNull(message = "Select a room type.")

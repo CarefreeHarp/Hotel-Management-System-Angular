@@ -17,18 +17,31 @@ export class ReservationDeleteDialogComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     // showModal bloquea la interacción con el fondo. Cancelar recibe el foco inicial.
-    this.dialog().nativeElement.showModal();
+    this
+      .dialog()
+      .nativeElement
+      .showModal();
   }
 
   confirmDeletion(): void {
-    this.dialog().nativeElement.close();
-    this.confirmed.emit();
+    this
+      .dialog()
+      .nativeElement
+      .close();
+    this
+      .confirmed
+      .emit();
   }
 
   cancelDeletion(event?: Event): void {
     event?.preventDefault();
     // Cerrar antes de retirar el componente devuelve el foco al botón que abrió la ventana.
-    this.dialog().nativeElement.close();
-    this.cancelled.emit();
+    this
+      .dialog()
+      .nativeElement
+      .close();
+    this
+      .cancelled
+      .emit();
   }
 }

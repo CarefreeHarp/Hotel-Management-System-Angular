@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonComponent } from '../../../../components/button/button.component';
 import { OptimizedImageDirective } from '../../../../directives/optimized-image.directive';
-import { ServiceDetailDTO } from '../../../../models/dto/service-detail-dto';
+import { ServiceDetailDTO } from '../../../../models/dto/response/service-detail-dto';
 import { basePath } from '../../../../utils/base-path';
 
 @Component({

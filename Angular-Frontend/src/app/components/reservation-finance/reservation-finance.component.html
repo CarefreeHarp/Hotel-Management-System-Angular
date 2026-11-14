@@ -132,7 +132,9 @@
       <p class="muted">{{ 'reservationFinance.noPayments' | transloco }}</p>
     }
   </section>
-  @if (detail.refunds.length > 0) {
+  @if (detail
+    .refunds
+    .length > 0) {
     <section class="panel" aria-labelledby="refunds-title">
       <h2 id="refunds-title">{{ 'reservationFinance.refundsTitle' | transloco }}</h2>
       @for (refund of detail.refunds; track refund.refundId) {

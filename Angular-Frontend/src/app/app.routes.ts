@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard, clientGuard, homeRedirectGuard, operatorGuard, workerGuard } from './guards/auth.guard';
 import { AdministratorsDetailComponent } from './pages/administrators-detail/administrators-detail.component';
 import { AdministratorsFormComponent } from './pages/administrators-form/administrators-form.component';
 import { AdministratorsListComponent } from './pages/administrators-list/administrators-list.component';
@@ -36,31 +37,34 @@ import { ReservationsListComponent } from './pages/reservations-list/reservation
 export const routes: Routes = [
   // Los enlaces de correo se cargan en una pantalla propia bajo demanda.
   { path: 'account-email', loadComponent: () => import('./pages/account-email/account-email.component').then(m => m.AccountEmailComponent) },
-  // Sitio público, sin sesión.
-  { path: '', component: LandingPageComponent },
+  // Una sesión válida se dirige a su área. Sin sesión se conserva el sitio público.
+  { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], component: LandingPageComponent },
   // El acceso y su integración Google se descargan al visitar /login, reduciendo el paquete inicial.
   { path: 'login', loadComponent: () => import('./pages/auth-page/auth-page.component').then(m => m.AuthPageComponent) },
   { path: 'services-catalog', component: ClientServicesListComponent },
   { path: 'services-catalog/:id', component: ClientServicesDetailComponent },
   { path: 'room-types/:id', component: RoomTypeDetailComponent },
 
-  { path: 'profile', loadComponent: () => import('./pages/client-profile/client-profile.component').then(module => module.ClientProfileComponent) },
-  { path: 'atlan-plus', loadComponent: () => import('./pages/atlan-plus/atlan-plus.component').then(module => module.AtlanPlusComponent) },
-  { path: 'profile/payments', component: ClientPaymentHistoryComponent },
+  { path: 'profile', canActivate: [clientGuard], loadComponent: () => import('./pages/client-profile/client-profile.component').then(module => module.ClientProfileComponent) },
+  { path: 'atlan-plus', canActivate: [clientGuard], loadComponent: () => import('./pages/atlan-plus/atlan-plus.component').then(module => module.AtlanPlusComponent) },
+  { path: 'profile/payments', canActivate: [clientGuard], component: ClientPaymentHistoryComponent },
   {
     path: 'profile/edit',
+    canActivate: [clientGuard],
     component: ClientsFormComponent,
     data: { profile: true },
   },
-  { path: 'book-now', component: BookNowComponent },
-  { path: 'reservation/:id/edit', component: ReservationFormComponent },
-  { path: 'reservation/:id', component: ReservationDetailComponent },
-  // Pantallas de error (400, 404, 500 y 503). Las páginas llegan a ellas sin cambiar la URL.
+  { path: 'book-now', canActivate: [clientGuard], component: BookNowComponent },
+  { path: 'reservation/:id/edit', canActivate: [clientGuard], component: ReservationFormComponent },
+  { path: 'reservation/:id', canActivate: [clientGuard], component: ReservationDetailComponent },
+  // Pantallas de error (400, 403, 404, 500 y 503). Las páginas llegan a ellas sin cambiar la URL.
   { path: 'error/:code', component: ErrorPageComponent },
 
   // Páginas del administrador, igual que /admin/panel/{id} en la aplicación de Thymeleaf.
   {
-    path: 'admin/:adminId',
+    path: 'admin',
+    canActivate: [adminGuard],
+    canActivateChild: [adminGuard],
     children: [
       { path: '', component: AdminPanelComponent },
       { path: 'control-time', loadComponent: () => import('./pages/control-time/control-time.component').then(module => module.ControlTimeComponent) },
@@ -106,12 +110,14 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'operator/:operatorId',
+    path: 'operator',
+    canActivate: [operatorGuard],
+    canActivateChild: [operatorGuard],
     children: [
       // El tablero es el inicio del operario, como el panel del administrador. Se carga aparte
       // porque comparte la tabla de habitaciones con el portal del trabajador.
       { path: '', loadComponent: () => import('./pages/front-desk/front-desk.component').then(module => module.FrontDeskComponent) },
-      { path: 'profile', component: OperatorsDetailComponent },
+      { path: 'profile', canActivate: [clientGuard], component: OperatorsDetailComponent },
       { path: 'reservations', component: ReservationsListComponent },
       { path: 'reservations/:id/edit', component: ReservationFormComponent },
       { path: 'reservations/:id', component: ReservationDetailComponent },
@@ -125,7 +131,9 @@ export const routes: Routes = [
   },
   // Portal del janitor (limpieza) y del laborer (mantenimiento): una sola página con sus habitaciones.
   {
-    path: 'worker/:workerId',
+    path: 'worker',
+    canActivate: [workerGuard],
+    canActivateChild: [workerGuard],
     children: [
       { path: '', loadComponent: () => import('./pages/worker-board/worker-board.component').then(module => module.WorkerBoardComponent) },
       { path: 'error/:code', component: ErrorPageComponent },

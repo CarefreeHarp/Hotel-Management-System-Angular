@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonComponent } from '../../../../components/button/button.component';
 import { StaffAvatarComponent } from '../../../../components/staff-avatar/staff-avatar.component';
-import { WorkerDTO } from '../../../../models/dto/worker-dto';
+import { WorkerDTO } from '../../../../models/dto/response/worker-dto';
 import { basePath } from '../../../../utils/base-path';
 
 @Component({

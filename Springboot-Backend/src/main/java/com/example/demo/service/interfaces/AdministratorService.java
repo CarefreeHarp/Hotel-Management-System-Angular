@@ -1,7 +1,8 @@
 package com.example.demo.service.interfaces;
 
-import com.example.demo.dto.AdministratorDTO;
-import com.example.demo.dto.AdministratorListDTO;
+
+import com.example.demo.dto.response.AdministratorDTO;
+import com.example.demo.dto.response.AdministratorListDTO;
 import com.example.demo.entities.Administrator;
 import java.util.List;
 
@@ -23,6 +24,4 @@ public interface AdministratorService {
     void update(Integer adminId, Administrator administrator);
 
     void delete(Integer adminId);
-
-    AdministratorDTO login(String email, String password);
 }

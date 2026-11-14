@@ -18,7 +18,6 @@
   </button>
   <a
     routerLink="/"
-    [queryParams]="authParams"
     class="brand-mark"
     (click)="publicMenu.close()"
     ><img
@@ -34,7 +33,7 @@
       <ng-container [ngTemplateOutlet]="accountActions" />
     </div>
   }
-  <app-header-menu #publicMenu [links]="menuLinks" [queryParams]="authParams">
+  <app-header-menu #publicMenu [links]="menuLinks">
     @if (compactHeader) {
       <div class="drawer-actions">
         <ng-container [ngTemplateOutlet]="accountActions" />
@@ -42,13 +41,12 @@
     }
   </app-header-menu>
   <ng-template #accountActions>
-    @if (authParams.auth) {
+    @if (currentClientId) {
       @if (client$ | async; as client) {
         <a
           id="header-profile"
           class="user-session-chip"
           routerLink="/profile"
-          [queryParams]="authParams"
           (click)="publicMenu.close()"
           [attr.aria-label]="'header.myProfile' | transloco"
         >
@@ -67,11 +65,11 @@
       id="header-book-now"
       class="glass-button"
       routerLink="/book-now"
-      [queryParams]="{ auth: authParams.auth, step: 'dates' }"
+      [queryParams]="{ step: 'dates' }"
       (click)="publicMenu.close()"
       >{{ 'header.bookNow' | transloco }}
     </a>
-    @if (authParams.auth) {
+    @if (currentClientId) {
       <button
         class="glass-button logout-btn"
         type="button"

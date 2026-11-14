@@ -12,3 +12,7 @@ graph.svg
 graph.graphml
 
 target/
+
+# Local environment files may contain credentials.
+.env
+.env.*

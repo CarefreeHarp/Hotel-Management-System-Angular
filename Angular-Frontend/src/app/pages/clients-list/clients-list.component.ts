@@ -12,7 +12,7 @@ import {
   RecordCardsComponent,
 } from '../../components/record-cards/record-cards.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { ClientListDTO } from '../../models/dto/client-list-dto';
+import { ClientListDTO } from '../../models/dto/response/client-list-dto';
 import { ClientService } from '../../services/client.service';
 import { apiErrorMessage } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
@@ -48,9 +48,12 @@ export class ClientsListComponent implements OnInit {
   listState = initialListState();
   readonly filters: ListFilter[] = [];
   get filteredItems() {
-    return this.clients
+    return this
+      .clients
       .filter((item) =>
-        matchesSearch(this.listState.search, [
+        matchesSearch(this
+          .listState
+          .search, [
           item.clientId,
           item.name,
           item.lastName,
@@ -61,7 +64,9 @@ export class ClientsListComponent implements OnInit {
       )
       .sort((a, b) =>
         compareRecords(
-          this.listState.sort,
+          this
+            .listState
+            .sort,
           a.clientId,
           b.clientId,
           a.name + ' ' + a.lastName,
@@ -70,7 +75,9 @@ export class ClientsListComponent implements OnInit {
       );
   }
   get cards(): RecordCard[] {
-    return this.filteredItems.map((item) => ({
+    return this
+      .filteredItems
+      .map((item) => ({
       id: item.clientId,
       title: item.name + ' ' + item.lastName,
       titleStarLabelKey: item.hasSubscription ? 'atlanPlus.subscriber' : '',
@@ -85,7 +92,9 @@ export class ClientsListComponent implements OnInit {
     }));
   }
   deleteCard(id: number): void {
-    const item = this.clients.find((item) => item.clientId === id);
+    const item = this
+      .clients
+      .find((item) => item.clientId === id);
     if (item) {
       this.deleteClient(item);
     }
@@ -104,31 +113,46 @@ export class ClientsListComponent implements OnInit {
 
   constructor() {
     // exhaustMap evita ejecutar otra acción mientras termina la petición actual.
-    this.actionSubject.pipe(
+    this
+      .actionSubject
+      .pipe(
       exhaustMap((client) => this.performAction(client)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
     // Una recarga sustituye la lectura anterior. Las escrituras usan un flujo independiente.
-    this.loadSubject.pipe(
+    this
+      .loadSubject
+      .pipe(
       switchMap(() => this.loadRecords()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   ngOnInit(): void {
-    if (this.route.snapshot.queryParamMap.get('created') === 'true') {
+    if (this
+      .route
+      .snapshot
+      .queryParamMap
+      .get('created') === 'true') {
       this.message = translate('clients.list.created');
     }
     this.loadClients();
   }
 
   loadClients(): void {
-    this.loadSubject.next();
+    this
+      .loadSubject
+      .next();
   }
 
   private loadRecords(): Observable<unknown> {
     this.isLoading = true;
-    return this.service.getAll().pipe(
+    return this
+      .service
+      .getAll()
+      .pipe(
       tap((clients) => {
         this.clients = clients;
         this.isLoading = false;
@@ -141,7 +165,9 @@ export class ClientsListComponent implements OnInit {
   }
 
   deleteClient(client: ClientListDTO): void {
-    this.actionSubject.next(client);
+    this
+      .actionSubject
+      .next(client);
   }
 
   private performAction(client: ClientListDTO): Observable<unknown> {
@@ -151,7 +177,10 @@ export class ClientsListComponent implements OnInit {
     if (!confirm(translate('clients.list.confirmDelete', { name }))) {
       return EMPTY;
     }
-    return this.service.delete(client.clientId).pipe(
+    return this
+      .service
+      .delete(client.clientId)
+      .pipe(
       tap(() => {
         this.message = translate('clients.list.deleted');
         this.loadClients();

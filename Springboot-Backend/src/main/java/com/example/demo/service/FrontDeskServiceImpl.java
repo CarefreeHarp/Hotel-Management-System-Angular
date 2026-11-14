@@ -1,8 +1,8 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.FrontDeskBoard.RoomToPrepare;
-import com.example.demo.dto.FrontDeskBoard.Stay;
-import com.example.demo.dto.FrontDeskBoard;
+import com.example.demo.dto.response.FrontDeskBoardDTO.RoomToPrepareDTO;
+import com.example.demo.dto.response.FrontDeskBoardDTO.StayDTO;
+import com.example.demo.dto.response.FrontDeskBoardDTO;
 import com.example.demo.entities.Reservation;
 import com.example.demo.entities.Room;
 import com.example.demo.entities.enums.RoomStatus;
@@ -39,54 +39,77 @@ public class FrontDeskServiceImpl implements FrontDeskService {
     }
 
     @Override
-    public FrontDeskBoard readBoard() {
+    public FrontDeskBoardDTO readBoard() {
         LocalDate today = timeService.getCurrentDate();
-        List<Stay> arrivals = new ArrayList<>();
+        List<StayDTO> arrivals = new ArrayList<>();
         Set<Integer> arrivalRooms = new HashSet<>();
         for (Reservation reservation : reservationRepository.findArrivals(today)) {
             arrivals.add(stay(reservation));
             if (reservation.getRoom() != null) {
-                arrivalRooms.add(reservation.getRoom().getRoomId());
+                arrivalRooms.add(reservation
+                    .getRoom()
+                    .getRoomId());
             }
         }
-        List<Stay> inHouse = new ArrayList<>();
-        List<Stay> departures = new ArrayList<>();
+        List<StayDTO> inHouse = new ArrayList<>();
+        List<StayDTO> departures = new ArrayList<>();
         for (Reservation reservation : reservationRepository.findInHouse()) {
-            Stay stay = stay(reservation);
+            StayDTO stay = stay(reservation);
             inHouse.add(stay);
             // Una salida vencida sigue pendiente hasta registrar el check-out.
-            if (!reservation.getCheckOutDate().isAfter(today)) {
+            if (!reservation
+                .getCheckOutDate()
+                .isAfter(today)) {
                 departures.add(stay);
             }
         }
-        return new FrontDeskBoard(today, arrivals, inHouse, departures, roomsToPrepare(arrivalRooms, null));
+        return new FrontDeskBoardDTO(
+            today,
+            arrivals,
+            inHouse,
+            departures,
+            roomsToPrepare(
+                arrivalRooms,
+                null
+            )
+        );
     }
 
     @Override
-    public List<RoomToPrepare> readRooms(RoomStatus status) {
+    public List<RoomToPrepareDTO> readRooms(RoomStatus status) {
         Set<Integer> arrivalRooms = new HashSet<>();
         for (Reservation reservation : reservationRepository.findArrivals(timeService.getCurrentDate())) {
             if (reservation.getRoom() != null) {
-                arrivalRooms.add(reservation.getRoom().getRoomId());
+                arrivalRooms.add(reservation
+                    .getRoom()
+                    .getRoomId());
             }
         }
-        return roomsToPrepare(arrivalRooms, status);
+        return roomsToPrepare(
+            arrivalRooms,
+            status
+        );
     }
 
     /**
      * Habitaciones en limpieza o mantenimiento; con status solo las de ese estado.
      * Las que esperan una llegada se preparan primero.
      */
-    private List<RoomToPrepare> roomsToPrepare(Set<Integer> arrivalRooms, RoomStatus status) {
-        List<RoomToPrepare> rooms = new ArrayList<>();
-        List<RoomToPrepare> withoutArrival = new ArrayList<>();
+    private List<RoomToPrepareDTO> roomsToPrepare(
+        Set<Integer> arrivalRooms,
+        RoomStatus status
+    ) {
+        List<RoomToPrepareDTO> rooms = new ArrayList<>();
+        List<RoomToPrepareDTO> withoutArrival = new ArrayList<>();
         for (Room room : roomRepository.findToPrepare()) {
             if (status != null && room.getStatus() != status) {
                 continue;
             }
             boolean arrivalExpected = arrivalRooms.contains(room.getRoomId());
-            RoomToPrepare row = new RoomToPrepare(room.getRoomId(), room.getNumber(), room.getFloor(),
-                    room.getRoomType().getName(), room.getStatus(), arrivalExpected);
+            RoomToPrepareDTO row = RoomToPrepareDTO.fromRoom(
+                room,
+                arrivalExpected
+            );
             if (arrivalExpected) {
                 rooms.add(row);
             } else {
@@ -97,17 +120,12 @@ public class FrontDeskServiceImpl implements FrontDeskService {
         return rooms;
     }
 
-    private Stay stay(Reservation reservation) {
-        Room room = reservation.getRoom();
-        boolean hasClient = reservation.getClient() != null;
-        return new Stay(reservation.getReservationId(), reservation.getReservationCode(),
-                hasClient ? reservation.getClient().getClientId() : null,
-                hasClient ? reservation.getClient().getName() + " " + reservation.getClient().getLastName() : null,
-                reservation.getGuestCount(), reservation.getCheckInDate(), reservation.getCheckOutDate(),
-                reservation.getStatus(),
-                room == null ? null : room.getNumber(),
-                room == null ? null : room.getRoomType().getName(),
-                room == null ? null : room.getStatus(),
-                billingService.detail(reservation).balance());
+    private StayDTO stay(Reservation reservation) {
+        return StayDTO.fromReservation(
+            reservation,
+            billingService
+                .detail(reservation)
+                .balance()
+        );
     }
 }

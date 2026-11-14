@@ -1,140 +1,77 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { translate } from '@jsverse/transloco';
-import { Observable, catchError, map, throwError } from 'rxjs';
-import { Client } from '../models/client';
-import { AdministratorDTO } from '../models/dto/administrator-dto';
-import { ClientDetailDTO } from '../models/dto/client-detail-dto';
-import { OperatorDTO } from '../models/dto/operator-dto';
-import { WorkerDTO } from '../models/dto/worker-dto';
-import { WorkerType } from '../models/enums/worker-type';
+import { Observable, catchError, tap, throwError } from 'rxjs';
+import { LoginRequestDTO } from '../models/dto/request/account-request-dto';
+import { ClientCreateRequestDTO } from '../models/dto/request/client-request-dto';
+import { LoginResponseDTO } from '../models/dto/response/login-response-dto';
 import { apiErrorMessage } from '../utils/api-error';
-import { AdministratorService } from './administrator.service';
 import { ClientService } from './client.service';
-import { OperatorService } from './operator.service';
-import { WorkerService } from './worker.service';
-
-export type UserRole = 'CLIENT' | 'ADMINISTRATOR' | 'OPERATOR' | 'WORKER';
-
-export interface StaffUser {
-  id: number;
-  name: string;
-  lastName?: string;
-  email: string;
-  role: 'ADMINISTRATOR' | 'OPERATOR' | 'WORKER';
-  // Solo los trabajadores: JANITOR o LABORER.
-  workerType?: WorkerType;
-}
-
-function adminToStaff(admin: AdministratorDTO): StaffUser {
-  return {
-    id: admin.adminId,
-    name: admin.name,
-    email: admin.email,
-    role: 'ADMINISTRATOR',
-  };
-}
-
-// Un 401 son credenciales incorrectas. Sin conexión o con el servidor caído se explica el motivo real.
-// invalidCredentialsKey es la clave de traducción del mensaje para el 401.
-function loginError(error: unknown, invalidCredentialsKey: string): Error {
-  // El servidor distingue una contraseña incorrecta de un correo pendiente de confirmación.
-  if (error instanceof HttpErrorResponse && error.status === 403) return new Error(translate('emailAccount.unverified'));
-  return new Error(
-    error instanceof HttpErrorResponse && error.status === 401
-      ? translate(invalidCredentialsKey)
-      : apiErrorMessage(error, 'auth.errors.signInFailed'),
-  );
-}
-
-function operatorToStaff(operator: OperatorDTO): StaffUser {
-  return {
-    id: operator.operatorId,
-    name: operator.name,
-    lastName: operator.lastName,
-    email: operator.email,
-    role: 'OPERATOR',
-  };
-}
-
-function workerToStaff(worker: WorkerDTO): StaffUser {
-  return {
-    id: worker.workerId,
-    name: worker.name,
-    lastName: worker.lastName,
-    email: worker.email,
-    role: 'WORKER',
-    workerType: worker.type,
-  };
-}
-
-// Pasa al siguiente tipo de cuenta solo cuando el anterior respondió 401 (credenciales no encontradas).
-function isUnauthorized(error: unknown): boolean {
-  return error instanceof HttpErrorResponse && error.status === 401;
-}
+import { SessionProfile, SessionService } from './session.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly clientService = inject(ClientService);
-  private readonly adminService = inject(AdministratorService);
-  private readonly operatorService = inject(OperatorService);
-  private readonly workerService = inject(WorkerService);
+  private readonly http = inject(HttpClient);
+  private readonly clients = inject(ClientService);
+  private readonly session = inject(SessionService);
 
-  /**
-   * Comprueba las credenciales del cliente. El backend busca el correo, valida la contraseña
-   * y devuelve el cliente. Su id es la que va en la URL del perfil.
-   */
-  loginClient(email: string, password: string): Observable<ClientDetailDTO> {
-    return this.clientService
-      .login(email.trim(), password)
+  /** Envía una sola solicitud para cualquier rol y guarda el JWT devuelto por el servidor. */
+  login(
+    email: string,
+    password: string
+  ): Observable<LoginResponseDTO> {
+    const credentials: LoginRequestDTO = {
+      email: email.trim(),
+      password,
+    };
+    return this
+      .http
+      .post<LoginResponseDTO>(
+        'http://localhost:8080/auth/login',
+        credentials
+      )
       .pipe(
-        catchError((error: unknown) =>
-          throwError(() => loginError(error, 'auth.errors.invalidClient')),
-        ),
+        // El backend valida las credenciales antes de devolver el JWT de 20 segundos.
+        tap((response) => this.storeToken(response)),
+        catchError((error: unknown) => {
+          let message = apiErrorMessage(error, 'auth.errors.signInFailed');
+          if (error instanceof HttpErrorResponse && error.status === 401) {
+            message = translate('auth.errors.invalidClient');
+          } else if (error instanceof HttpErrorResponse && error.status === 403) {
+            message = translate('emailAccount.unverified');
+          }
+          return throwError(() => new Error(message));
+        })
       );
   }
 
-  /**
-   * Registra un nuevo cliente; el acceso se realiza después de confirmar su correo. El
-   * backend revisa los campos y que el correo y el documento no estén
-   * registrados. Su error HTTP llega intacto para mostrar cada campo rechazado.
-   */
-  registerClient(
-    clientData: Omit<Client, 'clientId'>,
-  ): Observable<void> {
-    // No inicia sesión automáticamente: el correo debe verificarse mediante su enlace.
-    return this.clientService.add(clientData);
+  /** Guarda el JWT propio entregado después de verificar las credenciales o el token de Google. */
+  storeToken(session: LoginResponseDTO): void {
+    this.session.start(session);
+    // El perfil se recupera con la identidad del JWT para mantener la sesión alineada con el servidor.
+    this.http.get<SessionProfile>('http://localhost:8080/auth/me').subscribe({
+      next: (profile) => this.session.updateProfile(profile, session.token),
+      // Si falla la lectura, el perfil del login sigue disponible y el backend protege cada operación.
+      error: () => {},
+    });
   }
 
-  /**
-   * Comprueba las credenciales del personal: primero se prueba como administrador, si el
-   * backend responde 401 como operador y, si vuelve a responder 401, como trabajador
-   * (janitor o laborer). Otros errores no se reintentan.
-   */
-  loginStaff(email: string, password: string): Observable<StaffUser> {
-    const trimmedEmail = email.trim();
+  // Pide la revocación al servidor antes de eliminar la sesión local.
+  logout(): Promise<boolean> {
+    return this.session.logout();
+  }
 
-    return this.adminService.login(trimmedEmail, password).pipe(
-      map((admin) => adminToStaff(admin)),
-      catchError((error: unknown) =>
-        isUnauthorized(error)
-          ? this.operatorService.login(trimmedEmail, password).pipe(
-            map((operator) => operatorToStaff(operator)),
-          )
-          : throwError(() => error),
-      ),
-      catchError((error: unknown) =>
-        isUnauthorized(error)
-          ? this.workerService.login(trimmedEmail, password).pipe(
-            map((worker) => workerToStaff(worker)),
-          )
-          : throwError(() => error),
-      ),
-      catchError((error: unknown) =>
-        throwError(() => loginError(error, 'auth.errors.invalidStaff')),
-      ),
-    );
+  // La cuenta eliminada ya no puede autenticar el JWT.
+  clearDeletedAccount(): void {
+    this.session.clear();
+  }
+
+  /** Registra el cliente sin iniciar sesión. La cuenta debe confirmar primero su correo. */
+  registerClient(clientData: ClientCreateRequestDTO): Observable<void> {
+    return this
+      .clients
+      .add(clientData);
   }
 }

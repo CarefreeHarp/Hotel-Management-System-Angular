@@ -39,7 +39,9 @@ import static org.assertj.core.api.Assertions.tuple;
  */
 @DataJpaTest
 @ActiveProfiles("test")
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase
+    .Replace
+    .NONE)
 class AccountingRepositoryTest {
     // Se incluyen reservas creadas desde FROM, pero se excluyen las creadas en UNTIL.
     private static final LocalDateTime FROM = LocalDateTime.of(2026, 1, 15, 0, 0);
@@ -195,32 +197,70 @@ class AccountingRepositoryTest {
         // La estancia queda fuera del periodo: las consultas deben filtrar por
         // creacion.
         LocalDate checkIn = LocalDate.of(2026, 4, 1);
-        return entityManager.persist(Reservation.builder()
-                .reservationCode("ACC-" + ++sequence).createdAt(createdAt).status(status)
-                .checkInDate(checkIn).checkOutDate(checkIn.plusDays(nights)).guestCount(guests)
-                .nightlyPrice(new BigDecimal("100")).total(new BigDecimal(total)).room(room).build());
+        return entityManager.persist(Reservation
+            .builder()
+                .reservationCode("ACC-" + ++sequence)
+            .createdAt(createdAt)
+            .status(status)
+                .checkInDate(checkIn)
+            .checkOutDate(checkIn.plusDays(nights))
+            .guestCount(guests)
+                .nightlyPrice(new BigDecimal("100"))
+            .total(new BigDecimal(total))
+            .room(room)
+            .build());
     }
 
     private Room room(String name, int number) {
-        RoomType type = entityManager.persist(RoomType.builder().name(name).description("Test room type")
-                .nightlyPrice(new BigDecimal("100")).maxCapacity(4).mainPhoto("https://example.com/room.jpg").build());
-        return entityManager.persist(Room.builder().number(number).floor(1).status(RoomStatus.AVAILABLE)
-                .roomType(type).build());
+        RoomType type = entityManager.persist(RoomType
+            .builder()
+            .name(name)
+            .description("Test room type")
+                .nightlyPrice(new BigDecimal("100"))
+            .maxCapacity(4)
+            .mainPhoto("https://example.com/room.jpg")
+            .build());
+        return entityManager.persist(Room
+            .builder()
+            .number(number)
+            .floor(1)
+            .status(RoomStatus.AVAILABLE)
+                .roomType(type)
+            .build());
     }
 
     private Folio folio(Reservation reservation) {
-        return entityManager.persist(Folio.builder().reservation(reservation).concept(FolioConcept.RESERVATION)
-                .total(reservation.getTotal()).status(FolioStatus.PENDING).issuedAt(FROM).build());
+        return entityManager.persist(Folio
+            .builder()
+            .reservation(reservation)
+            .concept(FolioConcept.RESERVATION)
+                .total(reservation.getTotal())
+            .status(FolioStatus.PENDING)
+            .issuedAt(FROM)
+            .build());
     }
 
     private void payment(Folio folio, String amount, PaymentStatus status, LocalDateTime paidAt) {
-        entityManager.persist(Payment.builder().folio(folio).amount(new BigDecimal(amount))
-                .paymentMethod("CARD").status(status).paidAt(paidAt).build());
+        entityManager.persist(Payment
+            .builder()
+            .folio(folio)
+            .amount(new BigDecimal(amount))
+                .paymentMethod("CARD")
+            .status(status)
+            .paidAt(paidAt)
+            .build());
     }
 
     private void refund(Folio folio, String amount, PaymentStatus status) {
-        entityManager.persist(Refund.builder().folio(folio).amount(new BigDecimal(amount)).refundMethod("CARD")
-                .reason(RefundReason.MODIFICATION).status(status).refundedAt(UNTIL.plusDays(1)).build());
+        entityManager.persist(Refund
+            .builder()
+            .folio(folio)
+            .amount(new BigDecimal(amount))
+            .refundMethod("CARD")
+                .reason(RefundReason.MODIFICATION)
+            .status(status)
+            .refundedAt(UNTIL.plusDays(1))
+            .build());
     }
 
     private void flushAndClear() {

@@ -28,7 +28,11 @@ export interface RecordCard {
 export class RecordCardsComponent {
   @Input() cards: RecordCard[] = [];
   protected readonly deleteRecordSubject = new Subject<number>();
-  @Output('deleteRecord') readonly deleteRecord$ = this.deleteRecordSubject.asObservable();
+  @Output('deleteRecord') readonly deleteRecord$ = this
+    .deleteRecordSubject
+    .asObservable();
   protected readonly toggleActivationSubject = new Subject<number>();
-  @Output('toggleActivation') readonly toggleActivation$ = this.toggleActivationSubject.asObservable();
+  @Output('toggleActivation') readonly toggleActivation$ = this
+    .toggleActivationSubject
+    .asObservable();
 }

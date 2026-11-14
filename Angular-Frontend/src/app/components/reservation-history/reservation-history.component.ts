@@ -1,7 +1,7 @@
 import { Component, Input, Output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
-import { ReservationDetails } from '../../models/booking';
+import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
 import { ReservationStatus } from '../../models/enums/reservation-status';
 import { ButtonComponent } from '../button/button.component';
 import { ReservationCardComponent } from '../reservation-card/reservation-card.component';
@@ -14,15 +14,19 @@ import { ReservationCardComponent } from '../reservation-card/reservation-card.c
   styleUrl: './reservation-history.component.scss',
 })
 export class ReservationHistoryComponent {
-  @Input({ required: true }) reservations: ReservationDetails[] = [];
+  @Input({ required: true }) reservations: ReservationDetailDTO[] = [];
   @Input() staff = false;
   @Input() guestName = '';
   private readonly cancellationRequestedSubject = new Subject<number>();
-  @Output() readonly cancellationRequested = this.cancellationRequestedSubject.asObservable();
+  @Output() readonly cancellationRequested = this
+    .cancellationRequestedSubject
+    .asObservable();
 
   requestCancellation(id: number): void {
     if (!this.staff) {
-      this.cancellationRequestedSubject.next(id);
+      this
+        .cancellationRequestedSubject
+        .next(id);
     }
   }
 
@@ -45,18 +49,24 @@ export class ReservationHistoryComponent {
     return this.staff
       ? [
         { labelKey: 'reservationHistory.filters.all', status: 'all' },
-        ...Object.values(ReservationStatus).map((status) => ({
+        ...Object
+          .values(ReservationStatus)
+          .map((status) => ({
           labelKey: `enums.reservationStatus.${status}`,
           status,
         })),
       ]
       : this.clientFilters;
   }
-  get filteredReservations(): ReservationDetails[] {
+  get filteredReservations(): ReservationDetailDTO[] {
     return this.selectedFilter === 'all'
       ? this.reservations
-      : this.reservations.filter(
-        (detail) => detail.reservation.status === this.selectedFilter,
+      : this
+        .reservations
+        .filter(
+        (detail) => detail
+          .reservation
+          .status === this.selectedFilter,
       );
   }
 }

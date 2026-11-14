@@ -24,7 +24,9 @@
           <section class="desk-section" aria-labelledby="worker-rooms-title">
             <header class="desk-section__heading">
               <h2 id="worker-rooms-title">
-                {{ 'workerBoard.pending' | transloco: { count: state.rooms.length } }}
+                {{ 'workerBoard.pending' | transloco: { count: state
+                  .rooms
+                  .length } }}
               </h2>
               <p>{{ 'frontDesk.rooms.description' | transloco }}</p>
             </header>

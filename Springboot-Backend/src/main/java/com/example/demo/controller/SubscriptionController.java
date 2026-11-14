@@ -1,11 +1,11 @@
 package com.example.demo.controller;
 
-import com.example.demo.dto.SubscriptionDetail;
-import com.example.demo.dto.SubscriptionReceipt;
-import com.example.demo.entities.Payment;
+import com.example.demo.security.ResourceAccessService;
+import com.example.demo.dto.response.SubscriptionDetailDTO;
+import com.example.demo.dto.response.SubscriptionReceiptDTO;
+import com.example.demo.dto.request.CardPaymentRequestDTO;
 import com.example.demo.service.SubscriptionService;
 import java.util.List;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,36 +16,57 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/subscriptions")
-@CrossOrigin("http://localhost:4200")
 public class SubscriptionController {
+    private final ResourceAccessService access;
     private final SubscriptionService subscriptions;
 
-    public SubscriptionController(SubscriptionService subscriptions) {
+    public SubscriptionController(
+        SubscriptionService subscriptions,
+        ResourceAccessService access
+    ) {
+        this.access = access;
         this.subscriptions = subscriptions;
     }
 
     @GetMapping
-    public SubscriptionDetail readSubscription(@RequestParam Integer clientId) {
+    public SubscriptionDetailDTO readSubscription(@RequestParam Integer clientId) {
+        access.requireOwnClient(clientId);
         return subscriptions.readSubscription(clientId);
     }
 
     @PostMapping
-    public SubscriptionDetail createSubscription(@RequestParam Integer clientId, @RequestBody Payment payment) {
-        return subscriptions.subscribe(clientId, payment);
+    public SubscriptionDetailDTO createSubscription(
+        @RequestParam Integer clientId,
+        @RequestBody CardPaymentRequestDTO payment
+    ) {
+        access.requireOwnClient(clientId);
+        return subscriptions.subscribe(
+            clientId,
+            payment.toPayment()
+        );
     }
 
     @PostMapping("/payments")
-    public SubscriptionDetail paySubscription(@RequestParam Integer clientId, @RequestBody Payment payment) {
-        return subscriptions.settleSubscription(clientId, payment);
+    public SubscriptionDetailDTO paySubscription(
+        @RequestParam Integer clientId,
+        @RequestBody CardPaymentRequestDTO payment
+    ) {
+        access.requireOwnClient(clientId);
+        return subscriptions.settleSubscription(
+            clientId,
+            payment.toPayment()
+        );
     }
 
     @DeleteMapping
     public void cancelSubscription(@RequestParam Integer clientId) {
+        access.requireOwnClient(clientId);
         subscriptions.cancelSubscription(clientId);
     }
 
     @GetMapping("/history")
-    public List<SubscriptionReceipt> listSubscriptionHistory(@RequestParam Integer clientId) {
+    public List<SubscriptionReceiptDTO> listSubscriptionHistory(@RequestParam Integer clientId) {
+        access.requireOwnClient(clientId);
         return subscriptions.history(clientId);
     }
 }

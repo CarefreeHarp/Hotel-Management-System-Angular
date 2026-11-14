@@ -14,16 +14,22 @@ export class PriceRangeComponent {
   @Input() minimum = 0;
   @Input({ required: true }) maximum: number = 0;
   protected readonly changedSubject = new Subject<{ minimum: number; maximum: number }>();
-  @Output('changed') readonly changed$ = this.changedSubject.asObservable();
+  @Output('changed') readonly changed$ = this
+    .changedSubject
+    .asObservable();
   changeMinimum(control: HTMLInputElement): void {
     const minimum = Math.min(Number(control.value), this.maximum);
     control.value = String(minimum);
-    this.changedSubject.next({ minimum, maximum: this.maximum });
+    this
+      .changedSubject
+      .next({ minimum, maximum: this.maximum });
   }
   changeMaximum(control: HTMLInputElement): void {
     const maximum = Math.max(Number(control.value), this.minimum);
     control.value = String(maximum);
-    this.changedSubject.next({ minimum: this.minimum, maximum });
+    this
+      .changedSubject
+      .next({ minimum: this.minimum, maximum });
   }
   get start(): number {
     const span = this.limit - this.floor;

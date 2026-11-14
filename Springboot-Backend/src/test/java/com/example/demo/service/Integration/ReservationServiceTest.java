@@ -1,6 +1,6 @@
 package com.example.demo.service.Integration;
 
-import com.example.demo.dto.ReservationDTO;
+import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.Reservation;
 import com.example.demo.entities.Room;
@@ -94,9 +94,13 @@ public class ReservationServiceTest {
 
         // assert
         // Incluye las reservas de ambos clientes, sin omisiones ni duplicados.
-        Assertions.assertThat(reservations).extracting(ReservationDTO::getReservationId)
+        Assertions
+            .assertThat(reservations)
+            .extracting(ReservationDTO::getReservationId)
                 .containsExactlyElementsOf(expectedIds);
-        Assertions.assertThat(reservations).extracting(ReservationDTO::getReservationCode)
+        Assertions
+            .assertThat(reservations)
+            .extracting(ReservationDTO::getReservationCode)
                 .containsExactly("TEST-002", "TEST-003", "TEST-001");
     }
 
@@ -112,7 +116,9 @@ public class ReservationServiceTest {
 
         // assert
         // La ausencia de reservas se representa con una lista vacía, no con un error.
-        Assertions.assertThat(reservations).isEmpty();
+        Assertions
+            .assertThat(reservations)
+            .isEmpty();
     }
 
     // ---------- Listar por cliente ----------
@@ -127,9 +133,13 @@ public class ReservationServiceTest {
 
         // assert
         // Excluye la reserva de Luis y conserva el orden de llegada descendente.
-        Assertions.assertThat(reservations).extracting(ReservationDTO::getReservationId)
+        Assertions
+            .assertThat(reservations)
+            .extracting(ReservationDTO::getReservationId)
                 .containsExactly(laterReservation.getReservationId(), firstReservation.getReservationId());
-        Assertions.assertThat(reservations).extracting(ReservationDTO::getClientId)
+        Assertions
+            .assertThat(reservations)
+            .extracting(ReservationDTO::getClientId)
                 .containsOnly(clientId);
     }
 
@@ -143,7 +153,9 @@ public class ReservationServiceTest {
         List<ReservationDTO> reservations = reservationService.listByClient(clientId);
 
         // assert
-        Assertions.assertThat(reservations).isEmpty();
+        Assertions
+            .assertThat(reservations)
+            .isEmpty();
     }
 
     // ---------- Contar por habitación ----------
@@ -158,7 +170,9 @@ public class ReservationServiceTest {
 
         // assert
         // Cuenta las dos reservas de la habitación 101, sin sumar la de la habitación 102.
-        Assertions.assertThat(count).isEqualTo(2L);
+        Assertions
+            .assertThat(count)
+            .isEqualTo(2L);
     }
 
     @Test
@@ -171,7 +185,9 @@ public class ReservationServiceTest {
 
         // assert
         // Una habitación existente sin reservas debe producir cero.
-        Assertions.assertThat(count).isZero();
+        Assertions
+            .assertThat(count)
+            .isZero();
     }
 
     // ---------- Contar por servicio ----------
@@ -186,7 +202,9 @@ public class ReservationServiceTest {
 
         // assert
         // Solo dos reservas incluyen desayuno. La reserva con spa no debe contarse.
-        Assertions.assertThat(count).isEqualTo(2L);
+        Assertions
+            .assertThat(count)
+            .isEqualTo(2L);
     }
 
     @Test
@@ -198,7 +216,9 @@ public class ReservationServiceTest {
         long count = reservationService.countByService(serviceId);
 
         // assert
-        Assertions.assertThat(count).isZero();
+        Assertions
+            .assertThat(count)
+            .isZero();
     }
 
     // ---------- Desvincular cliente ----------
@@ -214,20 +234,50 @@ public class ReservationServiceTest {
 
         // assert
         // Conserva las reservas y sus datos. Solo elimina la relación con Ana.
-        Assertions.assertThat(affectedReservations).isEqualTo(2);
-        Reservation first = reservationRepository.findById(firstReservation.getReservationId()).orElseThrow();
-        Reservation later = reservationRepository.findById(laterReservation.getReservationId()).orElseThrow();
-        Reservation other = reservationRepository.findById(otherClientReservation.getReservationId()).orElseThrow();
-        Assertions.assertThat(first.getClient()).isNull();
-        Assertions.assertThat(later.getClient()).isNull();
-        Assertions.assertThat(first.getReservationCode()).isEqualTo("TEST-001");
-        Assertions.assertThat(first.getRoom().getRoomId()).isEqualTo(room.getRoomId());
-        Assertions.assertThat(first.getStatus()).isEqualTo(ReservationStatus.CONFIRMED);
-        Assertions.assertThat(first.getServices()).extracting(Service::getServiceId)
+        Assertions
+            .assertThat(affectedReservations)
+            .isEqualTo(2);
+        Reservation first = reservationRepository
+            .findById(firstReservation.getReservationId())
+            .orElseThrow();
+        Reservation later = reservationRepository
+            .findById(laterReservation.getReservationId())
+            .orElseThrow();
+        Reservation other = reservationRepository
+            .findById(otherClientReservation.getReservationId())
+            .orElseThrow();
+        Assertions
+            .assertThat(first.getClient())
+            .isNull();
+        Assertions
+            .assertThat(later.getClient())
+            .isNull();
+        Assertions
+            .assertThat(first.getReservationCode())
+            .isEqualTo("TEST-001");
+        Assertions
+            .assertThat(first
+            .getRoom()
+            .getRoomId())
+            .isEqualTo(room.getRoomId());
+        Assertions
+            .assertThat(first.getStatus())
+            .isEqualTo(ReservationStatus.CONFIRMED);
+        Assertions
+            .assertThat(first.getServices())
+            .extracting(Service::getServiceId)
                 .containsExactly(breakfast.getServiceId());
-        Assertions.assertThat(other.getClient().getClientId()).isEqualTo(luis.getClientId());
-        Assertions.assertThat(reservationRepository.count()).isEqualTo(3L);
-        Assertions.assertThat(entityManager.find(Client.class, clientId)).isNotNull();
+        Assertions
+            .assertThat(other
+            .getClient()
+            .getClientId())
+            .isEqualTo(luis.getClientId());
+        Assertions
+            .assertThat(reservationRepository.count())
+            .isEqualTo(3L);
+        Assertions
+            .assertThat(entityManager.find(Client.class, clientId))
+            .isNotNull();
     }
 
     @Test
@@ -241,14 +291,36 @@ public class ReservationServiceTest {
 
         // assert
         // Ninguna asociación debe cambiar cuando el cliente no tiene reservas.
-        Assertions.assertThat(affectedReservations).isZero();
-        Assertions.assertThat(reservationRepository.count()).isEqualTo(3L);
-        Reservation first = reservationRepository.findById(firstReservation.getReservationId()).orElseThrow();
-        Reservation later = reservationRepository.findById(laterReservation.getReservationId()).orElseThrow();
-        Reservation other = reservationRepository.findById(otherClientReservation.getReservationId()).orElseThrow();
-        Assertions.assertThat(first.getClient().getClientId()).isEqualTo(ana.getClientId());
-        Assertions.assertThat(later.getClient().getClientId()).isEqualTo(ana.getClientId());
-        Assertions.assertThat(other.getClient().getClientId()).isEqualTo(luis.getClientId());
+        Assertions
+            .assertThat(affectedReservations)
+            .isZero();
+        Assertions
+            .assertThat(reservationRepository.count())
+            .isEqualTo(3L);
+        Reservation first = reservationRepository
+            .findById(firstReservation.getReservationId())
+            .orElseThrow();
+        Reservation later = reservationRepository
+            .findById(laterReservation.getReservationId())
+            .orElseThrow();
+        Reservation other = reservationRepository
+            .findById(otherClientReservation.getReservationId())
+            .orElseThrow();
+        Assertions
+            .assertThat(first
+            .getClient()
+            .getClientId())
+            .isEqualTo(ana.getClientId());
+        Assertions
+            .assertThat(later
+            .getClient()
+            .getClientId())
+            .isEqualTo(ana.getClientId());
+        Assertions
+            .assertThat(other
+            .getClient()
+            .getClientId())
+            .isEqualTo(luis.getClientId());
     }
 
     // ---------- Consultar resumen ----------
@@ -263,19 +335,47 @@ public class ReservationServiceTest {
 
         // assert
         // Verifica el mapeo del resumen, incluidas las relaciones con cliente y habitación.
-        Assertions.assertThat(detail.getReservationId()).isEqualTo(reservationId);
-        Assertions.assertThat(detail.getReservationCode()).isEqualTo("TEST-001");
-        Assertions.assertThat(detail.getCheckInDate()).isEqualTo(LocalDate.of(2026, 6, 10));
-        Assertions.assertThat(detail.getCheckOutDate()).isEqualTo(LocalDate.of(2026, 6, 12));
-        Assertions.assertThat(detail.getGuestCount()).isEqualTo(2);
-        Assertions.assertThat(detail.getStatus()).isEqualTo(ReservationStatus.CONFIRMED);
-        Assertions.assertThat(detail.getRoomNumber()).isEqualTo(101);
-        Assertions.assertThat(detail.getRoomTypeId()).isEqualTo(room.getRoomType().getRoomTypeId());
-        Assertions.assertThat(detail.getRoomTypeName()).isEqualTo("Standard");
-        Assertions.assertThat(detail.getClientId()).isEqualTo(ana.getClientId());
-        Assertions.assertThat(detail.getClientName()).isEqualTo("Ana Gómez");
-        Assertions.assertThat(detail.getCreatedAt()).isEqualTo(LocalDateTime.of(2026, 5, 1, 10, 0));
-        Assertions.assertThat(detail.getRoomTypeMainPhoto()).isEqualTo("https://example.com/room.jpg");
+        Assertions
+            .assertThat(detail.getReservationId())
+            .isEqualTo(reservationId);
+        Assertions
+            .assertThat(detail.getReservationCode())
+            .isEqualTo("TEST-001");
+        Assertions
+            .assertThat(detail.getCheckInDate())
+            .isEqualTo(LocalDate.of(2026, 6, 10));
+        Assertions
+            .assertThat(detail.getCheckOutDate())
+            .isEqualTo(LocalDate.of(2026, 6, 12));
+        Assertions
+            .assertThat(detail.getGuestCount())
+            .isEqualTo(2);
+        Assertions
+            .assertThat(detail.getStatus())
+            .isEqualTo(ReservationStatus.CONFIRMED);
+        Assertions
+            .assertThat(detail.getRoomNumber())
+            .isEqualTo(101);
+        Assertions
+            .assertThat(detail.getRoomTypeId())
+            .isEqualTo(room
+            .getRoomType()
+            .getRoomTypeId());
+        Assertions
+            .assertThat(detail.getRoomTypeName())
+            .isEqualTo("Standard");
+        Assertions
+            .assertThat(detail.getClientId())
+            .isEqualTo(ana.getClientId());
+        Assertions
+            .assertThat(detail.getClientName())
+            .isEqualTo("Ana Gómez");
+        Assertions
+            .assertThat(detail.getCreatedAt())
+            .isEqualTo(LocalDateTime.of(2026, 5, 1, 10, 0));
+        Assertions
+            .assertThat(detail.getRoomTypeMainPhoto())
+            .isEqualTo("https://example.com/room.jpg");
     }
 
     @Test
@@ -289,9 +389,15 @@ public class ReservationServiceTest {
 
         // assert
         // El servicio lanza una excepción. La respuesta HTTP corresponde a la capa web.
-        Assertions.assertThat(thrown).isInstanceOfSatisfying(ResponseStatusException.class, error -> {
-            Assertions.assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-            Assertions.assertThat(error.getReason()).isEqualTo("Reservation not found.");
+        Assertions
+            .assertThat(thrown)
+            .isInstanceOfSatisfying(ResponseStatusException.class, error -> {
+            Assertions
+                .assertThat(error.getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+            Assertions
+                .assertThat(error.getReason())
+                .isEqualTo("Reservation not found.");
         });
     }
 
@@ -299,20 +405,31 @@ public class ReservationServiceTest {
 
     /** Guarda un cliente válido. Sus identificadores se obtienen de H2 y nunca se presuponen. */
     private Client saveClient(String name, String lastName, String nationalId, String email) {
-        Client client = Client.builder()
+        Client client = Client
+            .builder()
                 .name(name)
                 .lastName(lastName)
                 .nationalId(nationalId)
                 .phone("3000000000")
                 .email(email)
                 .password("password123")
+                .user(com
+                    .example
+                    .demo
+                    .entities
+                    .User
+                    .builder()
+                    .email(email)
+                    .password("password123")
+                    .build())
                 .build();
         entityManager.persist(client);
         return client;
     }
 
     private RoomType saveRoomType() {
-        RoomType type = RoomType.builder()
+        RoomType type = RoomType
+            .builder()
                 .name("Standard")
                 .description("Standard room")
                 .nightlyPrice(new BigDecimal("250000.00"))
@@ -324,7 +441,8 @@ public class ReservationServiceTest {
     }
 
     private Room saveRoom(Integer number, RoomType type) {
-        Room savedRoom = Room.builder()
+        Room savedRoom = Room
+            .builder()
                 .number(number)
                 .floor(1)
                 .status(RoomStatus.AVAILABLE)
@@ -335,7 +453,8 @@ public class ReservationServiceTest {
     }
 
     private Service saveService(String name, String urlName) {
-        Service service = Service.builder()
+        Service service = Service
+            .builder()
                 .name(name)
                 .urlName(urlName)
                 .description(name)
@@ -350,7 +469,8 @@ public class ReservationServiceTest {
     /** Fechas fijas y estancias separadas hacen reproducibles las consultas sin depender del día actual. */
     private Reservation saveReservation(String code, Client client, Room assignedRoom,
             Service service, LocalDate arrival) {
-        Reservation reservation = Reservation.builder()
+        Reservation reservation = Reservation
+            .builder()
                 .reservationCode(code)
                 .client(client)
                 .room(assignedRoom)

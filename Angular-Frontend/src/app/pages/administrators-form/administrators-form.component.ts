@@ -14,7 +14,7 @@ import { AdminHeaderComponent } from '../../components/admin-header/admin-header
 import { ButtonComponent } from '../../components/button/button.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { AdministratorDTO } from '../../models/dto/administrator-dto';
+import { AdministratorDTO } from '../../models/dto/response/administrator-dto';
 import { AdministratorService } from '../../services/administrator.service';
 import { clearApiErrors, showApiErrors } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
@@ -77,31 +77,48 @@ export class AdministratorsFormComponent implements OnInit {
 
   constructor() {
     // exhaustMap ignora nuevos envíos mientras termina el guardado actual.
-    this.saveSubject.pipe(
+    this
+      .saveSubject
+      .pipe(
       exhaustMap(() => this.saveChanges()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(
+    this
+      .route
+      .paramMap
+      .pipe(
       // Cambiar de registro cancela sus lecturas anteriores y conserva solo el resultado vigente.
       switchMap((params) => this.loadRecord(params)),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   private loadRecord(params: ParamMap): Observable<unknown> {
     this.item = undefined;
     this.isLoading = true;
-    this.form.reset();
-    this.form.controls.password.enable();
+    this
+      .form
+      .reset();
+    this
+      .form
+      .controls
+      .password
+      .enable();
     const idParam = params.get('id');
     const id = Number(idParam);
     this.isCreateMode = idParam === null;
     if (!this.isCreateMode) {
       // Al editar no se pide contraseña: el backend conserva la guardada.
-      this.form.controls.password.disable();
+      this
+        .form
+        .controls
+        .password
+        .disable();
     }
     if (this.isCreateMode) {
       this.isLoading = false;
@@ -113,10 +130,15 @@ export class AdministratorsFormComponent implements OnInit {
       return EMPTY;
     }
     // Al editar se pide solo este administrador, no la lista completa.
-    return this.administratorService.getById(id).pipe(
+    return this
+      .administratorService
+      .getById(id)
+      .pipe(
       tap((administrator) => {
         this.item = administrator;
-        this.form.patchValue({
+        this
+          .form
+          .patchValue({
           name: administrator.name,
           email: administrator.email,
         });
@@ -130,26 +152,46 @@ export class AdministratorsFormComponent implements OnInit {
   }
 
   save(): void {
-    this.saveSubject.next();
+    this
+      .saveSubject
+      .next();
   }
 
   private saveChanges(): Observable<unknown> {
     this.submitted = true;
     this.saveError = '';
     clearApiErrors(this.form);
-    this.form.markAllAsTouched();
-    if (this.form.invalid || this.isSaving) {
+    this
+      .form
+      .markAllAsTouched();
+    if (this
+      .form
+      .invalid || this.isSaving) {
       return EMPTY;
     }
-    const value = this.form.getRawValue();
-    const name = value.name.trim();
-    const email = value.email.trim();
+    const value = this
+      .form
+      .getRawValue();
+    const name = value
+      .name
+      .trim();
+    const email = value
+      .email
+      .trim();
     this.isSaving = true;
     if (this.isCreateMode) {
-      return this.administratorService
-        .add({ name, email, password: value.password }).pipe(
+      return this
+        .administratorService
+        .add({
+          name,
+          email,
+          password: value.password
+        })
+        .pipe(
           tap(() => {
-            void this.router.navigate([this.base, 'administrators'], {
+            void this
+              .router
+              .navigate([this.base, 'administrators'], {
               queryParams: { created: true },
             });
           }),
@@ -159,11 +201,23 @@ export class AdministratorsFormComponent implements OnInit {
           }),
         );
     } else if (this.item) {
-      const id = this.item.adminId;
-      return this.administratorService
-        .update(id, { adminId: id, name, email }).pipe(
+      const id = this
+        .item
+        .adminId;
+      return this
+        .administratorService
+        .update(
+          id,
+          {
+            name,
+            email
+          }
+        )
+        .pipe(
           tap(() => {
-            void this.router.navigate([this.base, 'administrators', id], {
+            void this
+              .router
+              .navigate([this.base, 'administrators', id], {
               queryParams: { saved: true },
             });
           }),

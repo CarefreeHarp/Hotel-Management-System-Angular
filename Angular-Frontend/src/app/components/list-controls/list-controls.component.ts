@@ -25,15 +25,21 @@ export class ListControlsComponent {
   @Input() priceLimit = 0;
   @Input() count = 0;
   get minimumPrice(): number {
-    return Number(this.state.filters['minPrice'] ?? this.priceFloor);
+    return Number(this
+      .state
+      .filters['minPrice'] ?? this.priceFloor);
   }
   get maximumPrice(): number {
-    return Number(this.state.filters['maxPrice'] ?? this.priceLimit);
+    return Number(this
+      .state
+      .filters['maxPrice'] ?? this.priceLimit);
   }
   prices(range: { minimum: number; maximum: number }): void {
     this.update({
       filters: {
-        ...this.state.filters,
+        ...this
+          .state
+          .filters,
         minPrice: String(range.minimum),
         maxPrice: String(range.maximum),
       },
@@ -41,21 +47,31 @@ export class ListControlsComponent {
   }
   @Input() total = 0;
   protected readonly changedSubject = new Subject<ListState>();
-  @Output('changed') readonly changed$ = this.changedSubject.asObservable();
+  @Output('changed') readonly changed$ = this
+    .changedSubject
+    .asObservable();
   update(patch: Partial<ListState>): void {
     this.state = { ...this.state, ...patch };
-    this.changedSubject.next(this.state);
+    this
+      .changedSubject
+      .next(this.state);
   }
   filter(key: string, value: string | number | null): void {
     this.update({
       filters: {
-        ...this.state.filters,
+        ...this
+          .state
+          .filters,
         [key]: value === null ? '' : String(value),
       },
     });
   }
   reset(): void {
-    this.state = initialListState(this.state.view);
-    this.changedSubject.next(this.state);
+    this.state = initialListState(this
+      .state
+      .view);
+    this
+      .changedSubject
+      .next(this.state);
   }
 }

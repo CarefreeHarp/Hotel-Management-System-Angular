@@ -12,7 +12,7 @@ import {
   RecordCardsComponent,
 } from '../../components/record-cards/record-cards.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { OperatorDTO } from '../../models/dto/operator-dto';
+import { OperatorDTO } from '../../models/dto/response/operator-dto';
 import { OperatorService } from '../../services/operator.service';
 import { apiErrorMessage } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
@@ -51,33 +51,48 @@ export class OperatorsListComponent implements OnInit {
       {
         key: 'adminId',
         labelKey: 'operators.fields.administrator',
-        options: Array.from(
+        options: Array
+          .from(
           new Map(
-            this.operators.map((item) => [
+            this
+              .operators
+              .map((item) => [
               item.adminId,
               { value: String(item.adminId), label: item.adminName },
             ]),
           ).values(),
-        ).sort((a, b) => a.label.localeCompare(b.label)),
+        )
+          .sort((a, b) => a
+          .label
+          .localeCompare(b.label)),
       },
     ];
   }
   get filteredItems() {
-    return this.operators
+    return this
+      .operators
       .filter(
         (item) =>
-          matchesSearch(this.listState.search, [
+          matchesSearch(this
+            .listState
+            .search, [
             item.operatorId,
             item.name,
             item.lastName,
             item.email,
           ]) &&
-          (!this.listState.filters['adminId'] ||
-            String(item.adminId) === this.listState.filters['adminId']),
+          (!this
+            .listState
+            .filters['adminId'] ||
+            String(item.adminId) === this
+              .listState
+              .filters['adminId']),
       )
       .sort((a, b) =>
         compareRecords(
-          this.listState.sort,
+          this
+            .listState
+            .sort,
           a.operatorId,
           b.operatorId,
           a.name + ' ' + a.lastName,
@@ -86,7 +101,9 @@ export class OperatorsListComponent implements OnInit {
       );
   }
   get cards(): RecordCard[] {
-    return this.filteredItems.map((item) => ({
+    return this
+      .filteredItems
+      .map((item) => ({
       id: item.operatorId,
       title: item.name + ' ' + item.lastName,
       details: [
@@ -99,7 +116,9 @@ export class OperatorsListComponent implements OnInit {
     }));
   }
   deleteCard(id: number): void {
-    const item = this.operators.find((item) => item.operatorId === id);
+    const item = this
+      .operators
+      .find((item) => item.operatorId === id);
     if (item) {
       this.deleteOperator(item);
     }
@@ -118,30 +137,45 @@ export class OperatorsListComponent implements OnInit {
 
   constructor() {
     // exhaustMap evita ejecutar otra acción mientras termina la petición actual.
-    this.actionSubject.pipe(
+    this
+      .actionSubject
+      .pipe(
       exhaustMap((item) => this.performAction(item)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
     // Una recarga sustituye la lectura anterior. Las escrituras usan un flujo independiente.
-    this.loadSubject.pipe(
+    this
+      .loadSubject
+      .pipe(
       switchMap(() => this.loadRecords()),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
   }
 
   ngOnInit(): void {
-    if (this.route.snapshot.queryParamMap.get('created') === 'true') {
+    if (this
+      .route
+      .snapshot
+      .queryParamMap
+      .get('created') === 'true') {
       this.message = translate('operators.list.created');
     }
     this.loadOperators();
   }
 
   loadOperators(): void {
-    this.loadSubject.next();
+    this
+      .loadSubject
+      .next();
   }
 
   private loadRecords(): Observable<unknown> {
-    return this.operatorService.getAll().pipe(
+    return this
+      .operatorService
+      .getAll()
+      .pipe(
       tap((operators) => {
         this.operators = operators;
         this.isLoading = false;
@@ -154,7 +188,9 @@ export class OperatorsListComponent implements OnInit {
   }
 
   deleteOperator(item: OperatorDTO): void {
-    this.actionSubject.next(item);
+    this
+      .actionSubject
+      .next(item);
   }
 
   private performAction(item: OperatorDTO): Observable<unknown> {
@@ -164,7 +200,10 @@ export class OperatorsListComponent implements OnInit {
     if (!confirm(translate('operators.list.confirmDelete', { name: fullName }))) {
       return EMPTY;
     }
-    return this.operatorService.delete(item.operatorId).pipe(
+    return this
+      .operatorService
+      .delete(item.operatorId)
+      .pipe(
       tap(() => {
         this.message = translate('operators.list.deleted', { name: fullName });
         this.loadOperators();

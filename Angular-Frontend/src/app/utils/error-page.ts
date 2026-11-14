@@ -4,10 +4,10 @@ import { EMPTY, OperatorFunction, catchError } from 'rxjs';
 import { basePath } from './base-path';
 
 /**
- * Pantallas de error: 400 y 404 cuando la dirección no sirve (un valor inválido o
+ * Pantallas de error: 400 y 404 cuando la dirección no sirve. 403 si el usuario no tiene acceso (un valor inválido o
  * algo que no existe). 500 y 503 cuando falla o no responde el servidor.
  */
-export type ErrorPageCode = 400 | 404 | 500 | 503;
+export type ErrorPageCode = 400 | 403 | 404 | 500 | 503;
 
 /** Pantalla que corresponde a un fallo al cargar la información principal de una página. */
 export function errorPageCode(error: unknown): ErrorPageCode {
@@ -17,6 +17,9 @@ export function errorPageCode(error: unknown): ErrorPageCode {
   if (error.status === 0) {
     return 503;
   }
+  if (error.status === 403) {
+    return 403;
+  }
   if (error.status >= 500) {
     return 500;
   }
@@ -25,7 +28,7 @@ export function errorPageCode(error: unknown): ErrorPageCode {
 
 /**
  * Muestra la pantalla de error dentro del área actual (sitio público,
- * /admin/:adminId u /operator/:operatorId) sin cambiar la URL: al recargar o
+ * /admin u /operator) sin cambiar la URL: al recargar o
  * pulsar "Try again" se vuelve a pedir la página original.
  *
  * Solo se usa cuando falla la carga de lo que la página existe para mostrar. Los
@@ -52,6 +55,10 @@ export function catchErrorPage<T>(
   route: ActivatedRoute,
 ): OperatorFunction<T, T> {
   return catchError((error: unknown) => {
+    // El interceptor ya limpia la sesión y redirige al login cuando el servidor rechaza el JWT.
+    if (error instanceof HttpErrorResponse && error.status === 401) {
+      return EMPTY;
+    }
     showErrorPage(router, route, errorPageCode(error));
     return EMPTY;
   });

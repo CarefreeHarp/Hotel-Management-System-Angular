@@ -7,7 +7,9 @@
     <form (ngSubmit)="advance()">
       <label for="destination">{{ 'controlTime.destination' | transloco }}</label>
       <input id="destination" type="datetime-local" name="destination" [(ngModel)]="destination"
-        [min]="state.currentDateTime.slice(0, 16)" required [disabled]="state.advancing || busy" />
+        [min]="state
+          .currentDateTime
+          .slice(0, 16)" required [disabled]="state.advancing || busy" />
       <button appButton type="submit" [disabled]="state.advancing || busy || !destination">{{ 'controlTime.advance' | transloco }}</button>
     </form>
     @if (state.targetDateTime) {

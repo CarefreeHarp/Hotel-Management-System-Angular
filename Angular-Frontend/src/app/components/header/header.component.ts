@@ -1,15 +1,16 @@
 import { AsyncPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, Input, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { Router, RouterLink } from '@angular/router';
+import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { catchError, fromEvent, of, switchMap } from 'rxjs';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
+import { AuthService } from '../../services/auth.service';
 import { ClientService } from '../../services/client.service';
-import { clientQuery } from '../../utils/client-query';
+import { SessionService } from '../../services/session.service';
 import { HeaderMenuComponent, MenuLink } from './components/header-menu/header-menu.component';
 
-// Enlaces del menú lateral del sitio público. Todos conservan auth (ver authParams).
+// Enlaces del menú lateral del sitio público.
 const MENU_LINKS: MenuLink[] = [
   { labelKey: 'header.nav.home', path: '/' },
   { labelKey: 'header.nav.hotel', path: '/', fragment: 'video-section' },
@@ -32,21 +33,28 @@ const MENU_LINKS: MenuLink[] = [
   styleUrl: './header.component.scss',
 })
 export class HeaderComponent {
+  private readonly auth = inject(AuthService);
+  private readonly session = inject(SessionService);
+  get currentClientId(): number | undefined {
+    return this.session.clientId();
+  }
 
-  private readonly route = inject(ActivatedRoute);
   private readonly clients = inject(ClientService);
-  readonly client$ = this.route.queryParamMap.pipe(
-    // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
+  readonly client$ = this
+    .session
+    .profile$
+    .pipe(
+    // Al cambiar la sesión, switchMap descarta la lectura anterior del perfil del cliente.
     switchMap(() => {
-      const id = clientQuery(this.route).auth;
+      const id = this.session.clientId();
       return id === undefined
         ? of(undefined)
-        : this.clients.getById(id).pipe(catchError(() => of(undefined)));
+        : this
+          .clients
+          .getById(id)
+          .pipe(catchError(() => of(undefined)));
     }),
   );
-  get authParams(): { auth?: number } {
-    return clientQuery(this.route);
-  }
   private readonly router = inject(Router);
   readonly menuLinks = MENU_LINKS;
 
@@ -58,20 +66,26 @@ export class HeaderComponent {
 
   constructor() {
     // fromEvent convierte eventos del navegador en flujos. takeUntilDestroyed retira sus listeners al destruir el encabezado.
-    fromEvent(window, 'scroll').pipe(takeUntilDestroyed()).subscribe(() => this.updateScroll());
-    fromEvent(window, 'resize').pipe(takeUntilDestroyed()).subscribe(() => this.updateHeaderLayout());
+    fromEvent(window, 'scroll')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.updateScroll());
+    fromEvent(window, 'resize')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.updateHeaderLayout());
   }
 
   get isSolidHeader(): boolean {
     return this.solid || this.isScrolled;
   }
 
-  logout(): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { auth: null },
-      queryParamsHandling: 'merge',
-    });
+  async logout(): Promise<void> {
+    if (!await this.auth.logout()) {
+      alert(translate('auth.errors.signOutFailed')); 
+      return;
+    }
+    void this
+      .router
+      .navigate(['/']);
   }
   // Dos umbrales evitan alternar el estado continuamente cerca del punto de cambio.
   updateScroll(): void {

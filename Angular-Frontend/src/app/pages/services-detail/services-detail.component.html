@@ -20,7 +20,9 @@
             <p class="saved-alert" role="status">{{ 'services.detail.saved' | transloco }}</p>
           }
           <app-service-info [service]="service" />
-          @if (service.secondaryImageUrls.length) {
+          @if (service
+            .secondaryImageUrls
+            .length) {
             <app-gallery
               [name]="service.name"
               [photos]="service.secondaryImageUrls"

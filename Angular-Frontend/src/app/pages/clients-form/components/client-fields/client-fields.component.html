@@ -9,7 +9,9 @@
         fieldId="name"
         [label]="'common.fields.firstName' | transloco"
         type="text"
-        [control]="form.controls.name"
+        [control]="form
+          .controls
+          .name"
         [maxlength]="60"
         [submitted]="submitted"
         [messages]="messages.name"
@@ -18,7 +20,9 @@
         fieldId="lastName"
         [label]="'common.fields.lastName' | transloco"
         type="text"
-        [control]="form.controls.lastName"
+        [control]="form
+          .controls
+          .lastName"
         [maxlength]="60"
         [submitted]="submitted"
         [messages]="messages.lastName"
@@ -27,7 +31,9 @@
         fieldId="nationalId"
         [label]="'common.fields.nationalId' | transloco"
         type="text"
-        [control]="form.controls.nationalId"
+        [control]="form
+          .controls
+          .nationalId"
         [maxlength]="20"
         [submitted]="submitted"
         [hint]="'clients.form.nationalIdHint' | transloco"
@@ -37,7 +43,9 @@
         fieldId="phone"
         [label]="'common.fields.phone' | transloco"
         type="tel"
-        [control]="form.controls.phone"
+        [control]="form
+          .controls
+          .phone"
         restrict="phone"
         inputmode="tel"
         [maxlength]="16"
@@ -49,7 +57,9 @@
         fieldId="email"
         [label]="'common.fields.emailAddress' | transloco"
         type="email"
-        [control]="form.controls.email"
+        [control]="form
+          .controls
+          .email"
         [maxlength]="100"
         [submitted]="submitted"
         [messages]="messages.email"
@@ -58,7 +68,9 @@
         fieldId="profilePhoto"
         [label]="'clients.form.profilePhoto' | transloco"
         type="url"
-        [control]="form.controls.profilePhoto"
+        [control]="form
+          .controls
+          .profilePhoto"
         [maxlength]="500"
         [submitted]="submitted"
         [messages]="messages.profilePhoto"
@@ -73,7 +85,9 @@
         fieldId="password"
         [label]="'common.fields.password' | transloco"
         type="password"
-        [control]="form.controls.password"
+        [control]="form
+          .controls
+          .password"
         [maxlength]="255"
         [submitted]="submitted"
         [hint]="'account.passwordHint' | transloco"

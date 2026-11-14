@@ -58,13 +58,17 @@ public class ReservationRules {
         if (!allowPastCheckIn && checkIn.isBefore(timeService.getCurrentDate())) {
             throw invalid("checkInDate", "The check-in date cannot be in the past. Please choose new dates.");
         }
-        if (checkIn.isAfter(timeService.getCurrentDate().plusYears(MAX_YEARS_AHEAD))) {
+        if (checkIn.isAfter(timeService
+            .getCurrentDate()
+            .plusYears(MAX_YEARS_AHEAD))) {
             throw invalid("checkInDate", "Reservations can be made at most " + MAX_YEARS_AHEAD + " years in advance.");
         }
         if (!checkOut.isAfter(checkIn)) {
             throw invalid("checkOutDate", "The check-out date must be after the check-in date.");
         }
-        if (ChronoUnit.DAYS.between(checkIn, checkOut) > MAX_NIGHTS) {
+        if (ChronoUnit
+            .DAYS
+            .between(checkIn, checkOut) > MAX_NIGHTS) {
             throw invalid("checkOutDate", "A stay cannot exceed " + MAX_NIGHTS + " nights.");
         }
     }
@@ -82,8 +86,13 @@ public class ReservationRules {
      * el backend.
      */
     public Integer roomTypeId(Reservation input) {
-        Integer id = input.getRoom() == null || input.getRoom().getRoomType() == null ? null
-                : input.getRoom().getRoomType().getRoomTypeId();
+        Integer id = input.getRoom() == null || input
+            .getRoom()
+            .getRoomType() == null ? null
+                : input
+                    .getRoom()
+                    .getRoomType()
+                    .getRoomTypeId();
         if (id == null) {
             throw invalid("roomType", "Select a room type.");
         }
@@ -126,7 +135,8 @@ public class ReservationRules {
                 throw invalid("services", "A selected service is no longer available.");
             }
             // Optional representa un resultado que podría no existir. Aquí se conserva el error del campo.
-            Service service = serviceRepository.findById(id)
+            Service service = serviceRepository
+                .findById(id)
                     .orElseThrow(() -> invalid("services", "A selected service is no longer available."));
             boolean retained = retainedIds.contains(id);
             boolean active = service.getActivationStatus() == ActivationStatus.ACTIVE;

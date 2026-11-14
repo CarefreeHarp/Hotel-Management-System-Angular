@@ -1,3 +1,4 @@
+import { SessionService } from '../../services/session.service';
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,7 +22,7 @@ import {
 import { AdminHeaderComponent } from '../../components/admin-header/admin-header.component';
 import { ButtonComponent } from '../../components/button/button.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { FrontDeskBoard, FrontDeskRoom, FrontDeskStay } from '../../models/front-desk';
+import { FrontDeskBoardDTO, RoomToPrepareDTO, StayDTO } from '../../models/dto/response/front-desk-response-dto';
 import { FrontDeskService } from '../../services/front-desk.service';
 import { OperatorService } from '../../services/operator.service';
 import { ReservationService } from '../../services/reservation.service';
@@ -43,7 +44,7 @@ interface DeskSummary {
 
 interface FrontDeskState {
   loading: boolean;
-  board?: FrontDeskBoard;
+  board?: FrontDeskBoardDTO;
   summary?: DeskSummary;
   error: string;
 }
@@ -61,16 +62,35 @@ interface DeskNotice {
   error: boolean;
 }
 
-function summarize(board: FrontDeskBoard): DeskSummary {
-  const cleaning = board.rooms.filter((room) => room.status === 'CLEANING').length;
+function summarize(board: FrontDeskBoardDTO): DeskSummary {
+  const cleaning = board
+    .rooms
+    .filter((room) => room.status === 'CLEANING')
+    .length;
   return {
-    readyArrivals: board.arrivals.filter(
+    readyArrivals: board
+      .arrivals
+      .filter(
       (stay) => stay.status === 'CONFIRMED' && stay.roomStatus === 'AVAILABLE',
-    ).length,
-    guests: board.inHouse.reduce((total, stay) => total + stay.guestCount, 0),
-    departuresWithBalance: board.departures.filter((stay) => stay.balance > 0).length,
+    )
+      .length,
+    guests: board
+      .inHouse
+      .reduce(
+      (
+        total,
+        stay
+      ) => total + stay.guestCount,
+      0
+    ),
+    departuresWithBalance: board
+      .departures
+      .filter((stay) => stay.balance > 0)
+      .length,
     cleaning,
-    maintenance: board.rooms.length - cleaning,
+    maintenance: board
+      .rooms
+      .length - cleaning,
   };
 }
 
@@ -96,6 +116,7 @@ function summarize(board: FrontDeskBoard): DeskSummary {
   styleUrl: './front-desk.component.scss',
 })
 export class FrontDeskComponent {
+  private readonly session = inject(SessionService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly operators = inject(OperatorService);
@@ -113,22 +134,33 @@ export class FrontDeskComponent {
   }
 
   // Igual que el panel del administrador: una id inválida o inexistente muestra la pantalla de error.
-  readonly operator$ = this.route.paramMap.pipe(
+  readonly operator$ = this
+    .route
+    .paramMap
+    .pipe(
     switchMap((params) => {
-      const id = Number(params.get('operatorId'));
+      const id = Number(this.session.profile()?.operatorId);
       if (!Number.isSafeInteger(id) || id <= 0) {
         showErrorPage(this.router, this.route, 400);
         return EMPTY;
       }
-      return this.operators.getById(id).pipe(catchErrorPage(this.router, this.route));
+      return this
+        .operators
+        .getById(id)
+        .pipe(catchErrorPage(this.router, this.route));
     }),
   );
 
-  readonly state$: Observable<FrontDeskState> = this.reloadSubject.pipe(
+  readonly state$: Observable<FrontDeskState> = this
+    .reloadSubject
+    .pipe(
     startWith(undefined),
     // switchMap descarta una lectura anterior. El tablero visible se conserva hasta que llega la nueva.
     switchMap(() =>
-      this.frontDesk.getBoard().pipe(
+      this
+        .frontDesk
+        .getBoard()
+        .pipe(
         map((board) => ({ loading: false, board, summary: summarize(board), error: '' })),
         // El error queda dentro de la lectura: "Try again" y las acciones siguen funcionando.
         catchError(() =>
@@ -141,41 +173,68 @@ export class FrontDeskComponent {
 
   constructor() {
     // exhaustMap ignora clics repetidos mientras termina la acción actual.
-    this.actionSubject.pipe(
+    this
+      .actionSubject
+      .pipe(
       exhaustMap((action) => this.perform(action)),
       takeUntilDestroyed(),
-    ).subscribe();
+    )
+      .subscribe();
     // Un aviso de éxito se cierra a los 4,5 segundos. Los errores esperan a que el operario los cierre.
-    this.toastSubject.pipe(
+    this
+      .toastSubject
+      .pipe(
       // switchMap sustituye el cierre pendiente por el del nuevo aviso. takeUntil permite descartarlo al cerrar manualmente.
       switchMap(() => timer(4500).pipe(takeUntil(this.dismissToastSubject))),
       takeUntilDestroyed(),
-    ).subscribe(() => (this.notice = null));
+    )
+      .subscribe(() => (this.notice = null));
   }
 
-  checkIn(stay: FrontDeskStay): void {
-    this.actionSubject.next({ kind: 'check-in', id: stay.reservationId, label: stay.reservationCode });
+  checkIn(stay: StayDTO): void {
+    this
+      .actionSubject
+      .next({
+      kind: 'check-in',
+      id: stay.reservationId,
+      label: stay.reservationCode
+    });
   }
 
-  checkOut(stay: FrontDeskStay): void {
-    this.actionSubject.next({ kind: 'check-out', id: stay.reservationId, label: stay.reservationCode });
+  checkOut(stay: StayDTO): void {
+    this
+      .actionSubject
+      .next({
+      kind: 'check-out',
+      id: stay.reservationId,
+      label: stay.reservationCode
+    });
   }
 
-  markReady(room: FrontDeskRoom): void {
-    this.actionSubject.next({
+  markReady(room: RoomToPrepareDTO): void {
+    this
+      .actionSubject
+      .next({
       kind: 'ready',
       id: room.roomId,
-      label: translate('rooms.roomNumber', { number: room.number }),
+      label: translate(
+        'rooms.roomNumber',
+        { number: room.number }
+      ),
     });
   }
 
   refresh(): void {
-    this.reloadSubject.next();
+    this
+      .reloadSubject
+      .next();
   }
 
   dismissNotice(): void {
     this.notice = null;
-    this.dismissToastSubject.next();
+    this
+      .dismissToastSubject
+      .next();
   }
 
   private perform(action: DeskAction): Observable<unknown> {
@@ -185,15 +244,21 @@ export class FrontDeskComponent {
     let doneKey: string;
     switch (action.kind) {
       case 'check-in':
-        request = this.reservations.checkIn(action.id);
+        request = this
+          .reservations
+          .checkIn(action.id);
         doneKey = 'frontDesk.notice.checkedIn';
         break;
       case 'check-out':
-        request = this.reservations.checkOut(action.id);
+        request = this
+          .reservations
+          .checkOut(action.id);
         doneKey = 'frontDesk.notice.checkedOut';
         break;
       case 'ready':
-        request = this.rooms.markReady(action.id);
+        request = this
+          .rooms
+          .markReady(action.id);
         doneKey = 'frontDesk.notice.ready';
         break;
     }
@@ -204,7 +269,9 @@ export class FrontDeskComponent {
           message: translate(doneKey, { label: action.label }),
           error: false,
         };
-        this.toastSubject.next();
+        this
+          .toastSubject
+          .next();
       }),
       catchError((error: unknown) => {
         this.notice = {
@@ -217,7 +284,9 @@ export class FrontDeskComponent {
       // Con éxito o error se vuelve a leer el tablero para mostrar el estado actual.
       finalize(() => {
         this.busy = false;
-        this.reloadSubject.next();
+        this
+          .reloadSubject
+          .next();
       }),
     );
   }
