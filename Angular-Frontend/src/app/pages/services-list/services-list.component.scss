@@ -16,8 +16,8 @@ h1 {
   font-size: var(--text-xs);
 }
 .notice {
-  background: #e2efe7;
-  color: #276144;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
   padding: 1rem;
   border-radius: 8px;
 }
@@ -38,8 +38,8 @@ h1 {
   overflow-wrap: anywhere;
 }
 .notice[role="alert"] {
-  color: #8b2f2f;
-  background: #fbe5e2;
+  color: var(--danger-fg);
+  background: var(--danger-bg);
 }
 .inactive-section {
   display: flex;
@@ -55,7 +55,7 @@ h1 {
 }
 .inactive-heading p {
   margin: 0.25rem 0 0;
-  color: #59616b;
+  color: var(--text-muted);
   font-size: var(--text-xs);
 }
 @media (max-width: 640px) {

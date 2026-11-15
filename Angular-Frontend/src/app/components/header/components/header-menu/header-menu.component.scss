@@ -20,7 +20,7 @@
       rgba(255, 255, 255, 0.035),
       rgba(255, 255, 255, 0.005)
     ),
-    rgba(17, 25, 33, 0.18);
+    var(--drawer-tint);
   -webkit-backdrop-filter: blur(14px) saturate(145%);
   backdrop-filter: blur(14px) saturate(145%);
   color: var(--color-text-light);
@@ -230,4 +230,9 @@
   .menu-drawer::backdrop {
     transition: none;
   }
+}
+
+// El botón de tema usa el mismo estilo que el de idioma, sin la línea superior.
+.theme {
+  margin-top: 0.2rem;
 }

@@ -18,6 +18,19 @@ export function statusLabel(status: string): string {
 
 const colors = ['#c39858', '#467e88', '#42765b', '#8780a0', '#be6c67'];
 
+// ECharts dibuja en canvas y no entiende var(). Se leen los valores ya resueltos del tema activo.
+function themeColor(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+// Ejes y líneas de guía con los colores del tema.
+function axisTheme() {
+  return {
+    axisLine: { lineStyle: { color: themeColor('--line-strong') } },
+    splitLine: { lineStyle: { color: themeColor('--line') } },
+  };
+}
+
 // ECharts dibuja en canvas y necesita tamaños numéricos en píxeles en lugar de variables CSS.
 function chartTextSize(size: '--text-s' | '--text-xxl'): number {
   // El navegador resuelve valores responsivos como clamp antes de pasarlos a ECharts.
@@ -37,7 +50,7 @@ function baseOptions(): EChartsOption {
     textStyle: {
       fontFamily: 'Cormorant Garamond, Georgia, serif',
       fontSize: chartTextSize('--text-s'),
-      color: '#40545c'
+      color: themeColor('--text-muted')
     },
     aria: { enabled: true, decal: { show: true } },
     // richText dibuja la ayuda en el gráfico. Los conceptos del catálogo no se interpretan como HTML.
@@ -99,7 +112,7 @@ function statusChartOptions(
     legend: {
       bottom: 0,
       type: 'scroll',
-      textStyle: { color: '#40545c' }
+      textStyle: { color: themeColor('--text-muted') }
     },
     graphic: [
       {
@@ -108,7 +121,7 @@ function statusChartOptions(
         top: '38%',
         style: {
           text: String(total),
-          fill: '#183238',
+          fill: themeColor('--text'),
           font: `600 ${chartTextSize('--text-xxl')}px Cormorant Garamond`,
         },
       },
@@ -118,7 +131,7 @@ function statusChartOptions(
         top: '51%',
         style: {
           text: translate('accounting.charts.reservationsUnit'),
-          fill: '#677b81',
+          fill: themeColor('--text-muted'),
           font: `${chartTextSize('--text-s')}px Cormorant Garamond`
         },
       },
@@ -134,7 +147,7 @@ function statusChartOptions(
         selectedMode: 'single',
         itemStyle: {
           borderRadius: 6,
-          borderColor: '#fff',
+          borderColor: themeColor('--surface'),
           borderWidth: 3,
         },
         label: { show: false },
@@ -170,16 +183,19 @@ function trendChartOptions(
       bottom: 85
     },
     xAxis: {
+      ...axisTheme(),
       type: 'category',
       data: data
         .trend
         .map((item) => item.date),
       boundaryGap: false,
-      axisLabel: { hideOverlap: true },
+      axisLabel: { hideOverlap: true, color: themeColor('--text-muted') },
     },
     yAxis: {
+      ...axisTheme(),
       type: 'value',
       minInterval: 1,
+      axisLabel: { color: themeColor('--text-muted') },
     },
     // El zoom ofrece gesto y deslizador. filterMode none cambia la ventana visible sin retirar puntos de la serie.
     dataZoom: [
@@ -191,7 +207,7 @@ function trendChartOptions(
         type: 'slider',
         bottom: 10,
         height: 24,
-        borderColor: '#dce3df',
+        borderColor: themeColor('--line-strong'),
       },
     ],
     series: [
@@ -218,7 +234,7 @@ function roomTypeChartOptions(
     ...base,
     legend: {
       bottom: 0,
-      textStyle: { color: '#40545c' }
+      textStyle: { color: themeColor('--text-muted') }
     },
     grid: {
       left: 10,
@@ -228,16 +244,20 @@ function roomTypeChartOptions(
       containLabel: true
     },
     xAxis: {
+      ...axisTheme(),
       type: 'value',
       minInterval: 1,
+      axisLabel: { color: themeColor('--text-muted') },
     },
     yAxis: {
+      ...axisTheme(),
       type: 'category',
       inverse: true,
       data: data
         .roomTypes
         .map((item) => item.name),
       axisLabel: {
+        color: themeColor('--text-muted'),
         width: 125,
         overflow: 'truncate'
       },
@@ -277,16 +297,20 @@ function serviceChartOptions(
       containLabel: true
     },
     xAxis: {
+      ...axisTheme(),
       type: 'value',
       minInterval: 1,
+      axisLabel: { color: themeColor('--text-muted') },
     },
     yAxis: {
+      ...axisTheme(),
       type: 'category',
       inverse: true,
       data: data
         .services
         .map((item) => item.name),
       axisLabel: {
+        color: themeColor('--text-muted'),
         width: 125,
         overflow: 'truncate'
       },

@@ -51,9 +51,9 @@ del::after {
 .benefit-label {
   padding: .25rem .5rem;
   border-radius: .35rem;
-  color: var(--color-ink);
-  background: var(--color-mist);
-  border: 1px solid var(--color-gold);
+  color: var(--text);
+  background: var(--accent-soft);
+  border: 1px solid var(--line-accent);
   font-size: var(--benefit-label-size, var(--text-s));
   line-height: 1.35;
 }

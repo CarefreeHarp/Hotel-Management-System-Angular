@@ -14,6 +14,7 @@ import { Params, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject, switchMap, takeUntil, timer } from 'rxjs';
 import { AppLanguage, changeLanguage, LANGUAGES, savedLanguage } from '../../../../utils/language';
+import { AppTheme, changeTheme, savedTheme } from '../../../../utils/theme';
 
 /** Enlace del menú lateral. El sitio público y las áreas del personal pasan cada uno los suyos. */
 export interface MenuLink {
@@ -52,6 +53,8 @@ export class HeaderMenuComponent implements OnDestroy {
   // Idioma con el que arrancó la aplicación: es el que se marca como actual en la lista.
   readonly currentLanguage = savedLanguage();
   languagesOpen = false;
+  // Tema activo: decide el icono y el texto del botón del menú.
+  theme: AppTheme = savedTheme();
   private readonly closeSubject = new Subject<void>();
   private readonly cancelCloseSubject = new Subject<void>();
 
@@ -133,6 +136,11 @@ export class HeaderMenuComponent implements OnDestroy {
   }
 
   // Elegir otro idioma lo guarda y recarga la página. El idioma actual solo cierra la lista.
+  /** Alterna entre el tono oscuro y el claro sin recargar la página. */
+  toggleTheme(): void {
+    this.theme = changeTheme(this.theme === 'dark' ? 'light' : 'dark');
+  }
+
   selectLanguage(language: AppLanguage): void {
     if (language.code === this
       .currentLanguage

@@ -14,8 +14,8 @@ h1 {
 .notice {
   padding: 1rem;
   border-radius: 8px;
-  color: #8b2f2f;
-  background: #fbe5e2;
+  color: var(--danger-fg);
+  background: var(--danger-bg);
 }
 
 .panel-grid {
@@ -29,8 +29,8 @@ h1 {
   flex-direction: column;
   gap: 1rem;
   padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(46, 52, 59, 0.08);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: 0 10px 30px rgba(46, 52, 59, 0.06);
   transition:
@@ -61,7 +61,7 @@ h1 {
   font-family: var(--font-display);
   font-size: var(--text-xl);
   line-height: 1;
-  color: var(--color-gold);
+  color: var(--accent-text);
 }
 
 .panel-card__desc {
@@ -69,7 +69,7 @@ h1 {
   margin: 0;
   font-size: var(--text-xs);
   line-height: 1.5;
-  color: rgba(46, 52, 59, 0.75);
+  color: var(--text-muted);
 }
 
 .panel-card__actions {

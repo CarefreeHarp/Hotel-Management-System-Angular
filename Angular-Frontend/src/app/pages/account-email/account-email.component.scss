@@ -1,15 +1,15 @@
 // Pantalla de cuenta independiente para no mezclar enlaces de correo con el formulario Google.
 main { min-height: 70vh; padding: 9rem 1.5rem 3rem; display: grid; place-items: center; }
-section { width: min(100%, 32rem); padding: 2rem; border: 1px solid #66543b; border-radius: 1rem; background: #1b222a; color: #eee; }
+section { width: min(100%, 32rem); padding: 2rem; border: 1px solid var(--line-accent); border-radius: 1rem; background: var(--surface-gradient); color: var(--text); }
 form, label { display: grid; gap: .75rem; }
 form { margin-block: 1.5rem; gap: 1.25rem; }
-input { font: inherit; padding: .8rem; border-radius: .5rem; border: 1px solid #68717a; background: #10171d; color: #fff; }
-button { font: inherit; padding: .9rem; background: #d0ab76; color: #171717; border: 0; border-radius: .5rem; cursor: pointer; }
+input { font: inherit; padding: .8rem; border-radius: .5rem; border: 1px solid var(--line-strong); background: var(--surface-inset); color: var(--text); }
+button { font: inherit; padding: .9rem; background: var(--accent); color: var(--on-accent); border: 0; border-radius: .5rem; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
-a { color: #d0ab76; }
+a { color: var(--accent-text); }
 
 .password-control { position: relative; display: block; }
 .password-control input { box-sizing: border-box; width: 100%; padding-right: 3.5rem; }
 .password-toggle { position: absolute; top: 0; right: 0; display: grid; width: 3rem; height: 100%; padding: 0; place-items: center; background: transparent; }
-.password-toggle img { width: 1.25rem; height: 1.25rem; object-fit: contain; filter: invert(1); }
-.password-toggle:focus-visible { outline: 2px solid #b88c5a; outline-offset: -3px; }
+.password-toggle img { width: 1.25rem; height: 1.25rem; object-fit: contain; filter: var(--icon-filter); }
+.password-toggle:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -3px; }

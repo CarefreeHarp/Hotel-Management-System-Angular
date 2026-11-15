@@ -190,7 +190,11 @@
     "guestBadge": "אורח",
     "login": "כניסה",
     "bookNow": "להזמנה",
-    "logout": "יציאה"
+    "logout": "יציאה",
+    "theme": {
+      "light": "מצב בהיר",
+      "dark": "מצב כהה"
+    }
   },
   "footer": {
     "reserve": "הזמנה",

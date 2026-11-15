@@ -5,7 +5,7 @@
 .field-label {
   display: block;
   margin-bottom: 0.45rem;
-  color: #dfe7ec;
+  color: var(--text);
   font-size: var(--text-s);
   font-weight: 700;
 }
@@ -18,10 +18,10 @@
   width: 100%;
   min-height: 3.15rem;
   padding: 0.75rem 1rem;
-  border: 1px solid rgba(221, 232, 239, 0.14);
+  border: 1px solid var(--line);
   border-radius: 0.8rem;
-  color: #f2f5f7;
-  background: rgba(7, 12, 16, 0.42);
+  color: var(--text);
+  background: var(--surface-inset);
   font: inherit;
   font-size: var(--text-s);
 }
@@ -32,17 +32,17 @@ textarea.field-input {
 }
 
 .field-input::placeholder {
-  color: #9faeb9;
+  color: var(--text-muted);
 }
 
 .field-input:focus {
-  outline: 2px solid #b88c5a;
+  outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
-  background: rgba(7, 12, 16, 0.62);
+  background: var(--surface-inset-focus);
 }
 
 .field-input[aria-invalid="true"] {
-  border-color: #da7e76;
+  border-color: var(--danger-line);
 }
 
 .field-control--prefixed::before {
@@ -51,7 +51,7 @@ textarea.field-input {
   position: absolute;
   top: 50%;
   left: 1rem;
-  color: #d3ae7b;
+  color: var(--accent-text);
   transform: translateY(-50%);
 }
 
@@ -61,13 +61,13 @@ textarea.field-input {
 
 .field-hint {
   margin: 0.4rem 0 0;
-  color: #9faeb9;
+  color: var(--text-muted);
   font-size: var(--text-xs);
 }
 
 .field-error {
   margin: 0.35rem 0 0;
-  color: #ffd6d2;
+  color: var(--danger-fg);
   font-size: var(--text-xs);
 }
 
@@ -100,11 +100,11 @@ select.field-input {
   width: 1.25rem;
   height: 1.25rem;
   object-fit: contain;
-  filter: invert(1);
+  filter: var(--icon-filter);
 }
 
 .password-toggle:focus-visible {
-  outline: 2px solid #b88c5a;
+  outline: 2px solid var(--accent-strong);
   outline-offset: -3px;
   border-radius: 0.6rem;
 }

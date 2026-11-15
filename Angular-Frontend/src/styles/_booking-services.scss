@@ -1,31 +1,31 @@
 .booking-services-legacy {
   --color-slate: #697b8c;
-  background: #0b0f14;
+  background: var(--page-bg);
   color: var(
     --color-mist
   ); /* SERVICIOS: TARJETAS DE LUJO ESTILO CARD GRID (GRAND ROYAL / ATLAN SUITES) */
 
   body.page-services {
-    background-color: #0b0f14;
-    color: var(--color-mist);
+    background-color: var(--page-bg);
+    color: var(--text);
   }
 
   /* EN ESTA PANTALLA EL HEADER ES FIJO Y OSCURO SIEMPRE */
   .page-services .site-header {
     position: sticky;
     top: 0;
-    background: rgba(11, 15, 20, 0.95);
+    background: var(--thead-bg);
     backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(184, 140, 90, 0.15);
+    border-bottom: 1px solid var(--line-accent);
     z-index: 100;
   }
   .page-services .brand-mark {
     width: 150px;
   }
   .page-services .nav-link.is-active {
-    background: rgba(184, 140, 90, 0.2);
-    color: #ffffff;
-    border: 1px solid rgba(184, 140, 90, 0.4);
+    background: var(--accent-soft);
+    color: var(--text);
+    border: 1px solid var(--line-accent);
   }
 
   /* ENCABEZADO MONUMENTAL "NUESTROS SERVICIOS" */
@@ -39,7 +39,7 @@
       #0d1218 70%,
       #070a0e 100%
     );
-    color: #ffffff;
+    color: #f4f6f8;
     text-align: center;
   }
 
@@ -65,7 +65,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-gold);
+    color: #d3ae7b;
     margin-bottom: 0.8rem;
     filter: drop-shadow(0 2px 8px rgba(184, 140, 90, 0.4));
   }
@@ -77,7 +77,7 @@
     font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #ffffff;
+    color: #fefefe;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
   }
 
@@ -86,14 +86,14 @@
     margin-inline: auto;
     font-size: var(--text-xs);
     font-weight: 300;
-    color: rgba(229, 233, 238, 0.75);
+    color: rgba(229, 233, 238, 0.78);
     letter-spacing: 0.02em;
   }
 
   /* SECCIÓN PRINCIPAL CON EL GRID DE TARJETAS */
   .services-section {
     padding: 1.5rem var(--pad-inline) var(--gap-section);
-    background: radial-gradient(ellipse at top, #141b24 0%, #0b0f14 100%);
+    background: radial-gradient(ellipse at top, var(--surface) 0%, var(--page-bg) 100%);
   }
 
   /* La tabla se centra para conservar distancias legibles en monitores muy anchos. */
@@ -123,9 +123,9 @@
   }
 
   .filter-btn {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(184, 140, 90, 0.25);
-    color: rgba(244, 246, 248, 0.8);
+    background: var(--surface-hover);
+    border: 1px solid var(--line-accent);
+    color: var(--text-muted);
     border-radius: 999px;
     padding: 0.45rem 1.1rem;
     font-size: var(--text-xs);
@@ -136,16 +136,16 @@
   }
 
   .filter-btn:hover {
-    background: rgba(184, 140, 90, 0.15);
-    border-color: var(--color-gold);
-    color: #ffffff;
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
     transform: translateY(-1px);
   }
 
   .filter-btn.is-active {
     background: var(--color-gold);
-    color: #111417;
-    border-color: var(--color-gold);
+    color: var(--on-accent);
+    border-color: var(--accent);
     font-weight: 600;
     box-shadow: 0 4px 15px rgba(184, 140, 90, 0.3);
   }
@@ -159,8 +159,8 @@
 
   /* TARJETA INDIVIDUAL (CARD) */
   .service-card {
-    background: rgba(18, 25, 34, 0.82);
-    border: 1px solid rgba(184, 140, 90, 0.32);
+    background: var(--surface);
+    border: 1px solid var(--line-accent);
     border-radius: 6px;
     min-height: 31rem;
     padding: 1.65rem 1.35rem 1.2rem;
@@ -170,7 +170,7 @@
     align-items: center;
     text-align: center;
     text-decoration: none;
-    color: var(--color-mist);
+    color: var(--text);
     backdrop-filter: blur(8px);
     transition:
       transform 0.3s var(--ease),
@@ -200,8 +200,8 @@
 
   .service-card:hover {
     transform: translateY(-6px);
-    border-color: var(--color-gold);
-    background: rgba(24, 34, 48, 0.95);
+    border-color: var(--accent);
+    background: var(--surface-2);
     box-shadow:
       0 14px 32px rgba(0, 0, 0, 0.6),
       0 0 20px rgba(184, 140, 90, 0.22);
@@ -228,7 +228,7 @@
     height: 245px;
     margin: 0 0 1.35rem;
     overflow: hidden;
-    border-bottom: 1px solid rgba(184, 140, 90, 0.3);
+    border-bottom: 1px solid var(--line-accent);
   }
 
   .card-service-image {
@@ -257,7 +257,7 @@
     font-family: var(--font-display), "Cormorant Garamond", serif;
     font-size: var(--text-xxl);
     font-weight: 600;
-    color: #ffffff;
+    color: var(--text);
     margin-bottom: 0.45rem;
     line-height: 1.2;
   }
@@ -265,7 +265,7 @@
   .card-service-desc {
     font-size: var(--text-xs);
     font-weight: 300;
-    color: rgba(229, 233, 238, 0.68);
+    color: var(--text-muted);
     line-height: 1.4;
     margin: 0;
     display: -webkit-box;
@@ -281,7 +281,7 @@
     align-items: center;
     justify-content: space-between;
     padding-top: 0.7rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--line);
     font-size: var(--text-xs);
   }
 
@@ -296,13 +296,13 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    color: rgba(229, 233, 238, 0.6);
+    color: var(--text-muted);
     font-size: var(--text-xs);
     letter-spacing: 0.02em;
   }
 
   .category-icon-small {
-    color: var(--color-gold);
+    color: var(--accent-text);
     display: inline-flex;
     align-items: center;
   }
@@ -315,7 +315,7 @@
   .services-empty-grid {
     text-align: center;
     padding: 4rem 1rem;
-    color: rgba(244, 246, 248, 0.6);
+    color: var(--text-muted);
     font-size: var(--text-xs);
   }
 
@@ -331,10 +331,10 @@
     width: 3.4rem;
     height: 3.4rem;
     place-items: center;
-    border: 1px solid rgba(184, 140, 90, 0.28);
+    border: 1px solid var(--line-accent);
     border-radius: 0.2rem;
-    background: rgba(255, 255, 255, 0.045);
-    color: rgba(244, 246, 248, 0.8);
+    background: var(--surface-hover);
+    color: var(--text-muted);
     font-size: var(--text-xs);
     font-weight: 600;
     cursor: pointer;
@@ -343,15 +343,15 @@
 
   .service-pagination__button--arrow {
     width: 6rem;
-    color: var(--color-gold);
+    color: var(--accent-text);
     font-size: var(--text-xxl);
     line-height: 1;
   }
   .service-pagination__button:hover:not(:disabled),
   .service-pagination__button.is-active {
-    border-color: var(--color-gold);
+    border-color: var(--accent);
     background: var(--color-gold);
-    color: var(--color-ink);
+    color: var(--on-accent);
   }
   .service-pagination__button:disabled {
     opacity: 0.32;
@@ -377,14 +377,14 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     padding: 0.25rem;
-    border: 1px solid rgba(184, 140, 90, 0.3);
+    border: 1px solid var(--line-accent);
     border-radius: 999px;
     overflow: hidden;
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--surface-inset);
   }
 
   .view-btn {
-    color: rgba(244, 246, 248, 0.7);
+    color: var(--text-muted);
     border: none;
     background: transparent;
     padding: 0.4rem 0.9rem;
@@ -396,19 +396,19 @@
   }
 
   .view-btn:hover {
-    color: #ffffff;
-    background: rgba(184, 140, 90, 0.15);
+    color: var(--text);
+    background: var(--accent-soft);
   }
 
   .view-btn.is-active {
     background: var(--color-gold);
-    color: #111417;
+    color: var(--on-accent);
     font-weight: 600;
   }
 
   .services-table-container {
-    background: rgba(18, 25, 34, 0.85);
-    border: 1px solid rgba(184, 140, 90, 0.25);
+    background: var(--surface);
+    border: 1px solid var(--line-accent);
     border-radius: 8px;
     overflow: hidden;
     backdrop-filter: blur(10px);
@@ -417,27 +417,27 @@
   .services-table {
     width: 100%;
     border-collapse: collapse;
-    color: var(--color-mist);
+    color: var(--text);
   }
 
   .services-table thead th {
-    background: rgba(11, 15, 20, 0.95);
-    color: var(--color-gold);
+    background: var(--thead-bg);
+    color: var(--accent-text);
     padding: 1rem 1.2rem;
     font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    border-bottom: 1px solid rgba(184, 140, 90, 0.2);
+    border-bottom: 1px solid var(--line-accent);
   }
 
   .services-table tbody tr {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--line);
     transition: background 0.2s var(--ease);
   }
 
   .services-table tbody tr:hover {
-    background: rgba(184, 140, 90, 0.08);
+    background: var(--accent-soft);
   }
 
   .services-table tbody td,
@@ -448,7 +448,7 @@
   }
 
   .table-service-link {
-    color: #ffffff;
+    color: var(--text);
     font-family: var(--font-display), "Cormorant Garamond", serif;
     font-size: var(--text-xs);
     font-weight: 500;
@@ -457,23 +457,23 @@
   }
 
   .table-service-link:hover {
-    color: var(--color-gold);
+    color: var(--accent-text);
   }
 
   .service-tag {
     display: inline-block;
     padding: 0.25rem 0.65rem;
-    border: 1px solid rgba(184, 140, 90, 0.3);
+    border: 1px solid var(--line-accent);
     border-radius: 999px;
     font-size: var(--text-xs);
-    color: var(--color-gold);
+    color: var(--accent-text);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 
   .btn-gold-outline {
-    border: 1px solid var(--color-gold);
-    color: var(--color-gold);
+    border: 1px solid var(--accent);
+    color: var(--accent-text);
     font-size: var(--text-xs);
     padding: 0.3rem 0.8rem;
     border-radius: 999px;
@@ -483,7 +483,7 @@
 
   .btn-gold-outline:hover {
     background: var(--color-gold);
-    color: #111417;
+    color: var(--on-accent);
   }
 
   /* Adaptación de la cuadrícula de tarjetas a pantallas pequeñas */
@@ -538,7 +538,7 @@
   .service-table-row:hover .table-service-link,
   .service-link:focus-visible,
   .table-service-link:focus-visible {
-    color: var(--color-umber);
+    color: var(--accent-text);
   }
 
   .service-link::after {
@@ -585,10 +585,10 @@
   }
 
   .service-status.is-available {
-    color: var(--color-slate);
+    color: var(--text-muted);
   }
   .service-status.is-unavailable {
-    color: var(--color-umber);
+    color: var(--accent-text);
     opacity: 0.7;
   }
 
@@ -600,11 +600,11 @@
 
   .services-table tbody .services-cell-price {
     font-weight: 600;
-    color: var(--color-umber);
+    color: var(--accent-text);
   }
 
   .service-included {
-    color: var(--color-slate);
+    color: var(--text-muted);
     font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: 0.1em;
@@ -638,9 +638,9 @@
   .select-service-button {
     width: 100%;
     margin-top: 0.9rem;
-    border: 1px solid var(--color-gold);
+    border: 1px solid var(--accent);
     background: transparent;
-    color: var(--color-gold);
+    color: var(--accent-text);
     padding: 0.75rem 1rem;
     font: inherit;
     font-size: var(--text-xs);
@@ -652,17 +652,17 @@
   }
   .select-service-button:hover {
     background: var(--color-gold);
-    color: var(--color-ink);
+    color: var(--on-accent);
   }
   .service-card--selected {
-    border-color: rgba(229, 233, 238, 0.25);
-    background: rgba(105, 123, 140, 0.28);
+    border-color: var(--line-strong);
+    background: var(--chip-bg);
     transform: none !important;
   }
   .service-card--selected .select-service-button {
     border-color: transparent;
-    background: rgba(229, 233, 238, 0.18);
-    color: rgba(229, 233, 238, 0.6);
+    background: var(--chip-bg);
+    color: var(--text-muted);
     cursor: not-allowed;
   }
   .service-cart {
@@ -671,9 +671,9 @@
     align-self: start;
     min-height: 22rem;
     padding: 2rem;
-    background: #e7e9df;
-    color: var(--color-ink);
-    border-left: 1px solid rgba(46, 52, 59, 0.17);
+    background: var(--surface-2);
+    color: var(--text);
+    border-left: 1px solid var(--line);
     --original-price-label-size: var(--text-s);
     --original-price-size: var(--text-m);
     --benefit-label-size: var(--text-m);
@@ -686,7 +686,7 @@
     font-weight: 600;
   }
   .service-cart__empty {
-    color: var(--color-slate);
+    color: var(--text-muted);
     font-size: var(--text-s);
   }
   .service-cart__items {
@@ -702,14 +702,14 @@
     gap: 0.6rem;
     align-items: center;
     padding-bottom: 0.7rem;
-    border-bottom: 1px solid rgba(46, 52, 59, 0.15);
+    border-bottom: 1px solid var(--line);
     font-size: var(--text-s);
   }
   .service-cart__remove,
   .service-cart__clear {
     border: 0;
     background: transparent;
-    color: var(--color-slate);
+    color: var(--text-muted);
     font: inherit;
     cursor: pointer;
   }
@@ -740,7 +740,7 @@
     justify-content: space-between;
     border: 0;
     padding: 0.95rem 1rem;
-    color: var(--color-mist);
+    color: var(--on-accent);
     font: inherit;
     font-size: var(--text-s);
     font-weight: 700;
@@ -750,10 +750,10 @@
   }
   .service-cart__skip {
     margin-bottom: 0.7rem;
-    background: var(--color-slate);
+    background: var(--text-muted);
   }
   .service-cart__submit {
-    background: var(--color-ink);
+    background: var(--accent);
     cursor: pointer;
   }
   .service-cart__submit:disabled {
@@ -762,8 +762,8 @@
   }
   .service-cart__submit:not(:disabled):hover,
   .service-cart__skip:hover {
-    background: var(--color-gold);
-    color: var(--color-ink);
+    background: var(--accent-hover);
+    color: var(--on-accent);
   }
   @media (max-width: 1000px) {
     .services-selection-layout {
@@ -771,7 +771,7 @@
     }
     .service-cart {
       position: static;
-      border-top: 1px solid rgba(46, 52, 59, 0.17);
+      border-top: 1px solid var(--line);
       border-left: 0;
     }
     .services-selection-layout .services-section {
@@ -819,6 +819,6 @@
   }
   .service-cart__remove,
   .service-cart__clear {
-    color: #465564;
+    color: var(--text-muted);
   }
 }

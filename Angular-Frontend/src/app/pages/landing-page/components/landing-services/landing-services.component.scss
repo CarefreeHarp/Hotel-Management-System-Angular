@@ -12,12 +12,7 @@ ul {
   position: relative;
   overflow: hidden;
   padding: var(--gap-section) var(--pad-inline);
-  background: radial-gradient(
-    circle at 20% 75%,
-    #c7d6e1 0%,
-    #e5e9ee 42%,
-    #cbd9e5 100%
-  );
+  background: var(--page-gradient);
 }
 .experiences-watermark {
   position: absolute;
@@ -28,7 +23,7 @@ ul {
   line-height: 0.75;
   letter-spacing: -0.06em;
   text-transform: uppercase;
-  color: rgba(46, 52, 59, 0.045);
+  color: var(--watermark);
   pointer-events: none;
   user-select: none;
 }
@@ -115,18 +110,18 @@ ul {
     background 0.3s var(--ease);
 }
 .btn-gold {
-  background: var(--color-gold);
-  color: var(--color-ink);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .btn-gold:hover {
-  background: #cba06c;
+  background: var(--accent-hover);
   transform: translateY(-2px);
 }
 .explore-services-btn {
   padding: 0.85rem 1.6rem;
-  border-color: var(--color-gold);
-  background: #b88c5a1a;
-  color: var(--color-gold);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -134,8 +129,8 @@ ul {
 }
 .explore-services-btn:hover,
 .explore-services-btn:focus-visible {
-  background: #d3ae7b;
-  color: var(--color-ink);
+  background: var(--accent);
+  color: var(--on-accent);
   box-shadow: 0 4px 16px rgba(184, 140, 90, 0.25);
 }
 
@@ -147,7 +142,7 @@ ul {
   min-width: 0;
   margin-top: clamp(2rem, 6vw, 5rem);
   padding-top: 1.5rem;
-  border-top: 1px solid #2e343b30;
+  border-top: 1px solid var(--line);
 }
 .carousel-viewport {
   overflow: hidden;
@@ -184,7 +179,7 @@ ul {
 .services-carousel {
   position: relative;
   padding-inline: 2.75rem;
-  --carousel-arrow-color: #27323d;
+  --carousel-arrow-color: var(--text);
 }
 @media (max-width: 639px) {
   .services-carousel {

@@ -11,7 +11,7 @@
     line-height: 0.9;
   }
   .booking-intro > p:last-child {
-    color: rgba(229, 233, 238, 0.68);
+    color: var(--text-muted);
     max-width: 35rem;
   }
   button:disabled {
@@ -20,7 +20,7 @@
   }
   .error {
     padding: 1rem;
-    background: #fbe5e2;
-    color: #8b2f2f;
+    background: var(--danger-bg);
+    color: var(--danger-fg);
   }
 }

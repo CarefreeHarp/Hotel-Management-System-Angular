@@ -17,8 +17,8 @@
   display: inline-flex;
   border: 0;
   padding: 1rem 1.35rem;
-  background: var(--color-gold);
-  color: var(--color-ink);
+  background: var(--accent-hover);
+  color: var(--on-accent);
   font: inherit;
   font-size: var(--text-xs);
   font-weight: 700;
@@ -27,15 +27,15 @@
   cursor: pointer;
 }
 .go-back:hover {
-  background: var(--color-mist);
-  color: var(--color-ink);
+  background: var(--surface);
+  color: var(--text);
 }
 .payment-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(19rem, 0.62fr);
   align-items: start;
-  background: var(--color-mist);
-  color: var(--color-ink);
+  background: var(--surface);
+  color: var(--text);
   box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.3);
 }
 .payment-form {
@@ -65,7 +65,7 @@
 .payment-fields label {
   display: grid;
   gap: 0.4rem;
-  color: var(--color-charcoal);
+  color: var(--text);
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -73,11 +73,11 @@
 }
 .payment-fields input {
   width: 100%;
-  border: 1px solid rgba(46, 52, 59, 0.25);
+  border: 1px solid var(--line-strong);
   border-radius: 0;
   padding: 0.8rem 0.9rem;
-  background: #fff;
-  color: var(--color-ink);
+  background: var(--surface-inset);
+  color: var(--text);
   font: inherit;
   font-size: var(--text-xs);
   font-weight: 400;
@@ -86,21 +86,21 @@
   text-transform: none;
 }
 .payment-fields input:focus {
-  outline: 2px solid var(--color-sky-deep);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 .payment-fields input[aria-invalid="true"] {
-  border-color: #a42c2c;
+  border-color: var(--danger-fg);
 }
 .field-error {
-  color: #8b2f2f;
+  color: var(--danger-fg);
   font-size: var(--text-xs);
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
 }
 .payment-security {
-  color: var(--color-charcoal);
+  color: var(--text);
   font-size: var(--text-m);
   line-height: 1.6;
 }
@@ -112,8 +112,8 @@
   justify-content: space-between;
   border: 0;
   padding: 1rem 1.2rem;
-  background: var(--color-ink);
-  color: var(--color-mist);
+  background: var(--accent);
+  color: var(--on-accent);
   font: inherit;
   font-size: var(--text-xs);
   font-weight: 700;
@@ -122,8 +122,8 @@
   cursor: pointer;
 }
 .payment-submit:hover {
-  background: var(--color-gold);
-  color: var(--color-ink);
+  background: var(--accent-hover);
+  color: var(--on-accent);
 }
 .go-back {
   margin-bottom: 1.75rem;
@@ -155,8 +155,8 @@
 .payment-error {
   margin: 0;
   padding: 0.8rem 1rem;
-  background: #fbe5e2;
-  border-left: 3px solid #a42c2c;
-  color: #8b2f2f;
+  background: var(--danger-bg);
+  border-left: 3px solid var(--danger-fg);
+  color: var(--danger-fg);
   font-size: var(--text-xs);
 }

@@ -190,7 +190,11 @@
     "guestBadge": "Client",
     "login": "Connexion",
     "bookNow": "Réserver",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "theme": {
+      "light": "Mode clair",
+      "dark": "Mode sombre"
+    }
   },
   "footer": {
     "reserve": "Réserver",

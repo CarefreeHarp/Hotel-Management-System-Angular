@@ -8,7 +8,7 @@
 
 .gallery-heading > p {
   max-width: 34ch;
-  color: rgba(46, 52, 59, 0.75);
+  color: var(--text-muted);
   font-size: var(--text-xs);
   line-height: 1.7;
 }
@@ -73,7 +73,7 @@
   margin: 0.3rem 0;
 }
 .gallery-heading > p {
-  color: #b5c3cf;
+  color: var(--text-muted);
 }
 .gallery-grid {
   margin: 0;
@@ -142,7 +142,7 @@
   padding: 0;
   border: 1px solid #fff8;
   border-radius: 50%;
-  background: #111417;
+  background: var(--surface-2);
   color: white;
   font-size: var(--text-xl);
   line-height: 1;

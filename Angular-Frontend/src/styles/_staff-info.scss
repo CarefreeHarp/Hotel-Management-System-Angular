@@ -13,15 +13,15 @@
   min-height: 22rem;
   margin: 0;
   overflow: hidden;
-  border: 1px solid rgba(221, 232, 239, 0.14);
+  border: 1px solid var(--line);
   border-radius: 1.5rem;
   background:
     radial-gradient(
       circle at 30% 18%,
-      rgba(175, 207, 227, 0.16),
+      var(--chip-bg),
       transparent 55%
     ),
-    linear-gradient(160deg, #253644, var(--color-ink));
+    linear-gradient(160deg, var(--surface-2), var(--page-bg));
 }
 
 // Palabra de fondo del portal anterior ("Admin" u "Operator").
@@ -30,7 +30,7 @@
   position: absolute;
   right: 1rem;
   bottom: 0.25rem;
-  color: rgba(255, 255, 255, 0.06);
+  color: var(--watermark);
   font-family: var(--font-display);
   font-size: var(--text-display);
   line-height: 1;
@@ -38,7 +38,7 @@
 }
 
 .staff-visual figcaption {
-  color: #d3ae7b;
+  color: var(--accent-text);
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -48,12 +48,12 @@
 .detail-content {
   min-width: 0;
   padding: clamp(1.4rem, 4vw, 2.5rem);
-  border: 1px solid rgba(221, 232, 239, 0.14);
+  border: 1px solid var(--line);
   border-radius: 1.5rem;
   background: linear-gradient(
     145deg,
-    rgba(30, 43, 54, 0.94),
-    rgba(19, 28, 36, 0.96)
+    var(--surface-2),
+    var(--surface)
   );
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28);
 }
@@ -67,7 +67,7 @@
 
 .card-eyebrow {
   margin: 0;
-  color: #d3ae7b;
+  color: var(--accent-text);
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -77,10 +77,10 @@
 .record-id {
   flex-shrink: 0;
   padding: 0.25rem 0.65rem;
-  border: 1px solid rgba(211, 174, 123, 0.25);
+  border: 1px solid var(--line-accent);
   border-radius: 999px;
-  color: #d3ae7b;
-  background: rgba(211, 174, 123, 0.06);
+  color: var(--accent-text);
+  background: var(--accent-soft);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -93,7 +93,7 @@
 
 .detail-list > div {
   padding: 1.1rem 0;
-  border-bottom: 1px solid rgba(221, 232, 239, 0.14);
+  border-bottom: 1px solid var(--line);
 }
 
 .detail-list > div:nth-child(odd) {
@@ -102,7 +102,7 @@
 
 .detail-list dt {
   margin-bottom: 0.32rem;
-  color: #9faeb9;
+  color: var(--text-muted);
   font-size: var(--text-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -116,12 +116,12 @@
 }
 
 .detail-link {
-  border-bottom: 1px solid rgba(211, 174, 123, 0.5);
+  border-bottom: 1px solid var(--line-accent);
   transition: color 0.2s ease;
 }
 
 .detail-link:hover {
-  color: #d3ae7b;
+  color: var(--accent-text);
 }
 
 .detail-actions {

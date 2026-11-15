@@ -6,9 +6,9 @@
   cursor: pointer;
   padding: 1.25rem;
   border-radius: 1rem;
-  background: linear-gradient(145deg, #1e2c38, #141e28);
-  color: var(--color-text-light);
-  border: 1px solid rgba(184, 140, 90, 0.28);
+  background: linear-gradient(145deg, var(--surface-2), var(--surface));
+  color: var(--text);
+  border: 1px solid var(--line-accent);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
   font-family: var(--font-body);
   font-size: var(--text-s);
@@ -24,44 +24,44 @@ dd {
   flex-wrap: wrap;
   gap: 0.65rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(229, 233, 238, 0.12);
-  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
 }
 .bed-icon {
   flex-shrink: 0;
-  color: var(--color-gold);
+  color: var(--accent-text);
 }
 .booking-code {
-  color: #d3ae7b;
+  color: var(--accent-text);
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 .booking-created {
   padding-left: 0.65rem;
-  border-left: 1px solid rgba(229, 233, 238, 0.12);
+  border-left: 1px solid var(--line);
 }
 .booking-status {
   margin-left: auto;
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
-  background: rgba(175, 207, 227, 0.1);
-  color: var(--color-sky-deep);
+  background: var(--surface-hover);
+  color: var(--info-fg);
   text-transform: capitalize;
 }
 .booking-status.is-pending {
-  color: #d3ae7b;
-  background: rgba(184, 140, 90, 0.12);
+  color: var(--accent-text);
+  background: var(--accent-soft);
 }
 .booking-status.is-cancelled {
-  color: #e5aba5;
-  background: rgba(218, 126, 118, 0.12);
+  color: var(--danger-fg);
+  background: var(--danger-bg);
 }
 .countdown {
   display: flex;
   align-items: center;
   gap: 0.35rem;
   margin: 0.85rem 0;
-  color: var(--color-sky-deep);
+  color: var(--info-fg);
   font-size: var(--text-s);
 }
 .booking-body {
@@ -79,8 +79,8 @@ dd {
 .photo-placeholder {
   display: grid;
   place-items: center;
-  background: rgba(175, 207, 227, 0.06);
-  color: var(--color-sky-deep);
+  background: var(--surface-hover);
+  color: var(--info-fg);
 }
 .booking-content {
   min-width: 0;
@@ -106,7 +106,7 @@ h3 {
   font-size: var(--text-m);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #d3ae7b;
+  color: var(--accent-text);
   white-space: nowrap;
 }
 .paid-amount {
@@ -115,7 +115,7 @@ h3 {
   flex-wrap: wrap;
   gap: 0.25rem;
   margin-top: 0.25rem;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: var(--text-s);
 }
 .stay-details {
@@ -123,8 +123,8 @@ h3 {
   grid-template-columns: 1.1fr 1.1fr 1fr;
   gap: 1.25rem;
   padding: 1rem;
-  background: rgba(229, 233, 238, 0.035);
-  border: 1px solid rgba(229, 233, 238, 0.07);
+  background: var(--surface-hover);
+  border: 1px solid var(--line);
   border-radius: 0.65rem;
   min-height: 110px;
 }
@@ -141,7 +141,7 @@ h3 {
 .stay-caption {
   display: block;
   margin-top: 0.3rem;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: var(--text-s);
 }
 .booking-actions {
@@ -170,7 +170,7 @@ h3 {
   margin-right: auto;
 
   p {
-    color: #d3ae7b;
+    color: var(--accent-text);
     font-size: var(--text-s);
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -188,7 +188,7 @@ h3 {
   border: 0;
   border-radius: 0.25rem;
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   cursor: pointer;
 
   svg {
@@ -202,9 +202,9 @@ h3 {
 
   &.is-selected,
   &:hover {
-    color: var(--color-gold);
+    color: var(--accent-text);
     svg {
-      fill: var(--color-gold);
+      fill: var(--accent-text);
     }
   }
 
@@ -213,7 +213,7 @@ h3 {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }

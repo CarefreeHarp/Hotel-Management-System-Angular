@@ -11,7 +11,7 @@ h2 {
 
 .section-description {
   margin: 0 0 1.35rem;
-  color: #9faeb9;
+  color: var(--text-muted);
   font-size: var(--text-xs);
 }
 
@@ -24,7 +24,7 @@ h2 {
 .fields-group + .fields-group {
   margin-top: 2.2rem;
   padding-top: 2rem;
-  border-top: 1px solid rgba(221, 232, 239, 0.14);
+  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 575px) {

@@ -190,7 +190,11 @@
     "guestBadge": "住客",
     "login": "登录",
     "bookNow": "立即预订",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "theme": {
+      "light": "浅色模式",
+      "dark": "深色模式"
+    }
   },
   "footer": {
     "reserve": "预订",

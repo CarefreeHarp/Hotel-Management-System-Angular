@@ -1,0 +1,111 @@
+// Variables del tema. El tono oscuro es el predeterminado; html[data-theme="light"] redefine los valores.
+// Ningún componente debe escribir colores fijos para fondo, texto o líneas: usa estas variables.
+
+@mixin dark-tokens {
+  color-scheme: dark;
+  // Fondo de página: tinta con un resplandor cálido y uno frío, igual que el perfil del cliente.
+  --page-bg: #111417;
+  --page-glow-warm: rgba(184, 140, 90, 0.16);
+  --page-glow-cool: rgba(113, 155, 183, 0.15);
+  --page-gradient:
+    radial-gradient(ellipse at 18% 20%, var(--page-glow-warm), transparent 36%),
+    radial-gradient(ellipse at 85% 45%, var(--page-glow-cool), transparent 38%),
+    var(--page-bg);
+  // Superficies: tarjetas, tablas y paneles.
+  --surface: #17222c;
+  --surface-gradient: linear-gradient(145deg, #1e2b36, #131c24);
+  --surface-2: #1e2c38;
+  --surface-inset: rgba(7, 12, 16, 0.42);
+  --surface-inset-focus: rgba(7, 12, 16, 0.62);
+  --surface-hover: rgba(175, 207, 227, 0.06);
+  --thead-bg: rgba(175, 207, 227, 0.07);
+  --chip-bg: rgba(175, 207, 227, 0.14);
+  // Texto.
+  --text: #f2f5f7;
+  --text-muted: #9faeb9;
+  --text-faint: rgba(159, 174, 185, 0.55);
+  // Acento dorado.
+  --accent: #d3ae7b;
+  --accent-hover: #e0bd8c;
+  --accent-strong: #b88c5a;
+  --accent-text: #d3ae7b;
+  --accent-soft: rgba(184, 140, 90, 0.12);
+  --on-accent: #0c1218;
+  // Líneas.
+  --line: rgba(221, 232, 239, 0.14);
+  --line-strong: rgba(221, 232, 239, 0.26);
+  --line-accent: rgba(184, 140, 90, 0.42);
+  // Estados.
+  --ok-fg: #b7e7cb;
+  --ok-bg: rgba(130, 185, 154, 0.16);
+  --info-fg: #b9dcf0;
+  --info-bg: rgba(111, 170, 205, 0.18);
+  --warn-fg: #f1d58a;
+  --warn-bg: rgba(214, 170, 60, 0.16);
+  --danger-fg: #ffd6d2;
+  --danger-bg: rgba(218, 126, 118, 0.16);
+  --danger-bg-strong: rgba(220, 53, 69, 0.4);
+  --danger-line: rgba(218, 126, 118, 0.6);
+  --watermark: rgba(255, 255, 255, 0.035);
+  // Los iconos PNG son oscuros; en el tono oscuro se muestran en blanco.
+  --icon-filter: brightness(0) invert(1);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+@mixin light-tokens {
+  color-scheme: light;
+  --page-bg: #e5e9ee;
+  --page-glow-warm: rgba(184, 140, 90, 0.1);
+  --page-glow-cool: rgba(120, 160, 190, 0.2);
+  --page-gradient: radial-gradient(circle at 75% 20%, #d8e5ef 0%, #e5e9ee 45%, #d1dfea 100%);
+  --surface: #ffffff;
+  --surface-gradient: linear-gradient(145deg, #ffffff, #f3f6f9);
+  --surface-2: #f1f4f7;
+  --surface-inset: #f7f9fb;
+  --surface-inset-focus: #ffffff;
+  --surface-hover: rgba(46, 52, 59, 0.05);
+  --thead-bg: rgba(175, 207, 227, 0.2);
+  --chip-bg: rgba(175, 207, 227, 0.45);
+  --text: #27323d;
+  --text-muted: #59616b;
+  --text-faint: rgba(46, 52, 59, 0.4);
+  --accent: #cfa672;
+  --accent-hover: #c0935c;
+  --accent-strong: #b88c5a;
+  --accent-text: #7a5527;
+  --accent-soft: rgba(184, 140, 90, 0.13);
+  --on-accent: #0c1218;
+  --line: rgba(46, 52, 59, 0.12);
+  --line-strong: rgba(46, 52, 59, 0.24);
+  --line-accent: rgba(184, 140, 90, 0.5);
+  --ok-fg: #276144;
+  --ok-bg: #e2efe7;
+  --info-fg: #1f5670;
+  --info-bg: #dcebf4;
+  --warn-fg: #806015;
+  --warn-bg: #fff3cd;
+  --danger-fg: #8b2f2f;
+  --danger-bg: #fbe5e2;
+  --danger-bg-strong: #f3c9c4;
+  --danger-line: #c98a84;
+  --watermark: rgba(46, 52, 59, 0.045);
+  --icon-filter: none;
+  --shadow-card: 0 10px 30px rgba(46, 52, 59, 0.08);
+}
+
+:root {
+  @include dark-tokens;
+  // Tinte del menú lateral de cristal. Sobre páginas claras necesita más opacidad para que el texto blanco se lea.
+  --drawer-tint: rgba(17, 25, 33, 0.18);
+}
+
+html[data-theme="light"] {
+  @include light-tokens;
+  --drawer-tint: rgba(17, 25, 33, 0.82);
+}
+
+// Estas zonas conservan el tono oscuro en ambos temas: barra superior, menú lateral, pie
+// y las secciones de la landing sobre fotografía.
+html[data-theme="light"] :is(app-header, app-admin-header, app-footer, app-hero, app-hotel-video, app-suites) {
+  @include dark-tokens;
+}

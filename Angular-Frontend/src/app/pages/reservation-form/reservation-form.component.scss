@@ -8,14 +8,14 @@
 }
 .cash-actions button,
 .cash-payment-panel button {
-  border-color: #d3ae7b;
-  background: #b88c5a1a;
-  color: #d3ae7b;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 
   &:not(:disabled):hover,
   &:focus-visible {
-    background: #d3ae7b;
-    color: var(--color-ink);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 }
 .cash-payment-panel {
@@ -23,9 +23,9 @@
   gap: 0.75rem;
   margin: 1rem 0;
   padding: 1.5rem;
-  border: 1px solid rgba(184, 140, 90, 0.4);
+  border: 1px solid var(--line-accent);
   border-radius: 1rem;
-  background: #1e2c38;
+  background: var(--surface-2);
 }
 .cash-payment-panel h2,
 .cash-payment-panel p { margin: 0; }
@@ -33,26 +33,26 @@
 .cash-payment-panel input {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid rgba(221, 232, 239, 0.14);
+  border: 1px solid var(--line);
   border-radius: 0.8rem;
-  background: rgba(7, 12, 16, 0.42);
-  color: #f2f5f7;
+  background: var(--surface-inset);
+  color: var(--text);
   font: inherit;
 }
 .cash-payment-panel input:focus {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.cash-payment-panel small { color: var(--color-text-muted); }
+.cash-payment-panel small { color: var(--text-muted); }
 
 .editor-panel,
 .preview-panel {
   min-width: 0;
   margin: 0;
   padding: 1.6rem;
-  border: 1px solid rgba(184, 140, 90, 0.25);
+  border: 1px solid var(--line-accent);
   border-radius: 1rem;
-  background: linear-gradient(145deg, #1e2c38, #141e28);
+  background: linear-gradient(145deg, var(--surface-2), var(--surface));
 }
 .editor-panel legend {
   // La leyenda se mantiene dentro del panel sin interrumpir su borde superior.
@@ -60,7 +60,7 @@
   width: 100%;
   padding: 0;
   margin: 0 0 0.65rem;
-  color: var(--color-gold);
+  color: var(--accent-text);
   text-transform: uppercase;
   font-size: var(--text-xs);
   letter-spacing: 0.15em;
@@ -78,11 +78,11 @@
 }
 .preview-panel p,
 .preview-panel dt {
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }
 .preview-panel dd {
   margin: 0.5rem 0 0;
-  color: var(--color-gold);
+  color: var(--accent-text);
   font-size: var(--text-m);
 }
 .form-actions {
@@ -97,8 +97,8 @@
 }
 .form-alert {
   padding: 1rem;
-  color: #ffd6d2;
-  border: 1px solid #da7e76;
+  color: var(--danger-fg);
+  border: 1px solid var(--danger-line);
   border-radius: 0.8rem;
 }
 @media (max-width: 500px) {

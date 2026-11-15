@@ -50,7 +50,7 @@ h1 {
   p {
     max-width: 60ch;
     margin: 0;
-    color: #59616b;
+    color: var(--text-muted);
     font-size: var(--text-xs);
   }
 }
@@ -63,8 +63,8 @@ h1 {
   gap: 1rem;
   padding: 1rem 1.25rem;
   border-radius: 8px;
-  color: #8b2f2f;
-  background: #fbe5e2;
+  color: var(--danger-fg);
+  background: var(--danger-bg);
 
   p {
     margin: 0;
@@ -77,6 +77,6 @@ h1 {
   }
 
   .toast-title {
-    color: #f1a3a3;
+    color: var(--danger-fg);
   }
 }

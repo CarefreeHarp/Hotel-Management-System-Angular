@@ -7,26 +7,26 @@
   padding: 0.7rem 1.15rem;
   border: 1px solid transparent;
   border-radius: 999px;
-  color: #0c1218;
-  background: #d3ae7b;
+  color: var(--on-accent);
+  background: var(--accent);
   font-size: var(--text-xs);
   font-weight: 700;
   cursor: pointer;
 }
 
 :host(:not(.is-secondary):hover) {
-  background: #e0bd8c;
+  background: var(--accent-hover);
 }
 
 :host(.is-secondary) {
-  color: #f2f5f7;
-  border-color: rgba(221, 232, 239, 0.14);
-  background: rgba(255, 255, 255, 0.025);
+  color: var(--text);
+  border-color: var(--line);
+  background: var(--surface-hover);
 }
 
 :host(.is-secondary:hover) {
-  border-color: #afcfe3;
-  background: rgba(175, 207, 227, 0.08);
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
 }
 
 :host(:disabled) {
@@ -52,12 +52,12 @@
 }
 
 :host(.is-danger) {
-  background: rgba(220, 53, 69, 0.2);
-  border-color: rgba(220, 53, 69, 0.4);
-  color: #ffadb3;
+  background: var(--danger-bg);
+  border-color: var(--danger-line);
+  color: var(--danger-fg);
 }
 :host(.is-danger:hover) {
-  background: rgba(220, 53, 69, 0.4);
-  border-color: #dc3545;
+  background: var(--danger-bg-strong);
+  border-color: var(--danger-line);
   color: #fff;
 }

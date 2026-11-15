@@ -13,19 +13,19 @@ small,
 
 .booking-code,
 .room-number {
-  color: #654a32;
+  color: var(--accent-text);
   font-weight: 700;
 }
 
 .booking-code:hover {
-  color: var(--color-gold);
+  color: var(--accent-text);
 }
 
 small {
   display: block;
   margin-top: 0.3rem;
   font-weight: 400;
-  color: #59616b;
+  color: var(--text-muted);
 }
 
 .chips {
@@ -39,8 +39,8 @@ small {
   display: inline-block;
   padding: 0.25rem 0.6rem;
   border-radius: 2rem;
-  color: #2e343b;
-  background: #afcfe345;
+  color: var(--text);
+  background: var(--chip-bg);
   font-size: var(--text-s);
   font-weight: 600;
   white-space: nowrap;
@@ -48,24 +48,24 @@ small {
 
 // Mismos colores que los estados de la tabla de habitaciones.
 .chip--ready {
-  color: #276144;
-  background: #e2efe7;
+  color: var(--ok-fg);
+  background: var(--ok-bg);
 }
 
 .chip--cleaning {
-  color: #1f5670;
-  background: #dcebf4;
+  color: var(--info-fg);
+  background: var(--info-bg);
 }
 
 .chip--warning,
 .chip--maintenance {
-  color: #806015;
-  background: #fff3cd;
+  color: var(--warn-fg);
+  background: var(--warn-bg);
 }
 
 .chip--alert {
-  color: #a42c2c;
-  background: #fbe5e2;
+  color: var(--danger-fg);
+  background: var(--danger-bg);
 }
 
 .balance {
@@ -74,14 +74,14 @@ small {
 }
 
 .actions .desk-action {
-  color: #0c1218;
-  background: #d3ae7b;
-  border-color: #d3ae7b;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
   font-weight: 700;
 }
 
 .actions .desk-action:hover:not(:disabled) {
-  background: #e0bd8c;
+  background: var(--accent-hover);
 }
 
 .actions button:disabled {
@@ -90,7 +90,7 @@ small {
 }
 
 .waiting {
-  color: #59616b;
+  color: var(--text-muted);
   font-size: var(--text-s);
 }
 
