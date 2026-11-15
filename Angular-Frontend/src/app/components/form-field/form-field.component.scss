@@ -6,7 +6,7 @@
   display: block;
   margin-bottom: 0.45rem;
   color: #dfe7ec;
-  font-size: 0.72rem;
+  font-size: var(--text-s);
   font-weight: 700;
 }
 
@@ -23,7 +23,7 @@
   color: #f2f5f7;
   background: rgba(7, 12, 16, 0.42);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: var(--text-s);
 }
 
 textarea.field-input {
@@ -62,13 +62,13 @@ textarea.field-input {
 .field-hint {
   margin: 0.4rem 0 0;
   color: #9faeb9;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 
 .field-error {
   margin: 0.35rem 0 0;
   color: #ffd6d2;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .field-error:empty {
@@ -77,4 +77,34 @@ textarea.field-input {
 
 select.field-input {
   color-scheme: dark;
+}
+
+.field-control:has(.password-toggle) .field-input {
+  padding-right: 3.5rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 0;
+  right: 0.25rem;
+  display: grid;
+  width: 2.75rem;
+  height: 3.15rem;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.password-toggle img {
+  width: 1.25rem;
+  height: 1.25rem;
+  object-fit: contain;
+  filter: invert(1);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid #b88c5a;
+  outline-offset: -3px;
+  border-radius: 0.6rem;
 }

@@ -1,6 +1,13 @@
 @use "../../../styles/staff-detail";
 @use "../../../styles/staff-info";
 
+.catalog-page {
+  background:
+    radial-gradient(ellipse at 18% 20%, rgba(184, 140, 90, .16), transparent 36%),
+    radial-gradient(ellipse at 85% 45%, rgba(113, 155, 183, .15), transparent 38%),
+    var(--color-ink);
+}
+
 .payments-link {
   display: inline-flex;
   align-items: center;
@@ -8,7 +15,7 @@
   margin-top: 1rem;
   padding: 0.4rem 0;
   color: #b8c4cc;
-  font-size: 0.85rem;
+  font-size: var(--text-s);
   text-decoration: none;
 
   &:hover {
@@ -50,5 +57,5 @@
   border-radius: 0.8rem;
   color: #ffd6d2;
   background: rgba(218, 126, 118, 0.1);
-  font-size: 0.82rem;
+  font-size: var(--text-xs);
 }

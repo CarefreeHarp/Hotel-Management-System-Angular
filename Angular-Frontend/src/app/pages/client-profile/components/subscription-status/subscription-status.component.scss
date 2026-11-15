@@ -1,4 +1,5 @@
 .membership {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 2rem;
@@ -8,8 +9,19 @@
   padding: 1.5rem;
   border: 1px solid #b89b6666;
   border-radius: 1rem;
-  background: linear-gradient(115deg, #25312f, #191f25);
+  background: linear-gradient(115deg, #302922, #191f25);
   color: #faf6ee;
+}
+
+.membership-sparkle {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  filter: invert(72%) sepia(20%) saturate(697%) hue-rotate(351deg) brightness(89%);
+  pointer-events: none;
 }
 
 h2 {
@@ -28,7 +40,7 @@ a:not([appButton]) {
 
 .eyebrow {
   opacity: 1;
-  font-size: 2rem;
+  font-size: var(--text-xl);
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: normal;

@@ -8,7 +8,6 @@
     </div>
     <div class="auth-card">
       <header class="auth-card__header">
-        <p class="eyebrow">{{ 'auth.eyebrow' | transloco }}</p>
         <h1 class="auth-title">
           {{ (authMode === 'login' ? 'auth.signIn' : 'auth.titles.guestRegistration') | transloco }}
         </h1>
@@ -103,15 +102,18 @@
                 [messages]="loginMessages.email"
               />
 
-              <app-form-field
-                fieldId="login-password"
-                [label]="'common.fields.password' | transloco"
-                type="password"
-                placeholder="••••••••"
-                [control]="$any(loginForm.controls['password'])"
-                [submitted]="loginSubmitted"
-                [error]="'validation.login.password.required' | transloco"
-              />
+              <div class="login-password-field">
+                <app-form-field
+                  fieldId="login-password"
+                  [label]="'common.fields.password' | transloco"
+                  type="password"
+                  placeholder="••••••••"
+                  [control]="$any(loginForm.controls['password'])"
+                  [submitted]="loginSubmitted"
+                  [error]="'validation.login.password.required' | transloco"
+                />
+                <a class="forgot-password-link" routerLink="/account-email" [queryParams]="{ mode: 'forgot' }">{{ 'emailAccount.forgotQuestion' | transloco }}</a>
+              </div>
 
               <div class="auth-actions">
                 <button
@@ -119,7 +121,7 @@
                   appButton
                   type="submit"
                   class="btn-full"
-                  [disabled]="isLoading"
+                  [disabled]="isLoading || loginForm.invalid || loginForm.pending"
                 >
                   {{ (isLoading ? 'auth.signingIn' : 'auth.signIn') | transloco }}
                 </button>
@@ -129,18 +131,21 @@
                 [ngTemplateOutletContext]="{ invalid: loginSubmitted && loginForm.invalid }"
               />
 
-              <div class="auth-switch-prompt">
-                <!-- Recuperación y reenvío de confirmación solo pertenecen al acceso tradicional. -->
-                <a routerLink="/account-email" [queryParams]="{ mode: 'forgot' }">{{ 'emailAccount.forgot' | transloco }}</a>
-                <a routerLink="/account-email" [queryParams]="{ mode: 'resend' }">{{ 'emailAccount.resend' | transloco }}</a>
-                <span>{{ 'auth.noAccount' | transloco }}</span>
-                <button
-                  type="button"
-                  class="link-btn"
-                  (click)="setAuthMode('register')"
-                >
-                  {{ 'auth.registerHere' | transloco }}
-                </button>
+              <div class="auth-switch-prompt login-options">
+                <div class="resend-prompt">
+                  <span>{{ 'emailAccount.resendAccountEmail' | transloco }}</span>
+                  <a class="link-btn" routerLink="/account-email" [queryParams]="{ mode: 'resend' }" [attr.aria-label]="'emailAccount.resendAccountEmail' | transloco">{{ 'emailAccount.here' | transloco }}</a>
+                </div>
+                <div class="register-prompt">
+                  <span>{{ 'auth.noAccount' | transloco }}</span>
+                  <button
+                    type="button"
+                    class="link-btn"
+                    (click)="setAuthMode('register')"
+                  >
+                    {{ 'auth.registerHere' | transloco }}
+                  </button>
+                </div>
               </div>
 
               <!-- Cuentas de demostración para los roles disponibles. -->
@@ -266,7 +271,7 @@
                   appButton
                   type="submit"
                   class="btn-full"
-                  [disabled]="isLoading"
+                  [disabled]="isLoading || clientRegisterForm.invalid || clientRegisterForm.pending"
                 >
                   {{ (isLoading ? 'auth.registering' : 'auth.completeRegistration') | transloco }}
                 </button>

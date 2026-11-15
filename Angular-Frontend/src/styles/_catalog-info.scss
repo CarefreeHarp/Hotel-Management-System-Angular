@@ -36,7 +36,7 @@
 .card-eyebrow {
   margin: 0 0 0.45rem;
   color: #d3ae7b;
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -55,7 +55,7 @@
 
 .detail-list dt {
   color: #9faeb9;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }

@@ -2,11 +2,13 @@
   class="site-header"
   [class.is-scrolled]="isSolidHeader"
   [class.is-hidden]="isHidden"
+  [class.intro-animation]="animateIntro"
 >
   <button
     class="nav-toggle"
     type="button"
     aria-haspopup="dialog"
+    [attr.aria-label]="'header.menu' | transloco"
     [attr.aria-expanded]="publicMenu.isOpen"
     aria-controls="site-menu"
     (click)="publicMenu.open()"
@@ -14,7 +16,6 @@
     <span class="menu-bars" aria-hidden="true"
       ><span></span><span></span><span></span
     ></span>
-    <span>{{ 'header.menu' | transloco }}</span>
   </button>
   <a
     routerLink="/"
@@ -41,26 +42,29 @@
     }
   </app-header-menu>
   <ng-template #accountActions>
-    @if (currentClientId) {
-      @if (client$ | async; as client) {
+    @if (profile$ | async; as profile) {
         <a
           id="header-profile"
           class="user-session-chip"
-          routerLink="/profile"
+          [routerLink]="accountPath(profile)"
           (click)="publicMenu.close()"
           [attr.aria-label]="'header.myProfile' | transloco"
         >
-          <span class="user-role-badge">{{ 'header.guestBadge' | transloco }}</span
-          ><span class="user-name-text"
-            >{{ client.name }} {{ client.lastName }}</span
-          >
+          <span class="user-role-badge"><img src="/images/icons/user.png" alt="" /></span>
+          <span class="user-name-text">
+            @if (client$ | async; as client) {
+              {{ client.name }} {{ client.lastName }}
+            } @else {
+              {{ profile.name }}
+            }
+          </span>
         </a>
-      }
     } @else {
       <a id="header-login" routerLink="/login" class="glass-button" (click)="publicMenu.close()"
         >{{ 'header.login' | transloco }}
       </a>
     }
+    @if (!isStaff) {
     <a
       id="header-book-now"
       class="glass-button"
@@ -69,7 +73,8 @@
       (click)="publicMenu.close()"
       >{{ 'header.bookNow' | transloco }}
     </a>
-    @if (currentClientId) {
+    }
+    @if (profile$ | async) {
       <button
         class="glass-button logout-btn"
         type="button"

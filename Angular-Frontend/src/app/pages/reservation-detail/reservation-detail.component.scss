@@ -8,10 +8,25 @@
   margin-bottom: 1.25rem;
 }
 
+#reservation-edit,
+#cash-payment-toggle,
+#cash-payment-submit {
+  border-color: #d3ae7b;
+  background: #b88c5a1a;
+  color: #d3ae7b;
+  transition: background 0.2s, color 0.2s;
+
+  &:not(:disabled):hover,
+  &:focus-visible {
+    background: #d3ae7b;
+    color: var(--color-ink);
+  }
+}
+
 .cash-payment-panel {
   display: grid;
   gap: 0.75rem;
-  max-width: 32rem;
+  width: 100%;
   margin: 1rem 0;
   padding: 1.5rem;
   border: 1px solid rgba(184, 140, 90, 0.4);
@@ -28,13 +43,59 @@
 .cash-payment-panel input {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #697b8c;
-  border-radius: 0.5rem;
+  border: 1px solid rgba(221, 232, 239, 0.14);
+  border-radius: 0.8rem;
+  background: rgba(7, 12, 16, 0.42);
+  color: #f2f5f7;
   font: inherit;
+}
+.cash-payment-panel input:focus {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  background: rgba(7, 12, 16, 0.62);
 }
 .cash-payment-panel small {
   color: var(--color-text-muted);
 }
 .cash-payment-panel .cash-error {
   color: #ffd6d2;
+}
+
+.pdf-download__button {
+  position: relative;
+  width: 12rem;
+  height: 3.2rem;
+  color: #d3ae7b;
+  border-color: var(--color-gold);
+  background: rgba(184, 140, 90, 0.1);
+  transition: width 0.25s ease, background 0.2s ease, color 0.2s ease;
+}
+.pdf-download__button.is-downloading,
+.pdf-download__button.is-complete {
+  width: 3.2rem;
+  padding: 0;
+  opacity: 1;
+}
+.download-spinner {
+  position: absolute;
+  inset: -3px;
+  border: 3px solid transparent;
+  border-top-color: var(--color-gold);
+  border-radius: 50%;
+  animation: download-spin 0.8s linear infinite;
+}
+.download-symbol {
+  font-size: var(--text-m);
+}
+@keyframes download-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdf-download__button { transition: none; }
+  .download-spinner { animation: none; }
+}
+.pdf-download__button:not(.is-secondary):hover,
+.pdf-download__button:focus-visible {
+  color: #0c1218;
+  background: var(--color-gold);
 }

@@ -7,7 +7,7 @@ import { catchError, fromEvent, of, switchMap } from 'rxjs';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
 import { AuthService } from '../../services/auth.service';
 import { ClientService } from '../../services/client.service';
-import { SessionService } from '../../services/session.service';
+import { SessionProfile, SessionService } from '../../services/session.service';
 import { HeaderMenuComponent, MenuLink } from './components/header-menu/header-menu.component';
 
 // Enlaces del menú lateral del sitio público.
@@ -35,8 +35,14 @@ const MENU_LINKS: MenuLink[] = [
 export class HeaderComponent {
   private readonly auth = inject(AuthService);
   private readonly session = inject(SessionService);
+  readonly profile$ = this.session.profile$;
   get currentClientId(): number | undefined {
     return this.session.clientId();
+  }
+
+  get isStaff(): boolean {
+    const roles = this.session.profile()?.roles ?? [];
+    return roles.some((role) => ['ADMIN', 'OPERATOR', 'JANITOR', 'LABORER'].includes(role));
   }
 
   private readonly clients = inject(ClientService);
@@ -61,6 +67,7 @@ export class HeaderComponent {
   // La landing lo oculta mientras el video del hotel ocupa toda la pantalla.
   @Input() isHidden = false;
   @Input() solid = false;
+  @Input() animateIntro = false;
   compactHeader = window.innerWidth < 1100;
   isScrolled = false;
 
@@ -76,6 +83,14 @@ export class HeaderComponent {
 
   get isSolidHeader(): boolean {
     return this.solid || this.isScrolled;
+  }
+
+  // El destino refleja el rol activo. La autorización de cada pantalla sigue a cargo del servidor.
+  accountPath(profile: SessionProfile): string {
+    if (profile.roles.includes('ADMIN') && profile.adminId !== undefined) return '/admin';
+    if (profile.roles.includes('OPERATOR') && profile.operatorId !== undefined) return '/operator';
+    if ((profile.roles.includes('JANITOR') || profile.roles.includes('LABORER')) && profile.workerId !== undefined) return '/worker';
+    return '/profile';
   }
 
   async logout(): Promise<void> {

@@ -1,5 +1,50 @@
 @use "../../../styles/reservation-page";
 
+.cash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.cash-actions button,
+.cash-payment-panel button {
+  border-color: #d3ae7b;
+  background: #b88c5a1a;
+  color: #d3ae7b;
+
+  &:not(:disabled):hover,
+  &:focus-visible {
+    background: #d3ae7b;
+    color: var(--color-ink);
+  }
+}
+.cash-payment-panel {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 1.5rem;
+  border: 1px solid rgba(184, 140, 90, 0.4);
+  border-radius: 1rem;
+  background: #1e2c38;
+}
+.cash-payment-panel h2,
+.cash-payment-panel p { margin: 0; }
+.cash-payment-panel h2 { font-size: var(--text-l); font-weight: 500; }
+.cash-payment-panel input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid rgba(221, 232, 239, 0.14);
+  border-radius: 0.8rem;
+  background: rgba(7, 12, 16, 0.42);
+  color: #f2f5f7;
+  font: inherit;
+}
+.cash-payment-panel input:focus {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+.cash-payment-panel small { color: var(--color-text-muted); }
+
 .editor-panel,
 .preview-panel {
   min-width: 0;
@@ -17,7 +62,7 @@
   margin: 0 0 0.65rem;
   color: var(--color-gold);
   text-transform: uppercase;
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.15em;
   opacity: 1;
 }
@@ -38,7 +83,7 @@
 .preview-panel dd {
   margin: 0.5rem 0 0;
   color: var(--color-gold);
-  font-size: 1.4rem;
+  font-size: var(--text-m);
 }
 .form-actions {
   display: flex;

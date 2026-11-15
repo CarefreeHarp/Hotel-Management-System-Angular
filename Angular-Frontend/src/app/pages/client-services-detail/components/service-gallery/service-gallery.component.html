@@ -1,7 +1,6 @@
 <section class="gallery-section" aria-labelledby="service-gallery-title">
   <header class="gallery-heading">
     <div>
-      <p class="eyebrow">{{ 'catalog.gallery.eyebrow' | transloco }}</p>
       <h2 id="service-gallery-title">{{ 'catalog.gallery.title' | transloco }}</h2>
     </div>
     <p>{{ 'catalog.gallery.description' | transloco: { name: name } }}</p>
@@ -11,7 +10,7 @@
       <li class="gallery-card">
         <button
           type="button"
-          (click)="open(photo)"
+          (click)="open($index)"
           [attr.aria-label]="'catalog.gallery.enlarge' | transloco: { name: name, number: $index + 1 }"
         >
           <figure>
@@ -38,6 +37,7 @@
   class="gallery-lightbox"
   [attr.aria-label]="'catalog.gallery.preview' | transloco: { name: name }"
   (click)="backdrop($event)"
+  (keydown)="onKeydown($event)"
 >
   <button
     type="button"
@@ -47,13 +47,19 @@
   >
     ×
   </button>
-  @if (selectedPhoto) {
-    <img
-      appImage
-      imageWidth="1280"
-      [src]="selectedPhoto"
-      [alt]="name"
-      class="lightbox-image"
-    />
+  @if (images[selectedIndex]; as selectedPhoto) {
+    <div class="lightbox-photo">
+      <img
+        appImage
+        imageWidth="1280"
+        [src]="selectedPhoto"
+        [alt]="name"
+        class="lightbox-image"
+      />
+      @if (images.length > 1) {
+        <button type="button" class="lightbox-arrow lightbox-previous" [attr.aria-label]="'catalog.gallery.previous' | transloco" (click)="movePhoto(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
+        <button type="button" class="lightbox-arrow lightbox-next" [attr.aria-label]="'catalog.gallery.next' | transloco" (click)="movePhoto(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+      }
+    </div>
   }
 </dialog>

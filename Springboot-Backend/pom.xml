@@ -64,6 +64,12 @@
             <artifactId>pdfbox</artifactId>
             <version>3.0.6</version>
         </dependency>
+        <!-- Interpreta la plantilla XHTML y CSS y usa PDFBox 3 para generar el comprobante. -->
+        <dependency>
+            <groupId>io.github.openhtmltopdf</groupId>
+            <artifactId>openhtmltopdf-pdfbox</artifactId>
+            <version>1.1.97</version>
+        </dependency>
         <!-- Verifica la firma, el vencimiento y el destinatario de los tokens de Google. -->
         <dependency>
             <groupId>com.google.api-client</groupId>

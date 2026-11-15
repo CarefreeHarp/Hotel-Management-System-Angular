@@ -1,6 +1,16 @@
 // Tablas del tablero del operario: mismas filas y tarjetas móviles que las tablas del personal.
 @use "staff-table";
 
+table,
+thead th,
+small,
+.chip,
+.waiting,
+.actions a,
+.actions button {
+  font-size: var(--text-s);
+}
+
 .booking-code,
 .room-number {
   color: #654a32;
@@ -31,7 +41,7 @@ small {
   border-radius: 2rem;
   color: #2e343b;
   background: #afcfe345;
-  font-size: 0.7rem;
+  font-size: var(--text-s);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -81,7 +91,7 @@ small {
 
 .waiting {
   color: #59616b;
-  font-size: 0.75rem;
+  font-size: var(--text-s);
 }
 
 @media (max-width: 720px) {

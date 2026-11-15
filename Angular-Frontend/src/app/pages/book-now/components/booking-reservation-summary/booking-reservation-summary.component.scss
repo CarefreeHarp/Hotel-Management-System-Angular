@@ -4,7 +4,7 @@
 }
 .reservation-summary h2 {
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: var(--text-xl);
   font-weight: 600;
 }
 .reservation-summary {
@@ -12,6 +12,9 @@
   padding: clamp(1.5rem, 4vw, 2.5rem);
   border-left: 1px solid rgba(46, 52, 59, 0.16);
   background: #e7e9df;
+  --original-price-label-size: var(--text-m);
+  --original-price-size: var(--text-l);
+  --benefit-label-size: var(--text-m);
 }
 .reservation-summary h2 {
   margin-bottom: 1.25rem;
@@ -31,14 +34,14 @@
 }
 .reservation-summary figcaption span {
   color: var(--color-charcoal);
-  font-size: 0.85rem;
+  font-size: var(--text-s);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .reservation-summary figcaption strong {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   font-weight: 600;
 }
 .summary-stay {
@@ -52,7 +55,7 @@
 .summary-stay dt,
 .summary-costs dt {
   color: var(--color-charcoal);
-  font-size: 0.875rem;
+  font-size: var(--text-s);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -60,7 +63,7 @@
 .summary-stay dd,
 .summary-costs dd {
   margin: 0.2rem 0 0;
-  font-size: 1rem;
+  font-size: var(--text-s);
   font-weight: 700;
 }
 .summary-costs {
@@ -69,13 +72,14 @@
   padding: 1.2rem 0;
 }
 .summary-costs dt {
-  font-size: 0.9rem;
+  font-size: var(--text-m);
   font-weight: 500;
   text-transform: none;
   letter-spacing: normal;
 }
 .summary-costs dd {
   flex-shrink: 0;
+  font-size: var(--text-m);
 }
 .summary-costs > div {
   display: flex;
@@ -90,7 +94,7 @@
 .summary-total dt,
 .summary-total dd {
   color: var(--color-ink);
-  font-size: 1.1rem;
+  font-size: var(--text-l);
 }
 
 .summary-total dt {

@@ -8,7 +8,7 @@
         <h1>{{ 'clients.list.title' | transloco }}</h1>
         <p>{{ 'clients.list.description' | transloco }}</p>
       </div>
-      <a appButton [create]="true" [routerLink]="[base, 'clients', 'new']"
+      <a appButton class="create-client-button" [routerLink]="[base, 'clients', 'new']"
         >{{ 'clients.list.create' | transloco }}</a
       >
     </header>

@@ -26,7 +26,7 @@
 .card-eyebrow {
   margin: 0 0 0.45rem;
   color: #d3ae7b;
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -35,7 +35,7 @@
 h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.8rem;
+  font-size: var(--text-xl);
   font-weight: 500;
 }
 
@@ -72,19 +72,19 @@ h2 {
 }
 
 .operator-text strong {
-  font-size: 0.9rem;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
 .operator-text small {
   color: #9faeb9;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .empty-text {
   margin: 0;
   color: #9faeb9;
-  font-size: 0.9rem;
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 575px) {

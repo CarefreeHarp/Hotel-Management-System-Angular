@@ -17,11 +17,28 @@ export function statusLabel(status: string): string {
 }
 
 const colors = ['#c39858', '#467e88', '#42765b', '#8780a0', '#be6c67'];
+
+// ECharts dibuja en canvas y necesita tamaños numéricos en píxeles en lugar de variables CSS.
+function chartTextSize(size: '--text-s' | '--text-xxl'): number {
+  // El navegador resuelve valores responsivos como clamp antes de pasarlos a ECharts.
+  const sample = document.createElement('span');
+  sample.style.fontSize = `var(${size})`;
+  sample.style.display = 'none';
+  document.body.appendChild(sample);
+  const pixels = parseFloat(getComputedStyle(sample).fontSize);
+  sample.remove();
+  return pixels;
+}
+
 // Es una función para traducir los títulos de la barra de herramientas al construir cada gráfico.
 function baseOptions(): EChartsOption {
   return {
     color: colors,
-    textStyle: { fontFamily: 'Inter, Arial, sans-serif', color: '#40545c' },
+    textStyle: {
+      fontFamily: 'Cormorant Garamond, Georgia, serif',
+      fontSize: chartTextSize('--text-s'),
+      color: '#40545c'
+    },
     aria: { enabled: true, decal: { show: true } },
     // richText dibuja la ayuda en el gráfico. Los conceptos del catálogo no se interpretan como HTML.
     tooltip: { trigger: 'axis', renderMode: 'richText', confine: true },
@@ -92,7 +109,7 @@ function statusChartOptions(
         style: {
           text: String(total),
           fill: '#183238',
-          font: '600 36px Inter',
+          font: `600 ${chartTextSize('--text-xxl')}px Cormorant Garamond`,
         },
       },
       {
@@ -102,7 +119,7 @@ function statusChartOptions(
         style: {
           text: translate('accounting.charts.reservationsUnit'),
           fill: '#677b81',
-          font: '12px Inter'
+          font: `${chartTextSize('--text-s')}px Cormorant Garamond`
         },
       },
     ],

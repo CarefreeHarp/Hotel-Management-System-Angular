@@ -17,6 +17,13 @@ export class ReservationService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'http://localhost:8080/reservations';
 
+  downloadPdf(id: number): Observable<Blob> {
+    return this.http.get(
+      `${this.apiUrl}/${id}/pdf`,
+      { responseType: 'blob' },
+    );
+  }
+
   getAll(): Observable<ReservationDTO[]> {
     return this
       .http

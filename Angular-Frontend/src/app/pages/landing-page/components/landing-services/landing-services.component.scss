@@ -24,7 +24,7 @@ ul {
   top: clamp(1rem, 4vw, 3rem);
   left: clamp(1.5rem, 5vw, 4rem);
   font-family: var(--font-display);
-  font-size: clamp(5rem, 13vw, 13rem);
+  font-size: var(--text-decorative);
   line-height: 0.75;
   letter-spacing: -0.06em;
   text-transform: uppercase;
@@ -75,13 +75,13 @@ ul {
 .experience-feature-content h3 {
   margin: 0.65rem 0 0.35rem;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-size: var(--text-heading);
   font-weight: 400;
   line-height: 0.95;
   text-transform: uppercase;
 }
 .experience-feature-content > p:last-child {
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   opacity: 0.78;
 }
 .experience-info {
@@ -89,14 +89,14 @@ ul {
   padding-inline: clamp(1rem, 5vw, 5rem);
 }
 .experience-info .section-title {
-  font-size: clamp(3rem, 5.3vw, 5rem);
+  font-size: var(--text-display);
   line-height: 0.96;
   text-transform: uppercase;
 }
 .experience-info .section-text {
   max-width: 30ch;
   font-family: var(--font-display);
-  font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+  font-size: var(--text-l);
   line-height: 1.35;
   opacity: 0.8;
 }
@@ -124,11 +124,19 @@ ul {
 }
 .explore-services-btn {
   padding: 0.85rem 1.6rem;
-  font-size: 0.88rem;
+  border-color: var(--color-gold);
+  background: #b88c5a1a;
+  color: var(--color-gold);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  box-shadow: 0 4px 16px rgba(184, 140, 90, 0.25);
   margin-top: 0.5rem;
+}
+.explore-services-btn:hover,
+.explore-services-btn:focus-visible {
+  background: #d3ae7b;
+  color: var(--color-ink);
+  box-shadow: 0 4px 16px rgba(184, 140, 90, 0.25);
 }
 
 .experience-feature-card {
@@ -189,4 +197,30 @@ ul {
 .experience-feature-card:hover img,
 .experience-feature-card:focus-visible img {
   transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  // Los contenedores permanecen visibles para que el observador active cada grupo de tarjetas.
+  .experiences-layout.fade-in,
+  .services-carousel.fade-in {
+    opacity: 1;
+    transform: none;
+  }
+  .experiences-layout:not(.is-visible) .experience-feature-card,
+  .services-carousel:not(.is-visible) app-service-card {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  .experiences-layout.is-visible .experience-feature-card,
+  .services-carousel.is-visible app-service-card:nth-child(-n + 4) {
+    animation: service-card-appear .8s var(--ease) both;
+  }
+  .services-carousel.is-visible app-service-card:nth-child(2) { animation-delay: .16s; }
+  .services-carousel.is-visible app-service-card:nth-child(3) { animation-delay: .32s; }
+  .services-carousel.is-visible app-service-card:nth-child(4) { animation-delay: .48s; }
+}
+
+@keyframes service-card-appear {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
 }

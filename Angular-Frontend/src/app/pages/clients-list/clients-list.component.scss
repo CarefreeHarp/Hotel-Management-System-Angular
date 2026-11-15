@@ -1,1 +1,13 @@
 @use '../../../styles/staff-list';
+
+.create-client-button {
+  color: #805526;
+  border-color: var(--color-gold);
+  background: rgba(184, 140, 90, 0.1);
+}
+
+.create-client-button:not(.is-secondary):hover,
+.create-client-button:focus-visible {
+  color: #0c1218;
+  background: var(--color-gold);
+}

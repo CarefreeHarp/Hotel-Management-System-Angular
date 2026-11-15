@@ -1,9 +1,21 @@
 @use "../../../styles/catalog-list";
 
+.refresh-button {
+  color: #805526;
+  border-color: var(--color-gold);
+  background: rgba(184, 140, 90, 0.1);
+}
+
+.refresh-button:not(.is-secondary):hover,
+.refresh-button:focus-visible {
+  color: #0c1218;
+  background: var(--color-gold);
+}
+
 h1 {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(3rem, 6vw, 5rem);
+  font-size: var(--text-display);
   line-height: 1;
   margin: 0.6rem 0;
 }
@@ -16,16 +28,16 @@ h1 {
   gap: 1rem;
 }
 
-.catalog-heading p {
+.catalog-heading p:not(.eyebrow) {
   max-width: 60ch;
-  font-size: 0.85rem;
+  font-size: var(--text-m);
   overflow-wrap: anywhere;
 }
 
 .desk-date {
   margin: 0 0 -1rem;
   color: #59616b;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -41,6 +53,9 @@ h1 {
 .desk-tile {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 0.4rem;
   padding: 1.35rem 1.5rem;
   background: rgba(255, 255, 255, 0.7);
@@ -58,7 +73,7 @@ h1 {
 
   strong {
     font-family: var(--font-display);
-    font-size: 2.75rem;
+    font-size: var(--text-xxl);
     font-weight: 500;
     line-height: 1;
     color: var(--color-gold);
@@ -66,37 +81,35 @@ h1 {
 
   small {
     color: rgba(46, 52, 59, 0.75);
-    font-size: 0.78rem;
+    font-size: var(--text-s);
   }
 }
 
 .desk-tile__label {
   color: #59616b;
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .desk-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
   // La barra de administración es fija: el ancla deja visible el título de la sección.
   scroll-margin-top: 6.5rem;
 }
 
 .desk-section__heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 60ch);
+  align-items: start;
   gap: 0.5rem 1.5rem;
+  cursor: pointer;
+  margin-bottom: 1rem;
 
   h2 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: var(--text-xl);
     font-weight: 500;
   }
 
@@ -104,8 +117,28 @@ h1 {
     max-width: 60ch;
     margin: 0;
     color: #59616b;
-    font-size: 0.82rem;
+    font-size: var(--text-m);
   }
+}
+
+@media (max-width: 767px) {
+  .desk-section__heading {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .desk-section__heading p {
+    grid-column: 2;
+  }
+}
+
+.desk-section__heading::before {
+  content: '▸';
+  color: #805526;
+  font-size: var(--text-m);
+}
+
+.desk-section[open] .desk-section__heading::before {
+  content: '▾';
 }
 
 .notice {

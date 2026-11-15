@@ -1,5 +1,36 @@
 {
+  "examplePlaceholders": {
+    "firstName": "Ana",
+    "lastName": "García",
+    "nationalId": "1001234567",
+    "phone": "3001234567",
+    "email": "ana@example.com",
+    "photo": "https://example.com/photo.jpg",
+    "roomNumber": "203",
+    "floor": "2",
+    "capacity": "2",
+    "price": "250000",
+    "service": {
+      "name": "自助早餐",
+      "category": "餐饮",
+      "summary": "丰富的早餐",
+      "duration": "1小时",
+      "availability": "每天",
+      "location": "餐厅"
+    },
+    "password": "创建密码",
+    "roomType": "豪华客房",
+    "roomDescription": "宽敞的双人床客房",
+    "serviceDescription": "服务描述"
+  },
+  "passwordVisibility": {
+    "show": "显示密码",
+    "hide": "隐藏密码"
+  },
   "emailAccount": {
+    "here": "点击此处",
+    "resendAccountEmail": "重新发送账户确认邮件",
+    "forgotQuestion": "忘记密码？",
     "forgot": "找回密码",
     "resend": "重新发送确认邮件",
     "reset": "设置新密码",
@@ -195,7 +226,7 @@
       "text": "订阅我们的通讯，获取最新故事和优惠。"
     },
     "legal": {
-      "privacy": "隐私声明",
+      "privacy": "数据处理政策",
       "terms": "使用条款",
       "accessibility": "无障碍"
     },
@@ -219,10 +250,10 @@
     "suites": {
       "watermarkLine1": "客房",
       "watermarkLine2": "与",
-      "watermarkLine3": "套房",
-      "eyebrow": "客房与套房",
+      "watermarkLine3": "休憩",
+      "eyebrow": "住宿",
       "titleStart": "客房与",
-      "titleEnd": "套房",
+      "titleEnd": "休憩",
       "descriptionLabel": "客房与套房介绍",
       "description": "我们的客房与套房是宁静的私密居所，以宽敞的空间、匠心细节和精致舒适，搭配海岸的悠然。每一次入住都为深度休憩、静谧清晨和从容奢华而设计。",
       "carousel": "套房轮播",
@@ -781,6 +812,7 @@
       "backToMyReservations": "返回我的预订"
     },
     "cash": {
+      "savedBalanceNote": "付款将用于已保存的余额。保存预订更改后余额才会更新。",
       "title": "收取现金付款",
       "close": "关闭现金付款",
       "balance": "未付余额：{{ balance }}",
@@ -940,10 +972,13 @@
       "pricePerService": "每次服务价格",
       "quickFacts": "服务概览",
       "about": "关于此服务",
+      "enjoyForPrice": "入住期间以 {{ price }} 享受此服务",
       "enjoy": "在住宿期间尽情享受",
       "bookRoom": "预订客房，亲身体验！"
     },
     "gallery": {
+      "previous": "上一张照片",
+      "next": "下一张照片",
       "eyebrow": "图片导览",
       "title": "服务图库",
       "description": "{{ name }} 的相关图片。",
@@ -1067,7 +1102,7 @@
       "occupiedMany": "{{ count }} 间客房已入住",
       "withBalance": "有未付余额：{{ count }}",
       "roomsToPrepare": "待准备客房",
-      "cleaningMaintenance": "清洁中 {{ cleaning }} · 维修中 {{ maintenance }}"
+      "cleaningMaintenance": "清洁中 {{ cleaning }}，维修中 {{ maintenance }}"
     },
     "arrivals": {
       "title": "到店",
@@ -1134,6 +1169,10 @@
     }
   },
   "accounting": {
+    "pdfComplete": "完成",
+    "pdfDownload": "下载 PDF",
+    "pdfDownloading": "正在准备 PDF…",
+    "pdfError": "无法下载 PDF，请重试。",
     "title": "财务与统计",
     "period": "报告期间",
     "from": "从",
@@ -1165,14 +1204,16 @@
       "chartLabel": "按当前状态统计的预订数量。可通过图例显示或隐藏某个状态。",
       "details": "查看数量和百分比",
       "caption": "预订状态分布",
-      "share": "占比"
+      "share": "占比",
+      "empty": "此期间没有新建预订。财务总额按付款和退款日期计算。"
     },
     "trend": {
       "title": "预订趋势",
       "chartLabel": "随时间新建的预订，支持缩放和时间范围滑块。",
       "details": "查看各期间合计",
       "caption": "新建预订合计",
-      "periodStarts": "期间开始"
+      "periodStarts": "期间开始",
+      "empty": "此期间没有新建预订。财务总额按付款和退款日期计算。"
     },
     "roomTypes": {
       "title": "最受欢迎的房型",
@@ -1250,14 +1291,14 @@
     "titles": {
       "403": "您没有访问权限",
       "400": "此地址无效",
-      "404": "找不到此页面",
+      "404": "未找到页面",
       "500": "我们这边出了点问题",
       "503": "无法连接服务器"
     },
     "messages": {
       "403": "您的账户无权查看此信息或执行此操作。",
       "400": "链接中包含酒店无法识别的值，例如不是数字的标识符。请检查地址或返回上一页。",
-      "404": "您要查找的页面或记录不存在或已被删除。",
+      "404": "我们找不到此页面或您要查找的内容。请检查链接后重试。",
       "500": "服务器无法完成请求，请稍后重试。",
       "503": "酒店服务器没有响应。请检查网络连接并稍后重试。"
     }
@@ -1599,5 +1640,8 @@
       "selectType": "请选择工作人员类型",
       "typeHint": "保洁员查看待清洁的房间；维修工查看维修中的房间。"
     }
+  },
+  "language": {
+    "saveError": "无法保存语言，请重试。"
   }
 }

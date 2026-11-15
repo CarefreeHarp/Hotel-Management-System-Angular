@@ -3,6 +3,48 @@
   min-height: 100vh;
   color: #263d43;
 }
+.pdf-download {
+  margin-top: 2rem;
+  text-align: center;
+}
+.pdf-download__button {
+  position: relative;
+  width: 12rem;
+  height: 3.2rem;
+  color: #805526;
+  border-color: var(--color-gold);
+  background: rgba(184, 140, 90, 0.1);
+  transition: width 0.25s ease, background 0.2s ease, color 0.2s ease;
+}
+.pdf-download__button.is-downloading,
+.pdf-download__button.is-complete {
+  width: 3.2rem;
+  padding: 0;
+  opacity: 1;
+}
+.download-spinner {
+  position: absolute;
+  inset: -3px;
+  border: 3px solid transparent;
+  border-top-color: var(--color-gold);
+  border-radius: 50%;
+  animation: download-spin 0.8s linear infinite;
+}
+.download-symbol {
+  font-size: var(--text-m);
+}
+@keyframes download-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdf-download__button { transition: none; }
+  .download-spinner { animation: none; }
+}
+.pdf-download__button:not(.is-secondary):hover,
+.pdf-download__button:focus-visible {
+  color: #0c1218;
+  background: var(--color-gold);
+}
 .accounting-page {
   max-width: 1600px;
   margin: 0 auto;
@@ -30,7 +72,7 @@ label {
   display: grid;
   gap: 0.4rem;
   flex: 1 1 150px;
-  font-size: 0.75rem;
+  font-size: var(--text-s);
   font-weight: 600;
   color: #5f7279;
 }
@@ -43,7 +85,7 @@ input {
   color: #263d43;
   background: #fafcfb;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--text-s);
 }
 input:focus-visible,
 summary:focus-visible {
@@ -52,7 +94,7 @@ summary:focus-visible {
 }
 .period-caption,
 .basis-note {
-  font-size: 0.78rem;
+  font-size: var(--text-s);
   color: #5f7279;
   margin: 1rem 0;
   line-height: 1.6;
@@ -82,7 +124,7 @@ summary:focus-visible {
   grid-row: 1;
 }
 h2 {
-  font: 600 1rem/1.4 var(--font-body, Inter, sans-serif);
+  font: 600 var(--text-xs)/1.4 var(--font-body, Inter, sans-serif);
   margin: 0 0 0.5rem;
   color: #263d43;
 }
@@ -93,7 +135,7 @@ summary {
   cursor: pointer;
   padding: 0.85rem 0;
   color: #486970;
-  font-size: 0.75rem;
+  font-size: var(--text-s);
   font-weight: 500;
 }
 .table-scroll {
@@ -103,7 +145,7 @@ summary {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.78rem;
+  font-size: var(--text-s);
 }
 th,
 td {
@@ -120,7 +162,7 @@ thead th {
   top: 0;
   background: #f5f8f6;
   color: #647a7f;
-  font-size: 0.7rem;
+  font-size: var(--text-s);
   font-weight: 600;
 }
 tbody th {
@@ -133,7 +175,7 @@ td {
   padding: 3rem 1rem;
   color: #5f7279;
   text-align: center;
-  font-size: 0.9rem;
+  font-size: var(--text-s);
 }
 .stays-panel {
   margin-top: 1rem;
@@ -156,17 +198,17 @@ dt {
   justify-content: center;
   align-items: center;
   gap: 0.65rem;
-  font-size: 0.8rem;
+  font-size: var(--text-s);
   color: #62777b;
 }
 dd {
   margin: 0.4rem 0 0;
-  font-size: 1.8rem;
+  font-size: var(--text-xxl);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 dd small {
-  font-size: 0.8rem;
+  font-size: var(--text-s);
   font-weight: 400;
 }
 .error-notice {

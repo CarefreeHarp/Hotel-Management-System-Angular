@@ -35,11 +35,9 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { labelKey: 'adminHeader.sections.workers', path: 'workers' },
 ];
 
-// Ancho de ventana desde el que la barra de secciones cabe en todos los idiomas. Los más largos
-// necesitan unos 2080 px en el área del administrador (ruso, con la sección de trabajadores) y
-// 1100 px en la del operador (ruso). Con menos ancho, las secciones se abren desde el botón Menú.
+// En pantallas estrechas las secciones se abren desde el botón del menú lateral.
 // El trabajador solo tiene el enlace a sus habitaciones.
-const SECTIONS_BAR_MIN_WIDTH = { admin: 2100, operator: 1200, worker: 900 };
+const SECTIONS_BAR_MIN_WIDTH = { admin: 1200, operator: 1200, worker: 900 };
 // Igual que en la barra pública: por debajo, las acciones de la cuenta también pasan al menú lateral.
 const COMPACT_WIDTH = 1100;
 
@@ -108,6 +106,13 @@ export class AdminHeaderComponent {
         highlight: true,
       })),
     ];
+  }
+  // El administrador conserva todas las secciones en el menú lateral, pero solo el inicio en la barra.
+  get sectionBarLinks(): MenuLink[] {
+    if (this.isOperator || this.isWorker) {
+      return this.menuLinks;
+    }
+    return this.menuLinks.slice(0, 1);
   }
   private readonly sectionsBarMinWidth = this.isWorker
     ? SECTIONS_BAR_MIN_WIDTH.worker

@@ -1,13 +1,13 @@
 h2 {
   margin: 0 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: var(--text-l);
   font-weight: 600;
 }
 .section-description {
   margin: 0 0 1.35rem;
   color: #9faeb9;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 .form-grid {
   display: grid;
@@ -18,7 +18,7 @@ h2 {
   grid-column: 1 / -1;
 }
 .active-field {
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   display: flex;
   gap: 0.6rem;
   align-items: center;
@@ -37,7 +37,7 @@ h2 {
 }
 .select-field label {
   color: #dfe7ec;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 .select-field label span {
@@ -52,7 +52,7 @@ h2 {
   color: #f2f5f7;
   background: rgba(7, 12, 16, 0.42);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: var(--text-xs);
 }
 .select-field option {
   background: #152536;
@@ -66,5 +66,5 @@ h2 {
 }
 .select-field small {
   color: #ffd6d2;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }

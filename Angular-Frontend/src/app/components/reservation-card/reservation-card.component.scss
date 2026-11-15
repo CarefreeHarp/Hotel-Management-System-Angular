@@ -11,7 +11,7 @@
   border: 1px solid rgba(184, 140, 90, 0.28);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: var(--text-s);
 }
 p,
 dl,
@@ -62,7 +62,7 @@ dd {
   gap: 0.35rem;
   margin: 0.85rem 0;
   color: var(--color-sky-deep);
-  font-size: 0.8rem;
+  font-size: var(--text-s);
 }
 .booking-body {
   display: grid;
@@ -94,7 +94,7 @@ dd {
 }
 h3 {
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: var(--text-xl);
   font-weight: 500;
   line-height: 1.2;
   margin: 0;
@@ -103,7 +103,7 @@ h3 {
   text-align: right;
 }
 .booking-price > div:first-child dd {
-  font-size: 1.15rem;
+  font-size: var(--text-m);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: #d3ae7b;
@@ -116,7 +116,7 @@ h3 {
   gap: 0.25rem;
   margin-top: 0.25rem;
   color: var(--color-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-s);
 }
 .stay-details {
   display: grid;
@@ -142,7 +142,7 @@ h3 {
   display: block;
   margin-top: 0.3rem;
   color: var(--color-text-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-s);
 }
 .booking-actions {
   display: flex;
@@ -154,6 +154,7 @@ h3 {
 .booking-actions > button,
 .booking-actions > a {
   min-width: 110px;
+  font-size: var(--text-s);
   transition:
     transform 0.15s,
     background 0.2s,
@@ -170,7 +171,7 @@ h3 {
 
   p {
     color: #d3ae7b;
-    font-size: 0.65rem;
+    font-size: var(--text-s);
     font-weight: 600;
     letter-spacing: 0.12em;
   }

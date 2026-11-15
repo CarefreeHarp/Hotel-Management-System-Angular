@@ -1,5 +1,6 @@
 package com.example.demo;
 
+import com.example.demo.entities.User;
 import com.example.demo.entities.Administrator;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.Folio;
@@ -417,7 +418,7 @@ public class DataLoader implements CommandLineRunner {
                     .name("Administrator " + (index + 1))
                     .email("admin" + (index + 1) + "@atlansuites.com")
                     .password(encodedPassword)
-                    .user(roles.createUser("admin" + (index + 1) + "@atlansuites.com", encodedPassword, "ADMIN"))
+                    .user(createDemoUser("admin" + (index + 1) + "@atlansuites.com", encodedPassword, "ADMIN"))
                     .build();
             entityManager.persist(administrator);
             administrators.add(administrator);
@@ -433,7 +434,7 @@ public class DataLoader implements CommandLineRunner {
                     .lastName(String.format("%02d", index + 1))
                     .email("operator" + (index + 1) + "@atlansuites.com")
                     .password(encodedPassword)
-                    .user(roles.createUser("operator" + (index + 1) + "@atlansuites.com", encodedPassword, "OPERATOR"))
+                    .user(createDemoUser("operator" + (index + 1) + "@atlansuites.com", encodedPassword, "OPERATOR"))
                     .admin(administrators.get(index % administrators.size()))
                     .build();
             entityManager.persist(operator);
@@ -448,7 +449,7 @@ public class DataLoader implements CommandLineRunner {
                     .lastName(String.format("%02d", index + 1))
                     .email("janitor" + (index + 1) + "@atlansuites.com")
                     .password(encodedPassword)
-                    .user(roles.createUser("janitor" + (index + 1) + "@atlansuites.com", encodedPassword, "JANITOR"))
+                    .user(createDemoUser("janitor" + (index + 1) + "@atlansuites.com", encodedPassword, "JANITOR"))
                     .type(WorkerType.JANITOR)
                     .build());
         }
@@ -460,10 +461,26 @@ public class DataLoader implements CommandLineRunner {
                     .lastName(String.format("%02d", index + 1))
                     .email("laborer" + (index + 1) + "@atlansuites.com")
                     .password(encodedPassword)
-                    .user(roles.createUser("laborer" + (index + 1) + "@atlansuites.com", encodedPassword, "LABORER"))
+                    .user(createDemoUser("laborer" + (index + 1) + "@atlansuites.com", encodedPassword, "LABORER"))
                     .type(WorkerType.LABORER)
                     .build());
         }
+    }
+
+    // Distribuye idiomas entre las cuentas de demostración sin afectar las creadas por usuarios.
+    private User createDemoUser(
+        String email,
+        String encodedPassword,
+        String roleName
+    ) {
+        User user = roles.createUser(
+            email,
+            encodedPassword,
+            roleName
+        );
+        List<String> languages = List.of("en", "es", "fr", "zh");
+        user.setPreferredLanguage(languages.get(Math.floorMod(email.hashCode(), languages.size())));
+        return user;
     }
 
     /** Conserva fechas, precios, pagos y devoluciones de los ejemplos históricos. */
@@ -664,7 +681,7 @@ public class DataLoader implements CommandLineRunner {
                 .phone(phone)
                 .email(email)
                 .password(encodedPassword)
-                .user(roles.createUser(email, encodedPassword, "CLIENT"))
+                .user(createDemoUser(email, encodedPassword, "CLIENT"))
                 .profilePhoto(profilePhoto)
                 .build());
     }

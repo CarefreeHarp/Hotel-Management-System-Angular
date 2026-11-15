@@ -24,12 +24,27 @@
           {{ (showPayment ? 'reservations.detail.closePayment' : 'reservations.detail.addCardPayment') | transloco }}
         </button>
       }
+      @if (detail) {
+        <button appButton class="pdf-download__button" type="button"
+          [class.is-downloading]="downloadingPdf" [class.is-complete]="pdfComplete"
+          [disabled]="downloadingPdf" (click)="downloadPdf()"
+          [attr.aria-label]="(downloadingPdf ? 'accounting.pdfDownloading' : pdfComplete ? 'accounting.pdfComplete' : 'accounting.pdfDownload') | transloco">
+          @if (downloadingPdf) {
+            <span class="download-spinner" aria-hidden="true"></span><span class="download-symbol" aria-hidden="true">↓</span>
+          } @else if (pdfComplete) {
+            <span class="download-symbol" aria-hidden="true">✓</span>
+          } @else {
+            {{ 'accounting.pdfDownload' | transloco }}
+          }
+        </button>
+      }
       @if (canTakeCash) {
         <button id="cash-payment-toggle" appButton type="button" [disabled]="paying" (click)="toggleCashPayment()">
           {{ (showCashPayment ? 'reservations.cash.close' : 'reservations.cash.title') | transloco }}
         </button>
       }
     </div>
+    @if (pdfError) { <p role="alert">{{ pdfError }}</p> }
     @if (isLoading) {
       <app-skeleton variant="detail" [label]="'reservations.detail.loading' | transloco" />
     } @else if (detail) {
@@ -61,9 +76,8 @@
               }}
             </p>
             <label for="cash-amount">{{ 'reservations.cash.amount' | transloco }}</label>
-            <input id="cash-amount" type="number" name="amount" [(ngModel)]="cashAmount"
-              (ngModelChange)="cashAmountError = ''" [min]="minimumCashPayment"
-              [max]="item.balance" step="0.01" required
+            <input #cashInput id="cash-amount" type="text" name="amount" inputmode="decimal" placeholder="0.000.000" [value]="cashAmountText"
+              (input)="updateCashAmount(cashInput)" required
               [attr.aria-invalid]="!!cashErrorForAmount" aria-describedby="cash-hint cash-error" />
             <small id="cash-hint">{{
               'reservations.cash.hint'

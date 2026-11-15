@@ -24,14 +24,12 @@
         </p>
       </header>
     }
-    @if (step === "dates") {
-      <ol class="booking-steps" [attr.aria-label]="'booking.progress' | transloco">
-        <li class="is-current" aria-current="step"><span>1</span> {{ 'booking.steps.dates' | transloco }}</li>
-        <li><span>2</span> {{ 'booking.steps.room' | transloco }}</li>
-        <li><span>3</span> {{ 'booking.steps.services' | transloco }}</li>
-        <li><span>4</span> {{ 'booking.steps.payment' | transloco }}</li>
-      </ol>
-    }
+    <ol class="booking-steps" [attr.aria-label]="'booking.progress' | transloco">
+      <li [class.is-current]="step === 'dates'" [class.is-complete]="step !== 'dates'" [attr.aria-current]="step === 'dates' ? 'step' : null"><span>1</span> {{ 'booking.steps.dates' | transloco }}</li>
+      <li [class.is-current]="step === 'room-types'" [class.is-complete]="step === 'services' || step === 'checkout' || step === 'payment'" [attr.aria-current]="step === 'room-types' ? 'step' : null"><span>2</span> {{ 'booking.steps.room' | transloco }}</li>
+      <li [class.is-current]="step === 'services'" [class.is-complete]="step === 'checkout' || step === 'payment'" [attr.aria-current]="step === 'services' ? 'step' : null"><span>3</span> {{ 'booking.steps.services' | transloco }}</li>
+      <li [class.is-current]="step === 'checkout' || step === 'payment'" [attr.aria-current]="step === 'checkout' || step === 'payment' ? 'step' : null"><span>4</span> {{ 'booking.steps.payment' | transloco }}</li>
+    </ol>
     <!-- Cada paso proyecta este aviso bajo su acción. Si no carga, queda junto a la navegación disponible. -->
     <ng-template #bookingError>
       @if (error) {

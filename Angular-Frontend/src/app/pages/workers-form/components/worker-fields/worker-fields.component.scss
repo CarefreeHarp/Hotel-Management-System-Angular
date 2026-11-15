@@ -5,7 +5,7 @@
   display: block;
   margin-bottom: 0.45rem;
   color: #dfe7ec;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 
@@ -35,7 +35,7 @@
   color: #f2f5f7;
   background: rgba(7, 12, 16, 0.42);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: var(--text-xs);
   appearance: none;
   color-scheme: dark;
   cursor: pointer;
@@ -59,13 +59,13 @@
 .field-hint {
   margin: 0.4rem 0 0;
   color: #9faeb9;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 
 .field-error {
   margin: 0.35rem 0 0;
   color: #ffd6d2;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .field-error:empty {

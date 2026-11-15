@@ -25,6 +25,8 @@ export class AccountEmailComponent {
   private readonly url = 'http://localhost:8080/account-email';
   private token = '';
   mode: 'forgot' | 'resend' | 'reset' | 'verify' = 'forgot';
+  passwordVisible = false;
+  confirmationVisible = false;
   enabled = false;
   checked = false;
   busy = false;

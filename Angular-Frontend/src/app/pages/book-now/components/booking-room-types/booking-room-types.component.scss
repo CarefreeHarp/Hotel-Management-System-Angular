@@ -19,7 +19,7 @@
 .stay-summary dt {
   margin-bottom: 0.25rem;
   color: rgba(229, 233, 238, 0.5);
-  font-size: 0.58rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -27,7 +27,7 @@
 .stay-summary dd {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: var(--text-s);
   font-weight: 600;
 }
 .change-dates {
@@ -37,7 +37,7 @@
   border-radius: 0.5rem;
   background: #d3ae7b;
   color: var(--color-ink);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -55,7 +55,7 @@
 .rooms-section h2 {
   margin-bottom: 1.25rem;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: var(--text-heading);
   font-weight: 500;
 }
 .rooms-grid {
@@ -95,7 +95,7 @@
   background: rgba(17, 20, 23, 0.72);
   color: var(--color-mist);
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: var(--text-xs);
 }
 .room-gallery__thumbnails {
   display: grid;
@@ -118,7 +118,7 @@
 .room-card h3 {
   margin: 0.25rem 0 0.65rem;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-size: var(--text-heading);
   font-weight: 600;
   line-height: 0.92;
   text-transform: uppercase;
@@ -126,7 +126,7 @@
 .room-description {
   max-width: 36rem;
   color: var(--color-slate);
-  font-size: 1rem;
+  font-size: var(--text-xs);
   line-height: 1.6;
 }
 .room-features {
@@ -141,14 +141,14 @@
 }
 .room-features dt {
   color: var(--color-slate);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .room-features dd {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   line-height: 1.5;
 }
@@ -165,23 +165,23 @@
 }
 .room-card__rate > p:first-child {
   color: var(--color-slate);
-  font-size: 1rem;
+  font-size: var(--text-xs);
 }
 .rate-value {
   margin: 0.4rem 0 1rem;
   font-family: var(--font-display);
 }
 .rate-value span {
-  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-size: var(--text-heading);
   line-height: 1;
 }
 .rate-value small {
   font-family: var(--font-body);
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
 }
 .rate-note {
   color: var(--color-slate);
-  font-size: 1rem;
+  font-size: var(--text-xs);
   line-height: 1.6;
 }
 .choose-room {
@@ -193,7 +193,7 @@
   padding: 0.85rem 1rem;
   background: var(--color-ink);
   color: var(--color-mist);
-  font-size: 0.64rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -254,14 +254,14 @@
   white-space: normal;
 }
 .rate-value .rate-amount {
-  font-size: clamp(1.85rem, 2.8vw, 2.4rem);
+  font-size: var(--text-xxl);
   line-height: 1;
   white-space: normal;
 }
 .rate-value .rate-period {
   color: var(--color-ink);
   font-family: var(--font-body);
-  font-size: 1.1rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   white-space: normal;
 }
@@ -273,7 +273,7 @@
 }
 .rate-value .rate-period {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: var(--text-s);
   font-weight: 600;
 }
 .choose-room {

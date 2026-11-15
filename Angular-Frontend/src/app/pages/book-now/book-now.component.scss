@@ -26,7 +26,7 @@
   display: inline-block;
   margin-bottom: 1.75rem;
   color: #cfe7f5;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 .booking-steps {
   display: grid;
@@ -43,7 +43,7 @@
   align-items: center;
   gap: 0.55rem;
   color: #e5e9ee66;
-  font-size: 0.63rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -52,15 +52,21 @@
   display: grid;
   width: 1.8rem;
   height: 1.8rem;
+  flex: 0 0 1.8rem;
   place-items: center;
   border-radius: 999px;
   background: #e5e9ee24;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
 }
-.booking-steps .is-current {
+.booking-steps .is-current,
+.booking-steps .is-complete {
   color: #cfe7f5;
 }
-.booking-steps .is-current span {
+.booking-steps .is-current span,
+.booking-steps .is-complete span {
   background: var(--color-gold);
   color: var(--color-ink);
 }
@@ -75,7 +81,7 @@
   border: 1px solid #cfe7f54d;
   background: transparent;
   color: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 @media (min-width: 1536px) {

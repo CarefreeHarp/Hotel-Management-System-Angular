@@ -45,7 +45,7 @@
           {{ 'footer.discover.title' | transloco }}
         </h2>
         <ul class="footer-links">
-          <li><span>{{ 'footer.discover.about' | transloco }}</span></li>
+          <li><a routerLink="/">{{ 'footer.discover.about' | transloco }}</a></li>
           <li>
             <a
               routerLink="/"
@@ -58,7 +58,7 @@
               'footer.discover.services' | transloco
             }}</a>
           </li>
-          <li><span>{{ 'footer.discover.contact' | transloco }}</span></li>
+          <li><a routerLink="/">{{ 'footer.discover.contact' | transloco }}</a></li>
         </ul>
       </section>
 
@@ -67,14 +67,24 @@
           {{ 'footer.information.title' | transloco }}
         </h2>
         <ul class="footer-links">
-          <li><span>{{ 'footer.information.reservations' | transloco }}</span></li>
-          <li><span>{{ 'footer.information.travelGuide' | transloco }}</span></li>
-          <li><span>{{ 'footer.information.amenities' | transloco }}</span></li>
-          <li><span>{{ 'footer.information.faq' | transloco }}</span></li>
+          <li><a routerLink="/">{{ 'footer.information.reservations' | transloco }}</a></li>
+          <li><a routerLink="/">{{ 'footer.information.travelGuide' | transloco }}</a></li>
+          <li><a routerLink="/">{{ 'footer.information.amenities' | transloco }}</a></li>
+          <li><a routerLink="/">{{ 'footer.information.faq' | transloco }}</a></li>
         </ul>
       </section>
 
-      <section aria-labelledby="social-title">
+
+      <section aria-labelledby="newsletter-title">
+        <h2 class="footer-heading" id="newsletter-title">
+          {{ 'footer.newsletter.title' | transloco }}
+        </h2>
+        <p class="footer-newsletter-text">
+          {{ 'footer.newsletter.text' | transloco }}
+        </p>
+      </section>
+
+      <section class="footer-social" aria-labelledby="social-title">
         <h2 class="footer-heading" id="social-title">
           {{ 'footer.social.title' | transloco }}
         </h2>
@@ -116,6 +126,7 @@
               alt=""
           /></a>
           <a
+            class="social-link-x"
             href="https://x.com/"
             target="_blank"
             rel="noopener noreferrer"
@@ -129,21 +140,12 @@
         </nav>
       </section>
 
-      <section aria-labelledby="newsletter-title">
-        <h2 class="footer-heading" id="newsletter-title">
-          {{ 'footer.newsletter.title' | transloco }}
-        </h2>
-        <p class="footer-newsletter-text">
-          {{ 'footer.newsletter.text' | transloco }}
-        </p>
-      </section>
     </div>
 
     <div class="footer-bottom">
       <div class="footer-legal">
-        <span>{{ 'footer.legal.privacy' | transloco }}</span>
-        <span>{{ 'footer.legal.terms' | transloco }}</span>
-        <span>{{ 'footer.legal.accessibility' | transloco }}</span>
+        <a routerLink="/">{{ 'footer.legal.terms' | transloco }}</a>
+        <a routerLink="/">{{ 'footer.legal.privacy' | transloco }}</a>
       </div>
       <span>{{ 'footer.copyright' | transloco }}</span>
     </div>

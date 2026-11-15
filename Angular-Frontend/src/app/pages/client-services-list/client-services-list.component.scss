@@ -11,8 +11,9 @@
 
 .services-hero {
   position: relative;
-  padding: calc(var(--gap-section) + 3rem) var(--pad-inline) 3.5rem;
-  background: linear-gradient(180deg, #111417 0%, #1d252e 100%);
+  padding: 7rem var(--pad-inline) 2rem;
+  background: linear-gradient(90deg, rgba(17, 20, 23, .82), rgba(17, 20, 23, .5)),
+    url('/images/services-header-sunset.png') center / cover no-repeat;
   color: var(--color-text-light);
   border-bottom: 1px solid rgba(184, 140, 90, 0.2);
 
@@ -28,7 +29,7 @@
 
   &__title {
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 5.5vw, 4.2rem);
+    font-size: var(--text-display);
     font-weight: 500;
     line-height: 1.05;
     margin: 0.35rem 0 1rem;
@@ -37,9 +38,9 @@
 
   &__desc {
     max-width: 62ch;
-    font-size: 1.05rem;
+    font-size: var(--text-m);
     line-height: 1.6;
-    color: var(--color-text-muted);
+    color: var(--color-text-light);
     margin: 0;
   }
 }
@@ -53,13 +54,13 @@
   background: rgba(184, 140, 90, 0.15);
   border: 1px solid rgba(184, 140, 90, 0.35);
   border-radius: 6px;
-  font-size: 0.88rem;
+  font-size: var(--text-xs);
   color: #fff;
 
   .guest-badge {
     background: var(--color-gold);
     color: var(--color-ink);
-    font-size: 0.7rem;
+    font-size: var(--text-xs);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -101,7 +102,7 @@
     left: 1rem;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 0.95rem;
+    font-size: var(--text-xs);
     opacity: 0.5;
     pointer-events: none;
   }
@@ -112,7 +113,7 @@
     background: #fff;
     border: 1px solid rgba(46, 52, 59, 0.2);
     border-radius: 999px;
-    font-size: 0.9rem;
+    font-size: var(--text-xs);
     font-family: inherit;
     color: var(--color-charcoal);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
@@ -132,7 +133,7 @@
     transform: translateY(-50%);
     background: transparent;
     border: none;
-    font-size: 0.85rem;
+    font-size: var(--text-xs);
     color: #888;
     cursor: pointer;
     padding: 0.25rem;
@@ -153,7 +154,7 @@
     background: rgba(255, 255, 255, 0.7);
     border: 1px solid rgba(46, 52, 59, 0.15);
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: var(--text-xs);
     font-weight: 500;
     color: var(--color-charcoal);
     cursor: pointer;
@@ -230,7 +231,7 @@
     background: rgba(17, 20, 23, 0.82);
     backdrop-filter: blur(8px);
     color: var(--color-gold);
-    font-size: 0.7rem;
+    font-size: var(--text-xs);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -255,7 +256,7 @@
 
   .card-title {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: var(--text-l);
     font-weight: 600;
     line-height: 1.15;
     margin: 0;
@@ -268,7 +269,7 @@
 
     .price-currency {
       display: block;
-      font-size: 0.65rem;
+      font-size: var(--text-xs);
       font-weight: 700;
       color: #777;
       letter-spacing: 0.05em;
@@ -276,7 +277,7 @@
 
     .price-amount {
       font-family: var(--font-display);
-      font-size: 1.3rem;
+      font-size: var(--text-m);
       font-weight: 600;
       color: var(--color-gold);
     }
@@ -284,7 +285,7 @@
 }
 
 .card-summary {
-  font-size: 0.88rem;
+  font-size: var(--text-xs);
   line-height: 1.5;
   color: #555;
   margin: 0 0 1.25rem;
@@ -304,7 +305,7 @@
   margin: 0 0 1.5rem;
   border-top: 1px solid rgba(46, 52, 59, 0.08);
   padding-top: 0.9rem;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   color: #666;
 
   li {
@@ -313,7 +314,7 @@
     gap: 0.45rem;
 
     .meta-icon {
-      font-size: 0.85rem;
+      font-size: var(--text-xs);
       opacity: 0.8;
     }
   }
@@ -326,7 +327,17 @@
     width: 100%;
     justify-content: center;
     padding: 0.75rem 1.25rem;
-    font-size: 0.85rem;
+    font-size: var(--text-xs);
+    border-color: #d3ae7b;
+    background: #b88c5a1a;
+    color: var(--color-umber);
+    transition: background 0.2s, color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      background: #d3ae7b;
+      color: var(--color-ink);
+    }
   }
 }
 
@@ -364,12 +375,12 @@
 
   .empty-title {
     font-family: var(--font-display);
-    font-size: 1.8rem;
+    font-size: var(--text-xl);
     margin: 0 0 0.5rem;
   }
 
   .empty-subtitle {
-    font-size: 0.92rem;
+    font-size: var(--text-xs);
     color: #666;
     margin: 0 0 1.5rem;
   }

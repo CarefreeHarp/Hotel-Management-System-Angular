@@ -41,16 +41,16 @@
               }
             </div>
 
-            <h1 class="service-title">{{ item.name }}</h1>
-
-            @if (item.summary) {
-              <p class="service-summary">{{ item.summary }}</p>
-            }
-
-            <div class="hero-price-badge">
-              <span class="price-eyebrow">{{ 'catalog.detail.pricePerService' | transloco }}</span>
-              <span class="price-val">{{ item.price | currency: 'COP' : 'symbol' : '1.0-0' }}</span>
+            <div class="service-heading">
+              <div class="service-intro">
+                <h1 class="service-title">{{ item.name }}</h1>
+                @if (item.summary) {
+                  <p class="service-summary">{{ item.summary }}</p>
+                }
+              </div>
+              <p class="service-price"><span>{{ 'catalog.detail.pricePerService' | transloco }}</span> {{ item.price | currency: 'COP' : 'symbol' : '1.0-0' }}</p>
             </div>
+
           </div>
         </section>
 

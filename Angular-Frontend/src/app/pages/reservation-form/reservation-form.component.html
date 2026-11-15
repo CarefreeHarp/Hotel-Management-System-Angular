@@ -5,16 +5,39 @@
 }
 <main class="reservation-page">
   <div class="reservation-container">
-    <a appButton variant="secondary" [routerLink]="backUrl">{{
-      (staff ? 'reservations.detail.backToReservations' : 'reservations.detail.backToMyReservations') | transloco
-    }}</a>
+    <div class="cash-actions">
+      <a appButton variant="secondary" [routerLink]="backUrl">{{
+        (staff ? 'reservations.detail.backToReservations' : 'reservations.detail.backToMyReservations') | transloco
+      }}</a>
+      @if (detail && (canTakeCash || showCashPayment)) {
+        <button appButton type="button" [disabled]="payingCash || saving" (click)="toggleCashPayment()">
+          {{ (showCashPayment ? 'reservations.cash.close' : 'reservations.cash.title') | transloco }}
+        </button>
+      }
+    </div>
     @if (loading) {
       <app-skeleton variant="detail" [label]="'reservations.detail.loading' | transloco" />
     }
     @if (detail; as item) {
+      @if (canTakeCash || showCashPayment) {
+        @if (showCashPayment) {
+          <form class="cash-payment-panel" (ngSubmit)="payCash()" novalidate>
+            <h2>{{ 'reservations.cash.title' | transloco }}</h2>
+            @if (form.dirty) { <p>{{ 'reservations.cash.savedBalanceNote' | transloco }}</p> }
+            <p>{{ 'reservations.cash.balance' | transloco: { balance: (item.balance | currency: 'COP' : 'symbol' : '1.0-2') } }}</p>
+            <label for="cash-amount-edit">{{ 'reservations.cash.amount' | transloco }}</label>
+            <input #cashInput id="cash-amount-edit" type="text" inputmode="decimal" placeholder="0.000.000" [value]="cashAmountText"
+              (input)="updateCashAmount(cashInput)" [disabled]="payingCash" [attr.aria-invalid]="!!cashError" aria-describedby="cash-hint-edit" />
+            <small id="cash-hint-edit">{{ 'reservations.cash.hint' | transloco: { minimum: (minimumCashPayment | currency: 'COP' : 'symbol' : '1.0-2'), threshold: (minPayment | currency: 'COP' : 'symbol' : '1.0-0') } }}</small>
+            @if (cashError) { <p class="form-alert" role="alert">{{ cashError }}</p> }
+            <button appButton type="submit" [disabled]="payingCash || saving">{{ (payingCash ? 'reservations.cash.recording' : 'reservations.cash.record') | transloco }}</button>
+          </form>
+        }
+      }
+      @if (cashSaved) { <p role="status">{{ 'reservations.detail.paymentSaved' | transloco }}</p> }
       <form [formGroup]="form" (ngSubmit)="save()" novalidate>
         <app-reservation-content [detail]="item" [client]="client" [staffViewTitleKey]="staffViewTitleKey" [editing]="true">
-          <fieldset reservationEditor class="editor-panel" [disabled]="saving">
+          <fieldset reservationEditor class="editor-panel" [disabled]="saving || payingCash">
             <legend class="eyebrow">{{ (staff ? 'reservations.form.legendStaff' : 'reservations.form.legend') | transloco }}</legend>
             <app-reservation-fields
               [form]="form"

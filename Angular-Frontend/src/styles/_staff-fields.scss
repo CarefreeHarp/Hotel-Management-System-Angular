@@ -5,14 +5,14 @@
 h2 {
   margin: 0 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: var(--text-l);
   font-weight: 600;
 }
 
 .section-description {
   margin: 0 0 1.35rem;
   color: #9faeb9;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 
 .form-grid {

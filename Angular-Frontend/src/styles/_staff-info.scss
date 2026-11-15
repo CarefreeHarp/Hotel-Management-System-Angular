@@ -32,14 +32,14 @@
   bottom: 0.25rem;
   color: rgba(255, 255, 255, 0.06);
   font-family: var(--font-display);
-  font-size: clamp(3rem, 7vw, 4.5rem);
+  font-size: var(--text-display);
   line-height: 1;
   pointer-events: none;
 }
 
 .staff-visual figcaption {
   color: #d3ae7b;
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -68,7 +68,7 @@
 .card-eyebrow {
   margin: 0;
   color: #d3ae7b;
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -81,7 +81,7 @@
   border-radius: 999px;
   color: #d3ae7b;
   background: rgba(211, 174, 123, 0.06);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -103,7 +103,7 @@
 .detail-list dt {
   margin-bottom: 0.32rem;
   color: #9faeb9;
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -111,7 +111,7 @@
 .detail-list dd {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.22rem;
+  font-size: var(--text-s);
   overflow-wrap: anywhere;
 }
 

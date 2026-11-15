@@ -1,5 +1,36 @@
 {
+  "examplePlaceholders": {
+    "firstName": "Ana",
+    "lastName": "García",
+    "nationalId": "1001234567",
+    "phone": "3001234567",
+    "email": "ana@example.com",
+    "photo": "https://example.com/photo.jpg",
+    "roomNumber": "203",
+    "floor": "2",
+    "capacity": "2",
+    "price": "250000",
+    "service": {
+      "name": "Breakfast buffet",
+      "category": "Dining",
+      "summary": "Varied breakfast",
+      "duration": "1 hour",
+      "availability": "Every day",
+      "location": "Restaurant"
+    },
+    "password": "Create a password",
+    "roomType": "Deluxe room",
+    "roomDescription": "Spacious room with a double bed",
+    "serviceDescription": "Service description"
+  },
+  "passwordVisibility": {
+    "show": "Show password",
+    "hide": "Hide password"
+  },
   "emailAccount": {
+    "here": "Here",
+    "resendAccountEmail": "Resend account confirmation email",
+    "forgotQuestion": "Forgot your password?",
     "forgot": "Recover password",
     "resend": "Resend confirmation",
     "reset": "Choose a new password",
@@ -195,7 +226,7 @@
       "text": "Subscribe to our newsletter for the latest stories and offers."
     },
     "legal": {
-      "privacy": "Privacy notice",
+      "privacy": "Data processing policy",
       "terms": "Terms of use",
       "accessibility": "Accessibility"
     },
@@ -218,11 +249,11 @@
     },
     "suites": {
       "watermarkLine1": "Rooms",
-      "watermarkLine2": "And",
-      "watermarkLine3": "Suites",
-      "eyebrow": "Rooms and suites",
+      "watermarkLine2": "and",
+      "watermarkLine3": "Rest",
+      "eyebrow": "Stays",
       "titleStart": "Rooms and",
-      "titleEnd": "Suites",
+      "titleEnd": "rest",
       "descriptionLabel": "Rooms and suites description",
       "description": "Our rooms and suites are designed as serene private retreats, pairing generous spaces, handcrafted details and refined comforts with the calm of the coast. Every stay is shaped for deep rest, quiet mornings and effortless luxury.",
       "carousel": "Suites carousel",
@@ -781,6 +812,7 @@
       "backToMyReservations": "Back to my reservations"
     },
     "cash": {
+      "savedBalanceNote": "The payment applies to the saved balance. Save reservation changes to update it.",
       "title": "Receive cash payment",
       "close": "Close cash payment",
       "balance": "Outstanding balance: {{ balance }}",
@@ -940,10 +972,13 @@
       "pricePerService": "Price per service",
       "quickFacts": "Service quick facts",
       "about": "About this service",
+      "enjoyForPrice": "Enjoy it during your stay for {{ price }}",
       "enjoy": "Enjoy it during your stay",
       "bookRoom": "Book a room with us to try it out!"
     },
     "gallery": {
+      "previous": "Previous photo",
+      "next": "Next photo",
       "eyebrow": "Visual tour",
       "title": "Service gallery",
       "description": "Images associated with {{ name }}.",
@@ -1067,7 +1102,7 @@
       "occupiedMany": "{{ count }} occupied rooms",
       "withBalance": "{{ count }} with a balance due",
       "roomsToPrepare": "Rooms to prepare",
-      "cleaningMaintenance": "{{ cleaning }} cleaning · {{ maintenance }} maintenance"
+      "cleaningMaintenance": "{{ cleaning }} cleaning and {{ maintenance }} maintenance"
     },
     "arrivals": {
       "title": "Arrivals",
@@ -1134,6 +1169,10 @@
     }
   },
   "accounting": {
+    "pdfComplete": "Done",
+    "pdfDownload": "Download PDF",
+    "pdfDownloading": "Preparing PDF…",
+    "pdfError": "The PDF could not be downloaded. Please try again.",
     "title": "Accounting & insights",
     "period": "Reporting period",
     "from": "From",
@@ -1165,14 +1204,16 @@
       "chartLabel": "Reservation counts by current status. Use the legend to show or hide a status.",
       "details": "View counts & percentages",
       "caption": "Reservation status distribution",
-      "share": "Share"
+      "share": "Share",
+      "empty": "No bookings were created in this period. Financial totals use payment and refund dates."
     },
     "trend": {
       "title": "Reservation trends",
       "chartLabel": "Created reservations over time, with zoom and a range slider.",
       "details": "View period totals",
       "caption": "Created reservation totals",
-      "periodStarts": "Period starts"
+      "periodStarts": "Period starts",
+      "empty": "No bookings were created in this period. Financial totals use payment and refund dates."
     },
     "roomTypes": {
       "title": "Most booked room types",
@@ -1250,14 +1291,14 @@
     "titles": {
       "403": "You do not have access",
       "400": "This address is not valid",
-      "404": "We could not find this page",
+      "404": "Page not found",
       "500": "Something went wrong on our side",
       "503": "We cannot reach the server"
     },
     "messages": {
       "403": "Your account does not have permission to view this information or perform this action.",
       "400": "The link contains a value the hotel cannot read, such as an identifier that is not a number. Check the address or go back.",
-      "404": "The page or record you are looking for does not exist or was removed.",
+      "404": "We couldn’t find this page or the content you’re looking for. Check the link and try again.",
       "500": "The server could not complete the request. Please try again in a few moments.",
       "503": "The hotel server is not responding. Check your connection and try again shortly."
     }
@@ -1599,5 +1640,8 @@
       "selectType": "Select a worker type",
       "typeHint": "Janitors see the rooms in cleaning; laborers see the rooms in maintenance."
     }
+  },
+  "language": {
+    "saveError": "Could not save the language. Please try again."
   }
 }

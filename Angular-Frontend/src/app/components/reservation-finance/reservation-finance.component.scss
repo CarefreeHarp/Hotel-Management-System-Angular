@@ -13,12 +13,12 @@
 }
 h2 {
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: var(--text-l);
   font-weight: 500;
   margin: 0 0 1.25rem;
 }
 h3 {
-  font-size: 0.9rem;
+  font-size: var(--text-xs);
   margin: 0;
 }
 p {
@@ -40,7 +40,7 @@ dd {
 }
 dt {
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
 }
 dd {
   overflow-wrap: anywhere;
@@ -52,12 +52,12 @@ dd {
 small {
   display: block;
   margin-top: 0.3rem;
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
 }
 .total {
   border-top: 1px solid rgba(184, 140, 90, 0.25);
   padding-top: 1rem;
-  font-size: 1.2rem;
+  font-size: var(--text-s);
 }
 .total dd,
 .balance dd,
@@ -96,7 +96,7 @@ small {
 }
 .record header span,
 .folio span {
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.04em;
   color: var(--color-sky-deep);
   background: rgba(175, 207, 227, 0.08);
@@ -105,7 +105,7 @@ small {
 }
 .muted {
   color: var(--color-text-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 .payment-facts {
   display: grid;
@@ -117,7 +117,7 @@ small {
   gap: 0.2rem;
 }
 .payment-facts dd {
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
 }
 @media (max-width: 500px) {
   .panel {

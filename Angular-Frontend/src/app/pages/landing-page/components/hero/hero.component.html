@@ -1,6 +1,7 @@
 <section class="hero" id="hero" aria-labelledby="hero-title">
   <img
     loading="eager"
+    fetchpriority="high"
     appImage
     imageWidth="1600"
     src="/images/landing-page/hero_lobby-1600.webp"
@@ -11,20 +12,4 @@
 
   <h1 class="hero-title" id="hero-title">{{ hotelName }}</h1>
 
-  <aside
-    class="hero-card fade-in"
-    [attr.aria-label]="'landing.hero.cardLabel' | transloco: { hotel: hotelName }"
-  >
-    <p class="eyebrow">{{ 'landing.hero.eyebrow' | transloco }}</p>
-    <p class="hero-card-headline">
-      {{ 'landing.hero.headlineStart' | transloco }}<br />{{ 'landing.hero.headlineEnd' | transloco }}
-    </p>
-    <button type="button" class="btn btn-gold" (click)="scrollToHotel()">
-      {{ 'landing.hero.explore' | transloco }}
-    </button>
-  </aside>
-
-  <p class="hero-meta">
-    <span>{{ 'app.city' | transloco }}</span>
-  </p>
 </section>

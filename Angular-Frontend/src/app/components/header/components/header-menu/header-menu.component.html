@@ -5,12 +5,11 @@
   [class.is-closing]="isClosing"
   (transitionend)="finishClose($event)"
   (cancel)="$event.preventDefault(); close()"
-  aria-labelledby="menu-title"
+  [attr.aria-label]="'header.menu' | transloco"
   (close)="resetState()"
   (click)="closeFromBackdrop($event)"
 >
   <header class="menu-heading">
-    <h2 id="menu-title">{{ 'header.menu' | transloco }}</h2>
     <button
       type="button"
       class="close-menu"
@@ -100,4 +99,5 @@
     </ul>
   </nav>
   <ng-content />
+@if (languageError) { <p role="alert">{{ 'language.saveError' | transloco }}</p> }
 </dialog>

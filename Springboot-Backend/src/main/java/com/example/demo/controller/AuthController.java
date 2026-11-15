@@ -1,6 +1,8 @@
 package com.example.demo.controller;
 
 import com.example.demo.dto.request.LoginRequestDTO;
+import com.example.demo.dto.request.LanguagePreferenceRequestDTO;
+import org.springframework.web.bind.annotation.PutMapping;
 import io.jsonwebtoken.JwtException;
 import com.example.demo.dto.response.LoginResponseDTO;
 import com.example.demo.dto.response.SessionProfileDTO;
@@ -61,6 +63,22 @@ public class AuthController {
             .findWithRolesById(userId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required.")));
     }
+    /** Cambia la preferencia de la cuenta identificada por el JWT validado. */
+    @PutMapping("/language")
+    public void updateLanguage(@Valid @RequestBody LanguagePreferenceRequestDTO preference) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof Integer userId)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required.");
+        }
+        int updated = users.updatePreferredLanguage(
+            userId,
+            preference.language()
+        );
+        if (updated == 0) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required.");
+        }
+    }
+
     // La cadena de seguridad ya comprobó el JWT. Se revoca antes de entregar otro distinto.
     @PostMapping("/renew")
     public TokenResponseDTO renewToken(@RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {

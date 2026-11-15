@@ -45,7 +45,7 @@ public class JWTGenerator {
         }
     }
 
-    /** Emite un token válido durante 20 segundos con la ID de la cuenta. */
+    /** Emite un token válido durante 20 minutos con la ID de la cuenta. */
     public String generateToken(
             Integer userId) {
         // El vencimiento usa tiempo real y no depende del reloj virtual del hotel.

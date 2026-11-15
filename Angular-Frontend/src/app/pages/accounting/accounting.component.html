@@ -95,7 +95,7 @@
               <header>
                 <h2 id="status-title">{{ 'accounting.status.title' | transloco }}</h2>
               </header>
-              <app-analytics-chart
+              <app-analytics-chart #statusChart
                 [options]="charts.statuses"
                 [label]="'accounting.status.chartLabel' | transloco"
               />
@@ -130,7 +130,7 @@
               <header>
                 <h2 id="trend-title">{{ 'accounting.trend.title' | transloco }}</h2>
               </header>
-              <app-analytics-chart
+              <app-analytics-chart #trendChart
                 [options]="charts.trend"
                 [label]="'accounting.trend.chartLabel' | transloco"
               />
@@ -168,7 +168,7 @@
               @if (data
                 .roomTypes
                 .length > 0) {
-                <app-analytics-chart
+                <app-analytics-chart #roomChart
                   [options]="charts.roomTypes"
                   [label]="'accounting.roomTypes.chartLabel' | transloco"
                 />
@@ -211,7 +211,7 @@
               @if (data
                 .services
                 .length > 0) {
-                <app-analytics-chart
+                <app-analytics-chart #serviceChart
                   [options]="charts.services"
                   [label]="'accounting.services.chartLabel' | transloco"
                 />
@@ -254,6 +254,23 @@
             </section>
           </div>
         }
+        <div class="pdf-download">
+          <button appButton class="pdf-download__button" [class.is-downloading]="downloading" [class.is-complete]="downloadComplete" type="button" [disabled]="downloading" (click)="downloadPdf(data)" [attr.aria-label]="(downloading ? 'accounting.pdfDownloading' : downloadComplete ? 'accounting.pdfComplete' : 'accounting.pdfDownload') | transloco">
+            @if (downloading) {
+              <span class="download-spinner" aria-hidden="true"></span>
+              <span class="download-symbol" aria-hidden="true">↓</span>
+            } @else if (downloadComplete) {
+              <span class="download-symbol" aria-hidden="true">✓</span>
+            } @else {
+              {{ 'accounting.pdfDownload' | transloco }}
+            }
+          </button>
+          <span class="sr-only" role="status">
+            @if (downloading) { {{ 'accounting.pdfDownloading' | transloco }} }
+            @else if (downloadComplete) { {{ 'accounting.pdfComplete' | transloco }} }
+          </span>
+          @if (downloadError) { <p role="alert">{{ downloadError }}</p> }
+        </div>
       }
     }
   }

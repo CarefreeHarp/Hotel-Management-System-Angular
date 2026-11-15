@@ -46,7 +46,7 @@
   border-radius: 999px;
   border: 1px solid rgba(46, 52, 59, 0.15);
   background: #fff;
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   &:focus {
     outline: none;
     border-color: var(--color-gold);
@@ -72,7 +72,7 @@
   gap: 0.4rem;
 }
 .filter-label {
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   text-transform: uppercase;
   color: rgba(46, 52, 59, 0.6);
@@ -82,7 +82,7 @@
   border-radius: 999px;
   border: 1px solid rgba(46, 52, 59, 0.15);
   background: #fff;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   cursor: pointer;
   &:focus {
     outline: none;
@@ -115,14 +115,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   color: rgba(46, 52, 59, 0.7);
 }
 .btn-reset-filters {
   background: none;
   border: none;
   color: var(--color-gold);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline;
@@ -148,7 +148,7 @@
   }
   th {
     padding: 0.85rem 1rem;
-    font-size: 0.72rem;
+    font-size: var(--text-xs);
     font-weight: 600;
     text-transform: uppercase;
     color: var(--color-charcoal);
@@ -163,8 +163,8 @@
   }
 }
 .id-badge {
-  font-family: monospace;
-  font-size: 0.78rem;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
   font-weight: 700;
   padding: 0.2rem 0.45rem;
   background: rgba(46, 52, 59, 0.08);
@@ -187,7 +187,7 @@
 }
 .room-name-link {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: var(--text-s);
   font-weight: 600;
   color: var(--color-ink);
   &:hover {
@@ -196,7 +196,7 @@
 }
 .room-desc-snippet {
   margin: 0.2rem 0 0;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   color: rgba(46, 52, 59, 0.7);
   line-height: 1.35;
   white-space: nowrap;
@@ -210,7 +210,7 @@
   padding: 0.25rem 0.55rem;
   border-radius: 999px;
   background: rgba(175, 207, 227, 0.25);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
 }
 .price-wrapper {
   display: flex;
@@ -219,13 +219,13 @@
   white-space: nowrap;
 }
 .currency-tag {
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   color: var(--color-gold);
 }
 .price-num {
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 // Mismos botones de acciones que las tablas de habitaciones y servicios.
@@ -241,7 +241,7 @@
   border: 1px solid #cbd3da;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 .actions button {
   color: #a42c2c;
@@ -278,7 +278,7 @@
   background: rgba(17, 20, 23, 0.75);
   color: #fff;
   border-radius: 3px;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 .card-badge-capacity {
   position: absolute;
@@ -291,7 +291,7 @@
   background: rgba(17, 20, 23, 0.75);
   color: #fff;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 .card-content {
   padding: 1rem;
@@ -302,7 +302,7 @@
 .card-suite-name {
   margin: 0 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: var(--text-s);
   a {
     color: var(--color-ink);
     &:hover {
@@ -311,7 +311,7 @@
   }
 }
 .card-description {
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   color: rgba(46, 52, 59, 0.75);
   line-height: 1.4;
   margin: 0 0 0.85rem;
@@ -325,13 +325,13 @@
   border-top: 1px solid rgba(46, 52, 59, 0.08);
 }
 .card-price-label {
-  font-size: 0.62rem;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   color: rgba(46, 52, 59, 0.55);
 }
 .card-price-val {
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
@@ -359,11 +359,11 @@
 }
 .empty-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--text-l);
   margin: 0 0 0.35rem;
 }
 .empty-text {
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   color: rgba(46, 52, 59, 0.75);
   margin: 0 0 1rem;
 }
@@ -377,7 +377,7 @@
   padding: 0.6rem 1.1rem;
   border-radius: 999px;
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 .btn-reset-filters-large {

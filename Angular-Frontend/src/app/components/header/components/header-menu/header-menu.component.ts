@@ -1,4 +1,6 @@
 import { DOCUMENT } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { SessionService } from '../../../../services/session.service';
 import {
   Component,
   ElementRef,
@@ -39,6 +41,10 @@ export class HeaderMenuComponent implements OnDestroy {
   @Input() queryParams: Params = {};
   @ViewChild('drawer') private drawer?: ElementRef<HTMLDialogElement>;
   private readonly document = inject(DOCUMENT);
+  private readonly http = inject(HttpClient);
+  private readonly session = inject(SessionService);
+  languageError = false;
+  languageSaving = false;
   private previousOverflow: string | undefined;
   isOpen = false;
   isClosing = false;
@@ -134,7 +140,24 @@ export class HeaderMenuComponent implements OnDestroy {
       this.languagesOpen = false;
       return;
     }
-    changeLanguage(language.code);
+    if (this.languageSaving) {
+      return;
+    }
+    const token = this.session.token();
+    if (!token) {
+      changeLanguage(language.code);
+      return;
+    }
+    this.languageSaving = true;
+    this.languageError = false;
+    // Solo se cambia el navegador después de confirmar que la cuenta quedó actualizada.
+    this.http.put<void>('http://localhost:8080/auth/language', { language: language.code }).subscribe({
+      next: () => {
+        this.languageSaving = false;
+        if (this.session.token() === token) changeLanguage(language.code);
+      },
+      error: () => { this.languageSaving = false; this.languageError = true; },
+    });
   }
 
   resetState(): void {

@@ -1,5 +1,36 @@
 {
+  "examplePlaceholders": {
+    "firstName": "Ana",
+    "lastName": "García",
+    "nationalId": "1001234567",
+    "phone": "3001234567",
+    "email": "ana@example.com",
+    "photo": "https://example.com/photo.jpg",
+    "roomNumber": "203",
+    "floor": "2",
+    "capacity": "2",
+    "price": "250000",
+    "service": {
+      "name": "ארוחת בוקר במזנון",
+      "category": "מסעדנות",
+      "summary": "ארוחת בוקר מגוונת",
+      "duration": "שעה אחת",
+      "availability": "בכל יום",
+      "location": "מסעדה"
+    },
+    "password": "יצירת סיסמה",
+    "roomType": "חדר דלוקס",
+    "roomDescription": "חדר מרווח עם מיטה זוגית",
+    "serviceDescription": "תיאור השירות"
+  },
+  "passwordVisibility": {
+    "show": "הצגת הסיסמה",
+    "hide": "הסתרת הסיסמה"
+  },
   "emailAccount": {
+    "here": "כאן",
+    "resendAccountEmail": "שליחה חוזרת של אישור החשבון לדוא״ל",
+    "forgotQuestion": "שכחת את הסיסמה?",
     "forgot": "שחזור סיסמה",
     "resend": "שליחת אישור מחדש",
     "reset": "בחירת סיסמה חדשה",
@@ -195,7 +226,7 @@
       "text": "הירשמו לניוזלטר שלנו לסיפורים ולמבצעים העדכניים."
     },
     "legal": {
-      "privacy": "הודעת פרטיות",
+      "privacy": "מדיניות עיבוד נתונים",
       "terms": "תנאי שימוש",
       "accessibility": "נגישות"
     },
@@ -219,10 +250,10 @@
     "suites": {
       "watermarkLine1": "חדרים",
       "watermarkLine2": "ו",
-      "watermarkLine3": "סוויטות",
-      "eyebrow": "חדרים וסוויטות",
-      "titleStart": "חדרים",
-      "titleEnd": "וסוויטות",
+      "watermarkLine3": "מנוחה",
+      "eyebrow": "אירוח",
+      "titleStart": "חדרים ו",
+      "titleEnd": "מנוחה",
       "descriptionLabel": "תיאור החדרים והסוויטות",
       "description": "החדרים והסוויטות שלנו מעוצבים כמפלטים פרטיים ושלווים, המשלבים מרחבים נדיבים, פרטים בעבודת יד ונוחות מעודנת עם שלוות החוף. כל שהות נועדה למנוחה עמוקה, לבקרים שקטים ולפינוק ללא מאמץ.",
       "carousel": "קרוסלת סוויטות",
@@ -781,6 +812,7 @@
       "backToMyReservations": "חזרה להזמנות שלי"
     },
     "cash": {
+      "savedBalanceNote": "התשלום חל על היתרה השמורה. יש לשמור את השינויים בהזמנה כדי לעדכן אותה.",
       "title": "קבלת תשלום במזומן",
       "close": "סגירת תשלום במזומן",
       "balance": "יתרה לתשלום: {{ balance }}",
@@ -940,10 +972,13 @@
       "pricePerService": "מחיר לשירות",
       "quickFacts": "השירות בקצרה",
       "about": "על השירות",
+      "enjoyForPrice": "תיהנו ממנו במהלך השהות תמורת {{ price }}",
       "enjoy": "תיהנו ממנו במהלך השהות",
       "bookRoom": "הזמינו חדר אצלנו כדי לנסות!"
     },
     "gallery": {
+      "previous": "התמונה הקודמת",
+      "next": "התמונה הבאה",
       "eyebrow": "סיור חזותי",
       "title": "גלריית השירות",
       "description": "תמונות של {{ name }}.",
@@ -1067,7 +1102,7 @@
       "occupiedMany": "{{ count }} חדרים תפוסים",
       "withBalance": "עם יתרה לתשלום: {{ count }}",
       "roomsToPrepare": "חדרים להכנה",
-      "cleaningMaintenance": "בניקיון: {{ cleaning }} · בתחזוקה: {{ maintenance }}"
+      "cleaningMaintenance": "בניקיון: {{ cleaning }} ובתחזוקה: {{ maintenance }}"
     },
     "arrivals": {
       "title": "הגעות",
@@ -1134,6 +1169,10 @@
     }
   },
   "accounting": {
+    "pdfComplete": "הושלם",
+    "pdfDownload": "הורדת PDF",
+    "pdfDownloading": "מכין PDF…",
+    "pdfError": "לא ניתן להוריד את הקובץ. נסו שוב.",
     "title": "הנהלת חשבונות ותובנות",
     "period": "תקופת הדוח",
     "from": "מתאריך",
@@ -1152,7 +1191,7 @@
       "net": "גבייה נטו",
       "outstanding": "יתרה לתשלום",
       "reservationPayments": "תשלומי הזמנות",
-      "subscriptionPayments": "תשלומי \u2066AtlanPlus+\u2069"
+      "subscriptionPayments": "תשלומי ⁦AtlanPlus+⁩"
     },
     "stays": {
       "title": "סטטיסטיקות שהייה",
@@ -1165,14 +1204,16 @@
       "chartLabel": "מספר ההזמנות לפי הסטטוס הנוכחי. השתמשו במקרא כדי להציג או להסתיר סטטוס.",
       "details": "הצגת כמויות ואחוזים",
       "caption": "התפלגות ההזמנות לפי סטטוס",
-      "share": "חלק יחסי"
+      "share": "חלק יחסי",
+      "empty": "לא נוצרו הזמנות בתקופה הזו. הסכומים הפיננסיים מחושבים לפי תאריכי התשלומים וההחזרים."
     },
     "trend": {
       "title": "מגמת הזמנות",
       "chartLabel": "הזמנות שנוצרו לאורך זמן, עם זום ומחוון טווח.",
       "details": "הצגת סיכומים לפי תקופה",
       "caption": "סיכומי ההזמנות שנוצרו",
-      "periodStarts": "תחילת התקופה"
+      "periodStarts": "תחילת התקופה",
+      "empty": "לא נוצרו הזמנות בתקופה הזו. הסכומים הפיננסיים מחושבים לפי תאריכי התשלומים וההחזרים."
     },
     "roomTypes": {
       "title": "סוגי החדרים המוזמנים ביותר",
@@ -1250,14 +1291,14 @@
     "titles": {
       "403": "אין לך הרשאת גישה",
       "400": "הכתובת הזו אינה תקינה",
-      "404": "לא מצאנו את הדף הזה",
+      "404": "הדף לא נמצא",
       "500": "משהו השתבש אצלנו",
       "503": "אין לנו גישה לשרת"
     },
     "messages": {
       "403": "לחשבון שלך אין הרשאה לצפות במידע הזה או לבצע פעולה זו.",
       "400": "הקישור מכיל ערך שהמלון לא יכול לקרוא, למשל מזהה שאינו מספר. בדקו את הכתובת או חזרו אחורה.",
-      "404": "הדף או הרשומה שחיפשתם לא קיימים או שהוסרו.",
+      "404": "לא מצאנו את הדף או את התוכן שחיפשת. יש לבדוק את הקישור ולנסות שוב.",
       "500": "השרת לא הצליח להשלים את הבקשה. נסו שוב בעוד כמה רגעים.",
       "503": "שרת המלון אינו מגיב. בדקו את החיבור ונסו שוב בעוד רגע."
     }
@@ -1487,19 +1528,19 @@
     "lead": "יותר הטבות. 20% הנחה על הזמנות חדשות.",
     "period": "כל 30 יום",
     "profileOffer": "קבלו 20% הנחה על ההזמנות הבאות.",
-    "subscribe": "הצטרפות ל־\u2066AtlanPlus+\u2069",
+    "subscribe": "הצטרפות ל־⁦AtlanPlus+⁩",
     "cancel": "ביטול המינוי",
-    "confirmCancel": "לבטל את \u2066AtlanPlus+\u2069? הזמנות שכבר קיבלו הנחה ישמרו עליה.",
+    "confirmCancel": "לבטל את ⁦AtlanPlus+⁩? הזמנות שכבר קיבלו הנחה ישמרו עליה.",
     "resolve": "הסדרת התשלום",
-    "upToDate": "מינוי \u2066AtlanPlus+\u2069 שלכם משולם.",
-    "delayed": "התשלום עבור \u2066AtlanPlus+\u2069 באיחור.",
+    "upToDate": "מינוי ⁦AtlanPlus+⁩ שלכם משולם.",
+    "delayed": "התשלום עבור ⁦AtlanPlus+⁩ באיחור.",
     "renewal": "התשלום הבא:",
     "deadline": "יש לשלם עד:",
     "back": "חזרה לפרופיל שלי",
-    "history": "היסטוריית תשלומי \u2066AtlanPlus+\u2069",
+    "history": "היסטוריית תשלומי ⁦AtlanPlus+⁩",
     "loading": "טוען את המינוי…",
     "error": "לא ניתן להשלים את הבקשה. בדקו את הפרטים ואת מצב המינוי ונסו שוב.",
-    "paymentTitle": "תשלום עבור \u2066AtlanPlus+\u2069",
+    "paymentTitle": "תשלום עבור ⁦AtlanPlus+⁩",
     "paymentIntro": "שלמו את מלוא הסכום בכרטיס. פרטי הכרטיס אינם נשמרים.",
     "policiesTitle": "ההטבות והתנאים, בקצרה.",
     "policyDiscount": "20% הנחה על כל הזמנה חדשה כל עוד המינוי קיים, כולל תקופת חסד של 72 שעות.",
@@ -1508,15 +1549,15 @@
     "policyGrace": "אם החידוש נכשל, ההטבות נשמרות ל־72 שעות. שלמו את החוב או המתינו לביטול אוטומטי.",
     "policyCancel": "ניתן לבטל ישירות כשהתשלום מוסדר. מינוי באיחור אינו ניתן לביטול ידני ויבוטל לאחר 72 שעות ללא תשלום.",
     "originalTotal": "סכום לפני הנחה",
-    "benefit": "20% הנחה עם המינוי שלכם ל־\u2066AtlanPlus+\u2069",
-    "profileBenefit": "הטבת \u2066AtlanPlus+\u2069",
-    "offerBadge": "20% הנחה עם המינוי שלכם ל־\u2066AtlanPlus+\u2069",
-    "offerBadgeWithoutSubscription": "20% הנחה עם מינוי ל־\u2066AtlanPlus+\u2069",
-    "discountLabel": "הנחת \u2066AtlanPlus+\u2069 ‏(20%)",
-    "offerTitle": "רוצים להצטרף ל־\u2066AtlanPlus+\u2069?",
+    "benefit": "20% הנחה עם המינוי שלכם ל־⁦AtlanPlus+⁩",
+    "profileBenefit": "הטבת ⁦AtlanPlus+⁩",
+    "offerBadge": "20% הנחה עם המינוי שלכם ל־⁦AtlanPlus+⁩",
+    "offerBadgeWithoutSubscription": "20% הנחה עם מינוי ל־⁦AtlanPlus+⁩",
+    "discountLabel": "הנחת ⁦AtlanPlus+⁩ ‏(20%)",
+    "offerTitle": "רוצים להצטרף ל־⁦AtlanPlus+⁩?",
     "offerDescription": "קבלו 20% הנחה על הזמנות שתיצרו כל עוד המינוי שלכם בתוקף.",
     "offerSkip": "המשך ללא מינוי",
-    "offerAction": "מידע על \u2066AtlanPlus+\u2069"
+    "offerAction": "מידע על ⁦AtlanPlus+⁩"
   },
   "controlTime": {
     "title": "בקרת זמן",
@@ -1599,5 +1640,8 @@
       "selectType": "בחרו סוג עובד",
       "typeHint": "עובדי ניקיון רואים חדרים בניקוי; אנשי תחזוקה רואים חדרים בתחזוקה."
     }
+  },
+  "language": {
+    "saveError": "לא ניתן לשמור את השפה. יש לנסות שוב."
   }
 }

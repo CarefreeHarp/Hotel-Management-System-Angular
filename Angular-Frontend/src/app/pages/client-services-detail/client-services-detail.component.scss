@@ -20,7 +20,7 @@
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    font-size: 0.85rem;
+    font-size: var(--text-xs);
     color: var(--color-text-muted);
 
     .back-link {
@@ -97,7 +97,7 @@
         padding: 0.35rem 0.85rem;
         background: var(--color-gold);
         color: var(--color-ink);
-        font-size: 0.72rem;
+        font-size: var(--text-xs);
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
@@ -109,53 +109,56 @@
         background: rgba(255, 255, 255, 0.15);
         backdrop-filter: blur(8px);
         color: #fff;
-        font-size: 0.72rem;
+        font-size: var(--text-xs);
         font-weight: 600;
         letter-spacing: 0.04em;
         border-radius: 4px;
       }
     }
 
+    .service-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 2rem;
+    }
+
+    .service-intro {
+      flex: 1 1 24rem;
+      min-width: 0;
+    }
+
+    .service-price {
+      margin: 0 0 0.5rem;
+      font-size: var(--text-display);
+      line-height: 1.05;
+      color: #fff;
+
+      span {
+        display: block;
+        color: #d3ae7b;
+        font-size: var(--text-l);
+      }
+    }
+
     .service-title {
       font-family: var(--font-display);
-      font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+      font-size: var(--text-display);
       font-weight: 500;
       line-height: 1.05;
-      margin: 0 0 1rem;
+      margin: 0;
       color: #fff;
     }
 
     .service-summary {
       max-width: 65ch;
-      font-size: 1.1rem;
+      font-size: var(--text-l);
       line-height: 1.5;
       color: rgba(244, 246, 248, 0.85);
       margin: 0 0 1.5rem;
     }
 
-    .hero-price-badge {
-      display: inline-flex;
-      flex-direction: column;
-      padding: 0.65rem 1.25rem;
-      background: rgba(17, 20, 23, 0.8);
-      border-left: 3px solid var(--color-gold);
-      border-radius: 0 6px 6px 0;
-      backdrop-filter: blur(12px);
-
-      .price-eyebrow {
-        font-size: 0.65rem;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: var(--color-gold);
-      }
-
-      .price-val {
-        font-family: var(--font-display);
-        font-size: 1.6rem;
-        font-weight: 600;
-        color: #fff;
-      }
-    }
   }
 }
 
@@ -198,20 +201,20 @@
     border: 1px solid rgba(46, 52, 59, 0.08);
 
     .info-icon {
-      font-size: 1.75rem;
+      font-size: var(--text-l);
       color: var(--color-gold);
     }
 
     .info-label {
       display: block;
-      font-size: 0.72rem;
+      font-size: var(--text-xs);
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: #777;
     }
 
     .info-value {
-      font-size: 0.95rem;
+      font-size: var(--text-xs);
       color: var(--color-ink);
       font-weight: 600;
     }
@@ -220,7 +223,7 @@
 
 .section-heading {
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: var(--text-xl);
   font-weight: 500;
   margin: 0 0 1rem;
   color: var(--color-ink);
@@ -238,7 +241,7 @@
 
   .description-text {
     p {
-      font-size: 1rem;
+      font-size: var(--text-m);
       line-height: 1.75;
       color: #3e444a;
       margin: 0 0 1.25rem;
@@ -283,7 +286,7 @@
 
     .booking-card__title {
       font-family: var(--font-display);
-      font-size: 1.75rem;
+      font-size: var(--text-l);
       font-weight: 500;
       margin: 0.25rem 0 0.85rem;
       color: #fff;
@@ -291,7 +294,7 @@
 
     .booking-price {
       .currency {
-        font-size: 0.72rem;
+        font-size: var(--text-xs);
         color: var(--color-gold);
         font-weight: 700;
         margin-right: 0.25rem;
@@ -299,7 +302,7 @@
 
       .amount {
         font-family: var(--font-display);
-        font-size: 1.8rem;
+        font-size: var(--text-xl);
         font-weight: 600;
         color: #fff;
       }
@@ -311,6 +314,19 @@
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+
+    a[appButton] {
+      border-color: #d3ae7b;
+      background: #b88c5a1a;
+      color: var(--color-umber);
+      transition: background 0.2s, color 0.2s;
+
+      &:hover,
+      &:focus-visible {
+        background: #d3ae7b;
+        color: var(--color-ink);
+      }
+    }
   }
 }
 
@@ -324,25 +340,25 @@
   border-radius: 6px;
 
   .avatar-icon {
-    font-size: 1.5rem;
+    font-size: var(--text-l);
   }
 
   .client-name {
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: var(--text-xs);
     color: var(--color-ink);
     margin: 0;
   }
 
   .client-sub {
-    font-size: 0.72rem;
+    font-size: var(--text-xs);
     color: #666;
     margin: 0;
   }
 }
 
 .booking-instructions {
-  font-size: 0.82rem;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: #555;
   margin: 0;
@@ -352,7 +368,7 @@
   padding: 0.85rem;
   background: #f8f9fa;
   border-radius: 6px;
-  font-size: 0.82rem;
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: #555;
 
@@ -375,7 +391,7 @@
   width: 100%;
   justify-content: center;
   padding: 0.9rem 1.5rem;
-  font-size: 0.95rem;
+  font-size: var(--text-xs);
 }
 
 .booking-perks {
@@ -385,7 +401,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: #666;
 
   li {
@@ -414,20 +430,20 @@
     background: #28a745;
     color: #fff;
     border-radius: 50%;
-    font-size: 1.5rem;
+    font-size: var(--text-l);
     font-weight: bold;
     margin-bottom: 1rem;
   }
 
   h3 {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: var(--text-l);
     color: #155724;
     margin: 0 0 0.75rem;
   }
 
   p {
-    font-size: 0.85rem;
+    font-size: var(--text-xs);
     line-height: 1.5;
     color: #3e444a;
     margin: 0 0 1.25rem;
@@ -437,7 +453,7 @@
     background: transparent;
     border: none;
     color: var(--color-gold);
-    font-size: 0.82rem;
+    font-size: var(--text-xs);
     font-weight: 600;
     cursor: pointer;
     text-decoration: underline;

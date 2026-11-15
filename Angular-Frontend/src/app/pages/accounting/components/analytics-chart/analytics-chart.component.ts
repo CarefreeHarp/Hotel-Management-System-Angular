@@ -72,6 +72,44 @@ export class AnalyticsChartComponent
   private chart: EChartsType | undefined;
   private observer: ResizeObserver | undefined;
 
+  /** Captura la gráfica visible y la convierte a PNG para incluirla en el informe PDF. */
+  capture(): Promise<string> {
+    if (!this.chart || !this.container) {
+      return Promise.reject(new Error('Chart is not ready'));
+    }
+    // ECharts usa SVG en esta pantalla. El navegador lo rasteriza para que PDFBox pueda insertarlo.
+    const source = this.chart.getDataURL({
+      type: 'svg',
+      excludeComponents: ['toolbox'],
+    });
+    const width = this.container.nativeElement.clientWidth;
+    const height = this.container.nativeElement.clientHeight;
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(2, 2048 / width, 2048 / height);
+          canvas.width = Math.round(width * scale);
+          canvas.height = Math.round(height * scale);
+          const context = canvas.getContext('2d');
+          if (!context || !width || !height) {
+            reject(new Error('Chart image is unavailable'));
+            return;
+          }
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/png'));
+        } catch (error) {
+          reject(error);
+        }
+      };
+      image.onerror = () => reject(new Error('Chart image could not be loaded'));
+      image.src = source;
+    });
+  }
+
   ngAfterViewInit(): void {
     const element = this
       .container

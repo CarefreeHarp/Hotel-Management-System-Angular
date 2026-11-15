@@ -20,7 +20,6 @@ interface PanelCard {
   titleKey: string;
   descriptionKey: string;
   path: string;
-  createLabelKey?: string;
 }
 
 /** Carga los totales del panel. Los servicios HTTP se encargan de consultar el backend. */
@@ -49,7 +48,6 @@ export class AdminPanelComponent implements OnInit {
       titleKey: 'adminHeader.sections.clients',
       descriptionKey: 'adminPanel.cards.clients',
       path: 'clients',
-      createLabelKey: 'adminPanel.create.client',
     },
     {
       key: 'reservations',
@@ -72,42 +70,36 @@ export class AdminPanelComponent implements OnInit {
       titleKey: 'adminHeader.sections.roomTypes',
       descriptionKey: 'adminPanel.cards.roomTypes',
       path: 'room-types',
-      createLabelKey: 'adminPanel.create.roomType',
     },
     {
       key: 'rooms',
       titleKey: 'adminHeader.sections.rooms',
       descriptionKey: 'adminPanel.cards.rooms',
       path: 'rooms',
-      createLabelKey: 'adminPanel.create.room',
     },
     {
       key: 'services',
       titleKey: 'adminHeader.sections.services',
       descriptionKey: 'adminPanel.cards.services',
       path: 'services',
-      createLabelKey: 'adminPanel.create.service',
     },
     {
       key: 'administrators',
       titleKey: 'adminHeader.sections.administrators',
       descriptionKey: 'adminPanel.cards.administrators',
       path: 'administrators',
-      createLabelKey: 'adminPanel.create.administrator',
     },
     {
       key: 'operators',
       titleKey: 'adminHeader.sections.operators',
       descriptionKey: 'adminPanel.cards.operators',
       path: 'operators',
-      createLabelKey: 'adminPanel.create.operator',
     },
     {
       key: 'workers',
       titleKey: 'adminHeader.sections.workers',
       descriptionKey: 'adminPanel.cards.workers',
       path: 'workers',
-      createLabelKey: 'adminPanel.create.worker',
     },
   ];
 

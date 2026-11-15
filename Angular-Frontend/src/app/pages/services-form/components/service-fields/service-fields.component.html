@@ -16,6 +16,7 @@
       @for (field of textFields; track field.key) {
         <app-form-field
           [fieldId]="field.key"
+          [placeholder]="'examplePlaceholders.service.' + field.key | transloco"
           [label]="field.labelKey | transloco"
           [control]="form.controls[field.key]"
           [required]="field.required"
@@ -26,6 +27,7 @@
       }
       <app-form-field
         fieldId="price"
+        [placeholder]="'examplePlaceholders.price' | transloco"
         [label]="'services.fields.priceCop' | transloco"
         type="number"
         prefix="$"
@@ -42,6 +44,7 @@
       <app-form-field
         class="full-width"
         fieldId="description"
+        [placeholder]="'examplePlaceholders.serviceDescription' | transloco"
         [label]="'services.fields.description' | transloco"
         [multiline]="true"
         [rows]="6"

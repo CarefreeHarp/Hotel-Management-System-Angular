@@ -1,6 +1,9 @@
 :host {
   display: block;
-  background: var(--color-ink);
+  background:
+    radial-gradient(ellipse at 18% 20%, rgba(184, 140, 90, .16), transparent 36%),
+    radial-gradient(ellipse at 85% 45%, rgba(113, 155, 183, .15), transparent 38%),
+    var(--color-ink);
   color: var(--color-text-light);
 }
 
@@ -8,7 +11,7 @@
   max-width: 78rem;
   padding: 8rem clamp(1.5rem, 5vw, 5rem) 4rem;
   margin: auto;
-  font-size: 1.05rem;
+  font-size: var(--text-xs);
 }
 
 .plus-hero {
@@ -22,7 +25,7 @@
 .eyebrow {
   color: var(--color-gold);
   opacity: 1;
-  font-size: 2rem;
+  font-size: var(--text-xl);
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: normal;
@@ -35,7 +38,7 @@ h1 {
 }
 
 .plus-lead {
-  font-size: 1.15rem;
+  font-size: var(--text-m);
   line-height: 1.6;
   max-width: 30rem;
 }
@@ -78,8 +81,13 @@ h2 {
   font: 500 2rem var(--font-display);
 }
 
+.plus-benefits h2 {
+  font-size: var(--text-xxl);
+}
+
 .plus-benefits ul {
   padding-inline-start: 1.2rem;
+  font-size: var(--text-s);
   line-height: 1.55;
 }
 
@@ -111,11 +119,20 @@ h2 {
 }
 
 .plus-history h3 {
-  font-size: 1.5rem;
+  font-size: var(--text-xxl);
+}
+
+.plus-history h2 {
+  font-size: var(--text-heading);
+}
+
+.plus-history article p,
+.plus-history article ul {
+  font-size: var(--text-m);
 }
 
 .current-plan [appButton] {
-  font-size: 1rem;
+  font-size: var(--text-xs);
 }
 
 .plus-history ul {

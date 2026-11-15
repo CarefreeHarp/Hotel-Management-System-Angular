@@ -1,5 +1,36 @@
 {
+  "examplePlaceholders": {
+    "firstName": "Ana",
+    "lastName": "García",
+    "nationalId": "1001234567",
+    "phone": "3001234567",
+    "email": "ana@example.com",
+    "photo": "https://example.com/photo.jpg",
+    "roomNumber": "203",
+    "floor": "2",
+    "capacity": "2",
+    "price": "250000",
+    "service": {
+      "name": "Petit-déjeuner buffet",
+      "category": "Restauration",
+      "summary": "Petit-déjeuner varié",
+      "duration": "1 heure",
+      "availability": "Tous les jours",
+      "location": "Restaurant"
+    },
+    "password": "Créez un mot de passe",
+    "roomType": "Chambre deluxe",
+    "roomDescription": "Chambre spacieuse avec lit double",
+    "serviceDescription": "Description du service"
+  },
+  "passwordVisibility": {
+    "show": "Afficher le mot de passe",
+    "hide": "Masquer le mot de passe"
+  },
   "emailAccount": {
+    "here": "Ici",
+    "resendAccountEmail": "Renvoyer la confirmation du compte par e-mail",
+    "forgotQuestion": "Mot de passe oublié ?",
     "forgot": "Récupérer le mot de passe",
     "resend": "Renvoyer la confirmation",
     "reset": "Choisir un nouveau mot de passe",
@@ -195,7 +226,7 @@
       "text": "Abonnez-vous à notre newsletter pour recevoir nos dernières histoires et offres."
     },
     "legal": {
-      "privacy": "Politique de confidentialité",
+      "privacy": "Politique de traitement des données",
       "terms": "Conditions d'utilisation",
       "accessibility": "Accessibilité"
     },
@@ -218,11 +249,11 @@
     },
     "suites": {
       "watermarkLine1": "Chambres",
-      "watermarkLine2": "Et",
-      "watermarkLine3": "Suites",
-      "eyebrow": "Chambres et suites",
+      "watermarkLine2": "et",
+      "watermarkLine3": "Repos",
+      "eyebrow": "Séjours",
       "titleStart": "Chambres et",
-      "titleEnd": "Suites",
+      "titleEnd": "repos",
       "descriptionLabel": "Description des chambres et suites",
       "description": "Nos chambres et suites sont pensées comme des refuges privés et sereins, alliant espaces généreux, détails artisanaux et confort raffiné au calme de la côte. Chaque séjour est conçu pour un repos profond, des matins tranquilles et un luxe sans effort.",
       "carousel": "Carrousel des suites",
@@ -781,6 +812,7 @@
       "backToMyReservations": "Retour à mes réservations"
     },
     "cash": {
+      "savedBalanceNote": "Le paiement porte sur le solde enregistré. Enregistrez les modifications de la réservation pour le mettre à jour.",
       "title": "Recevoir un paiement en espèces",
       "close": "Fermer le paiement en espèces",
       "balance": "Solde restant : {{ balance }}",
@@ -940,10 +972,13 @@
       "pricePerService": "Prix par service",
       "quickFacts": "L'essentiel du service",
       "about": "À propos de ce service",
+      "enjoyForPrice": "Profitez-en pendant votre séjour pour {{ price }}",
       "enjoy": "Profitez-en pendant votre séjour",
       "bookRoom": "Réservez une chambre chez nous pour l'essayer !"
     },
     "gallery": {
+      "previous": "Photo précédente",
+      "next": "Photo suivante",
       "eyebrow": "Visite en images",
       "title": "Galerie du service",
       "description": "Images de {{ name }}.",
@@ -1067,7 +1102,7 @@
       "occupiedMany": "{{ count }} chambres occupées",
       "withBalance": "Avec solde à payer : {{ count }}",
       "roomsToPrepare": "Chambres à préparer",
-      "cleaningMaintenance": "{{ cleaning }} en nettoyage · {{ maintenance }} en maintenance"
+      "cleaningMaintenance": "{{ cleaning }} en nettoyage et {{ maintenance }} en maintenance"
     },
     "arrivals": {
       "title": "Arrivées",
@@ -1134,6 +1169,10 @@
     }
   },
   "accounting": {
+    "pdfComplete": "Terminé",
+    "pdfDownload": "Télécharger le PDF",
+    "pdfDownloading": "Préparation du PDF…",
+    "pdfError": "Le téléchargement du PDF a échoué. Réessayez.",
     "title": "Comptabilité et statistiques",
     "period": "Période du rapport",
     "from": "Du",
@@ -1165,14 +1204,16 @@
       "chartLabel": "Nombre de réservations par statut actuel. Utilisez la légende pour afficher ou masquer un statut.",
       "details": "Voir les nombres et pourcentages",
       "caption": "Répartition des réservations par statut",
-      "share": "Part"
+      "share": "Part",
+      "empty": "Aucune réservation n'a été créée sur cette période. Les totaux financiers utilisent les dates des paiements et des remboursements."
     },
     "trend": {
       "title": "Évolution des réservations",
       "chartLabel": "Réservations créées dans le temps, avec zoom et curseur de période.",
       "details": "Voir les totaux par période",
       "caption": "Totaux des réservations créées",
-      "periodStarts": "Début de la période"
+      "periodStarts": "Début de la période",
+      "empty": "Aucune réservation n'a été créée sur cette période. Les totaux financiers utilisent les dates des paiements et des remboursements."
     },
     "roomTypes": {
       "title": "Types de chambres les plus réservés",
@@ -1257,7 +1298,7 @@
     "messages": {
       "403": "Votre compte ne permet pas de consulter ces informations ou de réaliser cette action.",
       "400": "Le lien contient une valeur que l'hôtel ne peut pas lire, comme un identifiant qui n'est pas un nombre. Vérifiez l'adresse ou revenez en arrière.",
-      "404": "La page ou l'enregistrement que vous cherchez n'existe pas ou a été supprimé.",
+      "404": "Nous ne trouvons pas cette page ou le contenu recherché. Vérifiez le lien et réessayez.",
       "500": "Le serveur n'a pas pu traiter la demande. Veuillez réessayer dans quelques instants.",
       "503": "Le serveur de l'hôtel ne répond pas. Vérifiez votre connexion et réessayez dans un instant."
     }
@@ -1599,5 +1640,8 @@
       "selectType": "Sélectionnez un type d'agent",
       "typeHint": "Les agents d'entretien voient les chambres à nettoyer ; les agents de maintenance, celles en maintenance."
     }
+  },
+  "language": {
+    "saveError": "Impossible d’enregistrer la langue. Réessayez."
   }
 }

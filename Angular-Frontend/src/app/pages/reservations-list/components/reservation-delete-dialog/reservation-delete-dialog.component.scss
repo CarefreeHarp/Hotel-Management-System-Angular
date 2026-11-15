@@ -21,7 +21,7 @@ dialog::backdrop {
   color: #d3ae7b;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
 }
 h2 {
   margin: 0 0 1rem;

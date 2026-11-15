@@ -49,7 +49,7 @@
     <input
       #input
       class="field-input"
-      [type]="type"
+      [type]="type === 'password' && passwordVisible ? 'text' : type"
       [id]="fieldId"
       [formControl]="control"
       [attr.maxlength]="maxlength"
@@ -62,6 +62,18 @@
       [attr.aria-describedby]="describedBy"
       (input)="restrictInput(input)"
     />
+    @if (type === 'password') {
+      <button
+        class="password-toggle"
+        type="button"
+        [attr.aria-label]="(passwordVisible ? 'passwordVisibility.hide' : 'passwordVisibility.show') | transloco"
+        [attr.aria-pressed]="passwordVisible"
+        [attr.aria-controls]="fieldId"
+        (click)="passwordVisible = !passwordVisible"
+      >
+        <img [src]="passwordVisible ? '/images/icons/password-visible.png' : '/images/icons/password-hidden.png'" alt="" />
+      </button>
+    }
   }
 </div>
 @if (hint) {

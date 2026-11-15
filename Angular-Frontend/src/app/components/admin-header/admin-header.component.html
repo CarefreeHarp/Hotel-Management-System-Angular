@@ -3,6 +3,7 @@
     class="nav-toggle"
     type="button"
     aria-haspopup="dialog"
+    [attr.aria-label]="'header.menu' | transloco"
     [attr.aria-expanded]="menu.isOpen"
     aria-controls="site-menu"
     (click)="menu.open()"
@@ -10,7 +11,6 @@
     <span class="menu-bars" aria-hidden="true"
       ><span></span><span></span><span></span
     ></span>
-    <span>{{ 'header.menu' | transloco }}</span>
   </button>
 
   <a
@@ -30,7 +30,7 @@
 
   @if (showSectionsBar) {
     <nav class="admin-nav" [attr.aria-label]="'adminHeader.navigation' | transloco">
-      @for (link of menuLinks; track link.labelKey) {
+      @for (link of sectionBarLinks; track link.labelKey) {
         <a
           [id]="link.labelKey === 'adminHeader.sections.reservations' ? 'staff-reservations' : null"
           [routerLink]="link.path"

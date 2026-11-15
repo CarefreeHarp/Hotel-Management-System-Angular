@@ -19,7 +19,7 @@ label {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 .search-field {
@@ -64,7 +64,7 @@ footer {
   margin-top: 1rem;
 }
 p {
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   margin: 0;
 }
 @media (max-width: 600px) {

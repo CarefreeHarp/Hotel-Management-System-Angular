@@ -191,6 +191,16 @@ public class SecurityConfig {
                     "OPERATOR",
                     "CLIENT"
                 )
+                // El personal consulta el estado del plan al abrir el perfil del cliente.
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/subscriptions"
+                )
+                .hasAnyAuthority(
+                    "ADMIN",
+                    "OPERATOR",
+                    "CLIENT"
+                )
                 .requestMatchers("/subscriptions/**")
                 .hasAuthority("CLIENT")
                 // Solo recepción puede registrar efectivo y realizar entradas o salidas.

@@ -121,7 +121,8 @@ public class AuthService {
             profile.clientId(),
             profile.adminId(),
             profile.operatorId(),
-            profile.workerId()
+            profile.workerId(),
+            account.getPreferredLanguage()
         );
     }
 

@@ -52,3 +52,16 @@ export function changeLanguage(code: string): void {
   }
   location.reload();
 }
+
+/** Sincroniza el navegador con la preferencia recibida al autenticar la cuenta. */
+export function syncAccountLanguage(code: string): boolean {
+  if (!LANGUAGES.some((language) => language.code === code) || savedLanguage().code === code) {
+    return false;
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, code);
+    return true;
+  } catch {
+    return false;
+  }
+}

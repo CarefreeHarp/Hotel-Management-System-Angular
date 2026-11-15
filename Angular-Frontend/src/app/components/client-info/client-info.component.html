@@ -14,12 +14,12 @@
           [alt]="item.name + ' ' + item.lastName"
         />
       }
-      <div>
-        <h2>{{ item.name }} {{ item.lastName }}</h2>
-        @if (staff) {
+      @if (staff) {
+        <div>
+          <h2>{{ item.name }} {{ item.lastName }}</h2>
           <p>{{ 'clientInfo.number' | transloco: { id: item.clientId } }}</p>
-        }
-      </div>
+        </div>
+      }
     </header>
     <dl class="contact-details">
       <div>

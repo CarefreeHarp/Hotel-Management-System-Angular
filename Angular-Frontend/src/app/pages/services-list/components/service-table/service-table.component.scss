@@ -15,7 +15,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 th,
 td {
@@ -24,7 +24,7 @@ td {
 }
 thead {
   background: rgba(175, 207, 227, 0.18);
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -43,7 +43,7 @@ thead {
 }
 .service-name {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--text-m);
   font-weight: 600;
 }
 .service-name:hover {
@@ -80,7 +80,7 @@ small {
   border: 1px solid #cbd3da;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 .actions button {
   color: #a42c2c;
@@ -98,7 +98,7 @@ small {
 
 .service-id {
   color: #68717c;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -114,12 +114,12 @@ small {
   td, th.item-heading { padding: 0.75rem 0.5rem; overflow-wrap: anywhere; }
   td[data-label] { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
   // Recupera la etiqueta de columna desde el HTML al presentar cada fila como una tarjeta móvil.
-  td[data-label]::before { content: attr(data-label); flex-shrink: 0; color: #68717c; font-size: 0.7rem; font-weight: 600; }
+  td[data-label]::before { content: attr(data-label); flex-shrink: 0; color: #68717c; font-size: var(--text-xs); font-weight: 600; }
   td:last-child { border-bottom: 0; }
   .service-cell { min-width: 0; gap: 0.75rem; }
   .service-cell > div { min-width: 0; }
   .service-cell img { width: 64px; height: 56px; flex-shrink: 0; }
-  .service-name { font-size: 1.25rem; }
+  .service-name { font-size: var(--text-s); }
   .actions { justify-content: flex-end; }
   .actions a, .actions button { min-height: 2.75rem; display: inline-flex; align-items: center; }
   .price { white-space: normal; }

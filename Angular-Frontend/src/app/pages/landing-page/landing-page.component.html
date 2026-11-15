@@ -7,7 +7,7 @@
   [attr.aria-valuenow]="scrollProgress.toFixed(0)"
   [style.width.%]="scrollProgress"
 ></div>
-<app-header [isHidden]="isHeaderHidden" />
+<app-header [isHidden]="isHeaderHidden" [animateIntro]="true" />
 <main id="main-content">
   <app-hero />
   <app-hotel-video (fullscreenChange)="isHeaderHidden = $event" />

@@ -21,7 +21,7 @@
 
 .original-label {
   font-family: var(--font-body);
-  font-size: var(--original-price-label-size, .85rem);
+  font-size: var(--original-price-label-size, var(--text-xs));
   font-weight: 500;
 }
 
@@ -33,7 +33,7 @@ del {
   // Hereda la tipografía de los importes de cada sección y conserva el tamaño ampliado del precio original.
   font-family: inherit;
   font-weight: inherit;
-  font-size: var(--original-price-size, 1.25rem);
+  font-size: var(--original-price-size, var(--text-s));
   line-height: 1.4;
   white-space: nowrap;
   text-decoration: none;
@@ -54,6 +54,6 @@ del::after {
   color: var(--color-ink);
   background: var(--color-mist);
   border: 1px solid var(--color-gold);
-  font-size: 1.15rem;
+  font-size: var(--benefit-label-size, var(--text-s));
   line-height: 1.35;
 }
