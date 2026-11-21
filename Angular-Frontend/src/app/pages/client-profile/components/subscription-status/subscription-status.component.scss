@@ -7,10 +7,10 @@
   justify-content: space-between;
   margin: 1.5rem 0;
   padding: 1.5rem;
-  border: 1px solid #b89b6666;
+  border: 1px solid var(--line-accent);
   border-radius: 1rem;
-  background: linear-gradient(115deg, #302922, #191f25);
-  color: #faf6ee;
+  background: linear-gradient(115deg, var(--surface-2), var(--surface-2));
+  color: var(--text);
 }
 
 .membership-sparkle {
@@ -35,7 +35,7 @@ p {
 
 // Los enlaces de texto conservan el dorado. Los botones usan su propio contraste.
 a:not([appButton]) {
-  color: #d6bc8a;
+  color: var(--accent-text);
 }
 
 .eyebrow {
@@ -45,9 +45,9 @@ a:not([appButton]) {
   font-weight: 700;
   letter-spacing: normal;
   text-transform: none;
-  color: #d6bc8a;
+  color: var(--accent-text);
 }
 
 [role="alert"] {
-  color: #ffbdb5;
+  color: var(--danger-fg);
 }

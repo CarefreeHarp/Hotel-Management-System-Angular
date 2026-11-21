@@ -190,7 +190,11 @@
     "guestBadge": "Guest",
     "login": "Login",
     "bookNow": "Book now",
-    "logout": "Log out"
+    "logout": "Log out",
+    "theme": {
+      "light": "Light mode",
+      "dark": "Dark mode"
+    }
   },
   "footer": {
     "reserve": "Reserve",

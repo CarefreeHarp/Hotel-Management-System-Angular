@@ -14,10 +14,10 @@
 .service-id {
   flex-shrink: 0;
   padding: 0.25rem 0.65rem;
-  border: 1px solid rgba(211, 174, 123, 0.25);
+  border: 1px solid var(--line-accent);
   border-radius: 999px;
-  color: #d3ae7b;
-  background: rgba(211, 174, 123, 0.06);
+  color: var(--accent-text);
+  background: var(--accent-soft);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }

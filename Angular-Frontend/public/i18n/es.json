@@ -190,7 +190,11 @@
     "guestBadge": "Huésped",
     "login": "Iniciar sesión",
     "bookNow": "Reservar ahora",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "theme": {
+      "light": "Modo claro",
+      "dark": "Modo oscuro"
+    }
   },
   "footer": {
     "reserve": "Reserva",

@@ -9,7 +9,7 @@
   overflow: hidden;
   border-radius: 1rem;
   min-height: 18rem;
-  background: #18232d;
+  background: var(--surface-2);
 }
 
 .detail-visual img {
@@ -23,19 +23,19 @@
 .detail-content {
   min-width: 0;
   padding: 1.5rem;
-  border: 1px solid rgba(221, 232, 239, 0.14);
+  border: 1px solid var(--line);
   border-radius: 1.5rem;
   background: linear-gradient(
     145deg,
-    rgba(30, 43, 54, 0.94),
-    rgba(19, 28, 36, 0.96)
+    var(--surface-2),
+    var(--surface)
   );
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28);
 }
 
 .card-eyebrow {
   margin: 0 0 0.45rem;
-  color: #d3ae7b;
+  color: var(--accent-text);
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -50,11 +50,11 @@
 
 .detail-list div {
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(221, 232, 239, 0.14);
+  border-bottom: 1px solid var(--line);
 }
 
 .detail-list dt {
-  color: #9faeb9;
+  color: var(--text-muted);
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;

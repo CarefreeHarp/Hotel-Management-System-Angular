@@ -29,41 +29,41 @@ h1 {
   margin: 0;
   padding: 1rem;
   border-radius: 8px;
-  color: #276144;
-  background: #e2efe7;
+  color: var(--ok-fg);
+  background: var(--ok-bg);
 }
 
 .notice.is-error {
-  color: #8a2f2a;
-  background: #f5e1de;
+  color: var(--danger-fg);
+  background: var(--danger-bg);
 }
 
 .state {
   margin: 0;
   padding: 3rem 1.5rem;
-  border: 1px solid rgba(46, 52, 59, 0.1);
+  border: 1px solid var(--line);
   border-radius: 12px;
   text-align: center;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--surface);
 }
 
 .state.is-error {
-  color: #8a2f2a;
+  color: var(--danger-fg);
 }
 
 .staff-count {
   margin: -1.5rem 0 0;
-  color: #68717c;
+  color: var(--text-muted);
   font-size: var(--text-xs);
 }
 
 .staff-count a {
-  border-bottom: 1px solid rgba(184, 140, 90, 0.55);
-  color: var(--color-charcoal);
+  border-bottom: 1px solid var(--line-accent);
+  color: var(--text);
 }
 
 .staff-count a:hover {
-  color: var(--color-umber);
+  color: var(--accent-text);
 }
 
 @media (max-width: 640px) {

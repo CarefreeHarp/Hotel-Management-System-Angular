@@ -1,38 +1,64 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: var(--text);
+  background: var(--page-gradient);
+  font-variant-numeric: lining-nums;
+}
 main {
   max-width: 52rem;
   margin: 0 auto;
   padding: 8.25rem 1.5rem 3rem;
 }
-
+h1 {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: 1;
+}
+p {
+  color: var(--text-muted);
+}
+p strong {
+  color: var(--text);
+}
 form {
   display: grid;
   gap: .8rem;
   margin: 2rem 0;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface-gradient);
+  box-shadow: var(--shadow-card);
 }
-
+label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
 input, button {
   padding: .8rem;
   font: inherit;
 }
-
+input {
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  color: var(--text);
+  background: var(--surface-inset);
+}
 button:disabled {
-  opacity: 1;
-  background: #e4e9e5;
-  border-color: #a4b0a7;
-  color: #47564c;
+  opacity: 0.55;
   cursor: not-allowed;
 }
-
 button:focus-visible {
-  outline: 2px solid #263b32;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-
 progress {
   width: 100%;
-  accent-color: #263b32;
+  accent-color: var(--accent);
 }
-
 [role="alert"] {
-  color: #8b2f2f;
+  color: var(--danger-fg);
 }

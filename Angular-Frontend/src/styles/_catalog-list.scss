@@ -1,13 +1,8 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: radial-gradient(
-    circle at 75% 20%,
-    #d8e5ef 0%,
-    #e5e9ee 45%,
-    #d1dfea 100%
-  );
-  color: var(--color-charcoal);
+  background: var(--page-gradient);
+  color: var(--text);
   position: relative;
 }
 
@@ -29,7 +24,7 @@
   line-height: 0.72;
   letter-spacing: -0.06em;
   text-transform: uppercase;
-  color: rgba(46, 52, 59, 0.04);
+  color: var(--watermark);
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -68,7 +63,7 @@
 .toast-indicator {
   width: 4px;
   height: 28px;
-  background: var(--color-gold);
+  background: var(--accent-strong);
   border-radius: 2px;
   flex-shrink: 0;
 }
@@ -84,7 +79,7 @@
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-gold);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -97,7 +92,7 @@
 .btn-dismiss-toast {
   background: none;
   border: none;
-  color: rgba(244, 246, 248, 0.6);
+  color: var(--text-muted);
   font-size: var(--text-xs);
   cursor: pointer;
   padding: 0.2rem;

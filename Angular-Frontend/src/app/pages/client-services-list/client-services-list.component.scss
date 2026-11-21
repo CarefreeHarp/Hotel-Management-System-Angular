@@ -5,8 +5,8 @@
 .client-services-page {
   min-height: 100vh;
   padding-bottom: var(--gap-section);
-  background: radial-gradient(circle at 10% 10%, #e2e8ee 0%, #cbd8e5 60%, #eef2f6 100%);
-  color: var(--color-charcoal);
+  background: var(--page-gradient);
+  color: var(--text);
 }
 
 .services-hero {
@@ -15,14 +15,14 @@
   background: linear-gradient(90deg, rgba(17, 20, 23, .82), rgba(17, 20, 23, .5)),
     url('/images/services-header-sunset.png') center / cover no-repeat;
   color: var(--color-text-light);
-  border-bottom: 1px solid rgba(184, 140, 90, 0.2);
+  border-bottom: 1px solid var(--line-accent);
 
   &__content {
     max-width: 1200px;
     margin: 0 auto;
 
     .eyebrow {
-      color: var(--color-gold);
+      color: #d3ae7b;
       margin-bottom: 0.5rem;
     }
   }
@@ -51,15 +51,15 @@
   gap: 0.75rem;
   margin-top: 1.5rem;
   padding: 0.75rem 1.25rem;
-  background: rgba(184, 140, 90, 0.15);
-  border: 1px solid rgba(184, 140, 90, 0.35);
+  background: var(--accent-soft);
+  border: 1px solid var(--line-accent);
   border-radius: 6px;
   font-size: var(--text-xs);
-  color: #fff;
+  color: var(--text);
 
   .guest-badge {
-    background: var(--color-gold);
-    color: var(--color-ink);
+    background: var(--accent);
+    color: var(--on-accent);
     font-size: var(--text-xs);
     font-weight: 700;
     text-transform: uppercase;
@@ -69,7 +69,7 @@
   }
 
   strong {
-    color: #fce7c8;
+    color: var(--accent-text);
   }
 }
 
@@ -110,18 +110,18 @@
   .search-input {
     width: 100%;
     padding: 0.8rem 2.5rem 0.8rem 2.75rem;
-    background: #fff;
-    border: 1px solid rgba(46, 52, 59, 0.2);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
     border-radius: 999px;
     font-size: var(--text-xs);
     font-family: inherit;
-    color: var(--color-charcoal);
+    color: var(--text);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
     transition: all 0.2s ease;
 
     &:focus {
       outline: none;
-      border-color: var(--color-gold);
+      border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(184, 140, 90, 0.2);
     }
   }
@@ -134,12 +134,12 @@
     background: transparent;
     border: none;
     font-size: var(--text-xs);
-    color: #888;
+    color: var(--text-muted);
     cursor: pointer;
     padding: 0.25rem;
 
     &:hover {
-      color: #000;
+      color: var(--text);
     }
   }
 }
@@ -151,26 +151,26 @@
 
   .pill-btn {
     padding: 0.55rem 1.1rem;
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(46, 52, 59, 0.15);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 999px;
     font-size: var(--text-xs);
     font-weight: 500;
-    color: var(--color-charcoal);
+    color: var(--text);
     cursor: pointer;
     transition: all 0.2s ease;
     backdrop-filter: blur(4px);
 
     &:hover {
-      background: #fff;
-      border-color: var(--color-gold);
-      color: var(--color-ink);
+      background: var(--surface);
+      border-color: var(--accent);
+      color: var(--text);
     }
 
     &.active {
-      background: var(--color-charcoal);
-      border-color: var(--color-charcoal);
-      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
       box-shadow: 0 4px 12px rgba(46, 52, 59, 0.2);
     }
   }
@@ -193,11 +193,11 @@
 .service-card {
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--surface);
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(46, 52, 59, 0.08);
+  border: 1px solid var(--line);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 
   &:hover {
@@ -230,13 +230,13 @@
     padding: 0.3rem 0.75rem;
     background: rgba(17, 20, 23, 0.82);
     backdrop-filter: blur(8px);
-    color: var(--color-gold);
+    color: #d3ae7b;
     font-size: var(--text-xs);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     border-radius: 4px;
-    border: 1px solid rgba(184, 140, 90, 0.3);
+    border: 1px solid var(--line-accent);
   }
 }
 
@@ -260,7 +260,7 @@
     font-weight: 600;
     line-height: 1.15;
     margin: 0;
-    color: var(--color-ink);
+    color: var(--text);
   }
 
   .card-price {
@@ -271,7 +271,7 @@
       display: block;
       font-size: var(--text-xs);
       font-weight: 700;
-      color: #777;
+      color: var(--text-muted);
       letter-spacing: 0.05em;
     }
 
@@ -279,7 +279,7 @@
       font-family: var(--font-display);
       font-size: var(--text-m);
       font-weight: 600;
-      color: var(--color-gold);
+      color: var(--accent-text);
     }
   }
 }
@@ -287,7 +287,7 @@
 .card-summary {
   font-size: var(--text-xs);
   line-height: 1.5;
-  color: #555;
+  color: var(--text-muted);
   margin: 0 0 1.25rem;
   flex: 1;
   display: -webkit-box;
@@ -303,10 +303,10 @@
   list-style: none;
   padding: 0;
   margin: 0 0 1.5rem;
-  border-top: 1px solid rgba(46, 52, 59, 0.08);
+  border-top: 1px solid var(--line);
   padding-top: 0.9rem;
   font-size: var(--text-xs);
-  color: #666;
+  color: var(--text-muted);
 
   li {
     display: flex;
@@ -328,15 +328,15 @@
     justify-content: center;
     padding: 0.75rem 1.25rem;
     font-size: var(--text-xs);
-    border-color: #d3ae7b;
-    background: #b88c5a1a;
-    color: var(--color-umber);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-text);
     transition: background 0.2s, color 0.2s;
 
     &:hover,
     &:focus-visible {
-      background: #d3ae7b;
-      color: var(--color-ink);
+      background: var(--accent);
+      color: var(--on-accent);
     }
   }
 }
@@ -347,13 +347,13 @@
   align-items: center;
   justify-content: center;
   padding: 5rem 0;
-  color: #666;
+  color: var(--text-muted);
 
   .spinner {
     width: 44px;
     height: 44px;
-    border: 3px solid rgba(184, 140, 90, 0.2);
-    border-top-color: var(--color-gold);
+    border: 3px solid var(--line-accent);
+    border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
     margin-bottom: 1rem;
@@ -369,9 +369,9 @@
 .empty-state {
   text-align: center;
   padding: 5rem 1rem;
-  background: #fff;
+  background: var(--surface);
   border-radius: 8px;
-  border: 1px dashed rgba(46, 52, 59, 0.2);
+  border: 1px dashed var(--line-strong);
 
   .empty-title {
     font-family: var(--font-display);
@@ -381,7 +381,7 @@
 
   .empty-subtitle {
     font-size: var(--text-xs);
-    color: #666;
+    color: var(--text-muted);
     margin: 0 0 1.5rem;
   }
 }
@@ -395,8 +395,8 @@
   align-items: center;
 
   &.error {
-    background: #fde8e8;
-    color: #9b1c1c;
-    border: 1px solid #f8b4b4;
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+    border: 1px solid var(--danger-fg);
   }
 }

@@ -5,24 +5,24 @@
 }
 article {
   padding: 1.15rem 1.25rem;
-  border: 1px solid #d9dedc;
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
-  background: #fff;
-  color: #263d43;
+  background: var(--surface);
+  color: var(--text);
 }
 .net {
-  background: #152e30;
-  border-color: #152e30;
-  color: #fff;
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
+  border-color: var(--line-accent);
+  color: var(--text);
 }
 .net p {
-  color: #cedbd5;
+  color: var(--accent-text);
 }
 p {
   display: flex;
   align-items: center;
   gap: 0.65rem;  margin: 0 0 0.75rem;
-  color: #58656b;
+  color: var(--text-muted);
   font-size: var(--text-s);
   font-weight: 600;
 }
@@ -53,8 +53,7 @@ strong {
 img {
   flex-shrink: 0;
   object-fit: contain;
+  filter: var(--icon-filter);
 }
 // El icono negro necesita contraste sobre la tarjeta oscura de cobro neto.
-.net img {
-  filter: brightness(0) invert(1);
-}
+

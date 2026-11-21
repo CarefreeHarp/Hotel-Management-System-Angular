@@ -1,7 +1,8 @@
 :host {
   display: block;
   min-height: 100vh;
-  color: #263d43;
+  color: var(--text);
+  background: var(--page-gradient);
 }
 .pdf-download {
   margin-top: 2rem;
@@ -11,9 +12,9 @@
   position: relative;
   width: 12rem;
   height: 3.2rem;
-  color: #805526;
-  border-color: var(--color-gold);
-  background: rgba(184, 140, 90, 0.1);
+  color: var(--accent-text);
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
   transition: width 0.25s ease, background 0.2s ease, color 0.2s ease;
 }
 .pdf-download__button.is-downloading,
@@ -26,7 +27,7 @@
   position: absolute;
   inset: -3px;
   border: 3px solid transparent;
-  border-top-color: var(--color-gold);
+  border-top-color: var(--accent-strong);
   border-radius: 50%;
   animation: download-spin 0.8s linear infinite;
 }
@@ -42,8 +43,8 @@
 }
 .pdf-download__button:not(.is-secondary):hover,
 .pdf-download__button:focus-visible {
-  color: #0c1218;
-  background: var(--color-gold);
+  color: var(--on-accent);
+  background: var(--accent-strong);
 }
 .accounting-page {
   max-width: 1600px;
@@ -64,8 +65,8 @@ h1 {
   flex-wrap: wrap;
   gap: 1rem;
   padding: 1rem 1.25rem;
-  background: #fff;
-  border: 1px solid #d9dedc;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
 }
 label {
@@ -74,28 +75,28 @@ label {
   flex: 1 1 150px;
   font-size: var(--text-s);
   font-weight: 600;
-  color: #5f7279;
+  color: var(--text-muted);
 }
 input {
   min-width: 0;
   width: 100%;
   padding: 0.65rem;
-  border: 1px solid #d5ddd9;
+  border: 1px solid var(--line-strong);
   border-radius: 0.35rem;
-  color: #263d43;
-  background: #fafcfb;
+  color: var(--text);
+  background: var(--surface-inset);
   font: inherit;
   font-size: var(--text-s);
 }
 input:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #a27842;
+  outline: 2px solid var(--accent-strong);
   outline-offset: 3px;
 }
 .period-caption,
 .basis-note {
   font-size: var(--text-s);
-  color: #5f7279;
+  color: var(--text-muted);
   margin: 1rem 0;
   line-height: 1.6;
 }
@@ -110,9 +111,9 @@ summary:focus-visible {
   grid-column: span 6;
   min-width: 0;
   padding: 1.15rem 1.25rem 0;
-  border: 1px solid #d9dedc;
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 8px 24px #1f3b3a05;
 }
 .trend-panel {
@@ -126,15 +127,15 @@ summary:focus-visible {
 h2 {
   font: 600 var(--text-xs)/1.4 var(--font-body, Inter, sans-serif);
   margin: 0 0 0.5rem;
-  color: #263d43;
+  color: var(--text);
 }
 details {
-  border-top: 1px solid #e3e8e5;
+  border-top: 1px solid var(--line);
 }
 summary {
   cursor: pointer;
   padding: 0.85rem 0;
-  color: #486970;
+  color: var(--text-muted);
   font-size: var(--text-s);
   font-weight: 500;
 }
@@ -150,7 +151,7 @@ table {
 th,
 td {
   padding: 0.8rem 0.5rem;
-  border-bottom: 1px solid #e9edeb;
+  border-bottom: 1px solid var(--line);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -160,8 +161,8 @@ th:first-child {
 thead th {
   position: sticky;
   top: 0;
-  background: #f5f8f6;
-  color: #647a7f;
+  background: var(--surface-inset);
+  color: var(--text-muted);
   font-size: var(--text-s);
   font-weight: 600;
 }
@@ -173,7 +174,7 @@ td {
 }
 .empty {
   padding: 3rem 1rem;
-  color: #5f7279;
+  color: var(--text-muted);
   text-align: center;
   font-size: var(--text-s);
 }
@@ -188,9 +189,9 @@ td {
 }
 .stay-metrics > div {
   padding: 1rem;
-  border: 1px solid #d9dedc;
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
-  background: #fff;
+  background: var(--surface);
   text-align: center;
 }
 dt {
@@ -199,7 +200,7 @@ dt {
   align-items: center;
   gap: 0.65rem;
   font-size: var(--text-s);
-  color: #62777b;
+  color: var(--text-muted);
 }
 dd {
   margin: 0.4rem 0 0;
@@ -214,9 +215,9 @@ dd small {
 .error-notice {
   margin-top: 2rem;
   padding: 1.5rem;
-  border: 1px solid #d7b4b0;
+  border: 1px solid var(--danger-fg);
   border-radius: 0.6rem;
-  background: #fff5f2;
+  background: var(--danger-bg);
 }
 @media (max-width: 1050px) {
   .status-panel,
@@ -250,4 +251,5 @@ dd small {
 .stay-metrics img {
   flex-shrink: 0;
   object-fit: contain;
+  filter: var(--icon-filter);
 }

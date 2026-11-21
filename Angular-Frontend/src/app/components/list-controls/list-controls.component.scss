@@ -4,10 +4,10 @@
 }
 .list-controls {
   padding: 1.25rem;
-  border: 1px solid #654a3233;
-  background: #ffffff80;
+  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: 0.75rem;
-  color: #27323d;
+  color: var(--text);
 }
 form {
   display: flex;
@@ -31,10 +31,10 @@ select {
   min-height: 2.6rem;
   max-width: 100%;
   padding: 0.5rem 0.7rem;
-  border: 1px solid #697b8c55;
+  border: 1px solid var(--line-strong);
   border-radius: 0.4rem;
-  background: #fff;
-  color: #27323d;
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
 }
 input[type="number"] {
@@ -43,15 +43,15 @@ input[type="number"] {
 button {
   min-height: 2.6rem;
   padding: 0.5rem 1rem;
-  border: 1px solid #697b8c66;
+  border: 1px solid var(--line-strong);
   background: transparent;
   border-radius: 999px;
   color: inherit;
   cursor: pointer;
 }
 button[aria-pressed="true"] {
-  background: #27323d;
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 footer,
 nav {
@@ -82,7 +82,7 @@ p {
 nav {
   padding: 0.25rem;
   border-radius: 0.55rem;
-  background: #2e343b12;
+  background: var(--surface-inset);
   gap: 0.25rem;
 }
 nav button {
@@ -93,16 +93,16 @@ nav button {
   padding: 0.4rem;
   border: 0;
   border-radius: 0.35rem;
-  color: #697b8c;
+  color: var(--text-muted);
 }
 nav button[aria-pressed="true"] {
-  background: #fff;
-  color: #a7743b;
+  background: var(--surface);
+  color: var(--accent-text);
   box-shadow: 0 2px 6px #11141714;
 }
 nav button:hover {
-  color: #654a32;
-  background: #ffffff99;
+  color: var(--accent-text);
+  background: var(--surface-hover);
 }
 app-price-range {
   flex: 1;

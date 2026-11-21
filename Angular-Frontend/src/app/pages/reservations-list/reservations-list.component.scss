@@ -15,12 +15,12 @@ h1 {
   font-size: var(--text-m);
 }
 .notice {
-  background: #e2efe7;
-  color: #276144;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
   padding: 1rem;
   border-radius: 0.5rem;
 }
 .notice.is-error {
-  background: #fbe5e2;
-  color: #8b2f2f;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
 }

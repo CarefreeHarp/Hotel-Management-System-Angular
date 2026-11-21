@@ -8,10 +8,10 @@
   font-weight: 600;
 }
 .reservation-summary {
-  color: var(--color-ink);
+  color: var(--text);
   padding: clamp(1.5rem, 4vw, 2.5rem);
-  border-left: 1px solid rgba(46, 52, 59, 0.16);
-  background: #e7e9df;
+  border-left: 1px solid var(--line);
+  background: var(--surface-2);
   --original-price-label-size: var(--text-m);
   --original-price-size: var(--text-l);
   --benefit-label-size: var(--text-m);
@@ -33,7 +33,7 @@
   padding: 0.85rem 0;
 }
 .reservation-summary figcaption span {
-  color: var(--color-charcoal);
+  color: var(--text);
   font-size: var(--text-s);
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -49,12 +49,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
   padding: 1.1rem 0;
-  border-top: 1px solid rgba(46, 52, 59, 0.18);
-  border-bottom: 1px solid rgba(46, 52, 59, 0.18);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .summary-stay dt,
 .summary-costs dt {
-  color: var(--color-charcoal);
+  color: var(--text);
   font-size: var(--text-s);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -89,11 +89,11 @@
 .summary-total {
   margin-top: 0.4rem;
   padding-top: 0.85rem;
-  border-top: 1px solid rgba(46, 52, 59, 0.2);
+  border-top: 1px solid var(--line);
 }
 .summary-total dt,
 .summary-total dd {
-  color: var(--color-ink);
+  color: var(--text);
   font-size: var(--text-l);
 }
 
@@ -112,6 +112,6 @@
 @media (max-width: 767px) {
   .reservation-summary {
     border-left: 0;
-    border-top: 1px solid #2e343b29;
+    border-top: 1px solid var(--line);
   }
 }

@@ -21,9 +21,9 @@
       border-color 0.2s,
       transform 0.15s;
     &[aria-pressed="true"] {
-      border-color: var(--color-gold);
-      background: rgba(184, 140, 90, 0.2);
-      color: #e0bd8c;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
     }
     &:active {
       transform: translateY(1px);

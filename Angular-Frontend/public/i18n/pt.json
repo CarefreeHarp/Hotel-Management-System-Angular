@@ -190,7 +190,11 @@
     "guestBadge": "Hóspede",
     "login": "Entrar",
     "bookNow": "Reservar",
-    "logout": "Sair"
+    "logout": "Sair",
+    "theme": {
+      "light": "Modo claro",
+      "dark": "Modo escuro"
+    }
   },
   "footer": {
     "reserve": "Reservar",

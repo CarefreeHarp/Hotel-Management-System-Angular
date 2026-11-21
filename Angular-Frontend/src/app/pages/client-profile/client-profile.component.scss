@@ -3,9 +3,9 @@
 
 .catalog-page {
   background:
-    radial-gradient(ellipse at 18% 20%, rgba(184, 140, 90, .16), transparent 36%),
-    radial-gradient(ellipse at 85% 45%, rgba(113, 155, 183, .15), transparent 38%),
-    var(--color-ink);
+    radial-gradient(ellipse at 18% 20%, var(--page-glow-warm), transparent 36%),
+    radial-gradient(ellipse at 85% 45%, var(--page-glow-cool), transparent 38%),
+    var(--page-bg);
 }
 
 .payments-link {
@@ -14,18 +14,18 @@
   gap: 0.5rem;
   margin-top: 1rem;
   padding: 0.4rem 0;
-  color: #b8c4cc;
+  color: var(--text-muted);
   font-size: var(--text-s);
   text-decoration: none;
 
   &:hover {
-    color: #f2f5f7;
+    color: var(--text);
     text-decoration: underline;
     text-underline-offset: 0.25rem;
   }
 
   &:focus-visible {
-    outline: 2px solid #d3ae7b;
+    outline: 2px solid var(--accent);
     outline-offset: 4px;
     border-radius: 2px;
   }
@@ -53,9 +53,9 @@
 
 .form-alert {
   padding: 0.9rem 1rem;
-  border: 1px solid rgba(218, 126, 118, 0.28);
+  border: 1px solid var(--danger-line);
   border-radius: 0.8rem;
-  color: #ffd6d2;
-  background: rgba(218, 126, 118, 0.1);
+  color: var(--danger-fg);
+  background: var(--danger-bg);
   font-size: var(--text-xs);
 }
