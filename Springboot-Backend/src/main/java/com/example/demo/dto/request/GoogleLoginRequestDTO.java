@@ -6,7 +6,10 @@ public record GoogleLoginRequestDTO(
     String name,
     String lastName,
     String nationalId,
-    String phone
+    String phone,
+    // Cumpleaños opcional del formulario complementario. El servicio comprueba que la fecha exista.
+    Integer birthdayMonth,
+    Integer birthdayDay
 ) {
     // Evita incluir el token en registros de diagnóstico.
     @Override

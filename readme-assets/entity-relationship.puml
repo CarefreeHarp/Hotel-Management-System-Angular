@@ -19,6 +19,8 @@ entity "USERS" as users {
   * email : VARCHAR(100) [NOT NULL, UNIQUE]
   * password : VARCHAR(255) [NOT NULL]
   * preferred_language : VARCHAR(2) [NOT NULL, DEFAULT en]
+  birthday_month : INT [NULL]
+  birthday_day : INT [NULL]
 }
 
 entity "ROLES" as roles {

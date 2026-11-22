@@ -7,4 +7,6 @@ export interface ClientDetailDTO {
   phone: string;
   email: string;
   profilePhoto?: string;
+  birthdayMonth?: number;
+  birthdayDay?: number;
 }

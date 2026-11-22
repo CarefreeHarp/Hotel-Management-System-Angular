@@ -12,4 +12,18 @@
 
   <h1 class="hero-title" id="hero-title">{{ hotelName }}</h1>
 
+  <!-- Ornamento de temporada: decorativo, al final de la línea de lectura y lejos del título. -->
+  @if (motif$ | async; as motif) {
+    <img
+      class="hero-ornament"
+      [src]="ornamentSource(motif)"
+      [attr.data-motif]="motif"
+      alt=""
+      aria-hidden="true"
+      width="96"
+      height="96"
+      decoding="async"
+    />
+  }
+
 </section>

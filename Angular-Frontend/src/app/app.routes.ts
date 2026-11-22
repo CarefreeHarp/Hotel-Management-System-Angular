@@ -39,6 +39,8 @@ export const routes: Routes = [
   { path: 'account-email', loadComponent: () => import('./pages/account-email/account-email.component').then(m => m.AccountEmailComponent) },
   // Una sesión válida se dirige a su área. Sin sesión se conserva el sitio público.
   { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], component: LandingPageComponent },
+  // La misma portada sin redirección: cualquier rol puede visitarla con su sesión y su ornamento.
+  { path: 'hotel', component: LandingPageComponent },
   // El acceso y su integración Google se descargan al visitar /login, reduciendo el paquete inicial.
   { path: 'login', loadComponent: () => import('./pages/auth-page/auth-page.component').then(m => m.AuthPageComponent) },
   { path: 'services-catalog', component: ClientServicesListComponent },

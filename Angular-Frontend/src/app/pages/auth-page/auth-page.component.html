@@ -241,6 +241,13 @@
                 [messages]="clientMessages.email"
               />
 
+              <app-birthday-fields
+                idPrefix="client-reg-birthday"
+                [month]="clientRegisterForm.controls.birthdayMonth"
+                [day]="clientRegisterForm.controls.birthdayDay"
+                [submitted]="clientRegisterSubmitted"
+              />
+
               <app-form-field
                 fieldId="client-reg-password"
                 [label]="'common.fields.password' | transloco"

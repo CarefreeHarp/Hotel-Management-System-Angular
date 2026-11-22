@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := serve
 
-.PHONY: help install dependencies start run serve compile build watch typecheck i18n check
+.PHONY: help install dependencies start run serve compile build watch typecheck i18n ornaments check
 
 help:
 	@printf '%s\n' \
@@ -13,6 +13,7 @@ help:
 	  'make watch      Rebuild on changes in development mode' \
 	  'make typecheck  Check TypeScript, including all entity models' \
 	  'make i18n       Check translation keys and hardcoded template text' \
+	  'make ornaments  Export the seasonal ornaments (SVG) to the PDF images (PNG)' \
 	  'make check      Run type checking, the translation check and the production build'
 
 install:
@@ -45,5 +46,9 @@ typecheck: dependencies
 # Solo usa Node: no necesita dependencias instaladas.
 i18n:
 	node scripts/check-i18n.mjs
+
+# Vuelve a generar los PNG de los PDF desde los SVG de public/images/ornaments. Necesita Google Chrome.
+ornaments:
+	node scripts/export-ornaments.mjs
 
 check: typecheck i18n build

@@ -11,12 +11,13 @@ import { SessionProfile, SessionService } from '../../services/session.service';
 import { NotificationBellComponent } from '../notification-bell/notification-bell.component';
 import { HeaderMenuComponent, MenuLink } from './components/header-menu/header-menu.component';
 
-// Enlaces del menú lateral del sitio público.
+// Enlaces del menú lateral del sitio público. Van a /hotel: la portada también abre con sesión,
+// mientras que / sigue llevando a cada rol a su área.
 const MENU_LINKS: MenuLink[] = [
-  { labelKey: 'header.nav.home', path: '/' },
-  { labelKey: 'header.nav.hotel', path: '/', fragment: 'video-section' },
-  { labelKey: 'header.nav.suites', path: '/', fragment: 'rooms-section' },
-  { labelKey: 'header.nav.services', path: '/', fragment: 'services-section' },
+  { labelKey: 'header.nav.home', path: '/hotel' },
+  { labelKey: 'header.nav.hotel', path: '/hotel', fragment: 'video-section' },
+  { labelKey: 'header.nav.suites', path: '/hotel', fragment: 'rooms-section' },
+  { labelKey: 'header.nav.services', path: '/hotel', fragment: 'services-section' },
   { labelKey: 'header.nav.catalog', path: '/services-catalog', highlight: true },
 ];
 

@@ -142,6 +142,7 @@ public class GoogleAuthService {
             null
         );
         client.setUser(roles.createUser(client.getEmail(), client.getPassword(), "CLIENT"));
+        DecorationCalendar.applyBirthday(client.getUser(), request.birthdayMonth(), request.birthdayDay());
         // La cuenta y el perfil se guardan en la misma transacción antes de emitir el JWT de la aplicación.
         // El token de Google no se convierte en la contraseña ni se devuelve como JWT propio.
         Client saved = clients.save(client);

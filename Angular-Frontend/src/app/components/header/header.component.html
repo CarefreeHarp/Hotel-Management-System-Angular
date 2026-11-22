@@ -17,9 +17,12 @@
       ><span></span><span></span><span></span
     ></span>
   </button>
+  <!-- En la portada el logo entra con la misma animación que los demás logos (logo-reveal en styles.scss). -->
   <a
     routerLink="/"
     class="brand-mark"
+    [class.logo-reveal]="animateIntro"
+    [class.is-visible]="animateIntro"
     (click)="publicMenu.close()"
     ><img
       loading="eager"

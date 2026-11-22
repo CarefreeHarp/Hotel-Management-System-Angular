@@ -56,6 +56,40 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-gold); ou
 }
 @keyframes view-in { from { opacity: 0; } }
 
+/*
+ * Logos de la portada: aparecen, crecen un poco con un halo dorado y se asientan (1,6 s).
+ * Solo se animan opacity y scale, que el navegador compone sin repintar: un filter animado
+ * (desenfoque o drop-shadow) se repinta en cada fotograma y daba tirones al abrirse la tarjeta.
+ * Usa scale y no transform para no pisar el translate con el que se centra el logo del encabezado.
+ * El encabezado lo aplica al entrar; el video y el pie de página, cuando la portada les agrega is-visible.
+ */
+.logo-reveal { position: relative; isolation: isolate; }
+// El halo es una capa aparte detrás del logo: solo cambia su opacidad.
+.logo-reveal::after {
+  content: '';
+  position: absolute;
+  inset: -20% -10%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(223, 189, 140, .55), rgba(223, 189, 140, 0));
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logo-reveal.is-visible { animation: logo-reveal 1.6s var(--ease) both; }
+  .logo-reveal.is-visible::after { animation: logo-glow 1.6s ease-out both; }
+}
+@keyframes logo-reveal {
+  0% { opacity: 0; scale: .85; }
+  50% { opacity: 1; scale: 1.05; }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes logo-glow {
+  0%, 25% { opacity: 0; }
+  55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 // La marca del plan usa la misma tipografía que el nombre del cliente en su perfil.
 .atlan-plan-name {
   font-family: var(--font-display);

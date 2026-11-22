@@ -3,6 +3,8 @@ package com.example.demo.dto.request;
 import com.example.demo.entities.Client;
 import com.example.demo.validation.OnCreate;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -65,7 +67,14 @@ public record ClientCreateRequestDTO(
         groups = OnCreate.class,
         message = "The password must have between 8 and 255 characters."
     )
-    String password
+    String password,
+    // Cumpleaños opcional: día y mes, sin año. El servicio exige ambos o ninguno y una fecha real.
+    @Min(value = 1, message = "Choose a month.")
+    @Max(value = 12, message = "Choose a month.")
+    Integer birthdayMonth,
+    @Min(value = 1, message = "Choose a day.")
+    @Max(value = 31, message = "Choose a day.")
+    Integer birthdayDay
 ) {
 
     public Client toClient() {
@@ -77,6 +86,8 @@ public record ClientCreateRequestDTO(
         client.setEmail(email);
         client.setProfilePhoto(profilePhoto);
         client.setPassword(password);
+        client.setBirthdayMonth(birthdayMonth);
+        client.setBirthdayDay(birthdayDay);
         return client;
     }
 

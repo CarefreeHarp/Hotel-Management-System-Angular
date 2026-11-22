@@ -32,6 +32,8 @@ import {
   requiredText,
 } from '../../utils/form-validators';
 import { ClientFieldsComponent } from './components/client-fields/client-fields.component';
+import { DecorationService } from '../../services/decoration.service';
+import { birthdayFormValue, birthdayPayload } from '../../utils/birthday';
 
 export type ClientForm = FormGroup<{
   name: FormControl<string>;
@@ -41,6 +43,8 @@ export type ClientForm = FormGroup<{
   email: FormControl<string>;
   password: FormControl<string>;
   profilePhoto: FormControl<string>;
+  birthdayMonth: FormControl<string>;
+  birthdayDay: FormControl<string>;
 }>;
 
 @Component({
@@ -61,6 +65,7 @@ export type ClientForm = FormGroup<{
 })
 export class ClientsFormComponent implements OnInit {
   private readonly session = inject(SessionService);
+  private readonly decorations = inject(DecorationService);
   private readonly saveSubject = new Subject<void>();
 
   private readonly service = inject(ClientService);
@@ -112,6 +117,9 @@ export class ClientsFormComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.maxLength(500), photoUrl],
     }),
+    // Cumpleaños opcional. BirthdayFieldsComponent agrega la regla "los dos o ninguno".
+    birthdayMonth: new FormControl('', { nonNullable: true }),
+    birthdayDay: new FormControl('', { nonNullable: true }),
   });
 
   constructor() {
@@ -225,6 +233,7 @@ export class ClientsFormComponent implements OnInit {
       phone: client.phone,
       email: client.email,
       profilePhoto: client.profilePhoto ?? '',
+      ...birthdayFormValue(client.birthdayMonth, client.birthdayDay),
     });
   }
 
@@ -269,6 +278,8 @@ export class ClientsFormComponent implements OnInit {
         .email
         .trim(),
       ...(profilePhoto ? { profilePhoto } : {}),
+      // Sin día ni mes no se envía nada: al editar, el backend borra el cumpleaños guardado.
+      ...birthdayPayload(value.birthdayMonth, value.birthdayDay),
     };
     if (!this.isCreateMode && this.clientId === undefined) {
       return EMPTY;
@@ -306,6 +317,8 @@ export class ClientsFormComponent implements OnInit {
         .pipe(
         tap(() => {
           if (this.isProfile) {
+            // El cumpleaños pudo cambiar: la portada vuelve a pedir el ornamento de la cuenta.
+            this.decorations.refresh();
             void this
               .router
               .navigate(['/profile'], {

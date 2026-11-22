@@ -711,7 +711,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\",\n  \"email\": \"cliente.postman@example.com\",\n  \"profilePhoto\": \"https://example.com/cliente.jpg\",\n  \"password\": \"{{password}}\"\n}",
+              "raw": "{\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\",\n  \"email\": \"cliente.postman@example.com\",\n  \"profilePhoto\": \"https://example.com/cliente.jpg\",\n  \"password\": \"{{password}}\",\n  \"birthdayMonth\": 12,\n  \"birthdayDay\": 25\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -744,7 +744,7 @@
             "description": "ADMIN u OPERATOR. El cliente autenticado puede acceder a su propio perfil por ID.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\",\n  \"email\": \"cliente.postman@example.com\",\n  \"profilePhoto\": \"https://example.com/cliente.jpg\"\n}",
+              "raw": "{\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\",\n  \"email\": \"cliente.postman@example.com\",\n  \"profilePhoto\": \"https://example.com/cliente.jpg\",\n  \"birthdayMonth\": 12,\n  \"birthdayDay\": 25\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1171,6 +1171,30 @@
             "auth": {
               "type": "noauth"
             }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Decoraciones",
+      "item": [
+        {
+          "name": "Consultar ornamento de la cuenta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/account/decoration",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "decoration"
+              ]
+            },
+            "description": "Fecha hotelera y motivo de la portada con sesión: BIRTHDAY tiene prioridad sobre HALLOWEEN (31/10), CHRISTMAS (24-25/12) y NEW_YEAR (31/12-01/01). Sin motivo, el día es ordinario. La portada anónima recibe solo la festividad pública en el campo holiday de GET /time."
           },
           "response": []
         }

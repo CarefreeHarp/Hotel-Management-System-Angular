@@ -1,0 +1,136 @@
+// Tarjeta de papel con la cabecera de la papelería. Usa colores fijos: es la misma tarjeta en ambos temas.
+.greeting-card {
+  width: min(25rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #d9c5a8;
+  border-radius: 0.6rem;
+  color: #1d2730;
+  background: #f7f1e7;
+  box-shadow: 0 24px 60px rgba(6, 12, 18, 0.45);
+  text-align: center;
+
+  &::backdrop {
+    background: rgba(6, 12, 18, 0.55);
+  }
+}
+
+.greeting-card__band {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem 1.25rem;
+  background: #16222a;
+}
+
+.greeting-card__ornament {
+  width: 72px;
+  height: 72px;
+}
+
+// Marco interior fino, como el filete de una tarjeta impresa.
+.greeting-card__body {
+  margin: 0.6rem;
+  padding: 1.25rem 1.25rem 1.4rem;
+  border: 1px solid #dfbd8c;
+  border-radius: 0.3rem;
+}
+
+.greeting-card__eyebrow {
+  margin: 0;
+  color: #957347;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.greeting-card__title {
+  margin: 0.5rem 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 6vw, 2.4rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: #17242c;
+}
+
+.greeting-card__message {
+  margin: 0 auto;
+  max-width: 30ch;
+  font-size: var(--text-m);
+  line-height: 1.45;
+}
+
+.greeting-card__signature {
+  margin: 1rem 0 1.25rem;
+  color: #755b39;
+  font-family: var(--font-display);
+  font-size: var(--text-m);
+  font-style: italic;
+}
+
+.greeting-card__button {
+  min-width: 9rem;
+  padding: 0.65rem 1.4rem;
+  border: 1px solid #16222a;
+  border-radius: 2rem;
+  color: #f1d7b5;
+  background: #16222a;
+  font-size: var(--text-s);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: #253644;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #957347;
+    outline-offset: 3px;
+  }
+}
+
+// La tarjeta llega desde abajo y el ornamento aparece un instante después. Al cerrar solo se desvanece.
+@media (prefers-reduced-motion: no-preference) {
+  .greeting-card[open] {
+    animation: card-arrive 360ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &::backdrop {
+      animation: backdrop-in 360ms ease-out;
+    }
+  }
+
+  .greeting-card[open] .greeting-card__ornament {
+    animation: ornament-in 500ms 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .greeting-card.is-closing {
+    animation: card-leave 160ms ease-in forwards;
+
+    &::backdrop {
+      animation: backdrop-out 160ms ease-in forwards;
+    }
+  }
+}
+
+@keyframes card-arrive {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+}
+
+@keyframes ornament-in {
+  from { opacity: 0; transform: scale(0.7) rotate(-8deg); }
+}
+
+@keyframes card-leave {
+  to { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+
+@keyframes backdrop-out {
+  to { opacity: 0; }
+}

@@ -23,10 +23,16 @@ public class SubscriptionPaymentNoticeService {
     private static final String FONT = "/org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf";
     private final ClientMailService mail;
     private final DocumentLanguageService languages;
+    private final DecorationCalendar decorations;
 
-    public SubscriptionPaymentNoticeService(ClientMailService mail, DocumentLanguageService languages) {
+    public SubscriptionPaymentNoticeService(
+        ClientMailService mail,
+        DocumentLanguageService languages,
+        DecorationCalendar decorations
+    ) {
         this.mail = mail;
         this.languages = languages;
+        this.decorations = decorations;
     }
 
     // El aviso se guarda en la transacción de la renovación y SMTP lo procesa después del commit.
@@ -37,7 +43,9 @@ public class SubscriptionPaymentNoticeService {
     ) {
         String language = languages.forEmail(client.getEmail());
         JsonNode message = languages.translations(language).path("documentMail");
-        byte[] attachment = createPdf(dueDate, amount, message, language);
+        // Documento personal: el motivo del titular de la suscripción en la fecha hotelera de generación.
+        String ornament = PdfOrnament.html(decorations.forClient(client));
+        byte[] attachment = createPdf(dueDate, amount, message, language, ornament);
         mail.enqueue(
             client.getEmail(),
             "AtlanPlus+ - " + message.path("rejectedSubject").asText(),
@@ -65,13 +73,15 @@ public class SubscriptionPaymentNoticeService {
         LocalDate dueDate,
         BigDecimal amount,
         JsonNode message,
-        String language
+        String language,
+        String ornament
     ) {
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             String html = readResource("pdf/subscription-payment-rejected.html").replace("lang=\"es\"", "lang=\"" + language + "\"");
             String styles = readResource("pdf/subscription-payment-rejected.css");
             // Los valores proceden de fechas e importes del servidor, no de HTML enviado por el cliente.
             html = html.replace("{{styles}}", styles);
+            html = html.replace("{{ornament}}", ornament);
             for (String key : new String[] {"notice", "failed", "rejectedIntro", "paymentDetails", "attempt", "status", "rejected", "whatToDo", "grace", "expiry"}) {
                 html = html.replace("{{" + key + "}}", PdfText.escape(message.path(key).asText()));
             }

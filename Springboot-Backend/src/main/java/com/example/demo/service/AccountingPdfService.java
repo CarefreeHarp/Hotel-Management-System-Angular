@@ -26,9 +26,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class AccountingPdfService {
     private final DocumentLanguageService languages;
+    private final DecorationCalendar decorations;
 
-    public AccountingPdfService(DocumentLanguageService languages) {
+    public AccountingPdfService(DocumentLanguageService languages, DecorationCalendar decorations) {
         this.languages = languages;
+        this.decorations = decorations;
     }
 
     private static final String FONT = "/org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf";
@@ -44,6 +46,8 @@ public class AccountingPdfService {
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             String html = readResource("pdf/accounting.html").replace("lang=\"es\"", "lang=\"" + language + "\"");
             html = html.replace("{{styles}}", readResource("pdf/accounting.css"));
+            // El informe no es personal: solo lleva la festividad pública del día en que se genera.
+            html = html.replace("{{ornament}}", PdfOrnament.html(decorations.publicToday()));
             html = html.replace("{{taccounting}}", text(translations.path("title").asText()));
             html = html.replace("{{tperiod}}", text(translations.path("period").asText()));
             html = html.replace("{{tsummary}}", text(translations.path("overview").path("label").asText()));

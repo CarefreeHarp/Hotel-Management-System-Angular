@@ -28,9 +28,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReservationPdfService {
     private final DocumentLanguageService languages;
+    private final DecorationCalendar decorations;
 
-    public ReservationPdfService(DocumentLanguageService languages) {
+    public ReservationPdfService(DocumentLanguageService languages, DecorationCalendar decorations) {
         this.languages = languages;
+        this.decorations = decorations;
     }
 
     private static final String FONT_RESOURCE = "/org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf";
@@ -111,6 +113,9 @@ public class ReservationPdfService {
         ReservationDTO reservation = detail.reservation();
         Map<String, String> values = new HashMap<>();
         values.put("styles", styles);
+        // Comprobante personal: el motivo del titular de la reserva en la fecha hotelera en que se genera.
+        // El adjunto del correo ya guardado en la cola no se vuelve a generar y conserva el suyo.
+        values.put("ornament", PdfOrnament.html(decorations.forClient(reservation.getClientId())));
         values.put("code", escapeXmlText(reservation.getReservationCode()));
         values.put("status", escapeXmlText(translations.path("enums").path("reservationStatus").path(String.valueOf(reservation.getStatus())).asText()));
         values.put("client", escapeXmlText(reservation.getClientName()));

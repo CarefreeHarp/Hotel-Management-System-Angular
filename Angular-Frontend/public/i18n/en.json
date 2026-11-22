@@ -234,6 +234,38 @@
       "dark": "Dark mode"
     }
   },
+  "birthdayField": {
+    "legend": "Birthday (optional)",
+    "month": "Month",
+    "day": "Day",
+    "hint": "Only the day and month. On your birthday, the hotel home page and your documents will celebrate with you.",
+    "incomplete": "Choose both the month and the day, or leave both empty."
+  },
+  "greetings": {
+    "eyebrow": "A card for you",
+    "signature": "With warm wishes, the Atlan Suites team",
+    "close": "Thank you",
+    "BIRTHDAY": {
+      "title": "Happy birthday!",
+      "titleNamed": "Happy birthday, {{name}}!",
+      "message": "Everyone at Atlan Suites wishes you a wonderful day. Thank you for letting us be part of your celebrations."
+    },
+    "HALLOWEEN": {
+      "title": "Happy Halloween!",
+      "titleNamed": "Happy Halloween, {{name}}!",
+      "message": "A night of mystery, candlelight and good company. We wish you a delightfully spooky evening."
+    },
+    "CHRISTMAS": {
+      "title": "Merry Christmas!",
+      "titleNamed": "Merry Christmas, {{name}}!",
+      "message": "May these days bring you warmth, rest and the company of the people you love."
+    },
+    "NEW_YEAR": {
+      "title": "Happy New Year!",
+      "titleNamed": "Happy New Year, {{name}}!",
+      "message": "Thank you for sharing this year with us. We wish you a new year full of journeys and well-deserved rest."
+    }
+  },
   "footer": {
     "reserve": "Reserve",
     "bookTitleStart": "Book your",

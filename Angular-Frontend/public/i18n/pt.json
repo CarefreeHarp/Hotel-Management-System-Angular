@@ -234,6 +234,38 @@
       "dark": "Modo escuro"
     }
   },
+  "birthdayField": {
+    "legend": "Aniversário (opcional)",
+    "month": "Mês",
+    "day": "Dia",
+    "hint": "Apenas o dia e o mês. No seu aniversário, a página inicial do hotel e seus documentos vão comemorar com você.",
+    "incomplete": "Escolha o mês e o dia, ou deixe os dois em branco."
+  },
+  "greetings": {
+    "eyebrow": "Um cartão para você",
+    "signature": "Com carinho, a equipe do Atlan Suites",
+    "close": "Obrigado",
+    "BIRTHDAY": {
+      "title": "Feliz aniversário!",
+      "titleNamed": "Feliz aniversário, {{name}}!",
+      "message": "Toda a equipe do Atlan Suites deseja a você um dia maravilhoso. Obrigado por nos deixar fazer parte das suas comemorações."
+    },
+    "HALLOWEEN": {
+      "title": "Feliz Halloween!",
+      "titleNamed": "Feliz Halloween, {{name}}!",
+      "message": "Uma noite de mistério, velas e boa companhia. Desejamos a você uma noite deliciosamente assustadora."
+    },
+    "CHRISTMAS": {
+      "title": "Feliz Natal!",
+      "titleNamed": "Feliz Natal, {{name}}!",
+      "message": "Que estes dias tragam aconchego, descanso e a companhia das pessoas que você ama."
+    },
+    "NEW_YEAR": {
+      "title": "Feliz Ano Novo!",
+      "titleNamed": "Feliz Ano Novo, {{name}}!",
+      "message": "Obrigado por compartilhar este ano conosco. Desejamos a você um ano novo cheio de viagens e de descanso merecido."
+    }
+  },
   "footer": {
     "reserve": "Reservar",
     "bookTitleStart": "Reserve sua",

@@ -234,6 +234,38 @@
       "dark": "深色模式"
     }
   },
+  "birthdayField": {
+    "legend": "生日（可选）",
+    "month": "月份",
+    "day": "日期",
+    "hint": "只需日期和月份。在您生日当天，酒店首页和您的文件会与您一同庆祝。",
+    "incomplete": "请同时选择月份和日期，或两者都留空。"
+  },
+  "greetings": {
+    "eyebrow": "给您的贺卡",
+    "signature": "Atlan Suites 团队敬上",
+    "close": "谢谢",
+    "BIRTHDAY": {
+      "title": "生日快乐！",
+      "titleNamed": "{{name}}，生日快乐！",
+      "message": "Atlan Suites 全体员工祝您度过美好的一天。感谢您让我们参与您的庆祝。"
+    },
+    "HALLOWEEN": {
+      "title": "万圣节快乐！",
+      "titleNamed": "{{name}}，万圣节快乐！",
+      "message": "一个充满神秘、烛光与良伴的夜晚。祝您度过一个愉快又带点惊悚的夜晚。"
+    },
+    "CHRISTMAS": {
+      "title": "圣诞快乐！",
+      "titleNamed": "{{name}}，圣诞快乐！",
+      "message": "愿这些日子为您带来温暖、休憩，以及与所爱之人的相伴。"
+    },
+    "NEW_YEAR": {
+      "title": "新年快乐！",
+      "titleNamed": "{{name}}，新年快乐！",
+      "message": "感谢您与我们共度这一年。祝您新的一年旅途丰富，休息充分。"
+    }
+  },
   "footer": {
     "reserve": "预订",
     "bookTitleStart": "预订您的",

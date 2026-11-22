@@ -20,6 +20,9 @@ public class ClientDetailDTO {
     private String phone;
     private String email;
     private String profilePhoto;
+    // Cumpleaños opcional de la cuenta (día y mes). El formulario de perfil lo muestra y lo devuelve al guardar.
+    private Integer birthdayMonth;
+    private Integer birthdayDay;
 
     public static ClientDetailDTO fromClient(Client client) {
         return new ClientDetailDTO(
@@ -29,7 +32,9 @@ public class ClientDetailDTO {
             client.getNationalId(),
             client.getPhone(),
             client.getEmail(),
-            client.getProfilePhoto()
+            client.getProfilePhoto(),
+            client.getBirthdayMonth(),
+            client.getBirthdayDay()
         );
     }
 }

@@ -5,6 +5,9 @@ export interface ClientUpdateRequestDTO {
   phone: string;
   email: string;
   profilePhoto?: string;
+  // Cumpleaños opcional: los dos o ninguno. Al editar, omitirlos borra el que estaba guardado.
+  birthdayMonth?: number;
+  birthdayDay?: number;
 }
 
 export interface ClientCreateRequestDTO extends ClientUpdateRequestDTO {

@@ -6,6 +6,24 @@
 .hero-veil { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(17,20,23,.55) 0%, rgba(17,20,23,.25) 35%, rgba(17,20,23,.75) 100%); }
 .hero-title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--text-hero); line-height: .95; letter-spacing: .06em; text-align: center; color: #fff; }
 
+// Esquina inferior hacia el final de la lectura: derecha en LTR, izquierda en árabe y hebreo.
+// Estático y monocromático; el velo oscurece esa zona de la foto, así el dorado se lee en ambos temas.
+.hero-ornament {
+  position: absolute;
+  inset-block-end: clamp(1.25rem, 4vw, 2.75rem);
+  inset-inline-end: clamp(1rem, 4vw, 3rem);
+  width: 88px;
+  height: 88px;
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .hero-ornament {
+    width: 56px;
+    height: 56px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-title { animation: hero-title-appear 1.4s var(--ease) both; }
 }

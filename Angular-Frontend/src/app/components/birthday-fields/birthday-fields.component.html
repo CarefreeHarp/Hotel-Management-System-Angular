@@ -1,0 +1,24 @@
+<fieldset class="birthday-fields">
+  <legend>{{ 'birthdayField.legend' | transloco }}</legend>
+  <div class="birthday-row">
+    <app-form-field
+      [fieldId]="idPrefix + '-month'"
+      [label]="'birthdayField.month' | transloco"
+      [control]="$any(month)"
+      [options]="monthOptions"
+      [required]="false"
+      [submitted]="submitted"
+      [messages]="messages"
+    />
+    <app-form-field
+      [fieldId]="idPrefix + '-day'"
+      [label]="'birthdayField.day' | transloco"
+      [control]="$any(day)"
+      [options]="dayOptions"
+      [required]="false"
+      [submitted]="submitted"
+      [messages]="messages"
+    />
+  </div>
+  <p class="birthday-hint">{{ 'birthdayField.hint' | transloco }}</p>
+</fieldset>

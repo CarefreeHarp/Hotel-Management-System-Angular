@@ -84,6 +84,8 @@ public class ClientServiceImpl implements ClientService {
             client.getPassword(),
             "CLIENT"
         ));
+        // El cumpleaños opcional se guarda en la cuenta, igual que el correo.
+        DecorationCalendar.applyBirthday(client.getUser(), client.getBirthdayMonth(), client.getBirthdayDay());
         clientRepository.save(client);
         accountEmail.confirmation(client);
     }
@@ -108,6 +110,8 @@ public class ClientServiceImpl implements ClientService {
         client
             .getUser()
             .setEmail(client.getEmail());
+        // Editar el perfil reemplaza el cumpleaños como los demás campos: sin día ni mes se borra.
+        DecorationCalendar.applyBirthday(client.getUser(), client.getBirthdayMonth(), client.getBirthdayDay());
         // Editar el perfil conserva la vinculación verificada previamente con Google.
         client.setGoogleSubject(registeredClient.getGoogleSubject());
         // Cambiar el correo exige confirmar el nuevo buzón; no hereda la verificación anterior.

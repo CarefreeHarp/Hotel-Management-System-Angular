@@ -94,7 +94,9 @@ class ClientControllerTestMock {
             "1000000001",
             "3000000001",
             "ana@test.com",
-            null
+            null,
+            12,
+            25
         );
         when(service.findDetail(10)).thenReturn(detail);
 
@@ -116,7 +118,9 @@ class ClientControllerTestMock {
             "3000000001",
             "ana@test.com",
             null,
-            "test-password"
+            "test-password",
+            2,
+            29
         );
         InMemoryClientService isolatedService = new InMemoryClientService();
         ClientController isolatedController = new ClientController(
@@ -133,6 +137,9 @@ class ClientControllerTestMock {
         assertThat(result.getName()).isEqualTo("Ana");
         assertThat(result.getNationalId()).isEqualTo("1000000001");
         assertThat(result.getPassword()).isEqualTo("test-password");
+        // El cumpleaños opcional del registro llega al servicio, que lo guarda en la cuenta.
+        assertThat(result.getBirthdayMonth()).isEqualTo(2);
+        assertThat(result.getBirthdayDay()).isEqualTo(29);
     }
 
     /** Comprueba que editar no introduce contraseña ni identificador en la entidad. */
@@ -145,6 +152,8 @@ class ClientControllerTestMock {
             "1000000001",
             "3000000001",
             "ana@test.com",
+            null,
+            null,
             null
         );
         InMemoryClientService isolatedService = new InMemoryClientService();

@@ -21,4 +21,8 @@
     <div class="reviews-placeholder" aria-hidden="true"></div>
   }
 </main>
+<!-- Tarjeta de felicitación de la celebración del día. Se descarga aparte, fuera del paquete inicial. -->
+@defer (on immediate) {
+  <app-greeting-card />
+}
 <app-footer />

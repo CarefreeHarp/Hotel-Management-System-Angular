@@ -84,6 +84,11 @@ public class Client {
     @Size(min = 8, max = 255, groups = OnCreate.class, message = "The password must have between 8 and 255 characters.")
     // Contraseña de la cuenta. Restricciones: Obligatoria al crear, entre 8 y 255 caracteres. Se conserva al actualizar.
     private String password;
+    // Cumpleaños opcional (día y mes). Igual que el correo, vive en la cuenta users y aquí solo se copia.
+    @Transient
+    private Integer birthdayMonth;
+    @Transient
+    private Integer birthdayDay;
     @Column(name = "profile_photo", length = 500)
     @Size(max = 500, message = "The photo URL cannot exceed 500 characters.")
     @Pattern(regexp = "(https?://\\S+)?", message = "Enter a photo URL that starts with http:// or https://.")
@@ -106,6 +111,8 @@ public class Client {
     private void loadCredentials() {
         email = user.getEmail();
         password = user.getPassword();
+        birthdayMonth = user.getBirthdayMonth();
+        birthdayDay = user.getBirthdayDay();
     }
 
 }
