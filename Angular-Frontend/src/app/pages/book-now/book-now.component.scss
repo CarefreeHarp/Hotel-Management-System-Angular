@@ -96,3 +96,31 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+// Cambio de paso: el contenido entra con un deslizamiento corto en el sentido de la reserva.
+// Al avanzar llega desde el final de la línea y al volver desde el inicio; árabe y hebreo lo reflejan.
+// display: block porque transform no se aplica a un componente en línea (booking-services no fija su display).
+.booking-step {
+  --step-shift: 8px;
+  display: block;
+}
+.is-going-back .booking-step {
+  --step-shift: -8px;
+}
+:host-context([dir="rtl"]) .booking-step {
+  --step-shift: -8px;
+}
+:host-context([dir="rtl"]) .is-going-back .booking-step {
+  --step-shift: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .booking-step {
+    animation: booking-step-in 160ms ease-out;
+  }
+}
+@keyframes booking-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--step-shift));
+  }
+}

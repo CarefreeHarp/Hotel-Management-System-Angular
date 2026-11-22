@@ -10,6 +10,7 @@ import {
 import { NotificationAudience, NotificationDTO } from '../../models/dto/response/notification-response-dto';
 import { NotificationType } from '../../models/enums/notification-type';
 import { NotificationService } from '../../services/notification.service';
+import { prefersReducedMotion } from '../../utils/motion';
 import { NotificationLink, notificationLink } from '../../utils/notification-link';
 
 // Plazos de AtlanPlus+ con hora exacta. Las demás fechas son días de llegada, salida o renovación.
@@ -23,6 +24,8 @@ const REFUND_TYPES = new Set<NotificationType>([NotificationType.REFUND_ISSUED, 
 const TOAST_DURATION = 6000;
 // Si llegan muchos a la vez solo se apilan los más recientes; todos siguen en el panel de la campana.
 const MAX_TOASTS = 3;
+// Duración del fundido de cierre del panel, la misma del SCSS. Igual que los diálogos: 120 ms al abrir y 90 ms al cerrar.
+const PANEL_CLOSE_DURATION = 90;
 
 /**
  * Campana de la barra superior con el contador de pendientes y el panel de avisos del área.
@@ -49,9 +52,12 @@ export class NotificationBellComponent {
   private readonly markAllSubject = new Subject<void>();
   private readonly pausedSubject = new BehaviorSubject(false);
   private readonly dismissSubject = new Subject<number>();
+  private readonly closePanelSubject = new Subject<void>();
   @ViewChild('bellButton') private bellButton?: ElementRef<HTMLButtonElement>;
   private currentAudience: NotificationAudience | undefined;
   open = false;
+  // El panel sigue en pantalla mientras se desvanece; al terminar, open pasa a false y se retira.
+  closing = false;
   busy = false;
   // Avisos emergentes visibles, el más reciente primero.
   toasts: NotificationDTO[] = [];
@@ -114,14 +120,31 @@ export class NotificationBellComponent {
       takeUntilDestroyed(),
     )
       .subscribe();
+
+    // exhaustMap ignora un segundo cierre (clic fuera, Escape) mientras el panel ya se desvanece.
+    this
+      .closePanelSubject
+      .pipe(
+      exhaustMap(() => {
+        this.closing = true;
+        return timer(prefersReducedMotion() ? 0 : PANEL_CLOSE_DURATION);
+      }),
+      takeUntilDestroyed(),
+    )
+      .subscribe(() => {
+        this.open = false;
+        this.closing = false;
+      });
   }
 
   toggle(): void {
-    this.open = !this.open;
-    // El panel abierto ya muestra los avisos nuevos.
     if (this.open) {
-      this.dismissAll();
+      this.closePanel();
+      return;
     }
+    this.open = true;
+    // El panel abierto ya muestra los avisos nuevos.
+    this.dismissAll();
   }
 
   /** Abre la pantalla del aviso emergente y lo marca como leído, igual que desde el panel. */
@@ -188,7 +211,7 @@ export class NotificationBellComponent {
    * aunque la barra de la página anterior se destruya, y el servicio actualiza el contador.
    */
   read(notification: NotificationDTO): void {
-    this.open = false;
+    this.closePanel();
     if (!notification.read) {
       this
         .notifications
@@ -226,7 +249,7 @@ export class NotificationBellComponent {
       .host
       .nativeElement
       .contains(event.target)) {
-      this.open = false;
+      this.closePanel();
     }
   }
 
@@ -237,11 +260,19 @@ export class NotificationBellComponent {
       return;
     }
     if (this.open) {
-      this.open = false;
+      this.closePanel();
       this
         .bellButton
         ?.nativeElement
         .focus();
+    }
+  }
+
+  private closePanel(): void {
+    if (this.open) {
+      this
+        .closePanelSubject
+        .next();
     }
   }
 

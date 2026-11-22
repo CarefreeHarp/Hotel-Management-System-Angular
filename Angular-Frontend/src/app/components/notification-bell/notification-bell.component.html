@@ -29,6 +29,7 @@
   <section
     id="notification-panel"
     class="notification-panel"
+    [class.is-closing]="closing"
     [attr.aria-label]="'notifications.title' | transloco"
   >
     <header class="panel-heading">

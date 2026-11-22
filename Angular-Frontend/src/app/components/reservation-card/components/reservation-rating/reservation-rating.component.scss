@@ -120,3 +120,15 @@ p {
     flex-basis: 100%;
   }
 }
+// Al enviar, las estrellas guardadas reemplazan al formulario con un fundido: confirma el envío sin otro mensaje.
+// Solo la calificación recién enviada; las guardadas antes aparecen sin animación al cargar la página.
+@media (prefers-reduced-motion: no-preference) {
+  .is-just-saved {
+    animation: rating-saved 150ms ease-out;
+  }
+}
+@keyframes rating-saved {
+  from {
+    opacity: 0;
+  }
+}

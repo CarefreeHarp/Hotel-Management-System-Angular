@@ -152,7 +152,7 @@
               </li>
             }
           </ul>
-          <p class="service-cart__total">
+          <p #cartTotal class="service-cart__total">
             {{ 'reservationFinance.total' | transloco }} {{ (state.total * (quote.discountApplied ? 0.8 : 1)) | currency: "COP" : "symbol" : "1.0-0" }}
           </p>
           <app-atlan-benefit [applied]="quote.discountApplied" [originalTotal]="state.total" />

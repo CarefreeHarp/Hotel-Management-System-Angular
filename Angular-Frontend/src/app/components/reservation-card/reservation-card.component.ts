@@ -61,14 +61,7 @@ export class ReservationCardComponent {
 
   /** Solicita confirmación al perfil. La tarjeta no modifica ni elimina la reserva. */
   requestCancellation(): void {
-    if (this.staff || !this.detail || this
-      .detail
-      .reservation
-      .status === 'CANCELLED'
-        || this
-          .detail
-          .reservation
-          .status === 'NO_SHOW') {
+    if (!this.canCancel || !this.detail) {
       return;
     }
     this
@@ -77,6 +70,12 @@ export class ReservationCardComponent {
       .detail
       .reservation
       .reservationId);
+  }
+
+  // Solo se cancela antes de la llegada. El servidor rechaza también las estancias alojadas o finalizadas.
+  get canCancel(): boolean {
+    const status = this.detail?.reservation.status;
+    return !this.staff && (status === 'PENDING' || status === 'CONFIRMED');
   }
 
   get canModify(): boolean {

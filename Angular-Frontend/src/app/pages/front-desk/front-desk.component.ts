@@ -47,6 +47,8 @@ interface FrontDeskState {
   loading: boolean;
   board?: FrontDeskBoardDTO;
   summary?: DeskSummary;
+  // Filas nuevas o cambiadas en una recarga causada por un aviso, con el prefijo de su lista (arrival-12, room-5).
+  updated?: ReadonlySet<string>;
   error: string;
 }
 
@@ -95,6 +97,24 @@ function summarize(board: FrontDeskBoardDTO): DeskSummary {
   };
 }
 
+/** Filas que no estaban en la lectura anterior o cuyos datos cambiaron, por lista. */
+function changedRows(previous: FrontDeskBoardDTO, current: FrontDeskBoardDTO): Set<string> {
+  const changed = new Set<string>();
+  const compare = <T>(prefix: string, before: T[], after: T[], id: (row: T) => number) => {
+    const known = new Map(before.map((row) => [id(row), JSON.stringify(row)]));
+    for (const row of after) {
+      if (known.get(id(row)) !== JSON.stringify(row)) {
+        changed.add(`${prefix}-${id(row)}`);
+      }
+    }
+  };
+  compare('arrival', previous.arrivals, current.arrivals, (stay) => stay.reservationId);
+  compare('departure', previous.departures, current.departures, (stay) => stay.reservationId);
+  compare('in-house', previous.inHouse, current.inHouse, (stay) => stay.reservationId);
+  compare('room', previous.rooms, current.rooms, (room) => room.roomId);
+  return changed;
+}
+
 /**
  * Inicio del operario. Lee el tablero del día y registra check-in, check-out y
  * habitaciones listas. Después de cada acción vuelve a leerlo: otro operario pudo
@@ -125,7 +145,10 @@ export class FrontDeskComponent {
   private readonly reservations = inject(ReservationService);
   private readonly rooms = inject(RoomService);
   private readonly notifications = inject(NotificationService);
-  private readonly reloadSubject = new Subject<void>();
+  // true cuando la recarga la causa un aviso: solo entonces se resaltan las filas que cambiaron.
+  private readonly reloadSubject = new Subject<boolean>();
+  // Última lectura mostrada, para comparar la siguiente con ella.
+  private lastBoard: FrontDeskBoardDTO | undefined;
   private readonly actionSubject = new Subject<DeskAction>();
   private readonly toastSubject = new Subject<void>();
   private readonly dismissToastSubject = new Subject<void>();
@@ -156,14 +179,18 @@ export class FrontDeskComponent {
   readonly state$: Observable<FrontDeskState> = this
     .reloadSubject
     .pipe(
-    startWith(undefined),
+    startWith(false),
     // switchMap descarta una lectura anterior. El tablero visible se conserva hasta que llega la nueva.
-    switchMap(() =>
+    switchMap((highlight) =>
       this
         .frontDesk
         .getBoard()
         .pipe(
-        map((board) => ({ loading: false, board, summary: summarize(board), error: '' })),
+        map((board) => {
+          const updated = highlight && this.lastBoard ? changedRows(this.lastBoard, board) : new Set<string>();
+          this.lastBoard = board;
+          return { loading: false, board, summary: summarize(board), updated, error: '' };
+        }),
         // El error queda dentro de la lectura: "Try again" y las acciones siguen funcionando.
         catchError(() =>
           of({ loading: false, error: translate('frontDesk.loadError') }),
@@ -191,12 +218,15 @@ export class FrontDeskComponent {
       takeUntilDestroyed(),
     )
       .subscribe(() => (this.notice = null));
-    // Un aviso nuevo de recepción (habitación lista, llegada, cancelación...) recarga el tablero sin pulsar Refresh.
+    // Un aviso nuevo de recepción (habitación lista, llegada, cancelación...) recarga el tablero sin pulsar Refresh
+    // y resalta lo que cambió, porque el operario no hizo nada y no sabe dónde mirar.
     this
       .notifications
       .arrivals('OPERATOR')
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.refresh());
+      .subscribe(() => this
+        .reloadSubject
+        .next(true));
   }
 
   checkIn(stay: StayDTO): void {
@@ -235,7 +265,7 @@ export class FrontDeskComponent {
   refresh(): void {
     this
       .reloadSubject
-      .next();
+      .next(false);
   }
 
   dismissNotice(): void {
@@ -294,7 +324,7 @@ export class FrontDeskComponent {
         this.busy = false;
         this
           .reloadSubject
-          .next();
+          .next(false);
       }),
     );
   }

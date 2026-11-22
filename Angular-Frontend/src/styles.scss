@@ -44,6 +44,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-gold); ou
 .fade-in { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 .fade-in.is-visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } .fade-in { opacity: 1; transform: none; } }
+/*
+ * Entrada del contenido al cambiar de vista. Los encabezados quedan fijos: solo se aplica al contenido principal.
+ * view-enter: entre secciones del cliente (120 ms). view-enter-detail: al abrir una ficha (150 ms).
+ * view-enter-return: al volver a explorar, más corto para que se sienta ágil (100 ms).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .view-enter { animation: view-in 120ms ease-out; }
+  .view-enter-detail { animation: view-in 150ms ease-out; }
+  .view-enter-return { animation: view-in 100ms ease-out; }
+}
+@keyframes view-in { from { opacity: 0; } }
 
 // La marca del plan usa la misma tipografía que el nombre del cliente en su perfil.
 .atlan-plan-name {

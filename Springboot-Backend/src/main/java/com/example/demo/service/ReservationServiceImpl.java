@@ -287,6 +287,12 @@ public class ReservationServiceImpl implements ReservationService {
         if (reservation.getStatus() == ReservationStatus.NO_SHOW) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A no-show reservation cannot be cancelled.");
         }
+        // Una estancia iniciada o terminada ya se usó: cancelarla devolvería lo pagado por noches disfrutadas.
+        if (reservation.getStatus() == ReservationStatus.CHECKED_IN
+                || reservation.getStatus() == ReservationStatus.CHECKED_OUT) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "A stay that has started or ended cannot be cancelled.");
+        }
         ReservationDetailDTO before = billingService.detail(reservation);
         billingService.cancelFolio(id);
         reservation.setStatus(ReservationStatus.CANCELLED);

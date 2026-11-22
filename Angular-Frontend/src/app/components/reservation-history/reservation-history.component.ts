@@ -1,8 +1,9 @@
-import { Component, Input, Output } from '@angular/core';
+import { Component, ElementRef, Input, Output, ViewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
 import { ReservationStatus } from '../../models/enums/reservation-status';
+import { fadeIn } from '../../utils/motion';
 import { ButtonComponent } from '../button/button.component';
 import { ReservationCardComponent, ReservationRated } from '../reservation-card/reservation-card.component';
 
@@ -43,6 +44,20 @@ export class ReservationHistoryComponent {
   }
 
   selectedFilter: 'all' | ReservationStatus = 'all';
+  @ViewChild('cards') private cards?: ElementRef<HTMLElement>;
+
+  /**
+   * Cambia el filtro y funde las tarjetas que quedan. Las que siguen visibles son los mismos elementos,
+   * así que sin el fundido el cambio pasaría desapercibido cuando el filtro deja casi las mismas reservas.
+   */
+  selectFilter(status: 'all' | ReservationStatus): void {
+    if (status === this.selectedFilter) {
+      return;
+    }
+    this.selectedFilter = status;
+    fadeIn(this.cards?.nativeElement, 120);
+  }
+
   // labelKey es la clave de traducción de cada filtro.
   private readonly clientFilters: {
     labelKey: string;

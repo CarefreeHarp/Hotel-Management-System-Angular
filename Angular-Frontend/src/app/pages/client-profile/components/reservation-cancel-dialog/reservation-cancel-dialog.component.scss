@@ -16,6 +16,32 @@ dialog::backdrop {
   background: #050a10bd;
   backdrop-filter: blur(4px);
 }
+// Abre con un fundido de 120 ms y cierra en 90 ms. allow-discrete mantiene el diálogo y su fondo
+// en pantalla mientras se desvanecen; @starting-style da el punto de partida al abrir.
+@media (prefers-reduced-motion: no-preference) {
+  dialog,
+  dialog::backdrop {
+    transition:
+      opacity 90ms ease-in,
+      display 90ms allow-discrete,
+      overlay 90ms allow-discrete;
+  }
+  dialog:not([open]),
+  dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+  dialog[open],
+  dialog[open]::backdrop {
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
+  @starting-style {
+    dialog[open],
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
 .eyebrow {
   margin: 0 0 0.5rem;
   color: var(--accent-text);

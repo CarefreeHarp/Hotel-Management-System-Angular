@@ -81,6 +81,7 @@
             [today]="board.date"
             [base]="base"
             [busy]="busy"
+            [updated]="state.updated"
             (checkIn)="checkIn($event)"
           />
         </details>
@@ -97,6 +98,7 @@
             [today]="board.date"
             [base]="base"
             [busy]="busy"
+            [updated]="state.updated"
             (checkOut)="checkOut($event)"
           />
         </details>
@@ -108,6 +110,7 @@
           <app-front-desk-rooms
             [rooms]="board.rooms"
             [busy]="busy"
+            [updated]="state.updated"
             (markReady)="markReady($event)"
           />
         </details>
@@ -121,6 +124,7 @@
             [stays]="board.inHouse"
             [today]="board.date"
             [base]="base"
+            [updated]="state.updated"
           />
         </details>
       } @else {

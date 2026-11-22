@@ -189,11 +189,7 @@
           {{ 'reservationCard.modify' | transloco }}
         </button>
       }
-      @if (!staff && detail
-        .reservation
-        .status !== "CANCELLED" && detail
-        .reservation
-        .status !== "NO_SHOW") {
+      @if (canCancel) {
         <button
           appButton
           variant="danger"

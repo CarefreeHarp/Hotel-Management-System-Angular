@@ -65,6 +65,28 @@
   text-align: start;
 }
 
+// Fundido de 120 ms al abrir y 90 ms al cerrar. forwards deja el panel invisible hasta que se retira.
+@media (prefers-reduced-motion: no-preference) {
+  .notification-panel {
+    animation: panel-in 120ms ease-out;
+  }
+  .notification-panel.is-closing {
+    animation: panel-out 90ms ease-in forwards;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes panel-out {
+  to {
+    opacity: 0;
+  }
+}
+
 .panel-heading {
   position: sticky;
   top: 0;

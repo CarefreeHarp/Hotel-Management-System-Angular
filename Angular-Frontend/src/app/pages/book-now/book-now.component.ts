@@ -72,6 +72,8 @@ export class BookNowComponent {
     'payment',
   ];
   step: BookingStep = 'dates';
+  // Sentido del último cambio de paso: al volver, el contenido entra deslizándose en sentido inverso.
+  goingBack = false;
   stay: BookingStay = { checkIn: '', checkOut: '', guests: 1 };
   draft: BookingDraft | undefined;
   types: RoomTypeAvailabilityDTO[] = [];
@@ -147,7 +149,13 @@ export class BookNowComponent {
       return of(null);
     }
     const step = params.get('step');
-    this.step = this.isStep(step) ? step : 'dates';
+    const nextStep: BookingStep = this.isStep(step) ? step : 'dates';
+    this.goingBack = this
+      .steps
+      .indexOf(nextStep) < this
+      .steps
+      .indexOf(this.step);
+    this.step = nextStep;
     this.error = this.pendingError;
     this.pendingError = '';
     this.paymentErrors = {};
@@ -251,6 +259,9 @@ export class BookNowComponent {
     queryParams: Params = {},
     replaceUrl = false,
   ): Promise<boolean> {
+    // html usa scroll-behavior: smooth y el router subiría la página despacio mientras el paso nuevo
+    // ya se está animando. Al subir al instante, la página está quieta cuando entra el paso y su transición se ve.
+    window.scrollTo({ top: 0, behavior: 'instant' });
     return this
       .router
       .navigate([], {

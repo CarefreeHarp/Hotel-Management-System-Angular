@@ -1,7 +1,11 @@
 @if (detail; as detail) {
   @if (rating; as saved) {
     <!-- La calificación guardada se muestra en solo lectura, también al personal. -->
-    <div class="review-prompt" [id]="'reservation-rating-' + detail.reservation.reservationId">
+    <div
+      class="review-prompt"
+      [class.is-just-saved]="savedRating"
+      [id]="'reservation-rating-' + detail.reservation.reservationId"
+    >
       <p>{{ (staff ? 'reservationCard.ratingGuest' : 'reservationCard.ratingYours') | transloco }}</p>
       <div
         class="review-stars"

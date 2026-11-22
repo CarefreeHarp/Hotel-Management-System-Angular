@@ -8,7 +8,7 @@
   [style.width.%]="scrollProgress"
 ></div>
 <app-header [isHidden]="isHeaderHidden" [animateIntro]="true" />
-<main id="main-content">
+<main id="main-content" class="view-enter-return">
   <app-hero />
   <app-hotel-video (fullscreenChange)="isHeaderHidden = $event" />
   <app-suites />
