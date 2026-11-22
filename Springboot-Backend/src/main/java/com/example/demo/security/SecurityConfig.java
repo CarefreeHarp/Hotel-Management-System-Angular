@@ -76,7 +76,9 @@ public class SecurityConfig {
                     "/account-email/forgot",
                     "/account-email/resend",
                     "/account-email/verify",
-                    "/account-email/reset"
+                    "/account-email/reset",
+                    // Asistente de reservas: público; si llega un JWT válido, el filtro ya dejó la identidad para los beneficios.
+                    "/assistant/chat"
                 )
                 .permitAll()
                 // El catálogo, la disponibilidad, las reseñas y el mapa de la landing se pueden usar antes de iniciar sesión.
