@@ -32,12 +32,16 @@ public class RoomServiceImpl implements RoomService {
 
     private final ReservationRepository reservationRepository;
 
+    // Avisa a recepción y a los trabajadores cuando cambia el estado físico de una habitación.
+    private final RoomNotificationService notifications;
+
     public RoomServiceImpl(TimeService timeService, RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
-            ReservationRepository reservationRepository) {
+            ReservationRepository reservationRepository, RoomNotificationService notifications) {
         this.timeService = timeService;
         this.roomRepository = roomRepository;
         this.roomTypeRepository = roomTypeRepository;
         this.reservationRepository = reservationRepository;
+        this.notifications = notifications;
     }
 
     @Override
@@ -75,8 +79,16 @@ public class RoomServiceImpl implements RoomService {
             checkCanDeactivate(roomId);
         }
 
+        RoomStatus previousStatus = registeredRoom.getStatus();
+        RoomStatus requestedStatus = room.getStatus();
         registeredRoom.setStatus(room.getStatus());
         registeredRoom.setActivationStatus(room.getActivationStatus());
+
+        if (requestedStatus != previousStatus && requestedStatus == RoomStatus.CLEANING) {
+            notifications.needsCleaning(registeredRoom);
+        } else if (requestedStatus != previousStatus && requestedStatus == RoomStatus.MAINTENANCE) {
+            notifications.needsMaintenance(registeredRoom);
+        }
     }
 
     @Override
@@ -132,6 +144,7 @@ public class RoomServiceImpl implements RoomService {
         boolean guestInside = reservationRepository.existsByRoom_RoomIdAndStatus(roomId, ReservationStatus.CHECKED_IN);
         registeredRoom.setStatus(guestInside ? RoomStatus.OCCUPIED : RoomStatus.AVAILABLE);
         roomRepository.save(registeredRoom);
+        notifications.ready(registeredRoom);
     }
 
     private void checkCanDeactivate(int roomId) {

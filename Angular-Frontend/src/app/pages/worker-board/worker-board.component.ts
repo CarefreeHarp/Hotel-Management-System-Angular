@@ -23,6 +23,7 @@ import { AdminHeaderComponent } from '../../components/admin-header/admin-header
 import { ButtonComponent } from '../../components/button/button.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
 import { RoomToPrepareDTO } from '../../models/dto/response/front-desk-response-dto';
+import { NotificationService } from '../../services/notification.service';
 import { RoomService } from '../../services/room.service';
 import { WorkerService } from '../../services/worker.service';
 import { apiErrorMessage } from '../../utils/api-error';
@@ -65,6 +66,7 @@ export class WorkerBoardComponent {
   private readonly router = inject(Router);
   private readonly workers = inject(WorkerService);
   private readonly rooms = inject(RoomService);
+  private readonly notifications = inject(NotificationService);
   private readonly reloadSubject = new Subject<void>();
   private readonly readySubject = new Subject<RoomToPrepareDTO>();
   private readonly toastSubject = new Subject<void>();
@@ -142,6 +144,19 @@ export class WorkerBoardComponent {
       takeUntilDestroyed(),
     )
       .subscribe(() => (this.notice = null));
+    // Un aviso nuevo de su oficio (habitación por limpiar o reparar) recarga la lista sin pulsar Refresh.
+    const roles = this
+      .session
+      .profile()
+      ?.roles ?? [];
+    const audience = roles.includes('JANITOR') ? 'JANITOR' : roles.includes('LABORER') ? 'LABORER' : undefined;
+    if (audience) {
+      this
+        .notifications
+        .arrivals(audience)
+        .pipe(takeUntilDestroyed())
+        .subscribe(() => this.refresh());
+    }
   }
 
   markReady(room: RoomToPrepareDTO): void {

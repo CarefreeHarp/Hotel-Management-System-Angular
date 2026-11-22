@@ -3,7 +3,7 @@ import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import {
@@ -50,6 +50,9 @@ import {
   imports: [AtlanBenefitComponent,
     SkeletonComponent,
     CurrencyPipe,
+    // FormsModule controla el formulario de cobro en efectivo, que no usa FormGroup, como en el detalle de la reserva.
+    // Sin él, el navegador enviaba ese formulario por su cuenta, recargaba la página y el pago no se registraba.
+    FormsModule,
     ReactiveFormsModule,
     RouterLink,
     AdminHeaderComponent,

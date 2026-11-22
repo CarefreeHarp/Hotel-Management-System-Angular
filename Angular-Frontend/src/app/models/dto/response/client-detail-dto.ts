@@ -7,4 +7,8 @@ export interface ClientDetailDTO {
   phone: string;
   email: string;
   profilePhoto?: string;
+  birthdayMonth?: number;
+  birthdayDay?: number;
+  // País de origen (ISO 3166-1 alfa-2). ZZ significa «sin informar».
+  countryCode: string;
 }

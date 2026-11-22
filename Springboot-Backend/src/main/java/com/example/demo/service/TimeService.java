@@ -142,7 +142,9 @@ public class TimeService {
             target,
             advancing,
             progress,
-            error
+            error,
+            // TimeController agrega la festividad pública. Aquí solo se describe el reloj.
+            null
         );
     }
 }

@@ -12,6 +12,11 @@ import { FooterComponent } from '../../components/footer/footer.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { HeroComponent } from './components/hero/hero.component';
 import { HotelVideoComponent } from './components/hotel-video/hotel-video.component';
+// Import propio: Angular solo carga aparte la sección si nada más comparte esta línea.
+import { GuestReviewsComponent } from './components/guest-reviews/guest-reviews.component';
+import { GreetingCardComponent } from './components/greeting-card/greeting-card.component';
+// Import propio, igual que las reseñas: así la sección del mapa queda en su propio paquete diferido.
+import { HotelLocationComponent } from './components/hotel-location/hotel-location.component';
 import { LandingServicesComponent } from './components/landing-services/landing-services.component';
 import { SuitesComponent } from './components/suites/suites.component';
 
@@ -26,6 +31,9 @@ const HERO_FADE_VIEWPORT_FRACTION = 0.45;
     HotelVideoComponent,
     SuitesComponent,
     LandingServicesComponent,
+    GuestReviewsComponent,
+    GreetingCardComponent,
+    HotelLocationComponent,
     TranslocoPipe,
   ],
   templateUrl: './landing-page.component.html',
@@ -59,6 +67,7 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
   }
 
   // Los elementos con la clase fade-in aparecen una sola vez al entrar en pantalla.
+  // Los logos con logo-reveal (video y pie de página) se animan al verse, en cada visita a la portada.
   ngAfterViewInit(): void {
     // IntersectionObserver avisa al alcanzar el umbral visible, sin medir cada elemento en cada evento de scroll.
     const fadeObserver = new IntersectionObserver(
@@ -79,7 +88,7 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
     this
       .elementRef
       .nativeElement
-      .querySelectorAll('.fade-in')
+      .querySelectorAll('.fade-in, .logo-reveal')
       .forEach((element) => fadeObserver.observe(element));
     this.fadeObserver = fadeObserver;
   }

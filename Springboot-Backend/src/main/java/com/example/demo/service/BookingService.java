@@ -69,12 +69,23 @@ public class BookingService {
     private final BookingPaymentValidator paymentValidator;
     // El correo se encola al confirmar la reserva; SMTP no bloquea ni revierte su creación.
     private final ReservationMailService reservationMail;
+    // Los avisos dentro de la web se guardan en la misma transacción que la reserva.
+    private final ReservationNotificationService notifications;
 
-    public BookingService(TimeService timeService, SubscriptionRepository subscriptions, RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
-            ClientRepository clientRepository, ReservationRules reservationRules,
-            ReservationRepository reservationRepository, ReservationBillingService billingService,
-            BookingPaymentValidator paymentValidator, ReservationMailService reservationMail,
-            RoomHoldRepository holds) {
+    public BookingService(
+        TimeService timeService,
+        SubscriptionRepository subscriptions,
+        RoomRepository roomRepository,
+        RoomTypeRepository roomTypeRepository,
+        ClientRepository clientRepository,
+        ReservationRules reservationRules,
+        ReservationRepository reservationRepository,
+        ReservationBillingService billingService,
+        BookingPaymentValidator paymentValidator,
+        ReservationMailService reservationMail,
+        RoomHoldRepository holds,
+        ReservationNotificationService notifications
+    ) {
         this.timeService = timeService;
         this.subscriptions = subscriptions;
         this.roomRepository = roomRepository;
@@ -86,6 +97,7 @@ public class BookingService {
         this.paymentValidator = paymentValidator;
         this.reservationMail = reservationMail;
         this.holds = holds;
+        this.notifications = notifications;
     }
 
     /**
@@ -562,6 +574,11 @@ public class BookingService {
                 .client(client)
                 .room(room)
                 .services(services)
+                // Todos los huéspedes toman el país de quien reserva (ZZ si no lo informó). Queda guardado en la reserva.
+                .guestOrigins(GuestOrigins.allFrom(
+                    client.getCountryCode(),
+                    quote.guestCount()
+                ))
                 .build());
         if (wompiAmount == null) {
             billingService.createFolio(
@@ -580,6 +597,10 @@ public class BookingService {
         ReservationDetailDTO detail = billingService.detail(reservation);
         reservationMail.enqueue(
             client.getEmail(),
+            detail
+        );
+        notifications.reservationCreated(
+            reservation,
             detail
         );
         return detail;

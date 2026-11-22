@@ -2,6 +2,8 @@ package com.example.demo.dto.request;
 
 import com.example.demo.entities.Client;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -53,7 +55,17 @@ public record ClientUpdateRequestDTO(
         regexp = "(https?://\\S+)?",
         message = "Enter a photo URL that starts with http:// or https://."
     )
-    String profilePhoto
+    String profilePhoto,
+    // Cumpleaños opcional: se reemplaza como los demás campos. Sin día ni mes, se borra.
+    @Min(value = 1, message = "Choose a month.")
+    @Max(value = 12, message = "Choose a month.")
+    Integer birthdayMonth,
+    @Min(value = 1, message = "Choose a day.")
+    @Max(value = 31, message = "Choose a day.")
+    Integer birthdayDay,
+    // País de origen: se reemplaza como los demás campos. Sin valor, o con ZZ, queda «sin informar».
+    @Size(max = 2, message = "Choose a country from the list.")
+    String countryCode
 ) {
 
     public Client toClient() {
@@ -64,6 +76,9 @@ public record ClientUpdateRequestDTO(
         client.setPhone(phone);
         client.setEmail(email);
         client.setProfilePhoto(profilePhoto);
+        client.setBirthdayMonth(birthdayMonth);
+        client.setBirthdayDay(birthdayDay);
+        client.setCountryCode(countryCode);
         return client;
     }
 }

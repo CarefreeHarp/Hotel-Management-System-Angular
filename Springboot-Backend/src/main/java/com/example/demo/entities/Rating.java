@@ -22,7 +22,7 @@ import lombok.ToString;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-/** Calificación persistida de una reserva. DataLoader crea ejemplos. La selección de estrellas en la interfaz es local y no expone un endpoint de guardado. */
+/** Calificación de una estancia terminada. El cliente la envía con POST /reservations/{id}/rating y DataLoader crea ejemplos. */
 @Data
 @Entity
 @Table(name = "rating")

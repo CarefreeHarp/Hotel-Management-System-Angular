@@ -1,9 +1,21 @@
 import { BACKEND_ORIGIN } from '../config/backend-origin';
-import { ReservationCreateRequestDTO, ReservationStaffUpdateRequestDTO, ReservationClientUpdateRequestDTO, CashPaymentRequestDTO } from '../models/dto/request/reservation-request-dto';
+import {
+  CashPaymentRequestDTO,
+  RatingRequestDTO,
+  ReservationClientUpdateRequestDTO,
+  ReservationCreateRequestDTO,
+  ReservationStaffUpdateRequestDTO,
+} from '../models/dto/request/reservation-request-dto';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BookingFloorRoomDTO, BookingQuoteDTO, ReservationDetailDTO, RoomTypeAvailabilityDTO } from '../models/dto/response/booking-response-dto';
+import {
+  BookingFloorRoomDTO,
+  BookingQuoteDTO,
+  RatingDTO,
+  ReservationDetailDTO,
+  RoomTypeAvailabilityDTO,
+} from '../models/dto/response/booking-response-dto';
 import { BookingDraft, BookingStay } from '../models/booking';
 import { ReservationDTO } from '../models/dto/response/reservation-dto';
 import { ReservationStatus } from '../models/enums/reservation-status';
@@ -165,6 +177,20 @@ export class ReservationService {
         params: { operatorId },
       }
     );
+  }
+  /** Califica una estancia terminada. El servidor comprueba el dueño y admite una sola calificación. */
+  rate(
+    id: number,
+    clientId: number,
+    rating: RatingRequestDTO
+  ): Observable<RatingDTO> {
+    return this
+      .http
+      .post<RatingDTO>(
+        `${this.apiUrl}/${id}/rating`,
+        rating,
+        { params: { clientId } },
+      );
   }
   /** Cancela sin reenviar la estancia ni recalcular sus precios históricos. */
   cancel(id: number): Observable<void> {

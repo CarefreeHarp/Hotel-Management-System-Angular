@@ -1,0 +1,80 @@
+<section class="location-section" id="location-section" aria-labelledby="location-title">
+  <span class="location-watermark" aria-hidden="true">{{ 'app.city' | transloco }}</span>
+  <header class="location-heading">
+    <div>
+      <p class="eyebrow">{{ 'landing.location.eyebrow' | transloco }}</p>
+      <h2 class="section-title" id="location-title">{{ 'landing.location.title' | transloco }}</h2>
+      <p class="location-intro">{{ 'landing.location.intro' | transloco }}</p>
+    </div>
+    <!-- Dirección y enlace externo arriba: siguen disponibles aunque el mapa interactivo no cargue. -->
+    <address class="location-address">
+      <p class="eyebrow">{{ 'landing.location.hotel.eyebrow' | transloco }}</p>
+      <p class="address-place">{{ 'landing.location.hotel.area' | transloco }} · {{ 'app.city' | transloco }}</p>
+      <p class="address-text">{{ 'landing.location.hotel.text' | transloco }}</p>
+      <a class="address-link" [href]="osmUrl" target="_blank" rel="noopener noreferrer">
+        {{ 'landing.location.hotel.directions' | transloco }}
+      </a>
+    </address>
+  </header>
+
+  <!-- Dos botones de alternancia: aria-pressed indica la vista activa también al lector de pantalla. -->
+  <div class="location-views" role="group" [attr.aria-label]="'landing.location.views.label' | transloco">
+    <button type="button" [attr.aria-pressed]="view === 'hotel'" (click)="show('hotel')">
+      {{ 'landing.location.views.hotel' | transloco }}
+    </button>
+    <button type="button" [attr.aria-pressed]="view === 'guests'" (click)="show('guests')">
+      {{ 'landing.location.views.guests' | transloco }}
+    </button>
+  </div>
+
+  <div class="location-map-frame">
+    <!-- MapLibre dibuja aquí el mapa y sus controles, con los textos traducidos que recibe en locale. -->
+    <div #mapContainer class="location-map"></div>
+    @if (mapStatus === 'error') {
+      <p class="map-status map-status--error" role="status">{{ 'landing.location.map.error' | transloco }}</p>
+    } @else if (mapStatus !== 'ready') {
+      <p class="map-status" role="status">{{ 'landing.location.map.loading' | transloco }}</p>
+    }
+  </div>
+
+  <!-- Vista de clientes: lista accesible bajo el mapa. Con el mapa listo cada país es un botón; si falla, sigue como texto. -->
+  @if (view === 'guests') {
+    <div class="location-countries">
+      <div class="countries-heading">
+        <h3 id="guest-countries-title">{{ 'landing.location.guests.title' | transloco }}</h3>
+        @if (countries.status === 'ready' && countries.countries.length) {
+          <p class="countries-count">
+            {{ (countries.countries.length === 1 ? 'landing.location.guests.countOne' : 'landing.location.guests.countMany') | transloco: { count: countries.countries.length } }}
+          </p>
+        }
+      </div>
+      @if (countries.status === 'ready') {
+        @let list = countries.countries;
+        @if (list.length) {
+          <p class="countries-text">
+            {{ (mapStatus === 'ready' ? 'landing.location.guests.hint' : 'landing.location.guests.listOnly') | transloco }}
+          </p>
+          <ul class="country-list" aria-labelledby="guest-countries-title">
+            @for (country of list; track country.code) {
+              <li>
+                @if (mapStatus === 'ready' && country.center) {
+                  <button type="button" [attr.aria-pressed]="selected === country.code" (click)="focusCountry(country.code)">
+                    <span class="country-dot" aria-hidden="true"></span>{{ country.name }}
+                  </button>
+                } @else {
+                  <span class="country-chip"><span class="country-dot" aria-hidden="true"></span>{{ country.name }}</span>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="countries-text">{{ 'landing.location.guests.empty' | transloco }}</p>
+        }
+      } @else if (countries.status === 'error') {
+        <p class="countries-text" role="alert">{{ 'landing.location.guests.loadError' | transloco }}</p>
+      } @else {
+        <p class="countries-text" role="status">{{ 'landing.location.guests.loading' | transloco }}</p>
+      }
+    </div>
+  }
+</section>

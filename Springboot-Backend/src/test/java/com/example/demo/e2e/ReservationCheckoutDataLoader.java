@@ -16,6 +16,7 @@ import com.example.demo.entities.enums.PaymentStatus;
 import com.example.demo.entities.enums.ReservationStatus;
 import com.example.demo.entities.enums.RoomStatus;
 import com.example.demo.repository.SubscriptionRepository;
+import com.example.demo.service.DailyNotificationService;
 import com.example.demo.service.RoleService;
 import com.example.demo.service.SubscriptionService;
 import com.example.demo.service.TimeCoordinator;
@@ -170,7 +171,8 @@ public class ReservationCheckoutDataLoader {
     /** Activa el coordinador real solo aquí para adelantar la estancia; los otros tests siguen sin él. */
     @Bean
     TimeCoordinator checkoutClock(TimeService time, SubscriptionRepository subscriptions,
-            SubscriptionService processor, ReservationService reservations, TaskScheduler scheduler) {
-        return new TimeCoordinator(time, subscriptions, processor, reservations, scheduler);
+            SubscriptionService processor, ReservationService reservations, DailyNotificationService reminders,
+            TaskScheduler scheduler) {
+        return new TimeCoordinator(time, subscriptions, processor, reservations, reminders, scheduler);
     }
 }

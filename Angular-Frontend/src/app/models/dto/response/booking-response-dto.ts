@@ -101,4 +101,13 @@ export interface ReservationDetailDTO {
   charges: ChargeDTO[];
   payments: PaymentViewDTO[];
   refunds: RefundViewDTO[];
+  // Calificación de la estancia. Es null hasta que el cliente la envía después del check-out.
+  rating?: RatingDTO | null;
+}
+
+// Estrellas de 1 a 5 y comentario opcional, como RatingDTO en el backend.
+export interface RatingDTO {
+  score: number;
+  comment?: string;
+  createdAt: string;
 }

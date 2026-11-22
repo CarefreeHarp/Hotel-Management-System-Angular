@@ -19,6 +19,12 @@
       <label>{{ 'common.fields.phone' | transloco }}
         <input formControlName="phone" autocomplete="tel" type="tel" maxlength="16" required />
       </label>
+      <app-birthday-fields
+        idPrefix="google-birthday"
+        [month]="profile.controls.birthdayMonth"
+        [day]="profile.controls.birthdayDay"
+      />
+      <app-country-field fieldId="google-country" [control]="profile.controls.countryCode" />
       <button type="submit" [disabled]="busy || profile.invalid || profile.pending">{{ 'auth.completeRegistration' | transloco }}</button>
       <!-- Permite abandonar Google y recuperar el formulario de correo y contraseña. -->
       <button type="button" (click)="cancelGoogle()" [disabled]="busy">{{ 'common.actions.cancel' | transloco }}</button>

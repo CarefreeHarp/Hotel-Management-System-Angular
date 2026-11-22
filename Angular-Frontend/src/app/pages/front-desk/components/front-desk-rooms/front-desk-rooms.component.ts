@@ -16,6 +16,8 @@ import { RoomToPrepareDTO } from '../../../../models/dto/response/front-desk-res
 export class FrontDeskRoomsComponent {
   @Input({ required: true }) rooms: RoomToPrepareDTO[] = [];
   @Input() busy = false;
+  // Habitaciones que cambiaron con el último aviso de recepción (clave room-roomId). Se resaltan un instante.
+  @Input() updated: ReadonlySet<string> | undefined;
   // Claves de traducción del título de la tabla y del mensaje cuando no hay habitaciones.
   @Input() captionKey = 'frontDesk.rooms.title';
   @Input() emptyKey = 'frontDesk.rooms.empty';

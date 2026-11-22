@@ -1,6 +1,8 @@
 @page { size: A4; margin: 28pt 46pt 28pt; }
 body { font-family: 'Liberation Sans', 'Droid Sans', 'DejaVu Sans', sans-serif; font-size: 10pt; color: #25303a; line-height: 1.45; }
-.masthead { background: #16222a; color: #ffffff; padding: 14pt 22pt; }
+.masthead { background: #16222a; color: #ffffff; padding: 14pt 22pt; overflow: hidden; }
+/* Ornamento de temporada: extremo libre de la cabecera, 16 mm, solo en la primera página. */
+.ornament { float: right; width: 16mm; height: 16mm; margin: -3pt 0 -3pt 12pt; }
 .brand { margin: 0; font-size: 18pt; letter-spacing: 3pt; color: #dfbd8c; }
 .brand-caption { margin: 4pt 0 0; font-size: 7pt; letter-spacing: 1.2pt; color: #d9d9d9; }
 .intro { padding: 12pt 0 4pt; }

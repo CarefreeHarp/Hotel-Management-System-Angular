@@ -1,0 +1,31 @@
+@if (card; as card) {
+  <dialog
+    #cardDialog
+    class="greeting-card"
+    [class.is-closing]="closing"
+    [attr.data-motif]="card.motif"
+    aria-labelledby="greeting-title"
+    aria-describedby="greeting-message"
+    (cancel)="$event.preventDefault(); close()"
+  >
+    <!-- Cabecera oscura como la papelería del hotel: el ornamento dorado se lee igual que en los PDF. -->
+    <div class="greeting-card__band">
+      <img class="greeting-card__ornament" [src]="ornamentSource(card.motif)" alt="" width="72" height="72" />
+    </div>
+    <div class="greeting-card__body">
+      <p class="greeting-card__eyebrow">{{ 'greetings.eyebrow' | transloco }}</p>
+      <h2 class="greeting-card__title" id="greeting-title">
+        @if (card.name; as name) {
+          {{ card.keys.titleNamed | transloco: { name } }}
+        } @else {
+          {{ card.keys.title | transloco }}
+        }
+      </h2>
+      <p class="greeting-card__message" id="greeting-message">{{ card.keys.message | transloco }}</p>
+      <p class="greeting-card__signature">{{ 'greetings.signature' | transloco }}</p>
+      <button id="greeting-close" type="button" class="greeting-card__button" autofocus (click)="close()">
+        {{ 'greetings.close' | transloco }}
+      </button>
+    </div>
+  </dialog>
+}

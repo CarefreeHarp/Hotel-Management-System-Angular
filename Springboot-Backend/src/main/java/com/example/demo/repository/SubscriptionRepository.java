@@ -1,6 +1,7 @@
 package com.example.demo.repository;
 
 import com.example.demo.entities.Subscription;
+import com.example.demo.entities.enums.SubscriptionStatus;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 import java.util.List;
@@ -32,4 +33,7 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Inte
             ORDER BY subscription.subscriptionId
             """)
     List<Integer> findDueClientIds(@Param("day") LocalDate day);
+
+    // Recordatorios de medianoche: planes al día que renuevan pronto y atrasados en su último día de gracia.
+    List<Subscription> findByStatusAndRenewalDate(SubscriptionStatus status, LocalDate renewalDate);
 }

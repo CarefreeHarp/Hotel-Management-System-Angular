@@ -30,6 +30,7 @@ import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.RoomRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import com.example.demo.repository.ServiceRepository;
+import com.example.demo.service.GuestOrigins;
 import com.example.demo.service.SubscriptionService;
 import com.example.demo.service.TimeService;
 import jakarta.persistence.EntityManager;
@@ -128,6 +129,8 @@ public class DataLoader implements CommandLineRunner {
         seedFrontDeskExamples();
         seedSubscriptionExamples();
         seedDecemberFloorExamples();
+        // Se agregan al final para conservar los identificadores de los ejemplos anteriores.
+        seedGuestOriginExamples();
     }
 
     private void seedRoomInventory() {
@@ -208,36 +211,37 @@ public class DataLoader implements CommandLineRunner {
 
     /** Los ejemplos se guardan en orden estable para conservar sus identificadores de demostración. */
     private void seedClientExamples() {
+        // Países ficticios de los titulares. Mia y James no lo informaron (ZZ).
         saveClient("Emma", "Thompson", "1001001001", "3001001001",
                 "emma.thompson@example.com", "Emma2026!",
-                "https://images.unsplash.com/photo-1494790108377-be9c29b29330");
+                "https://images.unsplash.com/photo-1494790108377-be9c29b29330", "GB");
         saveClient("Liam", "Anderson", "1001001002", "3001001002",
                 "liam.anderson@example.com", "Liam2026!",
-                "https://images.unsplash.com/photo-1500648767791-00dcc994a43e");
+                "https://images.unsplash.com/photo-1500648767791-00dcc994a43e", "US");
         saveClient("Olivia", "Martinez", "1001001003", "3001001003",
                 "olivia.martinez@example.com", "Olivia2026!",
-                "https://images.unsplash.com/photo-1534528741775-53994a69daeb");
+                "https://images.unsplash.com/photo-1534528741775-53994a69daeb", "CO");
         saveClient("Noah", "Williams", "1001001004", "3001001004",
                 "noah.williams@example.com", "Noah2026!",
-                "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d");
+                "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d", "AU");
         saveClient("Ava", "Robinson", "1001001005", "3001001005",
                 "ava.robinson@example.com", "Ava2026!",
-                "https://images.unsplash.com/photo-1517841905240-472988babdf9");
+                "https://images.unsplash.com/photo-1517841905240-472988babdf9", "CA");
         saveClient("Ethan", "Walker", "1001001006", "3001001006",
                 "ethan.walker@example.com", "Ethan2026!",
-                "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7");
+                "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7", "DE");
         saveClient("Sophia", "Harris", "1001001007", "3001001007",
                 "sophia.harris@example.com", "Sophia2026!",
-                "https://images.unsplash.com/photo-1531123897727-8f129e1688ce");
+                "https://images.unsplash.com/photo-1531123897727-8f129e1688ce", "JP");
         saveClient("Lucas", "Clark", "1001001008", "3001001008",
                 "lucas.clark@example.com", "Lucas2026!",
-                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d");
+                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d", "BR");
         saveClient("Mia", "Lewis", "1001001009", "3001001009",
                 "mia.lewis@example.com", "Mia2026!",
-                "https://images.unsplash.com/photo-1524504388940-b1c1722653e1");
+                "https://images.unsplash.com/photo-1524504388940-b1c1722653e1", Client.UNKNOWN_COUNTRY);
         saveClient("James", "Young", "1001001010", "3001001010",
                 "james.young@example.com", "James2026!",
-                "https://images.unsplash.com/photo-1507591064344-4c6ce005b128");
+                "https://images.unsplash.com/photo-1507591064344-4c6ce005b128", Client.UNKNOWN_COUNTRY);
     }
 
     /** Carga las habitaciones base del plano. El número combina el piso y la posición de la unidad. */
@@ -866,6 +870,38 @@ public class DataLoader implements CommandLineRunner {
         jamesStay.setStatus(ReservationStatus.CHECKED_IN);
     }
 
+    /**
+     * Grupos ficticios con huéspedes de varios países para el mapa «Dónde encontrarnos». Las reservas
+     * anteriores no tienen este dato y cuentan como «sin informar» (ZZ). El mapa solo muestra las
+     * estancias iniciadas o terminadas: el grupo confirmado de Ethan aparecerá cuando haga el check-in.
+     */
+    private void seedGuestOriginExamples() {
+        LocalDate today = timeService.getCurrentDate();
+        saveGroupReservation("ATL-2026-0021", "olivia.martinez@example.com", 4701,
+                LocalDate.of(2026, 9, 14), LocalDate.of(2026, 9, 18), ReservationStatus.CHECKED_OUT,
+                List.of("breakfast-buffet"), Map.of("CO", 2, "MX", 1, "PE", 1));
+        // Noah no tiene otra estancia activa. Su habitación debe aparecer ocupada en Recepción.
+        roomRepository
+            .findByNumber(4702)
+            .orElseThrow()
+            .setStatus(RoomStatus.OCCUPIED);
+        saveGroupReservation("ATL-2026-0022", "noah.williams@example.com", 4702,
+                today.minusDays(1), today.plusDays(3), ReservationStatus.CHECKED_IN,
+                List.of("guided-city-tour"), Map.of("AU", 2, "NZ", 1));
+        saveGroupReservation("ATL-2026-0023", "ava.robinson@example.com", 4802,
+                LocalDate.of(2026, 5, 8), LocalDate.of(2026, 5, 12), ReservationStatus.CHECKED_OUT,
+                List.of("airport-transfer"), Map.of("CA", 2, "US", 2, "FR", 1));
+        saveGroupReservation("ATL-2026-0024", "sophia.harris@example.com", 4901,
+                LocalDate.of(2026, 8, 22), LocalDate.of(2026, 8, 25), ReservationStatus.CHECKED_OUT,
+                List.of("signature-spa"), Map.of("JP", 2, "KR", 1, "IN", 1));
+        saveGroupReservation("ATL-2026-0025", "lucas.clark@example.com", 4901,
+                LocalDate.of(2026, 6, 10), LocalDate.of(2026, 6, 14), ReservationStatus.CHECKED_OUT,
+                List.of("breakfast-buffet"), Map.of("BR", 3, "AR", 1, "ES", 1));
+        saveGroupReservation("ATL-2026-0026", "ethan.walker@example.com", 5001,
+                LocalDate.of(2027, 2, 12), LocalDate.of(2027, 2, 15), ReservationStatus.CONFIRMED,
+                List.of(), Map.of("DE", 2, "IT", 2, "AT", 1));
+    }
+
     /** Prepara planes al día y atrasados, sus recibos y una reserva que conserva su descuento histórico. */
     private void seedSubscriptionExamples() {
         LocalDateTime now = timeService.getCurrentDateTime();
@@ -1010,7 +1046,7 @@ public class DataLoader implements CommandLineRunner {
 
     /** Guarda un cliente creado mediante su builder. */
     private void saveClient(String name, String lastName, String nationalId, String phone,
-            String email, String password, String profilePhoto) {
+            String email, String password, String profilePhoto, String countryCode) {
         String encodedPassword = passwords.encode(password);
         clientRepository.save(Client
             .builder()
@@ -1022,6 +1058,7 @@ public class DataLoader implements CommandLineRunner {
                 .password(encodedPassword)
                 .user(createDemoUser(email, encodedPassword, "CLIENT"))
                 .profilePhoto(profilePhoto)
+                .countryCode(countryCode)
                 .build());
     }
 
@@ -1037,10 +1074,28 @@ public class DataLoader implements CommandLineRunner {
                 .build());
     }
 
-    /** Guarda una reserva con la tarifa vigente del tipo de habitación y sus servicios. */
+    /**
+     * Guarda una reserva con la tarifa vigente del tipo de habitación y sus servicios. Sin desglose de
+     * países: Reservation cuenta a sus huéspedes como «sin informar» (ZZ) antes del INSERT.
+     */
     private Reservation saveReservation(String code, String clientEmail, Integer roomNumber, LocalDate checkIn,
             LocalDate checkOut, Integer guestCount, ReservationStatus status, List<String> serviceUrlNames,
             BigDecimal... paymentAmounts) {
+        return persistReservation(code, clientEmail, roomNumber, checkIn, checkOut, guestCount, Map.of(),
+                status, serviceUrlNames, paymentAmounts);
+    }
+
+    /** Guarda un grupo con huéspedes de varios países. guestCount es la suma del desglose. */
+    private Reservation saveGroupReservation(String code, String clientEmail, Integer roomNumber, LocalDate checkIn,
+            LocalDate checkOut, ReservationStatus status, List<String> serviceUrlNames,
+            Map<String, Integer> guestOrigins) {
+        return persistReservation(code, clientEmail, roomNumber, checkIn, checkOut,
+                GuestOrigins.total(guestOrigins), guestOrigins, status, serviceUrlNames);
+    }
+
+    private Reservation persistReservation(String code, String clientEmail, Integer roomNumber, LocalDate checkIn,
+            LocalDate checkOut, Integer guestCount, Map<String, Integer> guestOrigins, ReservationStatus status,
+            List<String> serviceUrlNames, BigDecimal... paymentAmounts) {
         Room room = roomRepository
             .findByNumber(roomNumber)
             .get();
@@ -1066,6 +1121,8 @@ public class DataLoader implements CommandLineRunner {
                     .get())
                 .room(room)
                 .services(services)
+                // Copia modificable: Hibernate envuelve el mapa y las correcciones posteriores lo editan.
+                .guestOrigins(new HashMap<>(guestOrigins))
                 .build());
         saveReservationFolio(reservation, paymentAmounts);
         return reservation;

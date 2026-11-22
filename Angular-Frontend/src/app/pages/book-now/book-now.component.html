@@ -3,6 +3,7 @@
   <div
     class="booking-container"
     [class.checkout-container]="step === 'checkout'"
+    [class.is-going-back]="goingBack"
   >
     <a class="profile-back" [routerLink]="profileUrl"
       >← {{ 'header.myProfile' | transloco }}</a
@@ -52,9 +53,11 @@
     @if (loading) {
       <app-skeleton [variant]="step === 'room-types' || step === 'services' ? 'cards' : step === 'checkout' ? 'detail' : 'form'" [label]="'booking.loading' | transloco" />
     } @else {
+      <!-- booking-step anima solo el contenido del paso al crearse. El indicador de progreso queda fijo. -->
       @switch (step) {
         @case ("dates") {
           <app-booking-dates
+            class="booking-step"
             [stay]="stay"
             (continueBooking)="chooseDates($event)"
           >
@@ -64,6 +67,7 @@
         @case ("room-types") {
           @if (types.length || !error) {
             <app-booking-room-types
+              class="booking-step"
               [types]="types"
               [stay]="stay"
               [hasSubscription]="hasSubscription"
@@ -75,6 +79,7 @@
         @case ("services") {
           @if (draft && quote) {
             <app-booking-services
+              class="booking-step"
               [services]="catalog"
               [initialIds]="draft.serviceIds"
               [quote]="quote"
@@ -100,6 +105,7 @@
         @case ("checkout") {
           @if (quote) {
             <app-booking-checkout
+              class="booking-step"
               [quote]="quote"
               [busy]="busy"
               (payLater)="confirm()"
@@ -112,6 +118,7 @@
         @case ("payment") {
           @if (quote) {
             <app-booking-payment
+              class="booking-step"
               [quote]="quote"
               [busy]="busy"
               [serverErrors]="paymentErrors"

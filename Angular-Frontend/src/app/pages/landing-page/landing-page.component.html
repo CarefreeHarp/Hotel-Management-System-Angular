@@ -8,10 +8,28 @@
   [style.width.%]="scrollProgress"
 ></div>
 <app-header [isHidden]="isHeaderHidden" [animateIntro]="true" />
-<main id="main-content">
+<main id="main-content" class="view-enter-return">
   <app-hero [style.--hero-scroll-progress]="heroScrollProgress" />
   <app-hotel-video (fullscreenChange)="isHeaderHidden = $event" />
   <app-suites />
   <app-landing-services />
+  <!-- Las reseñas se cargan por separado para no aumentar el paquete inicial de toda la aplicación. -->
+  <!-- on immediate reutiliza el disparador que ya usan otras partes; on viewport sumaba su propio código al paquete. -->
+  @defer (on immediate) {
+    <app-guest-reviews />
+  } @placeholder {
+    <div class="reviews-placeholder" aria-hidden="true"></div>
+  }
+  <!-- «Dónde encontrarnos», antes del pie. El componente se descarga aparte y MapLibre solo al acercarse a la sección. -->
+  <!-- El marcador de posición lleva el mismo id: el enlace «Singapur» del pie encuentra la sección aunque aún no cargue. -->
+  @defer (on immediate) {
+    <app-hotel-location />
+  } @placeholder {
+    <div id="location-section" class="location-placeholder" aria-hidden="true"></div>
+  }
 </main>
+<!-- Tarjeta de felicitación de la celebración del día. Se descarga aparte, fuera del paquete inicial. -->
+@defer (on immediate) {
+  <app-greeting-card />
+}
 <app-footer />

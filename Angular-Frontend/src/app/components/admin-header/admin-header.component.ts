@@ -11,9 +11,11 @@ import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { fromEvent } from 'rxjs';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
 import { AuthService } from '../../services/auth.service';
+import { NotificationAudience } from '../../models/dto/response/notification-response-dto';
 import { SessionService } from '../../services/session.service';
 import { basePath } from '../../utils/base-path';
 import { HeaderMenuComponent, MenuLink } from '../header/components/header-menu/header-menu.component';
+import { NotificationBellComponent } from '../notification-bell/notification-bell.component';
 
 export interface AdminSection {
   // Clave de traducción del enlace.
@@ -58,6 +60,7 @@ const WORKER_ACTIONS_MIN_WIDTH = 1100;
     RouterLinkActive,
     TranslocoPipe,
     HeaderMenuComponent,
+    NotificationBellComponent,
   ],
   templateUrl: './admin-header.component.html',
   styleUrl: './admin-header.component.scss',
@@ -165,6 +168,24 @@ export class AdminHeaderComponent {
         'collapsed',
       );
     }
+  }
+
+  /**
+   * Área de la campana según la página: administración, recepción o el oficio del trabajador.
+   * Sin el rol correspondiente no se muestra; el servidor también rechaza un área ajena.
+   */
+  get notificationAudience(): NotificationAudience | undefined {
+    const roles = this
+      .session
+      .profile()
+      ?.roles ?? [];
+    if (this.isWorker) {
+      return roles.includes('JANITOR') ? 'JANITOR' : roles.includes('LABORER') ? 'LABORER' : undefined;
+    }
+    if (this.isOperator) {
+      return roles.includes('OPERATOR') ? 'OPERATOR' : undefined;
+    }
+    return roles.includes('ADMIN') ? 'ADMIN' : undefined;
   }
 
   async logout(): Promise<void> {

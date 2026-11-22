@@ -88,7 +88,7 @@
             <form
               [formGroup]="loginForm"
               (ngSubmit)="submitLogin()"
-              class="auth-form"
+              class="auth-form view-enter"
               novalidate
             >
               <app-form-field
@@ -177,7 +177,7 @@
             <form
               [formGroup]="clientRegisterForm"
               (ngSubmit)="submitClientRegister()"
-              class="auth-form"
+              class="auth-form view-enter"
               novalidate
             >
               <div class="form-row">
@@ -239,6 +239,19 @@
                 [submitted]="clientRegisterSubmitted"
                 [maxlength]="100"
                 [messages]="clientMessages.email"
+              />
+
+              <app-birthday-fields
+                idPrefix="client-reg-birthday"
+                [month]="clientRegisterForm.controls.birthdayMonth"
+                [day]="clientRegisterForm.controls.birthdayDay"
+                [submitted]="clientRegisterSubmitted"
+              />
+
+              <app-country-field
+                fieldId="client-reg-country"
+                [control]="clientRegisterForm.controls.countryCode"
+                [submitted]="clientRegisterSubmitted"
               />
 
               <app-form-field

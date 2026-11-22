@@ -46,6 +46,51 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-gold); ou
 .fade-in { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 .fade-in.is-visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } .fade-in { opacity: 1; transform: none; } }
+/*
+ * Entrada del contenido al cambiar de vista. Los encabezados quedan fijos: solo se aplica al contenido principal.
+ * view-enter: entre secciones del cliente (120 ms). view-enter-detail: al abrir una ficha (150 ms).
+ * view-enter-return: al volver a explorar, más corto para que se sienta ágil (100 ms).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .view-enter { animation: view-in 120ms ease-out; }
+  .view-enter-detail { animation: view-in 150ms ease-out; }
+  .view-enter-return { animation: view-in 100ms ease-out; }
+}
+@keyframes view-in { from { opacity: 0; } }
+
+/*
+ * Logos de la portada: aparecen, crecen un poco con un halo dorado y se asientan (1,6 s).
+ * Solo se animan opacity y scale, que el navegador compone sin repintar: un filter animado
+ * (desenfoque o drop-shadow) se repinta en cada fotograma y daba tirones al abrirse la tarjeta.
+ * Usa scale y no transform para no pisar el translate con el que se centra el logo del encabezado.
+ * El encabezado lo aplica al entrar; el video y el pie de página, cuando la portada les agrega is-visible.
+ */
+.logo-reveal { position: relative; isolation: isolate; }
+// El halo es una capa aparte detrás del logo: solo cambia su opacidad.
+.logo-reveal::after {
+  content: '';
+  position: absolute;
+  inset: -20% -10%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(223, 189, 140, .55), rgba(223, 189, 140, 0));
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logo-reveal.is-visible { animation: logo-reveal 1.6s var(--ease) both; }
+  .logo-reveal.is-visible::after { animation: logo-glow 1.6s ease-out both; }
+}
+@keyframes logo-reveal {
+  0% { opacity: 0; scale: .85; }
+  50% { opacity: 1; scale: 1.05; }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes logo-glow {
+  0%, 25% { opacity: 0; }
+  55% { opacity: 1; }
+  100% { opacity: 0; }
+}
 
 // El encabezado fijo y el contenido de la página son hermanos. El margen interno del body
 // reserva el mismo ancho que ocupa el panel acoplado sin duplicar la estructura de cada página.

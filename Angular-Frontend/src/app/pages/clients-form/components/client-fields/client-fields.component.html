@@ -69,6 +69,17 @@
         [submitted]="submitted"
         [messages]="messages.email"
       />
+      <app-birthday-fields
+        idPrefix="birthday"
+        [month]="form.controls.birthdayMonth"
+        [day]="form.controls.birthdayDay"
+        [submitted]="submitted"
+      />
+      <app-country-field
+        fieldId="countryCode"
+        [control]="form.controls.countryCode"
+        [submitted]="submitted"
+      />
       <app-form-field
         fieldId="profilePhoto"
         [placeholder]="'examplePlaceholders.photo' | transloco"

@@ -19,6 +19,8 @@ entity "USERS" as users {
   * email : VARCHAR(100) [NOT NULL, UNIQUE]
   * password : VARCHAR(255) [NOT NULL]
   * preferred_language : VARCHAR(2) [NOT NULL, DEFAULT en]
+  birthday_month : INT [NULL]
+  birthday_day : INT [NULL]
 }
 
 entity "ROLES" as roles {
@@ -68,6 +70,7 @@ entity "CLIENT" as client {
   * user_id : INT <<FK>> [NOT NULL, UNIQUE]
   google_subject : VARCHAR(255) [NULLABLE, UNIQUE]
   * email_verified : BOOLEAN [NOT NULL]
+  * country_code : VARCHAR(2) [NOT NULL] -- ISO 3166-1 alfa-2; ZZ = sin informar
   profile_photo : VARCHAR(500) [NULLABLE]
 }
 
@@ -77,6 +80,28 @@ entity "SUBSCRIPTIONS" as subscription {
   * client_id : INT <<FK>> [NOT NULL, UNIQUE]
   * renewal_date : DATE [NOT NULL] -- vencimiento a medianoche
   * status : VARCHAR(20) [NOT NULL] -- UP_TO_DATE, DELAYED
+  wompi_payment_source_id : BIGINT [NULLABLE]
+}
+
+' ───────────── Notificaciones ─────────────
+' Una fila por destinatario. Copia los datos del aviso, así sigue legible si la reserva cambia o se elimina.
+entity "NOTIFICATION" as notification {
+  * notification_id : INT <<PK, auto_increment>>
+  --
+  * user_id : INT <<FK>> [NOT NULL] -- [ON DELETE CASCADE]
+  * audience : VARCHAR(20) [NOT NULL] -- CLIENT, OPERATOR, JANITOR, LABORER, ADMIN
+  * type : VARCHAR(40) [NOT NULL] -- evento que originó el aviso
+  reservation_id : INT [NULLABLE] -- referencia histórica sin FK
+  reservation_code : VARCHAR(30) [NULLABLE]
+  operator_id : INT [NULLABLE] -- referencia sin FK
+  room_number : INT [NULLABLE]
+  person_name : VARCHAR(125) [NULLABLE]
+  amount : DECIMAL(14,2) [NULLABLE]
+  balance : DECIMAL(14,2) [NULLABLE]
+  event_date : DATETIME [NULLABLE]
+  detail : VARCHAR(500) [NULLABLE]
+  * created_at : DATETIME [NOT NULL]
+  read_at : DATETIME [NULLABLE]
 }
 
 ' ───────────── Alojamiento ─────────────
@@ -135,6 +160,16 @@ entity "SERVICE_SECONDARY_IMAGE" as service_image {
 }
 
 ' ───────────── Reservas ─────────────
+entity "ROOM_HOLDS" as room_holds {
+  * id : BIGINT <<PK, auto_increment>>
+  --
+  * room_id : INT [NOT NULL] -- identificador sin FK
+  * client_id : INT [NOT NULL, UNIQUE] -- identificador sin FK
+  * check_in : DATE [NOT NULL]
+  * check_out : DATE [NOT NULL]
+  * expires_at : TIMESTAMP [NOT NULL]
+}
+
 entity "RESERVATION" as reservation {
   * reservation_id : INT <<PK, auto_increment>>
   --
@@ -156,6 +191,14 @@ entity "RESERVATION_SERVICE" as reservation_service {
   * service_id : INT <<FK>> [NOT NULL] -- [ON DELETE RESTRICT]
 }
 
+' Huéspedes por país de origen. Una fila por país y reserva; la suma de guests es guest_count.
+entity "RESERVATION_GUEST_ORIGIN" as reservation_guest_origin {
+  * reservation_id : INT <<PK, FK>> [NOT NULL] -- [ON DELETE CASCADE]
+  * country_code : VARCHAR(2) <<PK>> [NOT NULL] -- ISO 3166-1 alfa-2; ZZ = sin informar
+  --
+  * guests : INT [NOT NULL]
+}
+
 entity "RATING" as rating {
   * rating_id : INT <<PK, auto_increment>>
   --
@@ -166,6 +209,25 @@ entity "RATING" as rating {
 }
 
 ' ───────────── Facturación ─────────────
+entity "WOMPI_PAYMENTS" as wompi_payments {
+  * reference : VARCHAR(64) <<PK>>
+  --
+  * kind : VARCHAR(25) [NOT NULL]
+  * status : VARCHAR(25) [NOT NULL]
+  * client_id : INT [NOT NULL] -- identificador sin FK
+  * amount_in_cents : BIGINT [NOT NULL]
+  expires_at : TIMESTAMP [NULLABLE]
+  * next_check_at : TIMESTAMP [NOT NULL]
+  transaction_id : VARCHAR(100) [NULLABLE, UNIQUE]
+  refund_id : VARCHAR(100) [NULLABLE]
+  room_id : INT [NULLABLE]
+  reservation_id : INT [NULLABLE]
+  booking_quote : LOB [NULLABLE]
+  payment_source_id : BIGINT [NULLABLE]
+  subscription_id : INT [NULLABLE]
+  renewal_date : DATE [NULLABLE]
+}
+
 entity "FOLIO" as folio {
   * folio_id : INT <<PK, auto_increment>>
   --
@@ -196,9 +258,10 @@ entity "PAYMENT" as payment {
   * folio_id : INT <<FK>> [NOT NULL] -- [ON DELETE CASCADE]
   operator_id : INT <<FK>> [NULLABLE] -- [ON DELETE SET NULL]
   * amount : DECIMAL(10,2) [NOT NULL]
-  * payment_method : VARCHAR(30) [NOT NULL] -- CARD, CASH
+  * payment_method : VARCHAR(30) [NOT NULL] -- WOMPI, CASH, CARD histórico
   * status : VARCHAR(20) [NOT NULL] -- APPROVED, PENDING, REJECTED
   * paid_at : DATETIME [NOT NULL]
+  wompi_transaction_id : VARCHAR(100) [NULLABLE, UNIQUE]
 }
 
 entity "REFUND" as refund {
@@ -207,11 +270,14 @@ entity "REFUND" as refund {
   * folio_id : INT <<FK>> [NOT NULL] -- [ON DELETE CASCADE]
   operator_id : INT <<FK>> [NULLABLE] -- [ON DELETE SET NULL]
   * amount : DECIMAL(10,2) [NOT NULL]
-  * refund_method : VARCHAR(30) [NOT NULL] -- CARD, CASH
+  * refund_method : VARCHAR(30) [NOT NULL] -- WOMPI, CASH, CARD histórico
   * reason : VARCHAR(20) [NOT NULL] -- CANCELLATION, MODIFICATION
   * status : VARCHAR(20) [NOT NULL] -- APPROVED, PENDING, REJECTED
   notes : VARCHAR(255) [NULLABLE]
   * refunded_at : DATETIME [NOT NULL]
+  wompi_transaction_id : VARCHAR(100) [NULLABLE]
+  wompi_submitted_at : TIMESTAMP [NULLABLE]
+  wompi_refund_id : VARCHAR(100) [NULLABLE]
 }
 
 ' ───────────── Relaciones ─────────────
@@ -221,6 +287,7 @@ users ||--o| administrator : "administrator profile"
 users ||--o| operator : "operator profile"
 users ||--o| worker : "worker profile"
 users ||--o| client : "client profile"
+users ||--o{ notification : "receives [ON DELETE CASCADE]"
 room_type ||-right-o{ room_type_photo : "has [ON DELETE CASCADE]"
 room_type ||--o{ room : "classifies [ON DELETE RESTRICT]"
 administrator ||--o{ operator : "creates [ON DELETE RESTRICT]"
@@ -228,6 +295,7 @@ client |o--o{ reservation : "places [ON DELETE SET NULL]"
 room |o--o{ reservation : "assigned to [ON DELETE RESTRICT]"
 reservation ||-right-o| rating : "rated with [ON DELETE CASCADE]"
 reservation ||--o{ reservation_service : "includes [ON DELETE CASCADE]"
+reservation ||--o{ reservation_guest_origin : "guests come from [ON DELETE CASCADE]"
 service ||-left-o{ reservation_service : "contracted in [ON DELETE RESTRICT]"
 service ||--o{ service_image : "has [ON DELETE CASCADE]"
 reservation |o--o| folio : "generates [ON DELETE CASCADE]"

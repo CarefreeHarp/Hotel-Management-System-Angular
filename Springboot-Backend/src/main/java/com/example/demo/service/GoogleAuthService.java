@@ -114,6 +114,8 @@ public class GoogleAuthService {
             .lastName(trim(request.lastName()))
                 .nationalId(trim(request.nationalId()))
             .phone(trim(request.phone()))
+                // País de origen opcional: sin elegir queda «sin informar»; un código inexistente se rechaza.
+                .countryCode(GuestOrigins.normalize(request.countryCode()))
                 // La foto procede del token firmado y no de una URL arbitraria enviada por el formulario.
                 .profilePhoto(photo(identity))
                 // Contraseña aleatoria no comunicada: no se usa el token como contraseña ni se guarda en la base.
@@ -142,6 +144,7 @@ public class GoogleAuthService {
             null
         );
         client.setUser(roles.createUser(client.getEmail(), client.getPassword(), "CLIENT"));
+        DecorationCalendar.applyBirthday(client.getUser(), request.birthdayMonth(), request.birthdayDay());
         // La cuenta y el perfil se guardan en la misma transacción antes de emitir el JWT de la aplicación.
         // El token de Google no se convierte en la contraseña ni se devuelve como JWT propio.
         Client saved = clients.save(client);

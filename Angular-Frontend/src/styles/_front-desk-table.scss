@@ -94,6 +94,20 @@ small {
   font-size: var(--text-s);
 }
 
+// Fila nueva o cambiada por un aviso de otra persona: se tiñe de dorado suave y vuelve a su color en 1 s.
+// Se pinta en las celdas para que también funcione cuando la tabla se muestra como tarjetas en móvil.
+@media (prefers-reduced-motion: no-preference) {
+  tr.is-updated > * {
+    animation: row-updated 1s ease-out;
+  }
+}
+
+@keyframes row-updated {
+  from {
+    background-color: var(--accent-soft);
+  }
+}
+
 @media (max-width: 720px) {
   td.empty {
     grid-column: 1 / -1;

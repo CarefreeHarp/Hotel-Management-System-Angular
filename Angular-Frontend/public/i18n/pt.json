@@ -190,6 +190,44 @@
     "refundReason": {
       "CANCELLATION": "Cancelamento",
       "MODIFICATION": "Alteração"
+    },
+    "notificationType": {
+      "RESERVATION_PENDING": "Reserva recebida",
+      "RESERVATION_CONFIRMED": "Reserva confirmada",
+      "PAYMENT_RECEIVED": "Pagamento recebido",
+      "PAYMENT_REMINDER": "Pagamento pendente",
+      "ARRIVAL_REMINDER": "Sua estadia começa amanhã",
+      "RESERVATION_CHANGED_BY_HOTEL": "Reserva alterada pelo hotel",
+      "NEW_BALANCE_DUE": "Novo saldo pendente",
+      "REFUND_ISSUED": "Reembolso realizado",
+      "RESERVATION_CANCELLED_BY_HOTEL": "Reserva cancelada pelo hotel",
+      "RESERVATION_DELETED_BY_HOTEL": "Reserva removida pelo hotel",
+      "CHECK_IN_COMPLETED": "Boas-vindas ao Atlan Suites",
+      "DEPARTURE_TODAY": "Check-out hoje",
+      "CHECK_OUT_COMPLETED": "Obrigado pela sua estadia",
+      "RESERVATION_NO_SHOW": "Reserva encerrada por não comparecimento",
+      "SUBSCRIPTION_STARTED": "Boas-vindas ao AtlanPlus+",
+      "SUBSCRIPTION_RENEWAL_SOON": "AtlanPlus+ será renovado em breve",
+      "SUBSCRIPTION_RENEWED": "AtlanPlus+ renovado",
+      "SUBSCRIPTION_PAYMENT_REJECTED": "Pagamento do AtlanPlus+ recusado",
+      "SUBSCRIPTION_LAST_DAY": "Último dia para manter o AtlanPlus+",
+      "SUBSCRIPTION_EXPIRED": "AtlanPlus+ encerrado",
+      "SUBSCRIPTION_CANCELLED": "AtlanPlus+ cancelado",
+      "EMAIL_CONFIRMATION_PENDING": "Confirme seu novo e-mail",
+      "ROOM_READY_FOR_ARRIVAL": "Quarto pronto para o check-in",
+      "ARRIVAL_ROOM_IN_MAINTENANCE": "Chegada com quarto em manutenção",
+      "CASH_REFUND_TO_DELIVER": "Reembolso em dinheiro a entregar",
+      "NEW_ARRIVAL_BOOKED": "Nova chegada próxima",
+      "ARRIVAL_CANCELLED": "Chegada cancelada",
+      "IN_HOUSE_SERVICES_ADDED": "Hóspede solicitou serviços",
+      "ARRIVAL_PENDING_PAYMENT": "Chegada com pagamento pendente",
+      "ROOM_TO_CLEAN": "Novo quarto para limpar",
+      "URGENT_CLEANING": "Limpeza urgente",
+      "ROOM_TO_REPAIR": "Novo quarto para reparar",
+      "URGENT_MAINTENANCE": "Manutenção urgente",
+      "CASH_PAYMENT_RECORDED": "Pagamento em dinheiro registrado",
+      "REFUND_RECORDED": "Reembolso registrado",
+      "OPERATOR_ASSIGNED": "Operador sob sua responsabilidade"
     }
   },
   "header": {
@@ -216,6 +254,43 @@
     "theme": {
       "light": "Modo claro",
       "dark": "Modo escuro"
+    }
+  },
+  "birthdayField": {
+    "legend": "Aniversário (opcional)",
+    "month": "Mês",
+    "day": "Dia",
+    "hint": "Apenas o dia e o mês. No seu aniversário, a página inicial do hotel e seus documentos vão comemorar com você.",
+    "incomplete": "Escolha o mês e o dia, ou deixe os dois em branco."
+  },
+  "countryField": {
+    "label": "País de origem",
+    "unknown": "Não informado",
+    "hint": "Opcional. Suas reservas contam todos os hóspedes com este país; o mapa da página inicial mostra apenas países, nunca nomes."
+  },
+  "greetings": {
+    "eyebrow": "Um cartão para você",
+    "signature": "Com carinho, a equipe do Atlan Suites",
+    "close": "Obrigado",
+    "BIRTHDAY": {
+      "title": "Feliz aniversário!",
+      "titleNamed": "Feliz aniversário, {{name}}!",
+      "message": "Toda a equipe do Atlan Suites deseja a você um dia maravilhoso. Obrigado por nos deixar fazer parte das suas comemorações."
+    },
+    "HALLOWEEN": {
+      "title": "Feliz Halloween!",
+      "titleNamed": "Feliz Halloween, {{name}}!",
+      "message": "Uma noite de mistério, velas e boa companhia. Desejamos a você uma noite deliciosamente assustadora."
+    },
+    "CHRISTMAS": {
+      "title": "Feliz Natal!",
+      "titleNamed": "Feliz Natal, {{name}}!",
+      "message": "Que estes dias tragam aconchego, descanso e a companhia das pessoas que você ama."
+    },
+    "NEW_YEAR": {
+      "title": "Feliz Ano Novo!",
+      "titleNamed": "Feliz Ano Novo, {{name}}!",
+      "message": "Obrigado por compartilhar este ano conosco. Desejamos a você um ano novo cheio de viagens e de descanso merecido."
     }
   },
   "footer": {
@@ -306,6 +381,64 @@
       "controls": "Controles do carrossel de serviços",
       "previous": "Serviço anterior",
       "next": "Próximo serviço"
+    },
+    "reviews": {
+      "eyebrow": "O que dizem nossos hóspedes",
+      "title": "Avaliações",
+      "averageLabel": "Avaliação média: {{ average }} de 5 estrelas",
+      "countOne": "Com base em 1 avaliação",
+      "countMany": "Com base em {{ count }} avaliações",
+      "scoreLabel": "{{ count }} de 5 estrelas",
+      "anonymous": "Hóspede",
+      "loading": "Carregando avaliações…",
+      "loadError": "Não foi possível carregar as avaliações.",
+      "empty": "Ainda não há avaliações. Os hóspedes podem avaliar a estadia após o check-out."
+    },
+    "location": {
+      "eyebrow": "Localização",
+      "title": "Onde nos encontrar",
+      "intro": "O Atlan Suites fica à beira de Marina Bay, em Singapura. Explore os arredores ou descubra de quais países vêm nossos hóspedes.",
+      "views": {
+        "label": "Visualização do mapa",
+        "hotel": "Ver o hotel",
+        "guests": "Localização dos nossos clientes"
+      },
+      "map": {
+        "loading": "Carregando o mapa…",
+        "error": "O mapa interativo não está disponível no momento. Os dados do hotel e a lista de países continuam disponíveis aqui."
+      },
+      "hotel": {
+        "eyebrow": "Nosso endereço",
+        "area": "Marina Bay",
+        "text": "No calçadão à beira d'água, a poucos minutos do distrito financeiro, dos jardins da baía e dos cais do rio.",
+        "directions": "Abrir no OpenStreetMap",
+        "markerLabel": "Atlan Suites, Marina Bay, Singapura"
+      },
+      "guests": {
+        "title": "Países representados",
+        "countOne": "{{ count }} país entre nossos hóspedes",
+        "countMany": "{{ count }} países entre nossos hóspedes",
+        "hint": "Escolha um país para aproximar o mapa.",
+        "listOnly": "Estes são os países de onde nossos hóspedes vieram.",
+        "empty": "Em breve você verá aqui os países de origem dos nossos hóspedes.",
+        "loading": "Carregando países…",
+        "loadError": "Não foi possível carregar os países."
+      },
+      "controls": {
+        "zoomIn": "Aproximar",
+        "zoomOut": "Afastar",
+        "resetBearing": "Orientar o mapa para o norte",
+        "fullscreenEnter": "Tela cheia",
+        "fullscreenExit": "Sair da tela cheia",
+        "toggleAttribution": "Mostrar ou ocultar os créditos do mapa",
+        "mapFeedback": "Informar um problema no mapa",
+        "mapTitle": "Mapa do Atlan Suites e dos países dos nossos hóspedes",
+        "markerTitle": "Marcador do mapa",
+        "popupClose": "Fechar",
+        "windowsHelp": "Use Ctrl + roda do mouse para dar zoom no mapa",
+        "macHelp": "Use ⌘ + rolagem para dar zoom no mapa",
+        "mobileHelp": "Use dois dedos para mover o mapa"
+      }
     }
   },
   "clientInfo": {
@@ -376,6 +509,13 @@
     "rateLabel": "Avalie sua experiência",
     "rateOne": "Dar 1 estrela",
     "rateMany": "Dar {{ count }} estrelas",
+    "ratingComment": "Comentário (opcional)",
+    "ratingSubmit": "Enviar avaliação",
+    "ratingSaving": "Enviando…",
+    "ratingYours": "SUA AVALIAÇÃO",
+    "ratingGuest": "AVALIAÇÃO DO HÓSPEDE",
+    "ratingScore": "{{ count }} de 5 estrelas",
+    "ratingError": "Não foi possível salvar sua avaliação. Tente novamente.",
     "details": "Detalhes",
     "modify": "Alterar",
     "cancel": "Cancelar",
@@ -1694,6 +1834,63 @@
       "contactTitle": "Contato e função",
       "selectType": "Selecione um tipo de funcionário",
       "typeHint": "Auxiliares de limpeza veem os quartos em limpeza; técnicos de manutenção, os quartos em manutenção."
+    }
+  },
+  "notifications": {
+    "title": "Notificações",
+    "open": "Notificações, {{ count }} não lidas",
+    "markAll": "Marcar todas como lidas",
+    "empty": "Você ainda não tem notificações.",
+    "unread": "Não lida",
+    "dismiss": "Fechar aviso",
+    "toastRegion": "Novos avisos",
+    "actions": {
+      "reservation": "Ver reserva",
+      "rate": "Avaliar estadia",
+      "profile": "Ir para meu perfil",
+      "atlanPlus": "Ver AtlanPlus+",
+      "frontDesk": "Ir para a recepção",
+      "rooms": "Ver quartos",
+      "operator": "Ver operador",
+      "panel": "Ir para o painel"
+    },
+    "messages": {
+      "RESERVATION_PENDING": "{{ code }} foi salva. Pague os {{ balance }} restantes antes da sua chegada em {{ date }} para confirmá-la.",
+      "RESERVATION_CONFIRMED": "{{ code }} está confirmada. Esperamos você em {{ date }}.",
+      "PAYMENT_RECEIVED": "Recebemos {{ amount }} para {{ code }}. Saldo pendente: {{ balance }}.",
+      "PAYMENT_REMINDER": "{{ code }} começa em {{ date }} e ainda falta pagar {{ balance }}. Pague para poder fazer o check-in.",
+      "ARRIVAL_REMINDER": "{{ code }} começa em {{ date }}. Esperamos você na recepção.",
+      "RESERVATION_CHANGED_BY_HOTEL": "O hotel alterou {{ code }}. Novo total: {{ amount }}. Confira as datas e os serviços.",
+      "NEW_BALANCE_DUE": "{{ code }} agora tem um saldo pendente de {{ balance }}. Pague para manter a reserva confirmada.",
+      "REFUND_ISSUED": "Reembolsamos {{ amount }} de {{ code }} ({{ detail }}).",
+      "RESERVATION_CANCELLED_BY_HOTEL": "O hotel cancelou {{ code }}. Se houver reembolso, ele aparece nos seus pagamentos.",
+      "RESERVATION_DELETED_BY_HOTEL": "O hotel removeu {{ code }} do seu histórico. Fale conosco se tiver dúvidas.",
+      "CHECK_IN_COMPLETED": "Sua estadia {{ code }} começou. Seu quarto é o {{ room }}.",
+      "DEPARTURE_TODAY": "Hoje é o dia de saída de {{ code }}. Saldo pendente: {{ balance }}.",
+      "CHECK_OUT_COMPLETED": "Sua estadia {{ code }} terminou. Conte-nos como foi avaliando-a.",
+      "RESERVATION_NO_SHOW": "{{ code }} foi encerrada porque ninguém fez o check-in antes de {{ date }}.",
+      "SUBSCRIPTION_STARTED": "Seu benefício de 20% está ativo. Primeira renovação: {{ date }}.",
+      "SUBSCRIPTION_RENEWAL_SOON": "Cobraremos {{ amount }} em {{ date }} para renovar seu plano.",
+      "SUBSCRIPTION_RENEWED": "Cobramos {{ amount }}. Seu plano está em dia até {{ date }}.",
+      "SUBSCRIPTION_PAYMENT_REJECTED": "A cobrança de renovação de {{ amount }} foi recusada. Pague antes de {{ date }} para manter seu benefício.",
+      "SUBSCRIPTION_LAST_DAY": "Seu plano termina em {{ date }} se a renovação pendente não for paga.",
+      "SUBSCRIPTION_EXPIRED": "Seu plano terminou porque a renovação não foi paga. Você pode assinar novamente quando quiser.",
+      "SUBSCRIPTION_CANCELLED": "Seu plano foi cancelado. As reservas anteriores mantêm o desconto.",
+      "EMAIL_CONFIRMATION_PENDING": "Enviamos um link de confirmação para {{ detail }}. Confirme antes de entrar novamente.",
+      "ROOM_READY_FOR_ARRIVAL": "O quarto {{ room }} está pronto. {{ name }} ({{ code }}) pode fazer o check-in.",
+      "ARRIVAL_ROOM_IN_MAINTENANCE": "O quarto {{ room }} está em manutenção e {{ name }} ({{ code }}) chega hoje. Troque o quarto da reserva ou conclua o reparo.",
+      "CASH_REFUND_TO_DELIVER": "Entregue {{ amount }} em dinheiro a {{ name }} referente a {{ code }}.",
+      "NEW_ARRIVAL_BOOKED": "{{ name }} reservou {{ code }}, com chegada em {{ date }} no quarto {{ room }}.",
+      "ARRIVAL_CANCELLED": "{{ name }} cancelou {{ code }} (chegada em {{ date }}, quarto {{ room }}).",
+      "IN_HOUSE_SERVICES_ADDED": "{{ name }}, do quarto {{ room }}, adicionou: {{ detail }}.",
+      "ARRIVAL_PENDING_PAYMENT": "{{ name }} chega hoje com {{ code }} e ainda deve {{ balance }}.",
+      "ROOM_TO_CLEAN": "O quarto {{ room }} está aguardando limpeza.",
+      "URGENT_CLEANING": "Limpe primeiro o quarto {{ room }}: um hóspede chega hoje.",
+      "ROOM_TO_REPAIR": "O quarto {{ room }} precisa de manutenção.",
+      "URGENT_MAINTENANCE": "O quarto {{ room }} precisa de manutenção urgente: há um hóspede dentro ou um chega hoje.",
+      "CASH_PAYMENT_RECORDED": "{{ name }} recebeu {{ amount }} em dinheiro referente a {{ code }}.",
+      "REFUND_RECORDED": "Foram reembolsados {{ amount }} de {{ code }} ({{ detail }}).",
+      "OPERATOR_ASSIGNED": "{{ name }} agora está sob sua responsabilidade."
     }
   },
   "language": {

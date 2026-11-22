@@ -1,10 +1,11 @@
-import { Component, Input, Output } from '@angular/core';
+import { Component, ElementRef, Input, Output, ViewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
 import { ReservationStatus } from '../../models/enums/reservation-status';
+import { fadeIn } from '../../utils/motion';
 import { ButtonComponent } from '../button/button.component';
-import { ReservationCardComponent } from '../reservation-card/reservation-card.component';
+import { ReservationCardComponent, ReservationRated } from '../reservation-card/reservation-card.component';
 
 /** Comparte las tarjetas y filtros del historial entre cliente y personal. */
 @Component({
@@ -30,7 +31,33 @@ export class ReservationHistoryComponent {
     }
   }
 
+  // Reenvía la calificación guardada para que el perfil actualice la reserva y el filtro "pendiente de calificar".
+  private readonly ratedSubject = new Subject<ReservationRated>();
+  @Output() readonly rated = this
+    .ratedSubject
+    .asObservable();
+
+  forwardRating(event: ReservationRated): void {
+    this
+      .ratedSubject
+      .next(event);
+  }
+
   selectedFilter: 'all' | ReservationStatus = 'all';
+  @ViewChild('cards') private cards?: ElementRef<HTMLElement>;
+
+  /**
+   * Cambia el filtro y funde las tarjetas que quedan. Las que siguen visibles son los mismos elementos,
+   * así que sin el fundido el cambio pasaría desapercibido cuando el filtro deja casi las mismas reservas.
+   */
+  selectFilter(status: 'all' | ReservationStatus): void {
+    if (status === this.selectedFilter) {
+      return;
+    }
+    this.selectedFilter = status;
+    fadeIn(this.cards?.nativeElement, 120);
+  }
+
   // labelKey es la clave de traducción de cada filtro.
   private readonly clientFilters: {
     labelKey: string;
@@ -59,6 +86,8 @@ export class ReservationHistoryComponent {
       : this.clientFilters;
   }
   get filteredReservations(): ReservationDetailDTO[] {
+    // Para el cliente, "pendiente de calificar" son las estancias terminadas que aún no tienen estrellas.
+    const awaitingReview = !this.staff && this.selectedFilter === ReservationStatus.CHECKED_OUT;
     return this.selectedFilter === 'all'
       ? this.reservations
       : this
@@ -66,7 +95,7 @@ export class ReservationHistoryComponent {
         .filter(
         (detail) => detail
           .reservation
-          .status === this.selectedFilter,
+          .status === this.selectedFilter && !(awaitingReview && detail.rating),
       );
   }
 }

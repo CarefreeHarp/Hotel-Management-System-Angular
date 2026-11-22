@@ -43,11 +43,13 @@ public class ReservationServiceImpl implements ReservationService {
     private final ReservationRules reservationRules;
     private final ReservationBillingService billingService;
     private final OperatorRepository operatorRepository;
+    // Compara el detalle antes y después de cada operación y guarda los avisos en la misma transacción.
+    private final ReservationNotificationService notifications;
 
     public ReservationServiceImpl(TimeService timeService, ReservationRepository reservationRepository,
             RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
             ReservationRules reservationRules, ReservationBillingService billingService,
-            OperatorRepository operatorRepository) {
+            OperatorRepository operatorRepository, ReservationNotificationService notifications) {
         this.timeService = timeService;
         this.reservationRepository = reservationRepository;
         this.roomRepository = roomRepository;
@@ -55,6 +57,7 @@ public class ReservationServiceImpl implements ReservationService {
         this.reservationRules = reservationRules;
         this.billingService = billingService;
         this.operatorRepository = operatorRepository;
+        this.notifications = notifications;
     }
 
     @Override
@@ -82,10 +85,22 @@ public class ReservationServiceImpl implements ReservationService {
         return reservationRepository.clearClient(clientId);
     }
 
+    /** Usa el mismo bloqueo que las ediciones para no mezclar el cambio con otra corrección simultánea. */
+    @Override
+    public void moveHolderCountry(Integer clientId, String previousCountry, String currentCountry) {
+        for (Reservation reservation : reservationRepository.lockByClientAndStatus(clientId, GuestOrigins.OPEN)) {
+            GuestOrigins.move(reservation.getGuestOrigins(), previousCountry, currentCountry);
+        }
+    }
+
     /** La transacción termina antes de que el coordinador avance al siguiente día. Repetirla no altera estados terminales. */
     @Override
     public int markNoShows(LocalDate day) {
-        return reservationRepository.markNoShows(day);
+        // Los candidatos quedan bloqueados hasta el commit: el UPDATE cierra exactamente las reservas avisadas.
+        List<Reservation> closing = reservationRepository.lockNoShowCandidates(day);
+        int closed = reservationRepository.markNoShows(day);
+        notifications.noShows(closing);
+        return closed;
     }
 
     @Override
@@ -107,7 +122,9 @@ public class ReservationServiceImpl implements ReservationService {
         Reservation current = reservationRepository
             .lockForEditing(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found."));
+        ReservationDetailDTO before = billingService.detail(current);
         applyUpdate(current, input);
+        notifications.hotelChanged(current, before, billingService.detail(current));
     }
 
     /** El cliente edita estancias futuras. durante la estancia solo añade servicios. Conserva tipo y estado. */
@@ -147,7 +164,9 @@ public class ReservationServiceImpl implements ReservationService {
         }
         input.setRoom(current.getRoom());
         input.setStatus(current.getStatus());
+        ReservationDetailDTO before = billingService.detail(current);
         applyUpdate(current, input);
+        notifications.clientChanged(current, before, billingService.detail(current));
     }
 
     /** Abono y cambios financieros comparten el bloqueo para no cobrar o devolver sobre un saldo desactualizado. */
@@ -155,8 +174,11 @@ public class ReservationServiceImpl implements ReservationService {
     public ReservationDetailDTO addClientPayment(Integer id, Integer clientId, Payment payment) {
         Reservation current = clientReservation(id, clientId);
         checkPaymentAllowed(current);
+        ReservationDetailDTO before = billingService.detail(current);
         billingService.addCardPayment(current, payment);
-        return billingService.detail(current);
+        ReservationDetailDTO after = billingService.detail(current);
+        notifications.paymentRegistered(current, before, after, null);
+        return after;
     }
 
     /** Comprueba el estado y devuelve el saldo con la reserva bloqueada. */
@@ -186,13 +208,20 @@ public class ReservationServiceImpl implements ReservationService {
             }
             throw error;
         }
-        if (amount.compareTo(billingService.detail(current).balance()) > 0) {
+        ReservationDetailDTO before = billingService.detail(current);
+        if (amount.compareTo(before.balance()) > 0) {
             return false;
         }
         billingService.addVerifiedWompiPayment(
             current,
             amount,
             transactionId
+        );
+        notifications.paymentRegistered(
+            current,
+            before,
+            billingService.detail(current),
+            null
         );
         return true;
     }
@@ -207,8 +236,11 @@ public class ReservationServiceImpl implements ReservationService {
             .findById(operatorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Operator not found."));
         checkPaymentAllowed(current);
+        ReservationDetailDTO before = billingService.detail(current);
         billingService.addCashPayment(current, operator, payment == null ? null : payment.getAmount());
-        return billingService.detail(current);
+        ReservationDetailDTO after = billingService.detail(current);
+        notifications.paymentRegistered(current, before, after, operator);
+        return after;
     }
 
     private void checkPaymentAllowed(Reservation current) {
@@ -287,9 +319,12 @@ public class ReservationServiceImpl implements ReservationService {
         boolean financialChange = stayChanged || !oldServices.equals(new HashSet<>(selectedIds));
         BigDecimal nightly = sameType ? current.getNightlyPrice() : type.getNightlyPrice();
         ReservationStatus status = billingService.updateFolio(current, input, nightly, selected, financialChange);
+        int previousGuests = current.getGuestCount();
         current.setCheckInDate(input.getCheckInDate());
         current.setCheckOutDate(input.getCheckOutDate());
         current.setGuestCount(input.getGuestCount());
+        // El desglose por país sigue sumando guestCount. Corregir el estado no toca las filas, así que no duplica.
+        GuestOrigins.resize(current.getGuestOrigins(), previousGuests, input.getGuestCount(), GuestOrigins.holder(current));
         current.setRoom(assigned);
         current.setNightlyPrice(nightly);
         current.setServices(new ArrayList<>(selected));
@@ -301,15 +336,23 @@ public class ReservationServiceImpl implements ReservationService {
      * habitación ni recalcula cargos, incluso si la estancia ya pasó.
      */
     @Override
-    public void cancelReservation(Integer id) {
+    public void cancelReservation(Integer id, boolean byHotel) {
         Reservation reservation = reservationRepository
             .lockForEditing(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found."));
         if (reservation.getStatus() == ReservationStatus.NO_SHOW) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A no-show reservation cannot be cancelled.");
         }
+        // Una estancia iniciada o terminada ya se usó: cancelarla devolvería lo pagado por noches disfrutadas.
+        if (reservation.getStatus() == ReservationStatus.CHECKED_IN
+                || reservation.getStatus() == ReservationStatus.CHECKED_OUT) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "A stay that has started or ended cannot be cancelled.");
+        }
+        ReservationDetailDTO before = billingService.detail(reservation);
         billingService.cancelFolio(id);
         reservation.setStatus(ReservationStatus.CANCELLED);
+        notifications.cancelled(reservation, before, billingService.detail(reservation), byHotel);
     }
 
     /**
@@ -356,6 +399,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
         room.setStatus(RoomStatus.OCCUPIED);
         reservation.setStatus(ReservationStatus.CHECKED_IN);
+        notifications.checkedIn(reservation);
     }
 
     /**
@@ -383,6 +427,7 @@ public class ReservationServiceImpl implements ReservationService {
         if (room != null && room.getStatus() != RoomStatus.MAINTENANCE) {
             room.setStatus(RoomStatus.CLEANING);
         }
+        notifications.checkedOut(reservation);
     }
 
     /** Bloquea la reserva y elimina primero sus dependencias financieras. */
@@ -391,6 +436,8 @@ public class ReservationServiceImpl implements ReservationService {
         Reservation reservation = reservationRepository
             .lockForEditing(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found."));
+        // El aviso se guarda antes del borrado: la notificación conserva el código sin depender de la reserva.
+        notifications.deleted(reservation);
         billingService.deleteFolio(id);
         reservationRepository.delete(reservation);
     }

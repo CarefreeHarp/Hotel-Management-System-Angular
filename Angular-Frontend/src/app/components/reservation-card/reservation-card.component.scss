@@ -148,6 +148,8 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
+  // Los botones conservan su altura y quedan abajo, aunque la calificación con comentario sea más alta.
+  align-items: flex-end;
   gap: 0.75rem;
   margin-top: 1.25rem;
 }
@@ -162,59 +164,6 @@ h3 {
 
   &:is(button):active {
     transform: translateY(2px) scale(0.98);
-  }
-}
-.review-prompt {
-  display: grid;
-  gap: 0.35rem;
-  margin-right: auto;
-
-  p {
-    color: var(--accent-text);
-    font-size: var(--text-s);
-    font-weight: 600;
-    letter-spacing: 0.12em;
-  }
-}
-.review-stars {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-.star-button {
-  display: grid;
-  place-items: center;
-  padding: 0.3rem;
-  border: 0;
-  border-radius: 0.25rem;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-
-  svg {
-    fill: transparent;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    transition:
-      fill 0.15s,
-      color 0.15s;
-  }
-
-  &.is-selected,
-  &:hover {
-    color: var(--accent-text);
-    svg {
-      fill: var(--accent-text);
-    }
-  }
-
-  &:active {
-    transform: scale(0.9);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 }
 @media (max-width: 900px) {
@@ -259,8 +208,5 @@ h3 {
   .booking-actions > button,
   .booking-actions > a {
     flex: 1;
-  }
-  .review-prompt {
-    flex-basis: 100%;
   }
 }

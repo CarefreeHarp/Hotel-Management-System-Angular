@@ -77,10 +77,13 @@ public class SecurityConfig {
                     "/account-email/resend",
                     "/account-email/verify",
                     "/account-email/reset",
-                    "/wompi/events"
+                    "/wompi/events",
+                    // Asistente de reservas: público. Si llega un JWT válido, el filtro ya dejó la identidad para los beneficios.
+                    "/assistant/chat"
                 )
                 .permitAll()
-                // El catálogo y la consulta de disponibilidad se pueden usar antes de iniciar sesión.
+                // El catálogo, la disponibilidad, las reseñas y el mapa de la landing se pueden usar antes de iniciar sesión.
+                // /guest-countries/public solo devuelve códigos de país agregados, sin datos personales ni de reservas.
                 .requestMatchers(
                     HttpMethod.GET,
                     "/auth/google/config",
@@ -89,7 +92,9 @@ public class SecurityConfig {
                     "/reservations/available-room-types",
                     "/reservations/quote",
                     "/services/catalog",
-                    "/services/by-url-name/{urlName}"
+                    "/services/by-url-name/{urlName}",
+                    "/ratings/public",
+                    "/guest-countries/public"
                 )
                 .permitAll()
                 .requestMatchers(
@@ -220,6 +225,12 @@ public class SecurityConfig {
                     "/reservations/{id}/check-out"
                 )
                 .hasAuthority("OPERATOR")
+                // El controlador comprueba que la reserva pertenezca al cliente autenticado.
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/reservations/{id}/rating"
+                )
+                .hasAuthority("CLIENT")
                 .requestMatchers(
                     HttpMethod.PUT,
                     "/reservations/{id}/client"
@@ -269,6 +280,15 @@ public class SecurityConfig {
                 .hasAnyAuthority(
                     "ADMIN",
                     "OPERATOR"
+                )
+                // Cada cuenta lee sus propias notificaciones. El controlador comprueba el área solicitada.
+                .requestMatchers("/notifications/**")
+                .hasAnyAuthority(
+                    "CLIENT",
+                    "ADMIN",
+                    "OPERATOR",
+                    "JANITOR",
+                    "LABORER"
                 )
                 // Los controladores comparan las reservas solicitadas con la identidad autenticada.
                 // Se exige autenticación para toda ruta que no coincida con una excepción anterior.

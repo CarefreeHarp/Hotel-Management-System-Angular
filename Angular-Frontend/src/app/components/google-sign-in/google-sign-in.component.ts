@@ -13,6 +13,10 @@ import { LoginResponseDTO } from '../../models/dto/response/login-response-dto';
 import { AuthService } from '../../services/auth.service';
 import { savedLanguage } from '../../utils/language';
 import { nationalId, phoneNumber, requiredText } from '../../utils/form-validators';
+import { birthdayPayload } from '../../utils/birthday';
+import { UNKNOWN_COUNTRY } from '../../utils/countries';
+import { BirthdayFieldsComponent } from '../birthday-fields/birthday-fields.component';
+import { CountryFieldComponent } from '../country-field/country-field.component';
 
 // Contrato mínimo de la biblioteca oficial: el callback recibe un token firmado, no una contraseña.
 interface GoogleIdentity {
@@ -65,7 +69,7 @@ function loadGoogle(): Promise<void> {
 /** Acceso de clientes con Google y formulario para los datos que Google no entrega. */
 @Component({
   selector: 'app-google-sign-in',
-  imports: [ReactiveFormsModule, TranslocoPipe],
+  imports: [ReactiveFormsModule, TranslocoPipe, BirthdayFieldsComponent, CountryFieldComponent],
   templateUrl: './google-sign-in.component.html',
   styleUrl: './google-sign-in.component.scss',
 })
@@ -97,6 +101,11 @@ export class GoogleSignInComponent implements AfterViewInit {
     lastName: ['', [requiredText, Validators.maxLength(60)]],
     nationalId: ['', [requiredText, nationalId]],
     phone: ['', [requiredText, phoneNumber]],
+    // Cumpleaños opcional de la cuenta nueva, igual que en el registro con correo.
+    birthdayMonth: [''],
+    birthdayDay: [''],
+    // País de origen opcional: viaja con los demás datos del perfil.
+    countryCode: [UNKNOWN_COUNTRY],
   });
 
   constructor() {
@@ -206,11 +215,12 @@ export class GoogleSignInComponent implements AfterViewInit {
     this.busy = true;
     this.message = '';
     // La credencial de Google se envía al backend para verificarla. Los datos de perfil solo se agregan si hacen falta.
+    const { birthdayMonth, birthdayDay, ...profile } = this
+      .profile
+      .getRawValue();
     const payload: GoogleLoginRequestDTO = {
       credential: this.credential,
-      ...(complete ? this
-        .profile
-        .getRawValue() : {})
+      ...(complete ? { ...profile, ...birthdayPayload(birthdayMonth, birthdayDay) } : {})
     };
     this
       .http

@@ -23,6 +23,12 @@ public interface ReservationService {
 
     int clearClient(Integer clientId);
 
+    /**
+     * El titular corrigió su país de origen: en sus estancias sin terminar, los huéspedes contados con
+     * el país anterior pasan al nuevo. Las estancias terminadas o canceladas conservan su dato.
+     */
+    void moveHolderCountry(Integer clientId, String previousCountry, String currentCountry);
+
     long countByRoom(Integer roomId);
 
     long countByService(Integer serviceId);
@@ -39,8 +45,11 @@ public interface ReservationService {
     /** Registra efectivo recibido por un operario existente y devuelve el saldo actualizado. */
     ReservationDetailDTO addOperatorCashPayment(Integer reservationId, Integer operatorId, Payment payment);
 
-    /** Cancela reserva y folio, reembolsa el pagado neto y conserva estancia, cargos y pagos. */
-    void cancelReservation(Integer reservationId);
+    /**
+     * Cancela reserva y folio, reembolsa el pagado neto y conserva estancia, cargos y pagos.
+     * byHotel indica si canceló el personal: el aviso al cliente y a recepción depende de ello.
+     */
+    void cancelReservation(Integer reservationId, boolean byHotel);
 
     /** Check-in del tablero: la reserva confirmada queda CHECKED_IN y su habitación OCCUPIED. */
     void checkIn(Integer reservationId);

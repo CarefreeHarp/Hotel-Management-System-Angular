@@ -190,6 +190,44 @@
     "refundReason": {
       "CANCELLATION": "ביטול",
       "MODIFICATION": "שינוי"
+    },
+    "notificationType": {
+      "RESERVATION_PENDING": "ההזמנה התקבלה",
+      "RESERVATION_CONFIRMED": "ההזמנה אושרה",
+      "PAYMENT_RECEIVED": "התשלום התקבל",
+      "PAYMENT_REMINDER": "תשלום ממתין",
+      "ARRIVAL_REMINDER": "השהות שלכם מתחילה מחר",
+      "RESERVATION_CHANGED_BY_HOTEL": "המלון עדכן את ההזמנה",
+      "NEW_BALANCE_DUE": "יתרה חדשה לתשלום",
+      "REFUND_ISSUED": "בוצע החזר",
+      "RESERVATION_CANCELLED_BY_HOTEL": "המלון ביטל את ההזמנה",
+      "RESERVATION_DELETED_BY_HOTEL": "המלון מחק את ההזמנה",
+      "CHECK_IN_COMPLETED": "ברוכים הבאים ל-Atlan Suites",
+      "DEPARTURE_TODAY": "עזיבה היום",
+      "CHECK_OUT_COMPLETED": "תודה על השהות אצלנו",
+      "RESERVATION_NO_SHOW": "ההזמנה נסגרה עקב אי הגעה",
+      "SUBSCRIPTION_STARTED": "ברוכים הבאים ל-AtlanPlus+",
+      "SUBSCRIPTION_RENEWAL_SOON": "AtlanPlus+ מתחדש בקרוב",
+      "SUBSCRIPTION_RENEWED": "AtlanPlus+ חודש",
+      "SUBSCRIPTION_PAYMENT_REJECTED": "התשלום על AtlanPlus+ נדחה",
+      "SUBSCRIPTION_LAST_DAY": "היום האחרון לשמירת AtlanPlus+",
+      "SUBSCRIPTION_EXPIRED": "AtlanPlus+ הסתיים",
+      "SUBSCRIPTION_CANCELLED": "AtlanPlus+ בוטל",
+      "EMAIL_CONFIRMATION_PENDING": "אשרו את כתובת הדוא״ל החדשה",
+      "ROOM_READY_FOR_ARRIVAL": "החדר מוכן לכניסה",
+      "ARRIVAL_ROOM_IN_MAINTENANCE": "חדר של אורח מגיע נמצא בתחזוקה",
+      "CASH_REFUND_TO_DELIVER": "החזר במזומן למסירה",
+      "NEW_ARRIVAL_BOOKED": "הגעה קרובה חדשה",
+      "ARRIVAL_CANCELLED": "הגעה בוטלה",
+      "IN_HOUSE_SERVICES_ADDED": "אורח הזמין שירותים",
+      "ARRIVAL_PENDING_PAYMENT": "הגעה עם תשלום ממתין",
+      "ROOM_TO_CLEAN": "חדר חדש לניקוי",
+      "URGENT_CLEANING": "ניקוי דחוף",
+      "ROOM_TO_REPAIR": "חדר חדש לתיקון",
+      "URGENT_MAINTENANCE": "תחזוקה דחופה",
+      "CASH_PAYMENT_RECORDED": "נרשם תשלום במזומן",
+      "REFUND_RECORDED": "נרשם החזר",
+      "OPERATOR_ASSIGNED": "מפעיל שובץ תחת אחריותכם"
     }
   },
   "header": {
@@ -216,6 +254,43 @@
     "theme": {
       "light": "מצב בהיר",
       "dark": "מצב כהה"
+    }
+  },
+  "birthdayField": {
+    "legend": "יום הולדת (אופציונלי)",
+    "month": "חודש",
+    "day": "יום",
+    "hint": "יום וחודש בלבד. ביום ההולדת, דף הבית של המלון והמסמכים שלך יחגגו איתך.",
+    "incomplete": "יש לבחור גם חודש וגם יום, או להשאיר את שניהם ריקים."
+  },
+  "countryField": {
+    "label": "ארץ מוצא",
+    "unknown": "לא צוין",
+    "hint": "אופציונלי. בהזמנות שלך כל האורחים נספרים תחת מדינה זו; המפה בדף הבית מציגה מדינות בלבד, לעולם לא שמות."
+  },
+  "greetings": {
+    "eyebrow": "כרטיס בשבילך",
+    "signature": "באיחולים חמים, צוות Atlan Suites",
+    "close": "תודה",
+    "BIRTHDAY": {
+      "title": "יום הולדת שמח!",
+      "titleNamed": "יום הולדת שמח, {{name}}!",
+      "message": "כל צוות Atlan Suites מאחל לך יום נפלא. תודה שאפשרת לנו להיות חלק מהחגיגות שלך."
+    },
+    "HALLOWEEN": {
+      "title": "האלווין שמח!",
+      "titleNamed": "האלווין שמח, {{name}}!",
+      "message": "לילה של מסתורין, אור נרות וחברה טובה. מאחלים לך ערב מפחיד להנאתך."
+    },
+    "CHRISTMAS": {
+      "title": "חג מולד שמח!",
+      "titleNamed": "חג מולד שמח, {{name}}!",
+      "message": "שהימים האלה יביאו חום, מנוחה וזמן עם האנשים היקרים לך."
+    },
+    "NEW_YEAR": {
+      "title": "שנה טובה!",
+      "titleNamed": "שנה טובה, {{name}}!",
+      "message": "תודה שחלקת איתנו את השנה הזו. מאחלים לך שנה חדשה מלאה במסעות ובמנוחה ראויה."
     }
   },
   "footer": {
@@ -306,6 +381,64 @@
       "controls": "פקדי קרוסלת השירותים",
       "previous": "השירות הקודם",
       "next": "השירות הבא"
+    },
+    "reviews": {
+      "eyebrow": "מה אומרים האורחים שלנו",
+      "title": "ביקורות",
+      "averageLabel": "דירוג ממוצע: {{ average }} מתוך 5 כוכבים",
+      "countOne": "על סמך דירוג אחד",
+      "countMany": "על סמך {{ count }} דירוגים",
+      "scoreLabel": "{{ count }} מתוך 5 כוכבים",
+      "anonymous": "אורח",
+      "loading": "טוען ביקורות…",
+      "loadError": "לא ניתן לטעון את הביקורות.",
+      "empty": "עדיין אין ביקורות. אורחים יכולים לדרג את השהות לאחר העזיבה."
+    },
+    "location": {
+      "eyebrow": "מיקום",
+      "title": "איפה למצוא אותנו",
+      "intro": "Atlan Suites ממוקם על קו המים של מרינה ביי בסינגפור. גלו את הסביבה או את המדינות שמהן מגיעים האורחים שלנו.",
+      "views": {
+        "label": "תצוגת המפה",
+        "hotel": "הצגת המלון",
+        "guests": "מיקום הלקוחות שלנו"
+      },
+      "map": {
+        "loading": "המפה נטענת…",
+        "error": "המפה האינטראקטיבית אינה זמינה כרגע. פרטי המלון ורשימת המדינות עדיין זמינים כאן."
+      },
+      "hotel": {
+        "eyebrow": "הכתובת שלנו",
+        "area": "מרינה ביי",
+        "text": "על טיילת החוף, דקות ספורות מהרובע העסקי, מגני המפרץ ומרציפי הנהר.",
+        "directions": "פתיחה ב-OpenStreetMap",
+        "markerLabel": "Atlan Suites, מרינה ביי, סינגפור"
+      },
+      "guests": {
+        "title": "מדינות מיוצגות",
+        "countOne": "מדינה אחת בין האורחים שלנו",
+        "countMany": "{{ count }} מדינות בין האורחים שלנו",
+        "hint": "בחרו מדינה כדי להתקרב אליה במפה.",
+        "listOnly": "אלה המדינות שמהן הגיעו האורחים שלנו.",
+        "empty": "בקרוב יוצגו כאן מדינות המוצא של האורחים שלנו.",
+        "loading": "המדינות נטענות…",
+        "loadError": "לא ניתן היה לטעון את המדינות."
+      },
+      "controls": {
+        "zoomIn": "התקרבות",
+        "zoomOut": "התרחקות",
+        "resetBearing": "כיוון המפה לצפון",
+        "fullscreenEnter": "מסך מלא",
+        "fullscreenExit": "יציאה ממסך מלא",
+        "toggleAttribution": "הצגה או הסתרה של קרדיטים למפה",
+        "mapFeedback": "דיווח על בעיה במפה",
+        "mapTitle": "מפת Atlan Suites והמדינות של האורחים שלנו",
+        "markerTitle": "סמן במפה",
+        "popupClose": "סגירה",
+        "windowsHelp": "השתמשו ב-Ctrl וגלילה כדי לשנות את זום המפה",
+        "macHelp": "השתמשו ב-⌘ וגלילה כדי לשנות את זום המפה",
+        "mobileHelp": "השתמשו בשתי אצבעות כדי להזיז את המפה"
+      }
     }
   },
   "clientInfo": {
@@ -376,6 +509,13 @@
     "rateLabel": "דרגו את החוויה",
     "rateOne": "דירוג של כוכב אחד",
     "rateMany": "דירוג של {{ count }} כוכבים",
+    "ratingComment": "תגובה (לא חובה)",
+    "ratingSubmit": "שליחת דירוג",
+    "ratingSaving": "שולח…",
+    "ratingYours": "הדירוג שלכם",
+    "ratingGuest": "דירוג האורח",
+    "ratingScore": "{{ count }} מתוך 5 כוכבים",
+    "ratingError": "לא הצלחנו לשמור את הדירוג. נסו שוב.",
     "details": "פרטים",
     "modify": "שינוי",
     "cancel": "ביטול",
@@ -1694,6 +1834,63 @@
       "contactTitle": "יצירת קשר ותפקיד",
       "selectType": "בחרו סוג עובד",
       "typeHint": "עובדי ניקיון רואים חדרים בניקוי; אנשי תחזוקה רואים חדרים בתחזוקה."
+    }
+  },
+  "notifications": {
+    "title": "התראות",
+    "open": "התראות, {{ count }} שלא נקראו",
+    "markAll": "סימון הכול כנקרא",
+    "empty": "אין לכם עדיין התראות.",
+    "unread": "לא נקראה",
+    "dismiss": "סגירת ההתראה",
+    "toastRegion": "התראות חדשות",
+    "actions": {
+      "reservation": "צפייה בהזמנה",
+      "rate": "דירוג השהות",
+      "profile": "מעבר לפרופיל שלי",
+      "atlanPlus": "צפייה ב-AtlanPlus+",
+      "frontDesk": "מעבר לקבלה",
+      "rooms": "צפייה בחדרים",
+      "operator": "צפייה במפעיל",
+      "panel": "מעבר ללוח הבקרה"
+    },
+    "messages": {
+      "RESERVATION_PENDING": "{{ code }} נשמרה. יש לשלם את היתרה של {{ balance }} לפני ההגעה ב-{{ date }} כדי לאשר אותה.",
+      "RESERVATION_CONFIRMED": "{{ code }} אושרה. נשמח לקבל אתכם ב-{{ date }}.",
+      "PAYMENT_RECEIVED": "קיבלנו {{ amount }} עבור {{ code }}. יתרה לתשלום: {{ balance }}.",
+      "PAYMENT_REMINDER": "{{ code }} מתחילה ב-{{ date }} ונותרו {{ balance }} לתשלום. יש לשלם כדי לבצע כניסה.",
+      "ARRIVAL_REMINDER": "{{ code }} מתחילה ב-{{ date }}. נחכה לכם בקבלה.",
+      "RESERVATION_CHANGED_BY_HOTEL": "המלון עדכן את {{ code }}. סכום חדש: {{ amount }}. כדאי לבדוק את התאריכים והשירותים.",
+      "NEW_BALANCE_DUE": "ל-{{ code }} יש כעת יתרה של {{ balance }}. יש לשלם אותה כדי שההזמנה תישאר מאושרת.",
+      "REFUND_ISSUED": "החזרנו {{ amount }} עבור {{ code }} ({{ detail }}).",
+      "RESERVATION_CANCELLED_BY_HOTEL": "המלון ביטל את {{ code }}. החזר, אם יש, מופיע בתשלומים שלכם.",
+      "RESERVATION_DELETED_BY_HOTEL": "המלון מחק את {{ code }} מההיסטוריה שלכם. לשאלות אפשר לפנות אלינו.",
+      "CHECK_IN_COMPLETED": "השהות {{ code }} התחילה. החדר שלכם הוא {{ room }}.",
+      "DEPARTURE_TODAY": "היום יום העזיבה של {{ code }}. יתרה לתשלום: {{ balance }}.",
+      "CHECK_OUT_COMPLETED": "השהות {{ code }} הסתיימה. ספרו לנו איך היה באמצעות דירוג.",
+      "RESERVATION_NO_SHOW": "{{ code }} נסגרה כי איש לא ביצע כניסה לפני {{ date }}.",
+      "SUBSCRIPTION_STARTED": "ההנחה של 20% פעילה. חידוש ראשון: {{ date }}.",
+      "SUBSCRIPTION_RENEWAL_SOON": "נחייב {{ amount }} ב-{{ date }} לחידוש התוכנית.",
+      "SUBSCRIPTION_RENEWED": "חייבנו {{ amount }}. התוכנית בתוקף עד {{ date }}.",
+      "SUBSCRIPTION_PAYMENT_REJECTED": "חיוב החידוש בסך {{ amount }} נדחה. יש לשלם לפני {{ date }} כדי לשמור על ההנחה.",
+      "SUBSCRIPTION_LAST_DAY": "התוכנית תסתיים ב-{{ date }} אם החידוש הממתין לא ישולם.",
+      "SUBSCRIPTION_EXPIRED": "התוכנית הסתיימה כי החידוש לא שולם. אפשר להירשם מחדש בכל עת.",
+      "SUBSCRIPTION_CANCELLED": "התוכנית בוטלה. הזמנות קודמות שומרות על ההנחה.",
+      "EMAIL_CONFIRMATION_PENDING": "שלחנו קישור אימות אל {{ detail }}. יש לאשר אותו לפני הכניסה הבאה.",
+      "ROOM_READY_FOR_ARRIVAL": "חדר {{ room }} מוכן. אפשר לבצע כניסה עבור {{ name }} ({{ code }}).",
+      "ARRIVAL_ROOM_IN_MAINTENANCE": "חדר {{ room }} בתחזוקה וההגעה של {{ name }} ({{ code }}) היא היום. יש להעביר את ההזמנה לחדר אחר או לסיים את התיקון.",
+      "CASH_REFUND_TO_DELIVER": "יש למסור {{ amount }} במזומן ל-{{ name }} עבור {{ code }}.",
+      "NEW_ARRIVAL_BOOKED": "הזמנה חדשה {{ code }} על שם {{ name }}: הגעה ב-{{ date }}, חדר {{ room }}.",
+      "ARRIVAL_CANCELLED": "ההזמנה {{ code }} על שם {{ name }} בוטלה (הגעה ב-{{ date }}, חדר {{ room }}).",
+      "IN_HOUSE_SERVICES_ADDED": "בחדר {{ room }} ({{ name }}) נוספו: {{ detail }}.",
+      "ARRIVAL_PENDING_PAYMENT": "ההגעה של {{ name }} ({{ code }}) היא היום ועדיין נותרו {{ balance }} לתשלום.",
+      "ROOM_TO_CLEAN": "חדר {{ room }} ממתין לניקוי.",
+      "URGENT_CLEANING": "יש לנקות קודם את חדר {{ room }}: אורח מגיע היום.",
+      "ROOM_TO_REPAIR": "חדר {{ room }} זקוק לתחזוקה.",
+      "URGENT_MAINTENANCE": "חדר {{ room }} זקוק לתחזוקה דחופה: יש בו אורח או שאורח מגיע היום.",
+      "CASH_PAYMENT_RECORDED": "נרשם תשלום במזומן של {{ amount }} עבור {{ code }} על ידי {{ name }}.",
+      "REFUND_RECORDED": "הוחזרו {{ amount }} עבור {{ code }} ({{ detail }}).",
+      "OPERATOR_ASSIGNED": "שיבוץ חדש: {{ name }} תחת אחריותכם."
     }
   },
   "language": {

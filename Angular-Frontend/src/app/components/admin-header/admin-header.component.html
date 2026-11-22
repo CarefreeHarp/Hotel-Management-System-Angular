@@ -38,6 +38,13 @@
       </a>
     </nav>
   }
+  <!-- La campana queda en la barra también en pantallas angostas, donde la cuenta pasa al menú lateral. -->
+  <!-- Se carga por separado para no aumentar el paquete inicial de toda la aplicación. -->
+  @if (notificationAudience; as audience) {
+    @defer (on immediate) {
+      <app-notification-bell class="staff-notifications" [audience]="audience" />
+    }
+  }
   @if (showWorkerActions) {
     <div class="admin-actions">
       <ng-container [ngTemplateOutlet]="accountActions" />
@@ -111,8 +118,7 @@
   </button>
   <a
     class="admin-exit"
-    routerLink="/"
-    [queryParams]="isWorker ? null : { view: 'hotel' }"
+    routerLink="/hotel"
     (click)="menu.close()"
   >
     {{ 'adminHeader.goToHotel' | transloco }}

@@ -1,5 +1,5 @@
 <app-header [solid]="true" />
-<main class="catalog-page">
+<main class="catalog-page view-enter">
   <div class="catalog-page__container">
     @if (paymentStatus; as status) {
       <aside class="payment-notice" [attr.data-status]="status">
@@ -49,6 +49,7 @@
       <app-reservation-history
         [reservations]="reservations"
         (cancellationRequested)="requestCancellation($event)"
+        (rated)="applyRating($event)"
         [guestName]="client.name + ' ' + client.lastName"
       />
       <footer class="detail-actions">

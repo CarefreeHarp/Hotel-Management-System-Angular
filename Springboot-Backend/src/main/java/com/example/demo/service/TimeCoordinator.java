@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.TimeStateDTO;
 import com.example.demo.repository.SubscriptionRepository;
 import com.example.demo.service.interfaces.ReservationService;
 import java.time.Duration;
@@ -27,16 +28,18 @@ public class TimeCoordinator {
     private final SubscriptionRepository subscriptions;
     private final SubscriptionService processor;
     private final ReservationService reservations;
+    private final DailyNotificationService reminders;
     private final TaskScheduler scheduler;
     private ScheduledFuture<?> advanceTask;
     private LocalDate processedDay;
 
     public TimeCoordinator(TimeService time, SubscriptionRepository subscriptions, SubscriptionService processor,
-            ReservationService reservations, TaskScheduler scheduler) {
+            ReservationService reservations, DailyNotificationService reminders, TaskScheduler scheduler) {
         this.time = time;
         this.subscriptions = subscriptions;
         this.processor = processor;
         this.reservations = reservations;
+        this.reminders = reminders;
         this.scheduler = scheduler;
     }
 
@@ -46,6 +49,8 @@ public class TimeCoordinator {
         processedDay = time.getCurrentDate();
         // Reconcilia también las reservas de demostración cuya salida ya pasó al arrancar.
         reservations.markNoShows(processedDay);
+        // Los recordatorios del día de arranque muestran avisos desde el primer acceso a la demostración.
+        reminders.remind(processedDay);
     }
 
     // La revisión normal espera un segundo desde el final de la anterior. Durante el avance se encarga el ciclo rápido.
@@ -122,8 +127,23 @@ public class TimeCoordinator {
                 // No se inicia el siguiente cliente ni el siguiente día mientras esta llamada está ejecutándose.
                 processor.processSubscription(clientId, nextDay);
             }
+            // Los recordatorios van al final y en una sola transacción: un reintento del día no los duplica.
+            if (remindersDue(nextDay)) {
+                reminders.remind(nextDay);
+            }
             // Solo se marca el día completo después de finalizar todas sus transacciones.
             processedDay = nextDay;
         }
+    }
+
+    /**
+     * Durante un avance de Control time solo el día de destino recibe recordatorios: los de los días
+     * intermedios ya habrían vencido al terminar. Los cambios reales de esos días sí se avisan.
+     */
+    private boolean remindersDue(LocalDate day) {
+        TimeStateDTO state = time.state();
+        return !state.advancing() || state.targetDateTime() == null || !day.isBefore(state
+            .targetDateTime()
+            .toLocalDate());
     }
 }
