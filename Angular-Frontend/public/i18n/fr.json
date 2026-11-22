@@ -239,6 +239,7 @@
   "landing": {
     "scrollProgress": "Progression du défilement",
     "hero": {
+      "tagline": "{{ hotel }}, un lieu hors du temps",
       "imageAlt": "Hall principal de {{ hotel }}",
       "cardLabel": "Bienvenue à {{ hotel }}",
       "eyebrow": "Bienvenue",
@@ -996,6 +997,7 @@
     "loading": "Chargement de votre séjour…",
     "error": "La demande de réservation n'a pas pu aboutir. Veuillez réessayer.",
     "stepOf": "Étape {{ step }} sur {{ total }}",
+    "stepCompleted": "Terminé",
     "progress": "Progression de la réservation",
     "navigation": "Navigation de la réservation",
     "previousStep": "Étape précédente",
@@ -1004,7 +1006,35 @@
       "dates": "Dates",
       "room": "Choisir la chambre",
       "services": "Services",
-      "payment": "Paiement"
+      "payment": "Paiement",
+      "floor": "Étage"
+    },
+    "floor": {
+      "area": "{{ meters }} m²",
+      "title": "Choisissez votre étage et votre chambre",
+      "pickRoom": "Cliquez sur la chambre qui vous plaît le plus",
+      "roomList": "Chambres de cet étage",
+      "automatic": "Attribuez-moi une chambre",
+      "level": "Étage {{ floor }}",
+      "available": "{{ count }} disponibles",
+      "stairs": "Escaliers",
+      "elevators": "Ascenseurs",
+      "corridor": "Couloir",
+      "matching": "Type de chambre choisi",
+      "other": "Autres types de chambre",
+      "INACTIVE": "Inactive",
+      "OCCUPIED": "Réservée pour ces dates",
+      "MAINTENANCE": "En maintenance",
+      "INSUFFICIENT_CAPACITY": "Capacité insuffisante",
+      "guests": "{{ count }} personnes",
+      "beds": "{{ singles }} lits simples et {{ doubles }} lits doubles",
+      "bathrooms": "{{ count }} salles de bain",
+      "television": "Téléviseur de {{ inches }} pouces",
+      "changeTypeTitle": "Changer de type de chambre ?",
+      "acceptTypeChange": "Accepter le changement",
+      "changeType": "Ce choix change votre type de chambre et votre tarif.",
+      "continue": "Continuer avec cette chambre",
+      "empty": "Aucune chambre à afficher sur le plan."
     },
     "dates": {
       "title": "Choisissez vos dates",

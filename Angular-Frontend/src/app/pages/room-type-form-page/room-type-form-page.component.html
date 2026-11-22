@@ -6,12 +6,8 @@
       <app-skeleton variant="form" [label]="'roomTypes.detail.loading' | transloco" />
     } @else {
       <app-page-heading
-        [title]="(isCreateMode ? 'roomTypes.form.createTitle' : 'roomTypes.form.editTitle') | transloco"
-        [description]="
-          isCreateMode
-            ? ('roomTypes.form.createDescription' | transloco)
-            : ('roomTypes.form.editDescription' | transloco: { name: roomType?.name })
-        "
+        [title]="'roomTypes.form.editTitle' | transloco"
+        [description]="'roomTypes.form.editDescription' | transloco: { name: roomType?.name }"
       />
       <form class="form-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
         <app-room-type-commercial-fields
@@ -36,9 +32,7 @@
             {{
               (saving
                 ? 'common.saving'
-                : isCreateMode
-                  ? 'roomTypes.form.create'
-                  : 'roomTypes.form.save'
+                : 'roomTypes.form.save'
               ) | transloco
             }}
             <span aria-hidden="true">→</span>
@@ -46,11 +40,7 @@
           <a
             appButton
             variant="secondary"
-            [routerLink]="
-              isCreateMode
-                ? [base, 'room-types']
-                : [base, 'room-types', roomType?.roomTypeId]
-            "
+            [routerLink]="[base, 'room-types', roomType?.roomTypeId]"
             >{{ 'common.actions.cancel' | transloco }}</a
           >
         </div>

@@ -66,6 +66,26 @@ public class RoomType {
     @Max(value = 10, message = "The capacity cannot exceed 10 guests.")
     // Capacidad máxima de huéspedes. Restricciones: Obligatoria. Entero de 1 a 10.
     private Integer maxCapacity;
+    @Column(name = "area_square_meters", precision = 6, scale = 2)
+    @Positive
+    // Área interior en metros cuadrados. El inventario inicial la fija para todo el tipo. Las bases anteriores la completan al migrar.
+    private BigDecimal areaSquareMeters;
+    @Column(name = "single_beds")
+    @Min(0)
+    // Cantidad de camas para una persona. El inventario la fija junto con la capacidad.
+    private Integer singleBeds;
+    @Column(name = "double_beds")
+    @Min(0)
+    // Cantidad de camas para dos personas. El inventario la fija junto con la capacidad.
+    private Integer doubleBeds;
+    @Column(name = "bathrooms")
+    @Positive
+    // Cantidad de baños privados. Es común a todas las habitaciones de este tipo.
+    private Integer bathrooms;
+    @Column(name = "tv_inches")
+    @Positive
+    // Tamaño del televisor en pulgadas. Un valor ausente representa un tipo sin televisor.
+    private Integer tvInches;
     @Column(name = "main_photo", nullable = false, length = 500)
     @NotBlank(message = "Enter the main photo URL.")
     @Size(max = 500, message = "The photo URL cannot exceed 500 characters.")

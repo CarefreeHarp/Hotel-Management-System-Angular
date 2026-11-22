@@ -13,6 +13,16 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface RoomRepository extends JpaRepository<Room, Integer> {
+    // El plano incluye también las habitaciones que el cliente no puede seleccionar.
+    @Query("""
+            SELECT room
+            FROM Room room
+            JOIN FETCH room.roomType
+            WHERE room.floor BETWEEN 40 AND 50
+            ORDER BY room.number
+            """)
+    List<Room> findRoomsOnBookableFloors();
+
     /*
      * 1. Filtra habitaciones activas, sin mantenimiento y con capacidad suficiente.
      * 2. Descarta reservas no canceladas que crucen las fechas.

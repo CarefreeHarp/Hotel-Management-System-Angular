@@ -239,6 +239,7 @@
   "landing": {
     "scrollProgress": "התקדמות הגלילה בדף",
     "hero": {
+      "tagline": "{{ hotel }}, מקום שמעבר לזמן",
       "imageAlt": "הלובי הראשי של {{ hotel }}",
       "cardLabel": "ברוכים הבאים ל־{{ hotel }}",
       "eyebrow": "ברוכים הבאים",
@@ -996,6 +997,7 @@
     "loading": "טוען את השהות שלכם…",
     "error": "לא ניתן היה להשלים את בקשת ההזמנה. נסו שוב.",
     "stepOf": "שלב {{ step }} מתוך {{ total }}",
+    "stepCompleted": "הושלם",
     "progress": "התקדמות ההזמנה",
     "navigation": "ניווט בהזמנה",
     "previousStep": "השלב הקודם",
@@ -1004,7 +1006,35 @@
       "dates": "תאריכים",
       "room": "בחירת חדר",
       "services": "שירותים",
-      "payment": "תשלום"
+      "payment": "תשלום",
+      "floor": "קומה"
+    },
+    "floor": {
+      "area": "{{ meters }} מ״ר",
+      "title": "בחרו קומה וחדר",
+      "pickRoom": "לחצו על החדר שהכי מוצא חן בעיניכם",
+      "roomList": "חדרים בקומה זו",
+      "automatic": "בחרו עבורי חדר",
+      "level": "קומה {{ floor }}",
+      "available": "{{ count }} פנויים",
+      "stairs": "מדרגות",
+      "elevators": "מעליות",
+      "corridor": "מסדרון",
+      "matching": "סוג החדר שנבחר",
+      "other": "סוגי חדרים אחרים",
+      "INACTIVE": "לא פעיל",
+      "OCCUPIED": "מוזמן לתאריכים אלו",
+      "MAINTENANCE": "בתחזוקה",
+      "INSUFFICIENT_CAPACITY": "קיבולת לא מספיקה",
+      "guests": "{{ count }} אורחים",
+      "beds": "{{ singles }} מיטות יחיד ו-{{ doubles }} מיטות זוגיות",
+      "bathrooms": "{{ count }} חדרי רחצה",
+      "television": "טלוויזיה בגודל {{ inches }} אינץ׳",
+      "changeTypeTitle": "לשנות את סוג החדר?",
+      "acceptTypeChange": "אישור השינוי",
+      "changeType": "בחירה זו משנה את סוג החדר ואת המחיר.",
+      "continue": "המשך עם החדר הזה",
+      "empty": "אין חדרים להצגה בתרשים."
     },
     "dates": {
       "title": "בחרו תאריכים",

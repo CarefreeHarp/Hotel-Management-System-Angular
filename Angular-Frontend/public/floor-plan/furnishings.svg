@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="tile" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#e3e4da"/>
+      <path d="M0 9V0H9" fill="none" stroke="#bcbeb0" stroke-width=".7"/>
+    </pattern>
+    <linearGradient id="duvet" x2=".2" y2="1">
+      <stop stop-color="#f9f3df"/><stop offset="1" stop-color="#d4ccb6"/>
+    </linearGradient>
+    <pattern id="runner" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#848872"/><path d="m0 4 4-4" stroke="#9da08c" stroke-width=".8"/>
+    </pattern>
+    <g id="pillow"><rect x="0" y="0" width="13" height="8" rx="2.6" fill="#fffbed" stroke="#aba38c"/></g>
+    <g id="table">
+      <rect width="9" height="9" rx="1" fill="#b19164" stroke="#826744"/>
+      <circle cx="4.5" cy="4.5" r="2.8" fill="#eee1b3" stroke="#92784b"/>
+    </g>
+  </defs>
+  <symbol id="bath" viewBox="0 0 80 57" preserveAspectRatio="none">
+    <path d="M0 0H80V57H0Z" fill="url(#tile)"/>
+    <!-- El hueco superior abre al dormitorio. El arco señala el espacio que necesita la hoja. -->
+    <path d="M0 0H9M28 0H80V57H0V0" fill="none" stroke="#384347" stroke-width="4"/>
+    <path d="M28 0A19 19 0 0 1 9 19" fill="none" stroke="#8b795e" stroke-width="1"/>
+    <path d="M9 0V19" stroke="#80613d" stroke-width="2"/>
+    <g stroke="#889a98" stroke-width="1">
+      <rect x="49" y="2.5" width="28" height="27" rx="1" fill="#d1e0dd"/>
+      <path d="m51 4 23 22m0-22L51 26" stroke="#a9bdb9"/>
+      <circle cx="63" cy="15.5" r="2" fill="#879793"/>
+      <path d="M49 29h27" stroke="#6d8989" stroke-width="2"/>
+      <rect x="3" y="38" width="22" height="16" rx="1.3" fill="#b5a184"/>
+      <ellipse cx="14" cy="45" rx="8" ry="5.5" fill="#fffdf1"/>
+      <circle cx="14" cy="46" r="1" fill="#8c9189"/>
+      <rect x="59" y="47" width="14" height="6" rx="1" fill="#faf9ee"/>
+      <ellipse cx="66" cy="41" rx="6.4" ry="9" fill="#fffdf1"/>
+      <ellipse cx="66" cy="40" rx="3.6" ry="5.6" fill="#d1ddd8"/>
+    </g>
+  </symbol>
+  <symbol id="double" viewBox="0 0 64 56">
+    <use href="#table" x="1" y="2"/><use href="#table" x="54" y="2"/>
+    <rect x="11" y="0.8" width="42" height="53" rx="2" fill="#947955" stroke="#766044"/>
+    <rect x="13" y="4" width="38" height="47" rx="2" fill="url(#duvet)"/>
+    <use href="#pillow" x="17" y="6"/><use href="#pillow" x="34" y="6"/>
+    <path d="M14 18H50" stroke="#bcb39a"/>
+    <rect x="13" y="33" width="38" height="12" fill="url(#runner)"/>
+  </symbol>
+  <symbol id="single" viewBox="0 0 34 56">
+    <use href="#table" x="0" y="2"/>
+    <rect x="10" y="0.8" width="23" height="53" rx="1.5" fill="#947955" stroke="#766044"/>
+    <rect x="12" y="4" width="19" height="47" rx="1.5" fill="url(#duvet)"/>
+    <use href="#pillow" x="15" y="6"/>
+    <rect x="12" y="33" width="19" height="12" fill="url(#runner)"/>
+  </symbol>
+  <symbol id="salon" viewBox="0 0 108 72">
+    <rect x="1" y="1" width="106" height="70" rx="3" fill="#c3b298" stroke="#9f8b70"/>
+    <rect x="4" y="4" width="100" height="64" rx="2" fill="none" stroke="#e2d6bd" stroke-width="2"/>
+    <g stroke="#566357" fill="#919c86">
+      <rect x="8" y="7" width="65" height="26" rx="5"/>
+      <rect x="12" y="13" width="28" height="17" rx="3"/><rect x="41" y="13" width="28" height="17" rx="3"/>
+      <rect x="7" y="9" width="5" height="23" rx="2"/><rect x="69" y="9" width="5" height="23" rx="2"/>
+      <g transform="rotate(12 87 48)"><rect x="76" y="35" width="23" height="25" rx="6"/><rect x="79" y="39" width="17" height="15" rx="4"/></g>
+    </g>
+    <rect x="24" y="42" width="39" height="15" rx="6" fill="#a98159" stroke="#705b45"/>
+    <path d="m30 44 9 1-1 8-9-1z" fill="#f5ebd8"/><circle cx="51" cy="49" r="3" fill="#788468"/>
+  </symbol>
+  <symbol id="dining" viewBox="0 0 80 80">
+    <g fill="#8c9784" stroke="#5e6656" stroke-width="1.5">
+      <rect x="26" y="3" width="28" height="15" rx="5"/><rect x="26" y="62" width="28" height="15" rx="5"/>
+      <rect x="3" y="26" width="15" height="28" rx="5"/><rect x="62" y="26" width="15" height="28" rx="5"/>
+    </g>
+    <circle cx="40" cy="40" r="28" fill="#b38f67" stroke="#806349" stroke-width="2"/>
+    <g fill="#eee6d4" stroke="#d1c4aa"><circle cx="40" cy="21" r="5"/><circle cx="59" cy="40" r="5"/><circle cx="40" cy="59" r="5"/><circle cx="21" cy="40" r="5"/></g>
+    <circle cx="40" cy="40" r="6" fill="#73836c"/>
+  </symbol>
+  <symbol id="television" viewBox="0 0 70 35">
+    <rect x="1" y="20" width="68" height="14" rx="2" fill="#aa875e" stroke="#765c41"/>
+    <path d="M31 23h8l2 5H29z" fill="#535a5b"/>
+    <rect x="6" y="2" width="58" height="22" rx="2" fill="#222e33" stroke="#5e625a" stroke-width="2"/>
+    <path d="M9 5h51v15H9z" fill="#516a75"/><path d="M10 5h32L26 19H10z" fill="#8da9ad"/>
+  </symbol>
+  <symbol id="desk" viewBox="0 0 66 40">
+    <rect x="22" y="20" width="21" height="16" rx="4" fill="#929582" stroke="#656a58"/>
+    <rect x="1" y="1" width="64" height="21" rx="2" fill="#b2916c" stroke="#785f47"/>
+    <rect x="21" y="5" width="15" height="11" fill="#f6f0e2" transform="rotate(-8 28 10)"/>
+    <circle cx="55" cy="11" r="5" fill="#ded3b3" stroke="#8f7856"/>
+  </symbol>
+  <symbol id="closet" viewBox="0 0 74 24" preserveAspectRatio="none">
+    <rect x="1" y="1" width="72" height="22" fill="#c6af8b" stroke="#655748" stroke-width="2"/>
+    <path d="M3 12h68M37 1v21" stroke="#7c6956"/>
+    <path d="m6 16 7-8 7 8m4 0 6-8 5 8m6 0 7-8 7 8m3 0 6-8 6 8" fill="none" stroke="#917b5e"/>
+  </symbol>
+  <symbol id="doorway" viewBox="0 0 32 32">
+    <path d="M1 31V2a29 29 0 0 1 29 29" fill="none" stroke="#947b58"/>
+    <path d="M1 31V2" stroke="#6c5238" stroke-width="2.5"/>
+  </symbol>
+  <!-- Cuarto de lencería interior. El estante se apoya en el muro y la puerta abre desde el pasillo. -->
+  <symbol id="linen" viewBox="0 0 54 96" preserveAspectRatio="none">
+    <rect width="54" height="96" fill="#d9d3c8"/>
+    <path d="M0 0v96h10m17 0h27" stroke="#384347" stroke-width="4" fill="none"/>
+    <path d="M10 95V78a17 17 0 0 1 17 17" fill="none" stroke="#8b795e"/>
+    <rect x="33" y="3" width="19" height="78" fill="#ab957c" stroke="#776951"/>
+    <g fill="#f2ecdf" stroke="#b8ad99"><rect x="35" y="6" width="14" height="13" rx="2"/><rect x="35" y="24" width="14" height="13" rx="2"/><rect x="35" y="43" width="14" height="13" rx="2"/><rect x="35" y="62" width="14" height="13" rx="2"/></g>
+    <path d="M34 21h17m-17 18h17m-17 19h17" stroke="#75654f"/>
+  </symbol>
+  <symbol id="terrace" viewBox="0 0 42 96">
+    <rect x="2" y="2" width="13" height="92" rx="2" fill="#897855"/>
+    <g fill="#67775b" stroke="#56684e"><circle cx="9" cy="11" r="6"/><circle cx="8" cy="21" r="5"/><circle cx="10" cy="32" r="6"/><circle cx="8" cy="44" r="5"/><circle cx="9" cy="58" r="6"/><circle cx="8" cy="73" r="5"/><circle cx="9" cy="84" r="6"/></g>
+    <g fill="#a37c51" stroke="#694f37"><rect x="26" y="12" width="10" height="25" rx="1"/><rect x="26" y="59" width="10" height="25" rx="1"/></g>
+    <path d="M30 13v23m3-23v23m-3 24v23m3-23v23" stroke="#c2a378"/>
+  </symbol>
+</svg>

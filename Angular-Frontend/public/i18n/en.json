@@ -239,6 +239,7 @@
   "landing": {
     "scrollProgress": "Page scroll progress",
     "hero": {
+      "tagline": "{{ hotel }}, A Place Beyond Time",
       "imageAlt": "Main lobby of {{ hotel }}",
       "cardLabel": "Welcome to {{ hotel }}",
       "eyebrow": "Welcome",
@@ -996,6 +997,7 @@
     "loading": "Loading your stay…",
     "error": "The booking request could not be completed. Please try again.",
     "stepOf": "Step {{ step }} of {{ total }}",
+    "stepCompleted": "Completed",
     "progress": "Reservation progress",
     "navigation": "Booking navigation",
     "previousStep": "Previous step",
@@ -1004,7 +1006,35 @@
       "dates": "Dates",
       "room": "Choose room",
       "services": "Services",
-      "payment": "Payment"
+      "payment": "Payment",
+      "floor": "Floor"
+    },
+    "floor": {
+      "area": "{{ meters }} m²",
+      "title": "Choose your floor and room",
+      "pickRoom": "Click the room you like best",
+      "roomList": "Rooms on this floor",
+      "automatic": "Assign me a room",
+      "level": "Floor {{ floor }}",
+      "available": "{{ count }} available",
+      "stairs": "Stairs",
+      "elevators": "Elevators",
+      "corridor": "Corridor",
+      "matching": "Selected room type",
+      "other": "Other room types",
+      "INACTIVE": "Inactive",
+      "OCCUPIED": "Booked for these dates",
+      "MAINTENANCE": "In maintenance",
+      "INSUFFICIENT_CAPACITY": "Too small for your party",
+      "guests": "{{ count }} guests",
+      "beds": "{{ singles }} single beds and {{ doubles }} double beds",
+      "bathrooms": "{{ count }} bathrooms",
+      "television": "{{ inches }}-inch TV",
+      "changeTypeTitle": "Change room type?",
+      "acceptTypeChange": "Accept change",
+      "changeType": "This selection changes your room type and rate.",
+      "continue": "Continue with this room",
+      "empty": "There are no rooms to show on the floor plan."
     },
     "dates": {
       "title": "Choose your dates",

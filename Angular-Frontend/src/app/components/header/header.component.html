@@ -34,7 +34,7 @@
       <ng-container [ngTemplateOutlet]="accountActions" />
     </div>
   }
-  <app-header-menu #publicMenu [links]="menuLinks">
+  <app-header-menu #publicMenu class="public-menu" [links]="menuLinks">
     @if (compactHeader) {
       <div class="drawer-actions">
         <ng-container [ngTemplateOutlet]="accountActions" />

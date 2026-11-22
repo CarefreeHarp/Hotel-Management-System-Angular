@@ -239,6 +239,7 @@
   "landing": {
     "scrollProgress": "页面滚动进度",
     "hero": {
+      "tagline": "{{ hotel }}，超越时间之境",
       "imageAlt": "{{ hotel }} 的主大堂",
       "cardLabel": "欢迎来到 {{ hotel }}",
       "eyebrow": "欢迎",
@@ -996,6 +997,7 @@
     "loading": "正在加载您的住宿…",
     "error": "无法完成预订请求，请重试。",
     "stepOf": "第 {{ step }} 步，共 {{ total }} 步",
+    "stepCompleted": "已完成",
     "progress": "预订进度",
     "navigation": "预订导航",
     "previousStep": "上一步",
@@ -1004,7 +1006,35 @@
       "dates": "日期",
       "room": "选择客房",
       "services": "服务",
-      "payment": "付款"
+      "payment": "付款",
+      "floor": "楼层"
+    },
+    "floor": {
+      "area": "{{ meters }} 平方米",
+      "title": "选择楼层和房间",
+      "pickRoom": "点击你最喜欢的客房",
+      "roomList": "本层客房",
+      "automatic": "为我分配房间",
+      "level": "{{ floor }} 层",
+      "available": "{{ count }} 间可选",
+      "stairs": "楼梯",
+      "elevators": "电梯",
+      "corridor": "走廊",
+      "matching": "已选房型",
+      "other": "其他房型",
+      "INACTIVE": "未启用",
+      "OCCUPIED": "所选日期已预订",
+      "MAINTENANCE": "维护中",
+      "INSUFFICIENT_CAPACITY": "入住人数超过容量",
+      "guests": "{{ count }} 位客人",
+      "beds": "{{ singles }} 张单人床和 {{ doubles }} 张双人床",
+      "bathrooms": "{{ count }} 间浴室",
+      "television": "{{ inches }} 英寸电视",
+      "changeTypeTitle": "更改房型？",
+      "acceptTypeChange": "接受更改",
+      "changeType": "此选择会更改您的房型和房价。",
+      "continue": "选择此房间并继续",
+      "empty": "平面图上没有可显示的房间。"
     },
     "dates": {
       "title": "选择日期",

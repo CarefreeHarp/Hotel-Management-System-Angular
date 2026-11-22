@@ -8,8 +8,8 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { translate, TranslocoPipe } from '@jsverse/transloco';
-import { catchError, EMPTY, exhaustMap, finalize, forkJoin, map, Observable, of, Subject, switchMap, tap } from 'rxjs';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { catchError, EMPTY, exhaustMap, finalize, forkJoin, Observable, Subject, switchMap, tap } from 'rxjs';
 import { AdminHeaderComponent } from '../../components/admin-header/admin-header.component';
 import { ButtonComponent } from '../../components/button/button.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
@@ -54,25 +54,23 @@ export class RoomsFormComponent {
   }
   item: RoomDetailDTO | undefined;
   roomTypes: RoomTypeOptionDTO[] = [];
-  isCreateMode = true;
   submitted = false;
   loading = true;
   saving = false;
   error = '';
-  // Mismos rangos que la entidad Room. Que el número no esté repetido lo revisa el backend:
-  // el formulario ya no descarga todas las habitaciones.
+  // El número, el piso y el tipo se muestran solo como referencia del inventario fijo.
   readonly form = new FormGroup({
     activationStatus: new FormControl(ActivationStatus.ACTIVE, {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    number: new FormControl<number | null>(null, [
+    number: new FormControl<number | null>({ value: null, disabled: true }, [
       Validators.required,
       Validators.min(1),
       Validators.max(9999),
       wholeNumber,
     ]),
-    floor: new FormControl<number | null>(null, [
+    floor: new FormControl<number | null>({ value: null, disabled: true }, [
       Validators.required,
       Validators.min(0),
       Validators.max(200),
@@ -90,7 +88,7 @@ export class RoomsFormComponent {
             : { status: true },
       ],
     }),
-    roomTypeId: new FormControl<number | null>(null, [Validators.required]),
+    roomTypeId: new FormControl<number | null>({ value: null, disabled: true }, [Validators.required]),
   });
 
   constructor() {
@@ -111,7 +109,6 @@ export class RoomsFormComponent {
         switchMap((params) => {
           const idParam = params.get('id');
           const id = Number(idParam);
-          this.isCreateMode = idParam === null;
           this.loading = true;
           this.error = '';
           this.item = undefined;
@@ -121,7 +118,7 @@ export class RoomsFormComponent {
             .form
             .reset();
           // Una id inválida muestra la pantalla 400. Si la carga falla, la que corresponda.
-          if (!this.isCreateMode && (!Number.isSafeInteger(id) || id <= 0)) {
+          if (!Number.isSafeInteger(id) || id <= 0) {
             showErrorPage(this.router, this.route, 400);
             return EMPTY;
           }
@@ -131,7 +128,7 @@ export class RoomsFormComponent {
             roomTypes: this
               .roomTypeService
               .getOptions(),
-            item: this.isCreateMode ? of(undefined) : this
+            item: this
               .service
               .getById(id),
           }).pipe(catchErrorPage(this.router, this.route));
@@ -184,44 +181,19 @@ export class RoomsFormComponent {
     const value = this
       .form
       .getRawValue();
-    if (
-      value.number === null ||
-      value.floor === null ||
-      value.roomTypeId === null
-    ) {
-      return EMPTY;
-    }
-    if (!this
-      .roomTypes
-      .some((type) => type.roomTypeId === value.roomTypeId)) {
-      this.error = translate('rooms.form.selectExistingType');
-      return EMPTY;
-    }
     const item = this.item;
-    if (!this.isCreateMode && !item) {
+    if (!item) {
       return EMPTY;
     }
     const data: RoomRequestDTO = {
-      number: value.number,
-      floor: value.floor,
       status: value.status,
       activationStatus: value.activationStatus,
-      roomType: { roomTypeId: value.roomTypeId },
     };
     this.saving = true;
-    // Las dos peticiones terminan en la id de la habitación guardada.
-    const request = item && !this.isCreateMode
-      ? this
-        .service
-        .update(
-        item.roomId,
-        data
-      )
-        .pipe(map(() => item.roomId))
-      : this
-        .service
-        .add(data)
-        .pipe(map((created) => created.roomId));
+    const request = this.service.update(
+      item.roomId,
+      data,
+    );
     return request
       .pipe(
         // finalize restablece el estado de guardado tanto si la petición termina bien como si falla.
@@ -230,10 +202,10 @@ export class RoomsFormComponent {
         }),
       )
       .pipe(
-        tap((id) => {
+        tap(() => {
           void this
             .router
-            .navigate([this.base, 'rooms', id], {
+            .navigate([this.base, 'rooms', item.roomId], {
             queryParams: { saved: true },
           });
         }),
@@ -245,6 +217,5 @@ export class RoomsFormComponent {
           return EMPTY;
         }),
       );
-    return EMPTY;
   }
 }

@@ -13,7 +13,7 @@
           {{
             step === "dates"
               ? ('adminHeader.sections.reservations' | transloco)
-              : ('booking.stepOf' | transloco: { step: 2, total: 4 })
+              : ('booking.stepOf' | transloco: { step: 2, total: 5 })
           }}
         </p>
         <h1>
@@ -24,11 +24,24 @@
         </p>
       </header>
     }
-    <ol class="booking-steps" [attr.aria-label]="'booking.progress' | transloco">
-      <li [class.is-current]="step === 'dates'" [class.is-complete]="step !== 'dates'" [attr.aria-current]="step === 'dates' ? 'step' : null"><span>1</span> {{ 'booking.steps.dates' | transloco }}</li>
-      <li [class.is-current]="step === 'room-types'" [class.is-complete]="step === 'services' || step === 'checkout' || step === 'payment'" [attr.aria-current]="step === 'room-types' ? 'step' : null"><span>2</span> {{ 'booking.steps.room' | transloco }}</li>
-      <li [class.is-current]="step === 'services'" [class.is-complete]="step === 'checkout' || step === 'payment'" [attr.aria-current]="step === 'services' ? 'step' : null"><span>3</span> {{ 'booking.steps.services' | transloco }}</li>
-      <li [class.is-current]="step === 'checkout' || step === 'payment'" [attr.aria-current]="step === 'checkout' || step === 'payment' ? 'step' : null"><span>4</span> {{ 'booking.steps.payment' | transloco }}</li>
+    <ol class="booking-steps" role="list" [attr.aria-label]="'booking.progress' | transloco">
+      @let currentIndex = progressIndex;
+      @for (label of progressLabels; track label; let index = $index) {
+        @let complete = index < currentIndex;
+        <li
+          [class.is-current]="index === currentIndex"
+          [class.is-complete]="complete"
+          [attr.aria-current]="index === currentIndex ? 'step' : null"
+        >
+          <span class="booking-step-marker" aria-hidden="true">{{ index + 1 }}</span>
+          <span class="booking-step-label">
+            {{ label | transloco }}
+            @if (complete) {
+              <span class="sr-only">({{ 'booking.stepCompleted' | transloco }})</span>
+            }
+          </span>
+        </li>
+      }
     </ol>
     <!-- Cada paso proyecta este aviso bajo su acción. Si no carga, queda junto a la navegación disponible. -->
     <ng-template #bookingError>
@@ -71,6 +84,19 @@
             </app-booking-services>
           }
         }
+        @case ("floor") {
+          @if (draft && (floorRooms.length || !error)) {
+            <app-booking-floor
+              [rooms]="floorRooms"
+              [selectedTypeId]="draft.roomTypeId"
+              [previousRoomId]="draft.roomId"
+              [selectedFloor]="selectedFloor"
+              (selected)="chooseRoom($event)"
+            >
+              <ng-container bookingError [ngTemplateOutlet]="bookingError" />
+            </app-booking-floor>
+          }
+        }
         @case ("checkout") {
           @if (quote) {
             <app-booking-checkout
@@ -107,7 +133,7 @@
         </button>
       </nav>
     }
-    @if (error && (loading || step === 'room-types' || (!quote && step !== 'dates'))) {
+    @if (error && (loading || step === 'room-types' || (step === 'floor' && !floorRooms.length) || (!quote && step !== 'dates' && step !== 'floor'))) {
       <ng-container [ngTemplateOutlet]="bookingError" />
     }
   </div>

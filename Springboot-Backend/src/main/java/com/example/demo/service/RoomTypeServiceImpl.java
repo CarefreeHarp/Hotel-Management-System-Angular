@@ -4,8 +4,6 @@ import com.example.demo.dto.response.RoomTypeDetailDTO;
 import com.example.demo.dto.response.RoomTypeListDTO;
 import com.example.demo.dto.response.RoomTypeOptionDTO;
 import com.example.demo.entities.RoomType;
-import com.example.demo.exception.FieldException;
-import com.example.demo.repository.RoomRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import com.example.demo.service.interfaces.RoomTypeService;
 import java.util.ArrayList;
@@ -15,18 +13,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Operaciones CRUD del catálogo de tipos de habitación. */
+/** Lectura y edición comercial del catálogo fijo de tipos. */
 @Service
 @Transactional
 public class RoomTypeServiceImpl implements RoomTypeService {
 
     private final RoomTypeRepository roomTypeRepository;
 
-    private final RoomRepository roomRepository;
-
-    public RoomTypeServiceImpl(RoomTypeRepository roomTypeRepository, RoomRepository roomRepository) {
+    public RoomTypeServiceImpl(RoomTypeRepository roomTypeRepository) {
         this.roomTypeRepository = roomTypeRepository;
-        this.roomRepository = roomRepository;
     }
 
     @Override
@@ -59,56 +54,17 @@ public class RoomTypeServiceImpl implements RoomTypeService {
     }
 
     @Override
-    public void create(RoomType roomType) {
-        // El id lo genera la base de datos (IDENTITY): se manda en null para que
-        // Hibernate haga un INSERT. El formulario nunca lo envía.
-        roomType.setRoomTypeId(null);
-
-        checkNameIsFree(roomType.getName(), null);
+    public void update(
+        int roomTypeId,
+        RoomType roomType
+    ) {
+        RoomType registered = findById(roomTypeId);
         normalizePhotos(roomType);
-        roomTypeRepository.save(roomType);
-    }
-
-    @Override
-    public void update(int roomTypeId, RoomType roomType) {
-        RoomType registeredRoomType = findById(roomTypeId);
-
-        // Se conserva el id que ya tenía el tipo para que save() actualice esa
-        // fila en vez de crear un registro nuevo.
-        checkNameIsFree(roomType.getName(), registeredRoomType.getRoomTypeId());
-        roomType.setRoomTypeId(registeredRoomType.getRoomTypeId());
-
-        normalizePhotos(roomType);
-        roomTypeRepository.save(roomType);
-    }
-
-    @Override
-    public void delete(int roomTypeId) {
-        RoomType registeredRoomType = findById(roomTypeId);
-
-        // Las habitaciones dependen de su tipo: el repositorio las cuenta con una consulta
-        // y, si hay alguna, primero hay que reasignarlas o borrarlas.
-        long rooms = roomRepository.countByRoomType_RoomTypeId(registeredRoomType.getRoomTypeId());
-        if (rooms > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "The room type \"" + registeredRoomType.getName() + "\" cannot be deleted because "
-                            + rooms + " room(s) use it.");
-        }
-
-        roomTypeRepository.delete(registeredRoomType);
-    }
-
-    /** El nombre del tipo es único: si otro tipo ya lo usa se responde 409 y el formulario muestra el motivo. */
-    private void checkNameIsFree(String name, Integer roomTypeId) {
-        RoomType existingType = roomTypeRepository
-            .findByNameIgnoreCase(name == null ? "" : name.trim())
-            .orElse(null);
-        if (existingType != null && !existingType
-            .getRoomTypeId()
-            .equals(roomTypeId)) {
-            throw new FieldException(HttpStatus.CONFLICT, "name",
-                    "Another room type is already called \"" + existingType.getName() + "\".");
-        }
+        // La actualización comercial conserva la capacidad y el equipamiento del plano.
+        registered.setDescription(roomType.getDescription());
+        registered.setNightlyPrice(roomType.getNightlyPrice());
+        registered.setMainPhoto(roomType.getMainPhoto());
+        registered.setSecondaryPhotos(roomType.getSecondaryPhotos());
     }
 
     /** Limpia URLs vacías para mantener una galería válida por cada tipo de habitación. */

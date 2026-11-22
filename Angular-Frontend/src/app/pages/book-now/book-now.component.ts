@@ -17,7 +17,7 @@ import {
 } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
-import { BookingQuoteDTO, RoomTypeAvailabilityDTO } from '../../models/dto/response/booking-response-dto';
+import { BookingFloorRoomDTO, BookingQuoteDTO, RoomTypeAvailabilityDTO } from '../../models/dto/response/booking-response-dto';
 import { BookingDraft, BookingStay, BookingStep, validStay } from '../../models/booking';
 import { ServiceCatalogDTO } from '../../models/dto/response/service-catalog-dto';
 import { ReservationService } from '../../services/reservation.service';
@@ -28,6 +28,7 @@ import { SessionService } from '../../services/session.service';
 import { errorPageCode, showErrorPage } from '../../utils/error-page';
 import { BookingCheckoutComponent } from './components/booking-checkout/booking-checkout.component';
 import { BookingDatesComponent } from './components/booking-dates/booking-dates.component';
+import { BookingFloorComponent } from './components/booking-floor/booking-floor.component';
 import { BookingPaymentComponent } from './components/booking-payment/booking-payment.component';
 import { BookingRoomTypesComponent } from './components/booking-room-types/booking-room-types.component';
 import { BookingServicesComponent } from './components/booking-services/booking-services.component';
@@ -41,6 +42,7 @@ import { AtlanPlusOfferDialogComponent } from './components/atlan-plus-offer-dia
     HeaderComponent,
     RouterLink,
     BookingDatesComponent,
+    BookingFloorComponent,
     BookingRoomTypesComponent,
     BookingServicesComponent,
     BookingCheckoutComponent,
@@ -67,14 +69,32 @@ export class BookNowComponent {
   readonly steps: BookingStep[] = [
     'dates',
     'room-types',
+    'floor',
     'services',
     'checkout',
     'payment',
   ];
+  readonly progressLabels = [
+    'booking.steps.dates',
+    'booking.steps.room',
+    'booking.steps.floor',
+    'booking.steps.services',
+    'booking.steps.payment',
+  ];
   step: BookingStep = 'dates';
+  get progressIndex(): number {
+    // El resumen y el formulario de pago comparten el último tramo del indicador.
+    return Math.min(
+      this.steps.indexOf(this.step),
+      this.progressLabels.length - 1,
+    );
+  }
+
   stay: BookingStay = { checkIn: '', checkOut: '', guests: 1 };
   draft: BookingDraft | undefined;
   types: RoomTypeAvailabilityDTO[] = [];
+  floorRooms: BookingFloorRoomDTO[] = [];
+  selectedFloor: number | undefined;
   catalog: ServiceCatalogDTO[] = [];
   quote: BookingQuoteDTO | undefined;
   loading = false;
@@ -152,6 +172,7 @@ export class BookNowComponent {
     this.pendingError = '';
     this.paymentErrors = {};
     this.types = [];
+    this.floorRooms = [];
     this.quote = undefined;
     this.stay = {
       checkIn: params.get('check-in') ?? '',
@@ -159,11 +180,20 @@ export class BookNowComponent {
       guests: Number(params.get('guests') ?? 1),
     };
     const roomTypeId = Number(params.get('room-type'));
+    const roomId = Number(params.get('room'));
+    const floor = Number(params.get('floor'));
+    this.selectedFloor = Number.isInteger(floor) && floor >= 40 && floor <= 50 ? floor : undefined;
     const rawIds = params.getAll('service-ids');
     const serviceIds = rawIds
       .map(Number)
       .filter((value) => Number.isSafeInteger(value) && value > 0);
-    this.draft = { ...this.stay, roomTypeId, serviceIds };
+    this.draft = {
+      ...this.stay,
+      roomTypeId,
+      serviceIds,
+      ...(Number.isSafeInteger(roomId) && roomId > 0 ? { roomId } : {}),
+      ...(params.get('assignment') === 'automatic' ? { automaticAssignment: true } : {}),
+    };
     if (!step || !this.isStep(step)) {
       void this.go('dates', {}, true);
       return of(null);
@@ -173,7 +203,7 @@ export class BookNowComponent {
       return of(null);
     }
     if (
-      ['services', 'checkout', 'payment'].includes(this.step) &&
+      ['floor', 'services', 'checkout', 'payment'].includes(this.step) &&
       (!Number.isSafeInteger(roomTypeId) || roomTypeId < 1)
     ) {
       void this.go('room-types', {}, true);
@@ -200,6 +230,18 @@ export class BookNowComponent {
         }),
         catchError((error) => this.failed(error)),
       );
+    }
+    if (this.step === 'floor') {
+      return this
+        .reservations
+        .floorRooms(this.stay)
+        .pipe(
+          map((rooms) => {
+            this.floorRooms = rooms;
+            return null;
+          }),
+          catchError((error) => this.failed(error)),
+        );
     }
     // forkJoin espera que terminen todas estas consultas y entrega sus resultados juntos.
     return forkJoin({
@@ -240,6 +282,7 @@ export class BookNowComponent {
     return (
       value === 'dates' ||
       value === 'room-types' ||
+      value === 'floor' ||
       value === 'services' ||
       value === 'checkout' ||
       value === 'payment'
@@ -267,12 +310,34 @@ export class BookNowComponent {
       'check-out': stay.checkOut,
       guests: stay.guests,
       'room-type': null,
+      room: null,
+      floor: null,
+      assignment: null,
       'service-ids': null,
     });
   }
 
   chooseType(id: number): void {
-    void this.go('services', { 'room-type': id, 'service-ids': null });
+    void this.go('floor', {
+      'room-type': id,
+      room: null,
+      floor: null,
+      assignment: null,
+      'service-ids': null,
+    });
+  }
+
+  // El backend confirma la unidad concreta. Si falta roomId, sortea entre todas las del tipo.
+  chooseRoom(room?: BookingFloorRoomDTO): void {
+    if (!this.draft) {
+      return;
+    }
+    void this.go('services', {
+      'room-type': room?.roomTypeId ?? this.draft.roomTypeId,
+      room: room?.roomId ?? null,
+      floor: room?.floor ?? null,
+      assignment: room ? null : 'automatic',
+    });
   }
 
   chooseServices(ids: number[]): void {
@@ -299,6 +364,7 @@ export class BookNowComponent {
     if (!this.draft || !this.quote || this.busy || this.clientId === undefined) {
       return EMPTY;
     }
+    const selectedRoomId = this.draft.roomId;
     this.busy = true;
     this.error = '';
     this.paymentErrors = {};
@@ -323,10 +389,17 @@ export class BookNowComponent {
           this.showPaymentErrors(error);
           if (error.status === 409) {
             this.pendingError = this.error;
-            void this.go('room-types', {
-              'room-type': null,
-              'service-ids': null,
-            });
+            if (selectedRoomId !== undefined && apiFieldErrors(error)['roomId']) {
+              void this.go('floor', { room: null });
+            } else {
+              void this.go('room-types', {
+                'room-type': null,
+                room: null,
+                floor: null,
+                assignment: null,
+                'service-ids': null,
+              });
+            }
           }
 
           return EMPTY;

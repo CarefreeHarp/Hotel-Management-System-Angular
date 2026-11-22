@@ -25,26 +25,75 @@
   font-size: var(--text-xs);
 }
 .booking-steps {
+  --step-tip: 1rem;
+  --step-separator: 3px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0 0 1.5rem;
-  padding: 1rem;
+  padding: 0;
+  padding-inline-end: var(--step-tip);
   list-style: none;
-  background: var(--surface-hover);
-  border: 1px solid var(--line);
 }
+
 .booking-steps li {
+  --step-notch: var(--step-tip);
+  --step-background: var(--surface-2);
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.55rem;
-  color: var(--text-faint);
+  min-width: 0;
+  // La punta invade el tramo siguiente y deja visible una separación entre ambos.
+  margin-inline: var(--step-separator) calc(-1 * var(--step-tip));
+  padding: 0.9rem calc(0.6rem + var(--step-tip));
+  color: var(--text-muted);
   font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 600;
+  line-height: 1.2;
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--step-background);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--step-tip)) 0,
+      100% 50%,
+      calc(100% - var(--step-tip)) 100%,
+      0 100%,
+      var(--step-notch) 50%
+    );
+    content: "";
+  }
+
+  &:dir(rtl)::before {
+    transform: scaleX(-1);
+  }
+
+  &:first-child {
+    --step-notch: 0px;
+    margin-inline-start: 0;
+  }
+
+  &.is-complete {
+    --step-background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  &.is-current {
+    --step-background: var(--accent);
+    color: var(--on-accent);
+  }
 }
-.booking-steps span {
+
+.booking-step-label {
+  overflow-wrap: anywhere;
+}
+
+.booking-step-marker {
   display: grid;
   width: 1.8rem;
   height: 1.8rem;
@@ -52,20 +101,20 @@
   place-items: center;
   border-radius: 999px;
   background: var(--chip-bg);
-  font-size: var(--text-xs);
-  letter-spacing: 0;
   line-height: 1;
   font-variant-numeric: lining-nums;
 }
-.booking-steps .is-current,
-.booking-steps .is-complete {
-  color: var(--text);
+
+.is-complete .booking-step-marker {
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
-.booking-steps .is-current span,
-.booking-steps .is-complete span {
-  background: var(--accent-hover);
-  color: var(--on-accent);
+
+.is-current .booking-step-marker {
+  background: var(--on-accent);
+  color: var(--accent);
 }
+
 .booking-actions {
   display: flex;
   flex-wrap: wrap;
@@ -74,11 +123,19 @@
 }
 .booking-actions button {
   padding: 0.75rem 1rem;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--accent-text);
   background: transparent;
-  color: inherit;
+  color: var(--accent-text);
   font-size: var(--text-xs);
   cursor: pointer;
+}
+.booking-actions button:hover:enabled {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.booking-actions button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
 }
 @media (min-width: 1536px) {
   .booking-container {
@@ -93,6 +150,12 @@
     padding-inline: 1rem;
   }
   .booking-steps {
-    grid-template-columns: repeat(2, 1fr);
+    --step-tip: 0.65rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 0.35rem;
+  }
+  .booking-steps li:nth-child(odd) {
+    --step-notch: 0px;
+    margin-inline-start: 0;
   }
 }

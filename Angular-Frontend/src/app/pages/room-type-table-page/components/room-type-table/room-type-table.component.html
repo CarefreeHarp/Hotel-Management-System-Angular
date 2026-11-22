@@ -104,13 +104,6 @@
                         >{{ 'common.actions.edit' | transloco
                         }}<span class="sr-only"> {{ item.name }}</span></a
                       >
-                      <button
-                        type="button"
-                        (click)="deleteSubject.next(item.roomTypeId)"
-                      >
-                        {{ 'common.actions.delete' | transloco
-                        }}<span class="sr-only"> {{ item.name }}</span>
-                      </button>
                     }
                   </div>
                 </td>
@@ -189,10 +182,6 @@
                     >{{ 'common.actions.edit' | transloco
                     }}<span class="sr-only"> {{ item.name }}</span></a
                   >
-                  <button type="button" (click)="deleteSubject.next(item.roomTypeId)">
-                    {{ 'common.actions.delete' | transloco
-                    }}<span class="sr-only"> {{ item.name }}</span>
-                  </button>
                 }
               </div>
             </div>
@@ -223,7 +212,7 @@
       <h3 class="empty-title">{{ 'roomTypes.table.emptyTitle' | transloco }}</h3>
       <p class="empty-text">
         {{
-          (adminArea ? 'roomTypes.table.emptyTextAdmin' : 'roomTypes.table.emptyText')
+          'roomTypes.table.emptyText'
             | transloco
         }}
       </p>
@@ -235,15 +224,6 @@
         >
           {{ 'roomTypes.table.clearFilters' | transloco }}
         </button>
-        @if (adminArea) {
-          <a
-            [routerLink]="[base, 'room-types', 'new']"
-            appButton
-            [create]="true"
-          >
-            {{ 'roomTypes.list.create' | transloco }}
-          </a>
-        }
       </div>
     </div>
   }

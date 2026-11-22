@@ -1,11 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { catchError, EMPTY, exhaustMap, Observable, Subject, switchMap, tap } from 'rxjs';
 import { AdminHeaderComponent } from '../../components/admin-header/admin-header.component';
-import { ButtonComponent } from '../../components/button/button.component';
 import { ListControlsComponent } from '../../components/list-controls/list-controls.component';
 import {
   RecordCard,
@@ -32,8 +31,6 @@ import { RoomTableComponent } from './components/room-table/room-table.component
   imports: [
     SkeletonComponent,
     AdminHeaderComponent,
-    RouterLink,
-    ButtonComponent,
     ListControlsComponent,
     RecordCardsComponent,
     RoomTableComponent,

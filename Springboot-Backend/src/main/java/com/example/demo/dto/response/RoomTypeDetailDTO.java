@@ -21,6 +21,11 @@ public class RoomTypeDetailDTO {
     private String description;
     private BigDecimal nightlyPrice;
     private Integer maxCapacity;
+    private BigDecimal areaSquareMeters;
+    private Integer singleBeds;
+    private Integer doubleBeds;
+    private Integer bathrooms;
+    private Integer tvInches;
     private String mainPhoto;
     private List<String> secondaryPhotos;
 
@@ -32,6 +37,11 @@ public class RoomTypeDetailDTO {
             roomType.getDescription(),
             roomType.getNightlyPrice(),
             roomType.getMaxCapacity(),
+            roomType.getAreaSquareMeters(),
+            roomType.getSingleBeds(),
+            roomType.getDoubleBeds(),
+            roomType.getBathrooms(),
+            roomType.getTvInches(),
             roomType.getMainPhoto(),
             new ArrayList<>(roomType.getSecondaryPhotos())
         );

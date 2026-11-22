@@ -4,11 +4,16 @@ import com.example.demo.entities.Room;
 
 /**
  * Representa el tipo solicitado mediante la forma anidada del contrato de reserva.
- * La habitación convertida solo contiene esa referencia. El servicio asigna una habitación física disponible.
+ * El identificador de habitación es opcional. La asignación aleatoria se pide de forma explícita.
  */
-public record BookingRoomReferenceDTO(RoomTypeReferenceDTO roomType) {
+public record BookingRoomReferenceDTO(
+    RoomTypeReferenceDTO roomType,
+    Integer roomId,
+    Boolean automaticAssignment
+) {
     public Room toRoom() {
         Room room = new Room();
+        room.setRoomId(roomId);
         if (roomType != null) {
             room.setRoomType(roomType.toRoomType());
         }

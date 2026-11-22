@@ -1,0 +1,28 @@
+<div class="carousel" role="group" tabindex="-1"
+  [attr.aria-label]="'booking.steps.floor' | transloco"
+  [class.dragging]="isDragging"
+  (keydown)="handleKey($event)"
+  (pointerdown)="startDrag($event)"
+  (pointermove)="updateDrag($event)"
+  (pointerup)="finishDrag($event)"
+  (pointerleave)="!isDragging && cancelDrag($event)"
+  (pointercancel)="cancelDrag($event)">
+  @for (card of cards; track card.level) {
+    <button class="card" type="button"
+      [class.current]="card.selected"
+      [class.outer]="card.distance >= 2"
+      [style.--offset]="card.offset"
+      [style.--distance]="card.distance"
+      [attr.inert]="card.outsideSelection ? '' : null"
+      [attr.aria-hidden]="card.outsideSelection ? true : null"
+      [attr.tabindex]="card.outsideSelection ? -1 : null"
+      [attr.aria-pressed]="card.selected"
+      [attr.aria-label]="'booking.floor.level' | transloco: { floor: card.level }"
+      (click)="select(card.level)">
+      <span class="floor-label">{{ 'booking.steps.floor' | transloco }}</span>
+      <strong>{{ card.level }}</strong>
+      <span class="availability">{{ 'booking.floor.available' | transloco: { count: card.available } }}</span>
+    </button>
+  }
+  <span class="sr-only" aria-live="polite">{{ 'booking.floor.level' | transloco: { floor: activeLevel } }}</span>
+</div>

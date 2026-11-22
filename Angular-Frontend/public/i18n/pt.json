@@ -239,6 +239,7 @@
   "landing": {
     "scrollProgress": "Progresso da rolagem",
     "hero": {
+      "tagline": "{{ hotel }}, um lugar além do tempo",
       "imageAlt": "Saguão principal do {{ hotel }}",
       "cardLabel": "Bem-vindo ao {{ hotel }}",
       "eyebrow": "Bem-vindo",
@@ -996,6 +997,7 @@
     "loading": "Carregando sua estadia…",
     "error": "Não foi possível concluir a solicitação de reserva. Tente novamente.",
     "stepOf": "Etapa {{ step }} de {{ total }}",
+    "stepCompleted": "Concluído",
     "progress": "Progresso da reserva",
     "navigation": "Navegação da reserva",
     "previousStep": "Etapa anterior",
@@ -1004,7 +1006,35 @@
       "dates": "Datas",
       "room": "Escolher quarto",
       "services": "Serviços",
-      "payment": "Pagamento"
+      "payment": "Pagamento",
+      "floor": "Andar"
+    },
+    "floor": {
+      "area": "{{ meters }} m²",
+      "title": "Escolha seu andar e quarto",
+      "pickRoom": "Clique no quarto de que mais gosta",
+      "roomList": "Quartos deste andar",
+      "automatic": "Atribuir um quarto automaticamente",
+      "level": "Andar {{ floor }}",
+      "available": "{{ count }} disponíveis",
+      "stairs": "Escadas",
+      "elevators": "Elevadores",
+      "corridor": "Corredor",
+      "matching": "Tipo de quarto selecionado",
+      "other": "Outros tipos de quarto",
+      "INACTIVE": "Inativo",
+      "OCCUPIED": "Reservado para estas datas",
+      "MAINTENANCE": "Em manutenção",
+      "INSUFFICIENT_CAPACITY": "Capacidade insuficiente",
+      "guests": "{{ count }} hóspedes",
+      "beds": "{{ singles }} camas de solteiro e {{ doubles }} de casal",
+      "bathrooms": "{{ count }} banheiros",
+      "television": "TV de {{ inches }} polegadas",
+      "changeTypeTitle": "Alterar o tipo de quarto?",
+      "acceptTypeChange": "Aceitar alteração",
+      "changeType": "Esta seleção altera o tipo de quarto e a tarifa.",
+      "continue": "Continuar com este quarto",
+      "empty": "Não há quartos para mostrar na planta."
     },
     "dates": {
       "title": "Escolha suas datas",

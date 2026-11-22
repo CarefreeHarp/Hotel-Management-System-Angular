@@ -71,10 +71,10 @@ $sidebar-header-scale: 0.8;
     .admin-link,
     .admin-exit {
       justify-content: flex-start;
-      min-height: var(--staff-sidebar-row-height);
+      min-height: var(--menu-item-min-height);
       padding: 0.25rem 0.55rem;
       border-radius: 0.45rem;
-      font-size: var(--text-staff-menu);
+      font-size: var(--text-menu-item);
       line-height: 1.2;
       white-space: normal;
       overflow-wrap: anywhere;

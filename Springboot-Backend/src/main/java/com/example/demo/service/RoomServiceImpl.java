@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Operaciones CRUD de habitaciones. roomId se conserva aunque cambie el número físico. */
+/** Gestiona los estados de las habitaciones del inventario fijo. */
 @Service
 @Transactional
 public class RoomServiceImpl implements RoomService {
@@ -66,34 +66,23 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public void create(Room room) {
-        // El id lo genera la base de datos. El formulario nunca debe conservarlo.
-        room.setRoomId(null);
-        checkNumberIsFree(room.getNumber(), null);
-        resolveRoomType(room);
-        roomRepository.save(room);
-    }
-
-    @Override
     public void update(int roomId, Room room) {
         Room registeredRoom = findById(roomId);
+        lockInventoryType(registeredRoom);
 
         if (room.getActivationStatus() == ActivationStatus.INACTIVE
                 && registeredRoom.getActivationStatus() == ActivationStatus.ACTIVE) {
             checkCanDeactivate(roomId);
         }
 
-        checkNumberIsFree(room.getNumber(), registeredRoom.getRoomId());
-        resolveRoomType(room);
-
-        // Se conserva el id al cambiar el número físico.
-        room.setRoomId(registeredRoom.getRoomId());
-        roomRepository.save(room);
+        registeredRoom.setStatus(room.getStatus());
+        registeredRoom.setActivationStatus(room.getActivationStatus());
     }
 
     @Override
     public void activate(int roomId) {
         Room registeredRoom = findById(roomId);
+        lockInventoryType(registeredRoom);
         registeredRoom.setActivationStatus(ActivationStatus.ACTIVE);
         roomRepository.save(registeredRoom);
     }
@@ -102,6 +91,7 @@ public class RoomServiceImpl implements RoomService {
     public void deactivate(int roomId) {
         // Conserva el estado físico y las reservas existentes.
         Room registeredRoom = findById(roomId);
+        lockInventoryType(registeredRoom);
         checkCanDeactivate(roomId);
         registeredRoom.setActivationStatus(ActivationStatus.INACTIVE);
         roomRepository.save(registeredRoom);
@@ -152,30 +142,11 @@ public class RoomServiceImpl implements RoomService {
         }
     }
 
-    /** El tipo es un campo del formulario: si falta o ya no existe, el error va en ese campo. */
-    private void resolveRoomType(Room room) {
-        Integer roomTypeId = room.getRoomType() == null ? null : room
+    private void lockInventoryType(Room room) {
+        // Usa el mismo bloqueo que la reserva para ordenar las altas y bajas con la confirmación.
+        Integer typeId = room
             .getRoomType()
             .getRoomTypeId();
-        if (roomTypeId == null) {
-            throw new FieldException(HttpStatus.BAD_REQUEST, "roomType", "Select a room type.");
-        }
-        room.setRoomType(roomTypeRepository
-            .findById(roomTypeId)
-                .orElseThrow(() -> new FieldException(HttpStatus.BAD_REQUEST, "roomType",
-                        "The selected room type no longer exists.")));
+        roomTypeRepository.lockForBooking(typeId).orElseThrow();
     }
-
-    /** El número físico es único: si otra habitación ya lo usa se responde 409 y la pantalla muestra el motivo. */
-    private void checkNumberIsFree(Integer number, Integer roomId) {
-        Room existingRoom = roomRepository
-            .findByNumber(number)
-            .orElse(null);
-        if (existingRoom != null && !existingRoom
-            .getRoomId()
-            .equals(roomId)) {
-            throw new FieldException(HttpStatus.CONFLICT, "number", "Room number " + number + " is already in use.");
-        }
-    }
-
 }

@@ -101,8 +101,7 @@
   }
 }
 
-#header-login,
-#header-book-now {
+.header-actions :is(#header-login, #header-book-now) {
   font-size: var(--text-s);
 }
 .user-session-chip {
@@ -159,6 +158,10 @@
     color: #fff;
   }
 }
+.public-menu {
+  --menu-item-scale: 1.2;
+}
+
 .drawer-actions {
   display: flex;
   flex-direction: column;
@@ -171,7 +174,9 @@
   .glass-button,
   .user-session-chip {
     justify-content: center;
-    min-height: 44px;
+    min-height: calc(var(--menu-item-min-height) * var(--menu-item-scale));
+    padding: 0.25rem 0.55rem;
+    font-size: calc(var(--text-menu-item) * var(--menu-item-scale));
   }
   .user-name-text {
     max-width: 180px;

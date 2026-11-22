@@ -17,7 +17,7 @@
   --text-xs: 1.1rem;
   --text-s: 1.2rem;
   --text-m: 1.35rem;
-  --text-staff-menu: 1.25rem;
+  --text-menu-item: 1.25rem;
   --text-l: 1.6rem;
   --text-xl: 2rem;
   --text-xxl: clamp(1.8rem, 3vw, 2.5rem);
@@ -27,6 +27,7 @@
   --text-decorative: clamp(5rem, 15vw, 15rem);
   --gap-section: clamp(4rem, 8vw, 8rem);
   --pad-inline: clamp(1.25rem, 5vw, 4rem);
+  --menu-item-min-height: 2.75rem;
   --ease: cubic-bezier(.22,1,.36,1);
 }
 * { box-sizing: border-box; }
@@ -51,7 +52,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-gold); ou
 body:has(app-admin-header.staff-sidebar-layout) {
   --staff-sidebar-width: 17.6rem;
   --staff-sidebar-duration: 0.55s;
-  --staff-sidebar-row-height: 2.75rem;
 }
 
 body:has(app-admin-header.animate-sidebar) {

@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import com.example.demo.security.ResourceAccessService;
 import com.example.demo.dto.response.BookingQuoteDTO;
+import com.example.demo.dto.response.BookingFloorRoomDTO;
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
 import com.example.demo.dto.response.RoomTypeAvailabilityDTO;
@@ -107,12 +108,28 @@ public class ReservationController {
         );
     }
 
+    @GetMapping("/floor-rooms")
+    public List<BookingFloorRoomDTO> listBookingFloorRooms(
+        @RequestParam LocalDate checkIn,
+        @RequestParam LocalDate checkOut,
+        @RequestParam Integer guests
+    ) {
+        return bookingService.listFloorRooms(
+            checkIn,
+            checkOut,
+            guests
+        );
+    }
+
     @PostMapping
     public ReservationDetailDTO createReservation(@Valid @RequestBody ReservationCreateRequestDTO reservation) {
         if (reservation.client() != null && reservation.client().clientId() != null) {
             access.requireOwnClient(reservation.client().clientId());
         }
-        return bookingService.createReservation(reservation.toReservation());
+        return bookingService.createReservation(
+            reservation.toReservation(),
+            reservation.room() != null && Boolean.TRUE.equals(reservation.room().automaticAssignment())
+        );
     }
 
     @PutMapping("/{id}")

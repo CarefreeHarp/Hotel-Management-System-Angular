@@ -239,6 +239,7 @@
   "landing": {
     "scrollProgress": "تقدّم التمرير في الصفحة",
     "hero": {
+      "tagline": "{{ hotel }}، مكان يتجاوز الزمن",
       "imageAlt": "الردهة الرئيسية في {{ hotel }}",
       "cardLabel": "مرحبًا بك في {{ hotel }}",
       "eyebrow": "مرحبًا",
@@ -996,6 +997,7 @@
     "loading": "جارٍ تحميل إقامتك…",
     "error": "تعذّر إتمام طلب الحجز. يرجى المحاولة مرة أخرى.",
     "stepOf": "الخطوة {{ step }} من {{ total }}",
+    "stepCompleted": "مكتملة",
     "progress": "تقدّم الحجز",
     "navigation": "التنقل في الحجز",
     "previousStep": "الخطوة السابقة",
@@ -1004,7 +1006,35 @@
       "dates": "التواريخ",
       "room": "اختيار الغرفة",
       "services": "الخدمات",
-      "payment": "الدفع"
+      "payment": "الدفع",
+      "floor": "الطابق"
+    },
+    "floor": {
+      "area": "{{ meters }} م²",
+      "title": "اختر الطابق والغرفة",
+      "pickRoom": "اضغط على الغرفة التي تعجبك أكثر",
+      "roomList": "غرف هذا الطابق",
+      "automatic": "اختر لي غرفة",
+      "level": "الطابق {{ floor }}",
+      "available": "{{ count }} متاحة",
+      "stairs": "السلالم",
+      "elevators": "المصاعد",
+      "corridor": "الممر",
+      "matching": "نوع الغرفة المختار",
+      "other": "أنواع غرف أخرى",
+      "INACTIVE": "غير نشطة",
+      "OCCUPIED": "محجوزة في هذه التواريخ",
+      "MAINTENANCE": "قيد الصيانة",
+      "INSUFFICIENT_CAPACITY": "السعة غير كافية",
+      "guests": "{{ count }} ضيوف",
+      "beds": "{{ singles }} أسرّة مفردة و{{ doubles }} أسرّة مزدوجة",
+      "bathrooms": "{{ count }} حمامات",
+      "television": "تلفاز {{ inches }} بوصة",
+      "changeTypeTitle": "هل تريد تغيير نوع الغرفة؟",
+      "acceptTypeChange": "قبول التغيير",
+      "changeType": "يغيّر هذا الاختيار نوع الغرفة والسعر.",
+      "continue": "المتابعة بهذه الغرفة",
+      "empty": "لا توجد غرف لعرضها في المخطط."
     },
     "dates": {
       "title": "اختر تواريخك",

@@ -26,7 +26,6 @@ import { ClientPaymentHistoryComponent } from './pages/client-payment-history/cl
 import { ClientServicesDetailComponent } from './pages/client-services-detail/client-services-detail.component';
 import { ClientServicesListComponent } from './pages/client-services-list/client-services-list.component';
 
-import { BookNowComponent } from './pages/book-now/book-now.component';
 import { ReservationDetailComponent } from './pages/reservation-detail/reservation-detail.component';
 
 import { ErrorPageComponent } from './pages/error-page/error-page.component';
@@ -53,7 +52,12 @@ export const routes: Routes = [
     component: ClientsFormComponent,
     data: { profile: true },
   },
-  { path: 'book-now', canActivate: [clientGuard], component: BookNowComponent },
+  {
+    path: 'book-now',
+    canActivate: [clientGuard],
+    loadComponent: () => import('./pages/book-now/book-now.component')
+      .then((module) => module.BookNowComponent),
+  },
   { path: 'reservation/:id/edit', canActivate: [clientGuard], component: ReservationFormComponent },
   { path: 'reservation/:id', canActivate: [clientGuard], component: ReservationDetailComponent },
   // Pantallas de error (400, 403, 404, 500 y 503). Las páginas llegan a ellas sin cambiar la URL.
@@ -74,11 +78,9 @@ export const routes: Routes = [
       { path: 'control-time', loadComponent: () => import('./pages/control-time/control-time.component').then(module => module.ControlTimeComponent) },
       { path: 'accounting', loadComponent: () => import('./pages/accounting/accounting.component').then(module => module.AccountingComponent) },
       { path: 'room-types', component: RoomTypeTablePageComponent },
-      { path: 'room-types/new', component: RoomTypeFormPageComponent },
       { path: 'room-types/:id/edit', component: RoomTypeFormPageComponent },
       { path: 'room-types/:id', component: RoomTypeDetailComponent },
       { path: 'rooms', component: RoomsListComponent },
-      { path: 'rooms/new', component: RoomsFormComponent },
       { path: 'rooms/:id/edit', component: RoomsFormComponent },
       { path: 'rooms/:id', component: RoomsDetailComponent },
       { path: 'services', component: ServicesListComponent },

@@ -91,7 +91,7 @@ public class Reservation {
     @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "room_id")
-    // Habitación asignada. Restricciones: El flujo recibe roomType.roomTypeId y el backend asigna una habitación. Las respuestas usan DTO. Una habitación con reservas no se borra, se puede desactivar.
+    // Habitación asignada. El servidor valida la unidad elegida o asigna una del tipo solicitado. Las respuestas usan DTO.
     private Room room;
     @JsonIgnore
     @ManyToMany
