@@ -602,7 +602,7 @@
     "roomNumber": "Room {{ number }}",
     "list": {
       "title": "Rooms",
-      "create": "+ Add room",
+      "create": "Create room",
       "loading": "Loading rooms…",
       "active": "Active rooms",
       "inactive": "Inactive rooms"
@@ -658,7 +658,7 @@
     "included": "Included",
     "list": {
       "title": "Services",
-      "create": "+ Add service",
+      "create": "Create service",
       "loading": "Loading services…",
       "active": "Active services",
       "inactive": "Inactive services"
@@ -706,7 +706,7 @@
       "watermarkLine1": "Room",
       "watermarkLine2": "Types",
       "title": "Room types",
-      "create": "+ Add Room Type",
+      "create": "Create room type",
       "loading": "Loading room types…",
       "toastTitle": "Catalog Updated",
       "confirmDelete": "Delete room type \"{{ name }}\"? This cannot be undone.",
@@ -760,8 +760,7 @@
       "emptyTitle": "No Room Types Found",
       "emptyText": "No room types matched your current search or filter criteria. Try resetting the filters.",
       "emptyTextAdmin": "No room types matched your current search or filter criteria. Try resetting the filters or creating a new room type.",
-      "clearFilters": "Clear All Filters",
-      "addNew": "+ Add New Room Type"
+      "clearFilters": "Clear All Filters"
     }
   },
   "reservations": {

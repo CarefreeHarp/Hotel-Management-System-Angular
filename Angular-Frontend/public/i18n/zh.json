@@ -602,7 +602,7 @@
     "roomNumber": "{{ number }} 号房",
     "list": {
       "title": "客房",
-      "create": "+ 添加客房",
+      "create": "创建客房",
       "loading": "正在加载客房…",
       "active": "启用的客房",
       "inactive": "停用的客房"
@@ -658,7 +658,7 @@
     "included": "已包含",
     "list": {
       "title": "服务",
-      "create": "+ 添加服务",
+      "create": "创建服务",
       "loading": "正在加载服务…",
       "active": "启用的服务",
       "inactive": "停用的服务"
@@ -706,7 +706,7 @@
       "watermarkLine1": "房",
       "watermarkLine2": "型",
       "title": "房型",
-      "create": "+ 添加房型",
+      "create": "创建房型",
       "loading": "正在加载房型…",
       "toastTitle": "目录已更新",
       "confirmDelete": "删除房型“{{ name }}”？此操作无法撤销。",
@@ -760,8 +760,7 @@
       "emptyTitle": "未找到房型",
       "emptyText": "没有符合当前搜索或筛选条件的房型。请尝试重置筛选条件。",
       "emptyTextAdmin": "没有符合当前搜索或筛选条件的房型。请尝试重置筛选条件或创建新房型。",
-      "clearFilters": "清除所有筛选",
-      "addNew": "+ 添加新房型"
+      "clearFilters": "清除所有筛选"
     }
   },
   "reservations": {
@@ -1603,7 +1602,7 @@
     "list": {
       "title": "工作人员",
       "description": "通过专属门户整理房间的保洁员和维修工。",
-      "create": "新建工作人员",
+      "create": "创建工作人员",
       "loading": "正在加载工作人员…",
       "countOne": "已登记 1 名工作人员",
       "countMany": "已登记 {{ count }} 名工作人员",

@@ -1,1 +1,11 @@
-@use '../../../styles/catalog-list';
+@use '../../../styles/staff-list';
+
+@media (max-width: 640px) {
+  .catalog-heading > a {
+    width: 100%;
+  }
+
+  .page-container {
+    gap: 1.5rem;
+  }
+}

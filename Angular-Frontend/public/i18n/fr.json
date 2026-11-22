@@ -602,7 +602,7 @@
     "roomNumber": "Chambre {{ number }}",
     "list": {
       "title": "Chambres",
-      "create": "+ Ajouter une chambre",
+      "create": "Créer une chambre",
       "loading": "Chargement des chambres…",
       "active": "Chambres actives",
       "inactive": "Chambres inactives"
@@ -658,7 +658,7 @@
     "included": "Inclus",
     "list": {
       "title": "Services",
-      "create": "+ Ajouter un service",
+      "create": "Créer un service",
       "loading": "Chargement des services…",
       "active": "Services actifs",
       "inactive": "Services inactifs"
@@ -706,7 +706,7 @@
       "watermarkLine1": "Types de",
       "watermarkLine2": "chambres",
       "title": "Types de chambres",
-      "create": "+ Ajouter un type de chambre",
+      "create": "Créer un type de chambre",
       "loading": "Chargement des types de chambres…",
       "toastTitle": "Catalogue mis à jour",
       "confirmDelete": "Supprimer le type de chambre « {{ name }} » ? Cette action est irréversible.",
@@ -760,8 +760,7 @@
       "emptyTitle": "Aucun type de chambre trouvé",
       "emptyText": "Aucun type de chambre ne correspond à votre recherche ou à vos filtres. Essayez de réinitialiser les filtres.",
       "emptyTextAdmin": "Aucun type de chambre ne correspond à votre recherche ou à vos filtres. Essayez de réinitialiser les filtres ou de créer un nouveau type de chambre.",
-      "clearFilters": "Effacer tous les filtres",
-      "addNew": "+ Ajouter un nouveau type de chambre"
+      "clearFilters": "Effacer tous les filtres"
     }
   },
   "reservations": {

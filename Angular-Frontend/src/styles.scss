@@ -17,6 +17,7 @@
   --text-xs: 1.1rem;
   --text-s: 1.2rem;
   --text-m: 1.35rem;
+  --text-staff-menu: 1.25rem;
   --text-l: 1.6rem;
   --text-xl: 2rem;
   --text-xxl: clamp(1.8rem, 3vw, 2.5rem);
@@ -44,6 +45,22 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-gold); ou
 .fade-in { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 .fade-in.is-visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } .fade-in { opacity: 1; transform: none; } }
+
+// El encabezado fijo y el contenido de la página son hermanos. El margen interno del body
+// reserva el mismo ancho que ocupa el panel acoplado sin duplicar la estructura de cada página.
+body:has(app-admin-header.staff-sidebar-layout) {
+  --staff-sidebar-width: 17.6rem;
+  --staff-sidebar-duration: 0.55s;
+  --staff-sidebar-row-height: 2.75rem;
+}
+
+body:has(app-admin-header.animate-sidebar) {
+  transition: padding-left var(--staff-sidebar-duration) ease-in-out;
+}
+
+body:has(app-admin-header.is-sidebar-expanded) {
+  padding-left: var(--staff-sidebar-width);
+}
 
 // La marca del plan usa la misma tipografía que el nombre del cliente en su perfil.
 .atlan-plan-name {

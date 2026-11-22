@@ -5,6 +5,9 @@ $ink: #0c1218;
 $line: rgba(221, 232, 239, 0.14);
 $muted: #9faeb9;
 $gold-light: #d3ae7b;
+$brand-width: 8.5rem;
+$header-padding-block: 0.6rem;
+$sidebar-header-scale: 0.8;
 
 // Fija arriba, igual que la barra de la landing, para que las páginas conserven su espacio superior.
 :host {
@@ -21,7 +24,7 @@ $gold-light: #d3ae7b;
   align-items: center;
   gap: 1.25rem;
   min-height: 4.75rem;
-  padding: 0.6rem var(--pad-inline);
+  padding: $header-padding-block var(--pad-inline);
   color: var(--color-text-light);
   background: rgba(10, 16, 21, 0.94);
   border-bottom: 1px solid $line;
@@ -30,10 +33,80 @@ $gold-light: #d3ae7b;
 
 @include menu-toggle.toggle;
 
+:host(.staff-sidebar-layout) {
+  .admin-header {
+    // Las columnas laterales iguales mantienen el logo en el centro aunque cambie el texto del botón.
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0;
+    padding: $header-padding-block * $sidebar-header-scale 1.25rem;
+  }
+
+  .nav-toggle {
+    grid-column: 1;
+    justify-self: start;
+    flex-direction: row;
+    gap: 0.7rem;
+  }
+
+  .admin-brand {
+    grid-column: 2;
+    width: $brand-width * $sidebar-header-scale;
+    margin-inline-end: 0;
+
+    img {
+      // Reserva el alto del logo desde el primer render porque el panel empieza debajo del encabezado.
+      aspect-ratio: 320 / 220;
+    }
+  }
+
+  .drawer-actions {
+    flex: 0 0 auto;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.55rem 0.7rem max(0.55rem, env(safe-area-inset-bottom));
+    border-top-color: $line;
+    background: var(--surface);
+
+    .admin-link,
+    .admin-exit {
+      justify-content: flex-start;
+      min-height: var(--staff-sidebar-row-height);
+      padding: 0.25rem 0.55rem;
+      border-radius: 0.45rem;
+      font-size: var(--text-staff-menu);
+      line-height: 1.2;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      svg {
+        flex-shrink: 0;
+      }
+    }
+
+    // En ventanas de poca altura, el pie cede espacio para que aún se pueda desplazar la lista.
+    @media (max-height: 34rem) {
+      .admin-link,
+      .admin-exit {
+        min-height: 2.15rem;
+      }
+    }
+
+    .admin-exit {
+      padding-inline-start: 0.7rem;
+
+      &:focus-visible {
+        color: $ink;
+        background: var(--color-sky-deep);
+      }
+    }
+  }
+}
+
 // El margen mantiene las acciones al extremo derecho del encabezado.
 .admin-brand {
   flex: 0 0 auto;
-  width: 8.5rem;
+  width: $brand-width;
   margin-inline-end: auto;
 
   img {

@@ -93,6 +93,8 @@ Angular keeps the session and profile identifiers locally and uses route guards 
 
 `AppComponent` contains `RouterOutlet`. Routed pages coordinate data loading and navigation, shared components live under `components/`, and components used by only one page live under that page. Templates and SCSS remain in external files. Public pages compose the shared header and footer where their implemented design uses them. Staff pages use the administration header.
 
+The administrator and front desk areas use a sidebar for navigation. It starts open at viewport widths of 64rem and above, and **Menu** toggles it. On narrower screens, **Menu** opens the sidebar as a dialog. The navigation list can scroll while **My profile**, **Sign out** and **Go to hotel** stay visible at the bottom. **Go to hotel** opens the public landing page while keeping the staff session active.
+
 ```mermaid
 flowchart TD
     App[AppComponent] --> Outlet[RouterOutlet]
@@ -118,7 +120,7 @@ Booking navigation uses an explicit `step` query parameter. The draft persists a
 
 ## Translations
 
-The interface is available in English, Spanish, French, Portuguese, Simplified Chinese, Russian, Arabic and Hebrew. **Language** at the end of the public header menu lists the available languages and marks the current one. The interface reads the browser choice from `localStorage` (`atlan-language`) and reloads after a change. For a signed-in account, the server must first save the new preference. Signing in applies the account preference to the browser. New accounts start in English, and demo accounts use English, Spanish, French or Simplified Chinese. The access token is also stored in `localStorage` after traditional or Google login.
+The interface is available in English, Spanish, French, Portuguese, Simplified Chinese, Russian, Arabic and Hebrew. **Language** at the end of the public header menu lists the available languages and marks the current one. In the administrator and front desk sidebars, select the current language to show the other choices. The interface reads the browser choice from `localStorage` (`atlan-language`) and reloads after a change. For a signed-in account, the server must first save the new preference. Signing in applies the account preference to the browser. New accounts start in English, and demo accounts use English, Spanish, French or Simplified Chinese. The access token is also stored in `localStorage` after traditional or Google login.
 
 `app.config.ts` reads the saved language before Angular starts. It configures Transloco, sets `LOCALE_ID` (for example `en-US`, `es-CO` or `ar`) and, before the first render, loads the dictionary and that language's Angular locale data, so the date, number and currency pipes follow the language. Locale data is downloaded only for the chosen language, keeping it out of the initial bundle. Arabic and Hebrew also set `dir="rtl"` on the page, and flex and grid layouts mirror automatically. English is the fallback: a key missing from another dictionary shows its English text. PDFs and transactional emails resolve the recipient or signed-in account’s preferred language from `users.preferred_language` and use the server dictionaries in `Springboot-Backend/src/main/resources/i18n/`. The accounting PDF contains the current chart captures, so chart labels reflect the interface displayed when it was downloaded.
 

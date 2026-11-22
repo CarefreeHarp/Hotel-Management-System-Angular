@@ -34,21 +34,20 @@
   cursor: not-allowed;
 }
 
-:host(.is-create) {
-  padding: 0.9rem 1.75rem;
-  background: linear-gradient(135deg, var(--color-gold), var(--color-umber));
-  color: var(--color-text-light);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  box-shadow: 0 4px 18px #b88c5a40;
-  transition:
-    transform 0.25s var(--ease),
-    box-shadow 0.25s var(--ease);
+:host(.is-action) {
+  padding: 0.8rem;
+  font-size: var(--text-s);
+  font-weight: 400;
+  line-height: 1.5;
 }
-:host(.is-create:hover) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px #b88c5a59;
+
+:host(.is-action:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.create-icon {
+  flex-shrink: 0;
 }
 
 :host(.is-danger) {

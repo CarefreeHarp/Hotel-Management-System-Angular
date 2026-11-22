@@ -7,13 +7,15 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { fromEvent } from 'rxjs';
+import { fromEvent, merge, startWith } from 'rxjs';
 import { FooterComponent } from '../../components/footer/footer.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { HeroComponent } from './components/hero/hero.component';
 import { HotelVideoComponent } from './components/hotel-video/hotel-video.component';
 import { LandingServicesComponent } from './components/landing-services/landing-services.component';
 import { SuitesComponent } from './components/suites/suites.component';
+
+const HERO_FADE_VIEWPORT_FRACTION = 0.45;
 
 @Component({
   selector: 'app-landing-page',
@@ -32,14 +34,27 @@ import { SuitesComponent } from './components/suites/suites.component';
 export class LandingPageComponent implements AfterViewInit, OnDestroy {
 
   scrollProgress: number = 0;
+  heroScrollProgress = 0;
   isHeaderHidden: boolean = false;
 
   private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private fadeObserver?: IntersectionObserver;
 
   constructor() {
-    fromEvent(window, 'scroll')
-      .pipe(takeUntilDestroyed())
+    merge(
+      fromEvent(
+        window,
+        'scroll',
+      ),
+      fromEvent(
+        window,
+        'resize',
+      ),
+    )
+      .pipe(
+        startWith(undefined),
+        takeUntilDestroyed(),
+      )
       .subscribe(() => this.updateScrollProgress());
   }
 
@@ -76,11 +91,19 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
       ?.disconnect();
   }
   updateScrollProgress(): void {
+    const viewportHeight = window.innerHeight;
+    const scrollOffset = Math.max(0, window.scrollY);
     const maxScroll =
       document
         .documentElement
-        .scrollHeight - window.innerHeight;
+        .scrollHeight - viewportHeight;
     this.scrollProgress =
-      maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+      maxScroll > 0 ? (scrollOffset / maxScroll) * 100 : 0;
+
+    // El título termina de desvanecerse dentro de la portada, con un tramo proporcional a la ventana.
+    this.heroScrollProgress = Math.min(
+      scrollOffset / (viewportHeight * HERO_FADE_VIEWPORT_FRACTION),
+      1,
+    );
   }
 }

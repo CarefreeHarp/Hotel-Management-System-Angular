@@ -7,10 +7,37 @@
 .hero-title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--text-hero); line-height: .95; letter-spacing: .06em; text-align: center; color: #fff; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-title { animation: hero-title-appear 1.4s var(--ease) both; }
+  .hero-title {
+    --hero-title-spread: min(.18em, 1.5vw);
+    --hero-title-spacing: calc(.06em + var(--hero-title-spread) * var(--hero-scroll-progress, 0));
+    opacity: calc(1 - var(--hero-scroll-progress, 0));
+    letter-spacing: var(--hero-title-spacing);
+    white-space: nowrap;
+  }
+
+  // La entrada anima el texto interior. La opacidad del título sigue el scroll desde el primer píxel.
+  .hero-title span {
+    display: inline-block;
+    animation: hero-title-appear 1.4s var(--ease) both;
+  }
+
+  // En pantallas angostas donde el título aún cabe en una línea, se limita su expansión.
+  @media (23rem < width <= 26rem) {
+    .hero-title {
+      --hero-title-spread: .8vw;
+    }
+  }
+
+  // En móviles estrechos se fijan dos líneas para que el espaciado no cambie los saltos al desplazar.
+  @media (max-width: 23rem) {
+    .hero-title {
+      inline-size: min-content;
+      white-space: normal;
+    }
+  }
 }
 
 @keyframes hero-title-appear {
-  from { opacity: 0; transform: translateY(18px); letter-spacing: -0.06em; }
-  to { opacity: 1; transform: translateY(0); letter-spacing: .06em; }
+  from { opacity: 0; transform: translateY(18px); letter-spacing: calc(var(--hero-title-spacing) - .12em); }
+  to { opacity: 1; transform: translateY(0); letter-spacing: inherit; }
 }

@@ -1,13 +1,1 @@
 @use '../../../styles/staff-list';
-
-.create-client-button {
-  color: var(--accent-text);
-  border-color: var(--accent-strong);
-  background: var(--accent-soft);
-}
-
-.create-client-button:not(.is-secondary):hover,
-.create-client-button:focus-visible {
-  color: var(--on-accent);
-  background: var(--accent-strong);
-}

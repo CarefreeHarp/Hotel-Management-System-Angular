@@ -14,7 +14,10 @@
 
   <div class="page-container">
     <header class="catalog-heading">
-      <h1>{{ 'roomTypes.list.title' | transloco }}</h1>
+      <div>
+        <p class="eyebrow">{{ 'common.managementEyebrow' | transloco }}</p>
+        <h1>{{ 'roomTypes.list.title' | transloco }}</h1>
+      </div>
       <a appButton [create]="true" [routerLink]="[base, 'room-types', 'new']"
         >{{ 'roomTypes.list.create' | transloco }}</a
       >

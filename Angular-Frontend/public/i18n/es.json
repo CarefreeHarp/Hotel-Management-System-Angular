@@ -602,7 +602,7 @@
     "roomNumber": "Habitación {{ number }}",
     "list": {
       "title": "Habitaciones",
-      "create": "+ Agregar habitación",
+      "create": "Crear habitación",
       "loading": "Cargando habitaciones…",
       "active": "Habitaciones activas",
       "inactive": "Habitaciones inactivas"
@@ -658,7 +658,7 @@
     "included": "Incluido",
     "list": {
       "title": "Servicios",
-      "create": "+ Agregar servicio",
+      "create": "Crear servicio",
       "loading": "Cargando servicios…",
       "active": "Servicios activos",
       "inactive": "Servicios inactivos"
@@ -706,7 +706,7 @@
       "watermarkLine1": "Tipos de",
       "watermarkLine2": "habitación",
       "title": "Tipos de habitación",
-      "create": "+ Agregar tipo de habitación",
+      "create": "Crear tipo de habitación",
       "loading": "Cargando tipos de habitación…",
       "toastTitle": "Catálogo actualizado",
       "confirmDelete": "¿Eliminar el tipo de habitación \"{{ name }}\"? Esta acción no se puede deshacer.",
@@ -760,8 +760,7 @@
       "emptyTitle": "No se encontraron tipos de habitación",
       "emptyText": "Ningún tipo de habitación coincide con tu búsqueda o filtros. Prueba a limpiar los filtros.",
       "emptyTextAdmin": "Ningún tipo de habitación coincide con tu búsqueda o filtros. Prueba a limpiar los filtros o crea un tipo de habitación nuevo.",
-      "clearFilters": "Limpiar todos los filtros",
-      "addNew": "+ Agregar tipo de habitación"
+      "clearFilters": "Limpiar todos los filtros"
     }
   },
   "reservations": {

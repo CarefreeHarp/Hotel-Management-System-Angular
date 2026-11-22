@@ -602,7 +602,7 @@
     "roomNumber": "Quarto {{ number }}",
     "list": {
       "title": "Quartos",
-      "create": "+ Adicionar quarto",
+      "create": "Criar quarto",
       "loading": "Carregando quartos…",
       "active": "Quartos ativos",
       "inactive": "Quartos inativos"
@@ -658,7 +658,7 @@
     "included": "Incluído",
     "list": {
       "title": "Serviços",
-      "create": "+ Adicionar serviço",
+      "create": "Criar serviço",
       "loading": "Carregando serviços…",
       "active": "Serviços ativos",
       "inactive": "Serviços inativos"
@@ -706,7 +706,7 @@
       "watermarkLine1": "Tipos de",
       "watermarkLine2": "quarto",
       "title": "Tipos de quarto",
-      "create": "+ Adicionar tipo de quarto",
+      "create": "Criar tipo de quarto",
       "loading": "Carregando tipos de quarto…",
       "toastTitle": "Catálogo atualizado",
       "confirmDelete": "Excluir o tipo de quarto \"{{ name }}\"? Esta ação não pode ser desfeita.",
@@ -760,8 +760,7 @@
       "emptyTitle": "Nenhum tipo de quarto encontrado",
       "emptyText": "Nenhum tipo de quarto corresponde à sua busca ou aos filtros. Tente limpar os filtros.",
       "emptyTextAdmin": "Nenhum tipo de quarto corresponde à sua busca ou aos filtros. Tente limpar os filtros ou criar um novo tipo de quarto.",
-      "clearFilters": "Limpar todos os filtros",
-      "addNew": "+ Adicionar novo tipo de quarto"
+      "clearFilters": "Limpar todos os filtros"
     }
   },
   "reservations": {

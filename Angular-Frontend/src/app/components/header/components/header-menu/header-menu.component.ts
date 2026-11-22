@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { SessionService } from '../../../../services/session.service';
 import {
@@ -21,6 +21,7 @@ export interface MenuLink {
   // Clave de traducción del texto.
   labelKey: string;
   path: string;
+  id?: string;
   // Sección de la landing. Sin ella, RouterLink recibe undefined y arma la URL sin "#"
   // (con exactOptionalPropertyTypes su tipo no lo admite, por eso la plantilla usa $any).
   fragment?: string;
@@ -32,7 +33,7 @@ export interface MenuLink {
 
 @Component({
   selector: 'app-header-menu',
-  imports: [RouterLink, RouterLinkActive, TranslocoPipe],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, TranslocoPipe],
   templateUrl: './header-menu.component.html',
   styleUrl: './header-menu.component.scss',
 })
@@ -40,6 +41,22 @@ export class HeaderMenuComponent implements OnDestroy {
   @Input({ required: true }) links: MenuLink[] = [];
   // Parámetros que conservan todos los enlaces: en el sitio público, auth del cliente.
   @Input() queryParams: Params = {};
+  @Input() staffLayout = false;
+  @Input() expanded = false;
+  private isDocked = false;
+
+  @Input() set docked(value: boolean) {
+    if (value && !this.isDocked) {
+      // Al pasar a escritorio, hay que cerrar el modal y liberar el scroll antes de quitarlo de la vista.
+      this.dismissDialog();
+    }
+    this.isDocked = value;
+  }
+
+  get docked(): boolean {
+    return this.isDocked;
+  }
+
   @ViewChild('drawer') private drawer?: ElementRef<HTMLDialogElement>;
   private readonly document = inject(DOCUMENT);
   private readonly http = inject(HttpClient);
@@ -63,7 +80,10 @@ export class HeaderMenuComponent implements OnDestroy {
     this
       .closeSubject
       .pipe(
-      switchMap(() => timer(350).pipe(takeUntil(this.cancelCloseSubject))),
+      switchMap(() => {
+        const fallbackMilliseconds = this.staffLayout ? 620 : 350;
+        return timer(fallbackMilliseconds).pipe(takeUntil(this.cancelCloseSubject));
+      }),
       takeUntilDestroyed(),
     )
       .subscribe(() => this.finishClose());
@@ -203,6 +223,10 @@ export class HeaderMenuComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.dismissDialog();
+  }
+
+  private dismissDialog(): void {
     this
       .drawer
       ?.nativeElement
