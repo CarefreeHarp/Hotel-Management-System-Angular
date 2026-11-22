@@ -20,6 +20,13 @@
   } @placeholder {
     <div class="reviews-placeholder" aria-hidden="true"></div>
   }
+  <!-- «Dónde encontrarnos», antes del pie. El componente se descarga aparte y MapLibre solo al acercarse a la sección. -->
+  <!-- El marcador de posición lleva el mismo id: el enlace «Singapur» del pie encuentra la sección aunque aún no cargue. -->
+  @defer (on immediate) {
+    <app-hotel-location />
+  } @placeholder {
+    <div id="location-section" class="location-placeholder" aria-hidden="true"></div>
+  }
 </main>
 <!-- Tarjeta de felicitación de la celebración del día. Se descarga aparte, fuera del paquete inicial. -->
 @defer (on immediate) {

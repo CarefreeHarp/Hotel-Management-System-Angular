@@ -12,6 +12,7 @@ Hotel management application built with Angular and Spring Boot. It supports pub
 | Reactive state | RxJS 7.8 for HTTP composition, route-driven reads and local component events. |
 | Translations | Transloco 8.4 with JSON dictionaries per language; Angular locale data formats dates, numbers and currency. |
 | Charts | Apache ECharts 6.1.0, imported directly without an Angular wrapper. |
+| Maps | MapLibre GL JS 6.19 with OpenFreeMap vector tiles (no API key), downloaded only when the landing map section approaches the viewport. |
 | Backend | Spring Boot 4.1.0, Java 17+, Spring MVC and constructor-based dependency injection. |
 | Persistence | Spring Data JPA, Hibernate and H2. Lombok generates entity accessors. |
 | Validation | Bean Validation and service-level business rules, with structured API errors. |
@@ -57,7 +58,7 @@ Springboot-Backend/
       Integration/                  ClientRepositoryTest and future repository integration tests
       Mock/                         Repository unit tests with Mockito
     service/
-      Integration/                  ReservationServiceTest and BookingServiceTest with real JPA/H2
+      Integration/                  ReservationServiceTest, BookingServiceTest and GuestCountryServiceTest with real JPA/H2
       Mock/                         ReservationServiceTestMock and BookingServiceTestMock with Mockito
 readme-assets/                      README images and PlantUML diagram source
 ```
@@ -309,6 +310,26 @@ Every time the landing page opens, its logos make an entrance: the header logo, 
 
 The reservation receipt (`ReservationPdfService`) and the rejected AtlanPlus+ renewal notice (`SubscriptionPaymentNoticeService`) use the reservation or subscription holder's ornament on the hotel date the document is generated. The accounting report (`AccountingPdfService`) only uses holidays. The PNG is embedded from local resources once, at 16 mm in the free right end of the masthead on the first page, without moving the title, amounts or charts. An email attachment already queued keeps the ornament it was generated with.
 
+## Where to find us and guest countries
+
+The landing page ends, just before the footer, with **Where to find us**: one map with two views. **See the hotel** opens on Atlan Suites' fictitious location on the Marina Bay waterfront in Singapore, marked with a gold Atlan Suites pin. **Our guests' locations** flies to a world view with one gold point per country represented among the guests; choosing a point, or the country in the list below the map, zooms in on that country and shows its name without moving the page. The map spans the full width of the section, and the hotel's area, description and an OpenStreetMap link sit in the section heading. The **Singapore** text in the footer links to `/hotel#location-section`.
+
+Clients have an optional **country of origin** (`client.country_code`, ISO 3166-1 alpha-2). `ZZ`, the code ISO reserves for private use and CLDR uses for an unknown region, means "not specified" and is the default. Email registration, Google sign-up, **Edit profile** and the staff client form show the same select, with country names from `Intl.DisplayNames` in the active language. `POST /clients`, `PUT /clients/{id}` and `POST /auth/google` accept `countryCode`; a code outside the 249 ISO codes Java knows returns 400 on that field, and an update without it sets the country back to `ZZ`, like the other replaced profile fields.
+
+A reservation stores how many of its guests come from each country in `RESERVATION_GUEST_ORIGIN` (`reservation_id`, `country_code`, `guests`). Its primary key is the reservation and the country, so a country can appear only once per reservation, and the rows always add up to `guestCount`:
+
+| Event | Effect on the guest origins |
+| --- | --- |
+| New booking | Every guest takes the country of the client who booked (`ZZ` if not specified). |
+| Guest count edited (client or staff) | New guests take the holder's country. Fewer guests remove `ZZ` first, then the holder's country, then the largest remaining countries. |
+| Check-in, check-out or a status correction | No change: only the reservation status changes, so nobody is counted twice. |
+| Holder corrects their country | Pending, confirmed and checked-in stays move the guests counted under the old country to the new one, merging with an existing row. Finished stays keep the country they were recorded with. |
+| Reservation saved without origins | Its guests count as `ZZ`. The historical `DataLoader` reservations work this way. |
+
+`GET /guest-countries/public` is public (listed with the other public `GET` routes in `SecurityConfig`) and follows `GuestCountryController → GuestCountryService → ReservationRepository`. The database sums the guests per country over `CHECKED_IN` and `CHECKED_OUT` stays, and the response contains only the codes of the represented countries, alphabetically: `{"countries":["AR","AU","BR",…]}`. It never includes counts, names, dates, reservation data or `ZZ`. Angular places each code with a local coordinate catalog (`hotel-location/country-centers.ts`). `DataLoader` gives the demo clients fictitious countries and adds six group stays with mixed origins: five finished or in progress (14 countries on the map) and one confirmed group that will appear after check-in.
+
+`HotelLocationComponent` is loaded with `@defer (on immediate)`, and an `IntersectionObserver` with a 600 px margin downloads MapLibre (`import('maplibre-gl')`), its stylesheet and the OpenFreeMap Positron style only when the section approaches the viewport. `angular.json` emits `maplibre-gl.css` without injecting it and copies MapLibre's worker to `/maplibre/`. The map is created outside Angular's zone, recolored with the hotel palette from CSS variables (dark "Tinta" or light "Bruma", repainted when the theme changes without a reload) and shows place names in the page language. Its controls, cooperative-gesture hints and marker labels come from Transloco through MapLibre's `locale` option, and the OpenFreeMap / OpenMapTiles / OpenStreetMap attribution stays visible. The country list is plain HTML: it works with the keyboard and screen readers and remains available, as text, when WebGL, the style or the library cannot load.
+
 ## Reporting and Apache ECharts
 
 Accounting uses **[Apache ECharts 6.1.0](https://echarts.apache.org/handbook/en/basics/import/)** directly. The accounting route is lazy-loaded, keeping its chart code outside the initial application bundle. Only the required pie, line and bar charts, SVG renderer, grid, graphic, tooltip, legend, zoom, toolbox and accessibility modules are registered.
@@ -327,7 +348,7 @@ These aggregates are current snapshots over retained records. Net collections ar
 
 ## Database model
 
-Hibernate maps users, accommodation, reservations, subscriptions, services, folios, payments, refunds, ratings and notifications to H2. A reservation has its own folio. A subscription has a folio per billed period, with multiple payment attempts when needed. Each folio stores a required `concept` enum (`RESERVATION` or `SUBSCRIPTION`) and a required final `total`. Reservation edits keep that folio total synchronized with the contracted reservation amount, including its historical discount. Folio links to reservations and subscriptions are nullable to support subscription invoices and retained history after a plan ends. A subscription folio keeps its original `billingDate`, even when `Payment.paidAt` records a later manual payment. Each reservation has at most one rating. Each notification belongs to one user account and is deleted with it; the reservation data it shows are copied values rather than a foreign key. `USERS` stores each account’s email, BCrypt password, preferred language and optional birthday (day and month only). `ROLES` contains `ADMIN`, `OPERATOR`, `CLIENT`, `JANITOR` and `LABORER`, and `USER_ROLES` links accounts to roles. Client, administrator, operator and worker profiles reference a user through `user_id`. Worker `type` decides which rooms the worker sees and determines its corresponding role.
+Hibernate maps users, accommodation, reservations, subscriptions, services, folios, payments, refunds, ratings and notifications to H2. A reservation has its own folio. A subscription has a folio per billed period, with multiple payment attempts when needed. Each folio stores a required `concept` enum (`RESERVATION` or `SUBSCRIPTION`) and a required final `total`. Reservation edits keep that folio total synchronized with the contracted reservation amount, including its historical discount. Folio links to reservations and subscriptions are nullable to support subscription invoices and retained history after a plan ends. A subscription folio keeps its original `billingDate`, even when `Payment.paidAt` records a later manual payment. Each reservation has at most one rating. Each client has a country of origin (`ZZ` when not specified), and `RESERVATION_GUEST_ORIGIN` stores each reservation's guests per country, one row per country. Each notification belongs to one user account and is deleted with it; the reservation data it shows are copied values rather than a foreign key. `USERS` stores each account’s email, BCrypt password, preferred language and optional birthday (day and month only). `ROLES` contains `ADMIN`, `OPERATOR`, `CLIENT`, `JANITOR` and `LABORER`, and `USER_ROLES` links accounts to roles. Client, administrator, operator and worker profiles reference a user through `user_id`. Worker `type` decides which rooms the worker sees and determines its corresponding role.
 
 ![Atlan Suites entity–relationship diagram](readme-assets/entity-relationship.png)
 

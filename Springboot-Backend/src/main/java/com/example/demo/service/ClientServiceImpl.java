@@ -86,6 +86,8 @@ public class ClientServiceImpl implements ClientService {
         ));
         // El cumpleaños opcional se guarda en la cuenta, igual que el correo.
         DecorationCalendar.applyBirthday(client.getUser(), client.getBirthdayMonth(), client.getBirthdayDay());
+        // País de origen opcional: sin elegir queda «sin informar» (ZZ).
+        client.setCountryCode(GuestOrigins.normalize(client.getCountryCode()));
         clientRepository.save(client);
         accountEmail.confirmation(client);
     }
@@ -112,6 +114,9 @@ public class ClientServiceImpl implements ClientService {
             .setEmail(client.getEmail());
         // Editar el perfil reemplaza el cumpleaños como los demás campos: sin día ni mes se borra.
         DecorationCalendar.applyBirthday(client.getUser(), client.getBirthdayMonth(), client.getBirthdayDay());
+        // El país también se reemplaza. Se lee el anterior antes de guardar: save() copia el nuevo en la entidad administrada.
+        String previousCountry = registeredClient.getCountryCode();
+        client.setCountryCode(GuestOrigins.normalize(client.getCountryCode()));
         // Editar el perfil conserva la vinculación verificada previamente con Google.
         client.setGoogleSubject(registeredClient.getGoogleSubject());
         // Cambiar el correo exige confirmar el nuevo buzón; no hereda la verificación anterior.
@@ -121,6 +126,12 @@ public class ClientServiceImpl implements ClientService {
         client.setEmailVerified(!emailChanged && registeredClient.isEmailVerified());
 
         clientRepository.save(client);
+        // Corregir el país actualiza las estancias que no han terminado; las terminadas conservan su dato.
+        if (!client
+            .getCountryCode()
+            .equals(previousCountry)) {
+            reservationService.moveHolderCountry(clientId, previousCountry, client.getCountryCode());
+        }
         if (emailChanged) {
             accountEmail.confirmation(client);
             // C24: la sesión actual sigue abierta, pero el próximo acceso exige confirmar el correo nuevo.

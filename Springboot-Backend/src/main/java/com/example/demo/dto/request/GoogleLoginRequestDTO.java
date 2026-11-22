@@ -9,7 +9,9 @@ public record GoogleLoginRequestDTO(
     String phone,
     // Cumpleaños opcional del formulario complementario. El servicio comprueba que la fecha exista.
     Integer birthdayMonth,
-    Integer birthdayDay
+    Integer birthdayDay,
+    // País de origen opcional (ISO 3166-1 alfa-2). Sin valor queda «sin informar».
+    String countryCode
 ) {
     // Evita incluir el token en registros de diagnóstico.
     @Override

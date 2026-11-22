@@ -248,6 +248,12 @@
                 [submitted]="clientRegisterSubmitted"
               />
 
+              <app-country-field
+                fieldId="client-reg-country"
+                [control]="clientRegisterForm.controls.countryCode"
+                [submitted]="clientRegisterSubmitted"
+              />
+
               <app-form-field
                 fieldId="client-reg-password"
                 [label]="'common.fields.password' | transloco"

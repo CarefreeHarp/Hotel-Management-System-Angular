@@ -241,6 +241,11 @@
     "hint": "Only the day and month. On your birthday, the hotel home page and your documents will celebrate with you.",
     "incomplete": "Choose both the month and the day, or leave both empty."
   },
+  "countryField": {
+    "label": "Country of origin",
+    "unknown": "Not specified",
+    "hint": "Optional. Your bookings count every guest under this country; the map on our home page only shows countries, never names."
+  },
   "greetings": {
     "eyebrow": "A card for you",
     "signature": "With warm wishes, the Atlan Suites team",
@@ -365,6 +370,52 @@
       "loading": "Loading reviews…",
       "loadError": "Reviews could not be loaded.",
       "empty": "There are no reviews yet. Guests can rate their stay after check-out."
+    },
+    "location": {
+      "eyebrow": "Location",
+      "title": "Where to find us",
+      "intro": "Atlan Suites stands on the Marina Bay waterfront in Singapore. Explore the neighbourhood or discover the countries our guests travel from.",
+      "views": {
+        "label": "Map view",
+        "hotel": "See the hotel",
+        "guests": "Our guests' locations"
+      },
+      "map": {
+        "loading": "Loading map…",
+        "error": "The interactive map is not available right now. The hotel details and the list of countries are still available here."
+      },
+      "hotel": {
+        "eyebrow": "Our address",
+        "area": "Marina Bay",
+        "text": "On the waterfront promenade, a few minutes from the business district, the bay gardens and the riverside quays.",
+        "directions": "Open in OpenStreetMap",
+        "markerLabel": "Atlan Suites, Marina Bay, Singapore"
+      },
+      "guests": {
+        "title": "Countries represented",
+        "countOne": "{{ count }} country among our guests",
+        "countMany": "{{ count }} countries among our guests",
+        "hint": "Choose a country to zoom in on the map.",
+        "listOnly": "These are the countries our guests have travelled from.",
+        "empty": "Soon you will see here the countries our guests come from.",
+        "loading": "Loading countries…",
+        "loadError": "The countries could not be loaded."
+      },
+      "controls": {
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "resetBearing": "Reset the map to north",
+        "fullscreenEnter": "Enter full screen",
+        "fullscreenExit": "Exit full screen",
+        "toggleAttribution": "Show or hide map credits",
+        "mapFeedback": "Report a map issue",
+        "mapTitle": "Map of Atlan Suites and our guests' countries",
+        "markerTitle": "Map marker",
+        "popupClose": "Close",
+        "windowsHelp": "Use Ctrl + scroll to zoom the map",
+        "macHelp": "Use ⌘ + scroll to zoom the map",
+        "mobileHelp": "Use two fingers to move the map"
+      }
     }
   },
   "clientInfo": {

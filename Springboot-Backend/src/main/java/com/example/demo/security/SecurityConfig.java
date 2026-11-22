@@ -79,7 +79,8 @@ public class SecurityConfig {
                     "/account-email/reset"
                 )
                 .permitAll()
-                // El catálogo, la disponibilidad y las reseñas de la landing se pueden usar antes de iniciar sesión.
+                // El catálogo, la disponibilidad, las reseñas y el mapa de la landing se pueden usar antes de iniciar sesión.
+                // /guest-countries/public solo devuelve códigos de país agregados, sin datos personales ni de reservas.
                 .requestMatchers(
                     HttpMethod.GET,
                     "/auth/google/config",
@@ -89,7 +90,8 @@ public class SecurityConfig {
                     "/reservations/quote",
                     "/services/catalog",
                     "/services/by-url-name/{urlName}",
-                    "/ratings/public"
+                    "/ratings/public",
+                    "/guest-countries/public"
                 )
                 .permitAll()
                 .requestMatchers(

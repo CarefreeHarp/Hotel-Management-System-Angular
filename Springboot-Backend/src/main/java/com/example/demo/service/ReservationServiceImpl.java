@@ -85,6 +85,14 @@ public class ReservationServiceImpl implements ReservationService {
         return reservationRepository.clearClient(clientId);
     }
 
+    /** Usa el mismo bloqueo que las ediciones para no mezclar el cambio con otra corrección simultánea. */
+    @Override
+    public void moveHolderCountry(Integer clientId, String previousCountry, String currentCountry) {
+        for (Reservation reservation : reservationRepository.lockByClientAndStatus(clientId, GuestOrigins.OPEN)) {
+            GuestOrigins.move(reservation.getGuestOrigins(), previousCountry, currentCountry);
+        }
+    }
+
     /** La transacción termina antes de que el coordinador avance al siguiente día. Repetirla no altera estados terminales. */
     @Override
     public int markNoShows(LocalDate day) {
@@ -266,9 +274,12 @@ public class ReservationServiceImpl implements ReservationService {
         boolean financialChange = stayChanged || !oldServices.equals(new HashSet<>(selectedIds));
         BigDecimal nightly = sameType ? current.getNightlyPrice() : type.getNightlyPrice();
         ReservationStatus status = billingService.updateFolio(current, input, nightly, selected, financialChange);
+        int previousGuests = current.getGuestCount();
         current.setCheckInDate(input.getCheckInDate());
         current.setCheckOutDate(input.getCheckOutDate());
         current.setGuestCount(input.getGuestCount());
+        // El desglose por país sigue sumando guestCount. Corregir el estado no toca las filas, así que no duplica.
+        GuestOrigins.resize(current.getGuestOrigins(), previousGuests, input.getGuestCount(), GuestOrigins.holder(current));
         current.setRoom(assigned);
         current.setNightlyPrice(nightly);
         current.setServices(new ArrayList<>(selected));

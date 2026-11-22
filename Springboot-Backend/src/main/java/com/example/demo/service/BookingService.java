@@ -262,6 +262,8 @@ public class BookingService {
                 .client(client)
                 .room(room)
                 .services(reservationRules.selectedServices(serviceIds))
+                // Todos los huéspedes toman el país de quien reserva (ZZ si no lo informó). Queda guardado en la reserva.
+                .guestOrigins(GuestOrigins.allFrom(client.getCountryCode(), input.getGuestCount()))
                 .build());
         billingService.createFolio(
             reservation,

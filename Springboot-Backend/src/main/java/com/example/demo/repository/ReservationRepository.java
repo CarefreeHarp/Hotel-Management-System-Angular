@@ -1,5 +1,6 @@
 package com.example.demo.repository;
 
+import com.example.demo.dto.response.GuestCountryTotalDTO;
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.entities.Reservation;
 import com.example.demo.entities.enums.ReservationStatus;
@@ -171,4 +172,32 @@ public interface ReservationRepository extends JpaRepository<Reservation, Intege
 
     // Indica si la habitación tiene un huésped alojado al terminar su limpieza o mantenimiento.
     boolean existsByRoom_RoomIdAndStatus(Integer roomId, ReservationStatus status);
+
+    // Reservas del titular en los estados indicados, bloqueadas para mover sus huéspedes al país corregido.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT reservation
+            FROM Reservation reservation
+            WHERE reservation.client.clientId = :clientId
+              AND reservation.status IN :statuses
+            """)
+    List<Reservation> lockByClientAndStatus(
+            @Param("clientId") Integer clientId,
+            @Param("statuses") Collection<ReservationStatus> statuses);
+
+    /*
+     * Huéspedes por país de las reservas en los estados indicados (el mapa usa CHECKED_IN y CHECKED_OUT).
+     * 1. Cada reserva tiene una fila por país en reservation_guest_origin: KEY es el país y VALUE los huéspedes.
+     * 2. Se suma por país. El check-out solo cambia el estado de la misma reserva, así que nadie cuenta dos veces.
+     * 3. Ordena por código para que la respuesta pública sea estable.
+     */
+    @Query("""
+            SELECT new com.example.demo.dto.response.GuestCountryTotalDTO(KEY(origin), SUM(VALUE(origin)))
+            FROM Reservation reservation
+            JOIN reservation.guestOrigins origin
+            WHERE reservation.status IN :statuses
+            GROUP BY KEY(origin)
+            ORDER BY KEY(origin)
+            """)
+    List<GuestCountryTotalDTO> sumGuestsByCountry(@Param("statuses") Collection<ReservationStatus> statuses);
 }

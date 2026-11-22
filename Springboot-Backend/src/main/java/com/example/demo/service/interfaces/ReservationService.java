@@ -23,6 +23,12 @@ public interface ReservationService {
 
     int clearClient(Integer clientId);
 
+    /**
+     * El titular corrigió su país de origen: en sus estancias sin terminar, los huéspedes contados con
+     * el país anterior pasan al nuevo. Las estancias terminadas o canceladas conservan su dato.
+     */
+    void moveHolderCountry(Integer clientId, String previousCountry, String currentCountry);
+
     long countByRoom(Integer roomId);
 
     long countByService(Integer serviceId);

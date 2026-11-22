@@ -39,6 +39,9 @@ import lombok.ToString;
 // Evita que las trazas de depuración impriman credenciales o identificadores externos.
 @ToString(exclude = { "reservations", "password", "googleSubject" })
 public class Client {
+    // Código que ISO 3166 reserva para uso propio y CLDR usa como «región desconocida»: país «sin informar».
+    public static final String UNKNOWN_COUNTRY = "ZZ";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "client_id")
@@ -89,6 +92,12 @@ public class Client {
     private Integer birthdayMonth;
     @Transient
     private Integer birthdayDay;
+    @Builder.Default
+    @Column(name = "country_code", nullable = false, length = 2, columnDefinition = "varchar(2) default 'ZZ'")
+    @Pattern(regexp = "[A-Z]{2}", message = "Choose a country from the list.")
+    // País de origen. Restricciones: Código ISO 3166-1 alfa-2 en mayúsculas o ZZ («sin informar», el valor inicial).
+    // Las reservas nuevas lo copian para todos sus huéspedes; el servicio valida que el código exista.
+    private String countryCode = UNKNOWN_COUNTRY;
     @Column(name = "profile_photo", length = 500)
     @Size(max = 500, message = "The photo URL cannot exceed 500 characters.")
     @Pattern(regexp = "(https?://\\S+)?", message = "Enter a photo URL that starts with http:// or https://.")

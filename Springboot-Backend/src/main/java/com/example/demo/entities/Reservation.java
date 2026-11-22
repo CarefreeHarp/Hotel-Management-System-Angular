@@ -3,7 +3,9 @@ package com.example.demo.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.example.demo.entities.enums.ReservationStatus;
 import com.fasterxml.jackson.annotation.JsonCreator;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -14,6 +16,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
@@ -25,7 +28,9 @@ import java.time.temporal.ChronoUnit;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -40,7 +45,7 @@ import lombok.ToString;
 @NoArgsConstructor(onConstructor_ = @JsonCreator)
 @AllArgsConstructor
 @Builder
-@ToString(exclude = { "client", "room", "services" })
+@ToString(exclude = { "client", "room", "services", "guestOrigins" })
 public class Reservation {
 
     @Id
@@ -101,6 +106,18 @@ public class Reservation {
     // Servicios contratados con la reserva. Restricciones: El flujo recibe serviceId. Las respuestas usan DTO. Un servicio con reservas no se borra, se desactiva.
     private List<Service> services = new ArrayList<>();
 
+    @JsonIgnore
+    @ElementCollection
+    @CollectionTable(name = "reservation_guest_origin", joinColumns = @JoinColumn(name = "reservation_id"))
+    @MapKeyColumn(name = "country_code", length = 2)
+    @Column(name = "guests", nullable = false)
+    @EqualsAndHashCode.Exclude
+    @Builder.Default
+    // Huéspedes por país de origen (ISO 3166-1 alfa-2, ZZ = sin informar). Restricciones: la suma es guestCount.
+    // Una fila por país: la clave (reservation_id, country_code) impide repetir un país en la misma reserva.
+    // Al reservar, todos toman el país del titular. Se modifica con GuestOrigins y nunca sale en el JSON.
+    private Map<String, Integer> guestOrigins = new HashMap<>();
+
     @Transient
     // Pago inicial opcional del flujo de reserva. Solo entrada, no es una columna.
     private Payment initialPayment;
@@ -119,8 +136,14 @@ public class Reservation {
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** Los datos iniciales y fixtures directos también deben guardar el total final antes del INSERT. */
+    /** JPA llama este método antes de persistir una entidad nueva: completa los datos derivados que falten. */
     @PrePersist
+    private void beforeInsert() {
+        initializeTotal();
+        initializeGuestOrigins();
+    }
+
+    /** Los datos iniciales y fixtures directos también deben guardar el total final antes del INSERT. */
     private void initializeTotal() {
         // JPA llama este método antes de persistir una entidad nueva. Respeta los totales ya calculados por el servicio.
         if (total == null) {
@@ -132,6 +155,19 @@ public class Reservation {
                 original = original.add(service.getPrice());
             }
             updateTotal(original);
+        }
+    }
+
+    /**
+     * Una reserva guardada sin desglose (ejemplos históricos o fixtures directos) cuenta a todos sus
+     * huéspedes como «sin informar». El flujo de reserva ya trae el país del titular.
+     */
+    private void initializeGuestOrigins() {
+        if (guestOrigins == null) {
+            guestOrigins = new HashMap<>();
+        }
+        if (guestOrigins.isEmpty() && guestCount != null) {
+            guestOrigins.put(Client.UNKNOWN_COUNTRY, guestCount);
         }
     }
 }

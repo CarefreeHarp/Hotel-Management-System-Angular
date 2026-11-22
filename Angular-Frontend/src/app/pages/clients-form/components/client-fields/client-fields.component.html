@@ -75,6 +75,11 @@
         [day]="form.controls.birthdayDay"
         [submitted]="submitted"
       />
+      <app-country-field
+        fieldId="countryCode"
+        [control]="form.controls.countryCode"
+        [submitted]="submitted"
+      />
       <app-form-field
         fieldId="profilePhoto"
         [placeholder]="'examplePlaceholders.photo' | transloco"

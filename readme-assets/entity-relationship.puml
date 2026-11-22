@@ -70,6 +70,7 @@ entity "CLIENT" as client {
   * user_id : INT <<FK>> [NOT NULL, UNIQUE]
   google_subject : VARCHAR(255) [NULLABLE, UNIQUE]
   * email_verified : BOOLEAN [NOT NULL]
+  * country_code : VARCHAR(2) [NOT NULL] -- ISO 3166-1 alfa-2; ZZ = sin informar
   profile_photo : VARCHAR(500) [NULLABLE]
 }
 
@@ -174,6 +175,14 @@ entity "RESERVATION_SERVICE" as reservation_service {
   * service_id : INT <<FK>> [NOT NULL] -- [ON DELETE RESTRICT]
 }
 
+' Huéspedes por país de origen. Una fila por país y reserva; la suma de guests es guest_count.
+entity "RESERVATION_GUEST_ORIGIN" as reservation_guest_origin {
+  * reservation_id : INT <<PK, FK>> [NOT NULL] -- [ON DELETE CASCADE]
+  * country_code : VARCHAR(2) <<PK>> [NOT NULL] -- ISO 3166-1 alfa-2; ZZ = sin informar
+  --
+  * guests : INT [NOT NULL]
+}
+
 entity "RATING" as rating {
   * rating_id : INT <<PK, auto_increment>>
   --
@@ -247,6 +256,7 @@ client |o--o{ reservation : "places [ON DELETE SET NULL]"
 room |o--o{ reservation : "assigned to [ON DELETE RESTRICT]"
 reservation ||-right-o| rating : "rated with [ON DELETE CASCADE]"
 reservation ||--o{ reservation_service : "includes [ON DELETE CASCADE]"
+reservation ||--o{ reservation_guest_origin : "guests come from [ON DELETE CASCADE]"
 service ||-left-o{ reservation_service : "contracted in [ON DELETE RESTRICT]"
 service ||--o{ service_image : "has [ON DELETE CASCADE]"
 reservation |o--o| folio : "generates [ON DELETE CASCADE]"

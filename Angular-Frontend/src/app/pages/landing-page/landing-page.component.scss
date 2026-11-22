@@ -14,6 +14,12 @@ main {
     background: var(--page-gradient);
 }
 
+// Mismo criterio para «Dónde encontrarnos»: alto aproximado del mapa y su encabezado.
+.location-placeholder {
+    min-height: 48rem;
+    background: var(--page-gradient);
+}
+
 .scroll-progress {
     position: fixed;
     top: 0;

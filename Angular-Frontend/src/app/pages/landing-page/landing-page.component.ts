@@ -15,6 +15,8 @@ import { HotelVideoComponent } from './components/hotel-video/hotel-video.compon
 // Import propio: Angular solo carga aparte la sección si nada más comparte esta línea.
 import { GuestReviewsComponent } from './components/guest-reviews/guest-reviews.component';
 import { GreetingCardComponent } from './components/greeting-card/greeting-card.component';
+// Import propio, igual que las reseñas: así la sección del mapa queda en su propio paquete diferido.
+import { HotelLocationComponent } from './components/hotel-location/hotel-location.component';
 import { LandingServicesComponent } from './components/landing-services/landing-services.component';
 import { SuitesComponent } from './components/suites/suites.component';
 
@@ -29,6 +31,7 @@ import { SuitesComponent } from './components/suites/suites.component';
     LandingServicesComponent,
     GuestReviewsComponent,
     GreetingCardComponent,
+    HotelLocationComponent,
     TranslocoPipe,
   ],
   templateUrl: './landing-page.component.html',

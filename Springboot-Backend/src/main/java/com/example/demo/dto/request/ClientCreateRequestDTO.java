@@ -74,7 +74,10 @@ public record ClientCreateRequestDTO(
     Integer birthdayMonth,
     @Min(value = 1, message = "Choose a day.")
     @Max(value = 31, message = "Choose a day.")
-    Integer birthdayDay
+    Integer birthdayDay,
+    // País de origen opcional (ISO 3166-1 alfa-2). Sin valor, o con ZZ, queda «sin informar».
+    @Size(max = 2, message = "Choose a country from the list.")
+    String countryCode
 ) {
 
     public Client toClient() {
@@ -88,6 +91,7 @@ public record ClientCreateRequestDTO(
         client.setPassword(password);
         client.setBirthdayMonth(birthdayMonth);
         client.setBirthdayDay(birthdayDay);
+        client.setCountryCode(countryCode);
         return client;
     }
 

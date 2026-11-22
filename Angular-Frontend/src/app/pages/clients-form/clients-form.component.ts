@@ -34,6 +34,7 @@ import {
 import { ClientFieldsComponent } from './components/client-fields/client-fields.component';
 import { DecorationService } from '../../services/decoration.service';
 import { birthdayFormValue, birthdayPayload } from '../../utils/birthday';
+import { UNKNOWN_COUNTRY } from '../../utils/countries';
 
 export type ClientForm = FormGroup<{
   name: FormControl<string>;
@@ -45,6 +46,7 @@ export type ClientForm = FormGroup<{
   profilePhoto: FormControl<string>;
   birthdayMonth: FormControl<string>;
   birthdayDay: FormControl<string>;
+  countryCode: FormControl<string>;
 }>;
 
 @Component({
@@ -120,6 +122,8 @@ export class ClientsFormComponent implements OnInit {
     // Cumpleaños opcional. BirthdayFieldsComponent agrega la regla "los dos o ninguno".
     birthdayMonth: new FormControl('', { nonNullable: true }),
     birthdayDay: new FormControl('', { nonNullable: true }),
+    // País de origen opcional. reset() vuelve a «sin informar».
+    countryCode: new FormControl(UNKNOWN_COUNTRY, { nonNullable: true }),
   });
 
   constructor() {
@@ -234,6 +238,7 @@ export class ClientsFormComponent implements OnInit {
       email: client.email,
       profilePhoto: client.profilePhoto ?? '',
       ...birthdayFormValue(client.birthdayMonth, client.birthdayDay),
+      countryCode: client.countryCode || UNKNOWN_COUNTRY,
     });
   }
 
@@ -280,6 +285,7 @@ export class ClientsFormComponent implements OnInit {
       ...(profilePhoto ? { profilePhoto } : {}),
       // Sin día ni mes no se envía nada: al editar, el backend borra el cumpleaños guardado.
       ...birthdayPayload(value.birthdayMonth, value.birthdayDay),
+      countryCode: value.countryCode,
     };
     if (!this.isCreateMode && this.clientId === undefined) {
       return EMPTY;

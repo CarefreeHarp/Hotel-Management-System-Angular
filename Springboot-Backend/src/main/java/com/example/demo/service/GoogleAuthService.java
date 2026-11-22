@@ -114,6 +114,8 @@ public class GoogleAuthService {
             .lastName(trim(request.lastName()))
                 .nationalId(trim(request.nationalId()))
             .phone(trim(request.phone()))
+                // País de origen opcional: sin elegir queda «sin informar»; un código inexistente se rechaza.
+                .countryCode(GuestOrigins.normalize(request.countryCode()))
                 // La foto procede del token firmado y no de una URL arbitraria enviada por el formulario.
                 .profilePhoto(photo(identity))
                 // Contraseña aleatoria no comunicada: no se usa el token como contraseña ni se guarda en la base.

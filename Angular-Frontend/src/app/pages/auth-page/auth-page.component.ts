@@ -15,7 +15,9 @@ import { ButtonComponent } from '../../components/button/button.component';
 import { FooterComponent } from '../../components/footer/footer.component';
 import { FormFieldComponent } from '../../components/form-field/form-field.component';
 import { BirthdayFieldsComponent } from '../../components/birthday-fields/birthday-fields.component';
+import { CountryFieldComponent } from '../../components/country-field/country-field.component';
 import { birthdayPayload } from '../../utils/birthday';
+import { UNKNOWN_COUNTRY } from '../../utils/countries';
 import { HeaderComponent } from '../../components/header/header.component';
 // Componente independiente para el acceso con Google y el registro complementario.
 import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
@@ -47,6 +49,7 @@ import {
     FooterComponent,
     FormFieldComponent,
     BirthdayFieldsComponent,
+    CountryFieldComponent,
     ButtonComponent,
     TranslocoPipe,
   ],
@@ -94,6 +97,8 @@ export class AuthPageComponent implements OnInit {
     // Cumpleaños opcional. BirthdayFieldsComponent agrega la regla "los dos o ninguno".
     birthdayMonth: [''],
     birthdayDay: [''],
+    // País de origen opcional: empieza en «sin informar».
+    countryCode: [UNKNOWN_COUNTRY],
   });
 
   loginSubmitted = false;
@@ -221,6 +226,7 @@ export class AuthPageComponent implements OnInit {
       password: registration.password,
       ...(profilePhoto ? { profilePhoto } : {}),
       ...birthdayPayload(registration.birthdayMonth, registration.birthdayDay),
+      countryCode: registration.countryCode,
     };
 
     return this

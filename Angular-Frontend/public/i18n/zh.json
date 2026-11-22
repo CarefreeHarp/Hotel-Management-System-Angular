@@ -241,6 +241,11 @@
     "hint": "只需日期和月份。在您生日当天，酒店首页和您的文件会与您一同庆祝。",
     "incomplete": "请同时选择月份和日期，或两者都留空。"
   },
+  "countryField": {
+    "label": "原籍国家/地区",
+    "unknown": "未填写",
+    "hint": "选填。您的预订会将所有住客计入此国家/地区；首页地图只显示国家/地区，从不显示姓名。"
+  },
   "greetings": {
     "eyebrow": "给您的贺卡",
     "signature": "Atlan Suites 团队敬上",
@@ -365,6 +370,52 @@
       "loading": "正在加载评价…",
       "loadError": "无法加载评价。",
       "empty": "暂无评价。住客可在退房后为入住打分。"
+    },
+    "location": {
+      "eyebrow": "位置",
+      "title": "如何找到我们",
+      "intro": "Atlan Suites 坐落于新加坡滨海湾畔。探索周边环境，或了解我们的住客来自哪些国家/地区。",
+      "views": {
+        "label": "地图视图",
+        "hotel": "查看酒店",
+        "guests": "我们客户的所在地"
+      },
+      "map": {
+        "loading": "正在加载地图…",
+        "error": "交互式地图暂时无法使用。酒店信息和国家/地区列表仍可在此查看。"
+      },
+      "hotel": {
+        "eyebrow": "我们的地址",
+        "area": "滨海湾",
+        "text": "位于海滨步道旁，距商业区、海湾花园和河畔码头仅几分钟路程。",
+        "directions": "在 OpenStreetMap 中打开",
+        "markerLabel": "Atlan Suites，新加坡滨海湾"
+      },
+      "guests": {
+        "title": "住客来源国家/地区",
+        "countOne": "住客来自 {{ count }} 个国家/地区",
+        "countMany": "住客来自 {{ count }} 个国家/地区",
+        "hint": "选择一个国家/地区，在地图上放大查看。",
+        "listOnly": "这些是我们的住客来自的国家/地区。",
+        "empty": "这里很快会显示住客的来源国家/地区。",
+        "loading": "正在加载国家/地区…",
+        "loadError": "无法加载国家/地区。"
+      },
+      "controls": {
+        "zoomIn": "放大",
+        "zoomOut": "缩小",
+        "resetBearing": "将地图朝向正北",
+        "fullscreenEnter": "全屏",
+        "fullscreenExit": "退出全屏",
+        "toggleAttribution": "显示或隐藏地图来源",
+        "mapFeedback": "报告地图问题",
+        "mapTitle": "Atlan Suites 及住客来源国家/地区地图",
+        "markerTitle": "地图标记",
+        "popupClose": "关闭",
+        "windowsHelp": "按住 Ctrl 并滚动以缩放地图",
+        "macHelp": "按住 ⌘ 并滚动以缩放地图",
+        "mobileHelp": "用两根手指移动地图"
+      }
     }
   },
   "clientInfo": {

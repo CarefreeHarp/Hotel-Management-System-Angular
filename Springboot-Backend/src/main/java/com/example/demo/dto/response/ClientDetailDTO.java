@@ -23,6 +23,8 @@ public class ClientDetailDTO {
     // Cumpleaños opcional de la cuenta (día y mes). El formulario de perfil lo muestra y lo devuelve al guardar.
     private Integer birthdayMonth;
     private Integer birthdayDay;
+    // País de origen (ISO 3166-1 alfa-2). ZZ significa «sin informar».
+    private String countryCode;
 
     public static ClientDetailDTO fromClient(Client client) {
         return new ClientDetailDTO(
@@ -34,7 +36,8 @@ public class ClientDetailDTO {
             client.getEmail(),
             client.getProfilePhoto(),
             client.getBirthdayMonth(),
-            client.getBirthdayDay()
+            client.getBirthdayDay(),
+            client.getCountryCode()
         );
     }
 }

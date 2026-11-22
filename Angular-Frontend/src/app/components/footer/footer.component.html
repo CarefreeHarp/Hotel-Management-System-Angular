@@ -24,7 +24,8 @@
         </p>
         <hr />
         <p class="eyebrow">{{ 'footer.location' | transloco }}</p>
-        <p>{{ 'app.city' | transloco }}</p>
+        <!-- Lleva a «Dónde encontrarnos» en la portada; /hotel la muestra también con sesión iniciada. -->
+        <p><a routerLink="/hotel" fragment="location-section">{{ 'app.city' | transloco }}</a></p>
       </address>
     </section>
 
