@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, concatMap } from 'rxjs';
@@ -9,7 +10,7 @@ import { ServiceRequestDTO } from '../models/dto/request/service-request-dto';
 @Injectable({ providedIn: 'root' })
 export class ServiceService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/services';
+  private readonly apiUrl = `${BACKEND_ORIGIN}/services`;
   // Filas de la tabla del panel, activos e inactivos.
   getAll(): Observable<ServiceListDTO[]> {
     return this

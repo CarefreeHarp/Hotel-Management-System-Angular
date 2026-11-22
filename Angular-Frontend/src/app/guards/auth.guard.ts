@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, map, of } from 'rxjs';
@@ -51,7 +52,7 @@ export const homeRedirectGuard: CanActivateFn = (route) => {
   }
 
   return http
-    .get<SessionProfile>('http://localhost:8080/auth/me')
+    .get<SessionProfile>(`${BACKEND_ORIGIN}/auth/me`)
     .pipe(
       map((profile) => {
         // Una respuesta tardía no debe dirigir con los datos de una sesión que ya cambió.

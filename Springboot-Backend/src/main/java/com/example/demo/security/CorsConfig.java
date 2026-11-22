@@ -10,13 +10,18 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 /** Centraliza el origen autorizado para que el navegador pueda usar la API desde Angular. */
 @Configuration
 public class CorsConfig {
-    /** Configura el único origen permitido y las cabeceras necesarias para las peticiones HTTP. */
+    /** Configura los orígenes permitidos y las cabeceras necesarias para las peticiones HTTP. */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         // CORS indica al navegador qué origen puede leer las respuestas de esta API.
         // No autentica al usuario ni reemplaza las reglas de acceso de Spring Security.
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+        configuration.setAllowedOrigins(List.of(
+            "http://localhost:4200",
+            "https://atlansuites.com",
+            "https://atlansuites-696f9.web.app",
+            "https://atlansuites-696f9.firebaseapp.com"
+        ));
         configuration.setAllowedMethods(List.of(
             "GET",
             "POST",

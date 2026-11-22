@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
@@ -18,7 +19,7 @@ function normalizeClient({ profilePhoto, ...client }: ClientResponseDTO): Client
 @Injectable({ providedIn: 'root' })
 export class ClientService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/clients';
+  private readonly apiUrl = `${BACKEND_ORIGIN}/clients`;
 
   // Filas de la tabla: sin foto ni contraseña.
   getAll(): Observable<ClientListDTO[]> {

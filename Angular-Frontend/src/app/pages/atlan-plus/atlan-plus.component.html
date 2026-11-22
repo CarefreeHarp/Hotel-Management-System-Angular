@@ -32,15 +32,13 @@
     <section class="plus-payment" aria-labelledby="plus-payment-title">
       <h2 id="plus-payment-title">{{ 'atlanPlus.paymentTitle' | transloco }}</h2>
       @if (cardConfig; as config) {
-        <p>{{ 'atlanPlus.paymentIntro' | transloco }}</p>
-        <p>
-          <a [href]="config.termsUrl" target="_blank" rel="noopener noreferrer">{{ 'wompi.terms' | transloco }}</a>
-          ·
+        <p class="plus-payment-copy">{{ 'atlanPlus.paymentIntro' | transloco }}</p>
+        <p class="plus-payment-copy">
           <a [href]="config.privacyUrl" target="_blank" rel="noopener noreferrer">{{ 'wompi.privacy' | transloco }}</a>
         </p>
         <label class="wompi-consent">
           <input type="checkbox" [(ngModel)]="consent" [disabled]="busy || openingWidget" />
-          {{ 'wompi.recurringConsent' | transloco: { price: (price | currency: 'COP' : 'symbol' : '1.0-0') } }}
+          <span>{{ 'wompi.recurringConsentBeforeTerms' | transloco }}<a [href]="config.termsUrl" target="_blank" rel="noopener noreferrer">{{ 'wompi.terms' | transloco }}</a>{{ 'wompi.recurringConsentAfterTerms' | transloco: { price: (price | currency: 'COP' : 'symbol' : '1.0-0') } }}</span>
         </label>
         <button appButton variant="action" type="button" (click)="authorizeCard()"
           [disabled]="!consent || busy || openingWidget">

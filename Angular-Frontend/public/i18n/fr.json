@@ -1,9 +1,10 @@
 {
   "wompi": {
     "continueToCheckout": "Continuer vers Wompi",
-    "terms": "Conditions de Wompi",
+    "terms": "conditions de Wompi",
     "privacy": "Autorisation relative aux données personnelles",
-    "recurringConsent": "J’accepte les conditions et l’autorisation de Wompi et j’autorise le prélèvement de {{ price }} tous les 30 jours pour AtlanPlus+.",
+    "recurringConsentBeforeTerms": "J’accepte les ",
+    "recurringConsentAfterTerms": " et l’autorisation de traitement des données et j’autorise le prélèvement de {{ price }} tous les 30 jours pour AtlanPlus+.",
     "unavailable": "Impossible de vérifier le paiement auprès de Wompi. Réessayez dans un instant.",
     "resultTitle": "État du paiement",
     "subscriptionApproved": "Votre paiement est confirmé. Votre abonnement AtlanPlus+ est à jour.",

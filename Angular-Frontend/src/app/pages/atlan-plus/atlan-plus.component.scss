@@ -110,6 +110,10 @@ h2 {
   font-size: max(var(--text-xl), var(--text-xxl));
 }
 
+.plus-payment-copy {
+  font-size: var(--text-m);
+}
+
 .plus-payment [appButton] {
   font-size: var(--text-m);
 }
@@ -171,4 +175,9 @@ h2 {
   gap: 0.75rem;
   margin-block: 1rem;
   font-size: var(--text-l);
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }

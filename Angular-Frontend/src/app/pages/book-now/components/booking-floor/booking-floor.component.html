@@ -19,8 +19,12 @@
       <figure class="floor-plan">
         <figcaption>
           {{ 'booking.floor.level' | transloco: { floor: currentFloor } }}
-          · {{ 'booking.floor.pickRoom' | transloco }}
+          <p class="room-picker-instruction">{{ 'booking.floor.pickRoom' | transloco }}</p>
         </figcaption>
+        <ul class="legend">
+          <li><img class="availability-icon" src="/icons/lock-icon.png" alt="" /> {{ 'booking.floor.INACTIVE' | transloco }}</li>
+          <li><img class="availability-icon" src="/icons/busy-room-icon.png" alt="" /> {{ 'booking.floor.OCCUPIED' | transloco }}</li>
+        </ul>
         <div class="plan-scroll">
           <div class="plan" dir="ltr" [attr.data-floor]="currentFloor" [class.large-units]="currentFloor === 50"
             [class.suite-floor]="currentFloor >= 47 && currentFloor <= 49">
@@ -135,12 +139,6 @@
             }
           </div>
         </div>
-        <ul class="legend">
-          <li><span class="key matching"></span>{{ 'booking.floor.matching' | transloco }}</li>
-          <li><span class="key"></span>{{ 'booking.floor.other' | transloco }}</li>
-          <li><img class="availability-icon" src="/icons/lock-icon.png" alt="" /> {{ 'booking.floor.INACTIVE' | transloco }}</li>
-          <li><img class="availability-icon" src="/icons/busy-room-icon.png" alt="" /> {{ 'booking.floor.OCCUPIED' | transloco }}</li>
-        </ul>
       </figure>
       <div class="floor-sidebar">
         <section class="floor-room-list" aria-labelledby="floor-room-heading">

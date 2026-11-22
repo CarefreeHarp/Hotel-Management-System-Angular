@@ -71,6 +71,12 @@
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/config/backend-origin.ts",
+                  "with": "src/app/config/backend-origin.production.ts"
+                }
+              ],
               "optimization": {
                 "scripts": true,
                 "styles": true,

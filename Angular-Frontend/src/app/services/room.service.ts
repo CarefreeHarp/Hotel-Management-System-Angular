@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -8,7 +9,7 @@ import { RoomRequestDTO } from '../models/dto/request/room-request-dto';
 @Injectable({ providedIn: 'root' })
 export class RoomService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/rooms';
+  private readonly apiUrl = `${BACKEND_ORIGIN}/rooms`;
   // Filas de la tabla, activas e inactivas.
   getAll(): Observable<RoomListDTO[]> {
     return this

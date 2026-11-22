@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../../config/backend-origin';
 import { syncAccountLanguage } from '../../utils/language';
 import { GoogleLoginRequestDTO, GoogleProfileRequestDTO } from '../../models/dto/request/account-request-dto';
 import { GoogleConfigDTO, GoogleProfileDTO } from '../../models/dto/response/account-response-dto';
@@ -81,7 +82,7 @@ export class GoogleSignInComponent implements AfterViewInit {
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder).nonNullable;
-  private readonly url = 'http://localhost:8080/auth/google';
+  private readonly url = `${BACKEND_ORIGIN}/auth/google`;
   // La credencial de Google solo vive en memoria. El JWT propio se guarda después de verificarla.
   private credential = '';
   // Angular 19 no expone destroyed en DestroyRef. Esta bandera ignora callbacks tardíos.

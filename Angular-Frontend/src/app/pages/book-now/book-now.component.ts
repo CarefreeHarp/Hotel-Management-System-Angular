@@ -68,6 +68,7 @@ export class BookNowComponent {
   private readonly services = inject(ServiceService);
   private readonly subscriptions = inject(SubscriptionService);
   private readonly destroyRef = inject(DestroyRef);
+  private destroyed = false;
   readonly steps: BookingStep[] = [
     'dates',
     'room-types',
@@ -111,6 +112,7 @@ export class BookNowComponent {
   readonly profileUrl = '/profile';
 
   constructor() {
+    this.destroyRef.onDestroy(() => { this.destroyed = true; });
     // exhaustMap mantiene un solo guardado activo sin cancelar una reserva por otro clic.
     this
       .confirmSubject
@@ -397,7 +399,8 @@ export class BookNowComponent {
   }
 
   private createReservation(payment?: number): Observable<unknown> {
-    if (!this.draft || !this.quote || this.busy || this.clientId === undefined) {
+    const clientId = this.clientId;
+    if (!this.draft || !this.quote || this.busy || clientId === undefined) {
       return EMPTY;
     }
     const selectedRoomId = this.draft.roomId;
@@ -405,11 +408,14 @@ export class BookNowComponent {
     this.error = '';
     this.paymentErrors = {};
     const request: Observable<unknown> = payment === undefined
-      ? this.reservations.create(this.clientId, this.draft).pipe(
+      ? this.reservations.create(clientId, this.draft).pipe(
         tap(() => { void this.router.navigate(['/profile'], { replaceUrl: true }); }),
       )
-      : this.wompi.startBooking(this.clientId, this.draft, payment).pipe(
-        tap(checkout => window.location.assign(checkout.url)),
+      : this.wompi.startBooking(clientId, this.draft, payment).pipe(
+        switchMap((checkout) => this.wompi.openCheckout(
+          checkout,
+          () => !this.destroyed && this.session.clientId() === clientId,
+        )),
       );
     return request.pipe(
         catchError((error: HttpErrorResponse) => {

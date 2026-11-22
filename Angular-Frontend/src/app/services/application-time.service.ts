@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { AdvanceTimeRequestDTO } from '../models/dto/request/account-request-dto';
 import { HttpClient } from '@angular/common/http';
 import { DestroyRef, inject, Injectable } from '@angular/core';
@@ -10,7 +11,7 @@ import { TimeStateDTO } from '../models/dto/response/time-state-response-dto';
 export class ApplicationTimeService {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly api = 'http://localhost:8080/time';
+  private readonly api = `${BACKEND_ORIGIN}/time`;
   private readonly stateSubject = new BehaviorSubject<TimeStateDTO | undefined>(undefined);
   readonly state$ = this
     .stateSubject
