@@ -263,7 +263,7 @@
   }
 
   .card-service-desc {
-    font-size: var(--text-xs);
+    font-size: var(--text-s);
     font-weight: 300;
     color: var(--text-muted);
     line-height: 1.4;
@@ -274,30 +274,16 @@
     overflow: hidden;
   }
 
-  /* BARRA INFERIOR CON PRECIO Y CATEGORÍA */
   .card-footer-bar {
     width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     padding-top: 0.7rem;
     border-top: 1px solid var(--line);
-    font-size: var(--text-xs);
+    font-size: var(--text-s);
   }
 
   .card-price {
     font-weight: 500;
     color: rgba(255, 255, 255, 0.95);
-    font-size: var(--text-xs);
-    letter-spacing: 0.02em;
-  }
-
-  .card-category {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    color: var(--text-muted);
-    font-size: var(--text-xs);
     letter-spacing: 0.02em;
   }
 

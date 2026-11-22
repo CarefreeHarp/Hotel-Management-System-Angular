@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { ReservationCreateRequestDTO, ReservationStaffUpdateRequestDTO, ReservationClientUpdateRequestDTO, CashPaymentRequestDTO } from '../models/dto/request/reservation-request-dto';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
@@ -14,7 +15,7 @@ export interface ReservationUpdate extends BookingDraft {
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/reservations';
+  private readonly apiUrl = `${BACKEND_ORIGIN}/reservations`;
 
   downloadPdf(id: number): Observable<Blob> {
     return this.http.get(

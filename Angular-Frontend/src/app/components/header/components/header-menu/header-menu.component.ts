@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../../../../config/backend-origin';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { SessionService } from '../../../../services/session.service';
@@ -179,7 +180,7 @@ export class HeaderMenuComponent implements OnDestroy {
     this.languageSaving = true;
     this.languageError = false;
     // Solo se cambia el navegador después de confirmar que la cuenta quedó actualizada.
-    this.http.put<void>('http://localhost:8080/auth/language', { language: language.code }).subscribe({
+    this.http.put<void>(`${BACKEND_ORIGIN}/auth/language`, { language: language.code }).subscribe({
       next: () => {
         this.languageSaving = false;
         if (this.session.token() === token) changeLanguage(language.code);

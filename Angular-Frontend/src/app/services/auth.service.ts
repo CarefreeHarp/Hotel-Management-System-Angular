@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { translate } from '@jsverse/transloco';
@@ -29,7 +30,7 @@ export class AuthService {
     return this
       .http
       .post<LoginResponseDTO>(
-        'http://localhost:8080/auth/login',
+        `${BACKEND_ORIGIN}/auth/login`,
         credentials
       )
       .pipe(
@@ -51,7 +52,7 @@ export class AuthService {
   storeToken(session: LoginResponseDTO): void {
     this.session.start(session);
     // El perfil se recupera con la identidad del JWT para mantener la sesión alineada con el servidor.
-    this.http.get<SessionProfile>('http://localhost:8080/auth/me').subscribe({
+    this.http.get<SessionProfile>(`${BACKEND_ORIGIN}/auth/me`).subscribe({
       next: (profile) => this.session.updateProfile(profile, session.token),
       // Si falla la lectura, el perfil del login sigue disponible y el backend protege cada operación.
       error: () => {},

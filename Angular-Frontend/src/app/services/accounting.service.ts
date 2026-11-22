@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -14,7 +15,7 @@ export class AccountingService {
     charts: string[]
   ): Observable<Blob> {
     return this.http.post(
-      'http://localhost:8080/accounting/pdf',
+      `${BACKEND_ORIGIN}/accounting/pdf`,
       {
         from: dashboard.from,
         to: dashboard.to,
@@ -31,7 +32,7 @@ export class AccountingService {
     return this
       .http
       .get<AccountingDashboardDTO>(
-      'http://localhost:8080/accounting',
+      `${BACKEND_ORIGIN}/accounting`,
       {
         params: { ...filters },
       },

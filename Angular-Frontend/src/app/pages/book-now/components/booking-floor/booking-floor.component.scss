@@ -10,36 +10,40 @@ h1 {
   margin: 0.25rem 0;
 }
 
-.legend,
 .unit-title {
   font-size: var(--text-xs);
 }
 
-.floor-plan,
-.floor-room-list,
-.room-choice {
-  padding: 1rem;
+.floor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: clamp(0.8rem, 3vw, 1.5rem);
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface);
 }
 
-.floor-layout {
-  display: grid;
-  gap: 1rem;
-  margin: 1rem 0;
-}
-
-.floor-plan { min-width: 0; margin: 0; padding: clamp(0.8rem, 3vw, 1.5rem); }
+.floor-plan { min-width: 0; margin: 0; }
 
 .floor-sidebar {
   display: grid;
-  align-self: start;
+  align-content: start;
   gap: 1rem;
   min-width: 0;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
 }
 
-.room-choice { display: grid; gap: .75rem; font-size: var(--text-m); }
+.room-choice {
+  display: grid;
+  gap: .75rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+  font-size: var(--text-m);
+}
+
 .room-choice button { width: 100%; margin-top: .5rem; }
 
 .floor-room-list h2 {
@@ -86,12 +90,23 @@ h1 {
 
 @media (min-width: 60rem) {
   .floor-layout { grid-template-columns: minmax(0, 1fr) clamp(15rem, 24%, 20rem); }
+
+  .floor-sidebar {
+    padding-block-start: 0;
+    padding-inline-start: 1rem;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line);
+  }
 }
 
 figcaption {
   margin-bottom: 0.8rem;
   font-size: var(--text-l);
   font-weight: 600;
+}
+
+.room-picker-instruction {
+  margin: 0;
 }
 
 .plan-scroll {
@@ -445,8 +460,9 @@ figcaption {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.55rem 1rem;
+  font-size: var(--text-s);
   list-style: none;
-  margin: 0.8rem 0 0;
+  margin: 0 0 0.8rem;
   padding: 0;
 }
 
@@ -454,16 +470,4 @@ figcaption {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-}
-
-.key {
-  width: 0.65rem;
-  height: 0.65rem;
-  border: 1px solid var(--line-strong);
-  background: #d9bd95;
-}
-
-.key.matching {
-  border-color: #805823;
-  box-shadow: inset 0 0 0 2px #f9c45b;
 }

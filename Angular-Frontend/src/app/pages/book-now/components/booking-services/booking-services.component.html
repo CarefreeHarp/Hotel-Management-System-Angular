@@ -59,10 +59,9 @@
                   </header>
                   <span class="atlan-offer atlan-plan-name">{{ (quote?.discountApplied ? 'atlanPlus.offerBadge' : 'atlanPlus.offerBadgeWithoutSubscription') | transloco }}</span>
                   <footer class="card-footer-bar">
-                    <span class="card-price">{{
-                      service.price | currency: "COP" : "symbol" : "1.0-0"
-                    }}</span
-                    ><span class="card-category">{{ service.category }}</span>
+                    <span class="card-price">
+                      {{ service.price | currency: "COP" : "symbol" : "1.0-0" }}
+                    </span>
                   </footer>
                   <button
                     class="select-service-button"

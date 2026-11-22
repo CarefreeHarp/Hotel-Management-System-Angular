@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map } from 'rxjs';
@@ -7,7 +8,7 @@ import { SubscriptionDetailDTO, SubscriptionReceiptDTO } from '../models/dto/res
 @Injectable({ providedIn: 'root' })
 export class SubscriptionService {
   private readonly http = inject(HttpClient);
-  private readonly api = 'http://localhost:8080/subscriptions';
+  private readonly api = `${BACKEND_ORIGIN}/subscriptions`;
 
   read(clientId: number) {
     return this

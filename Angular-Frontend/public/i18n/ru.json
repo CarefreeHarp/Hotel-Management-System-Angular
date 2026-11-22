@@ -1,9 +1,10 @@
 {
   "wompi": {
     "continueToCheckout": "Перейти к оплате Wompi",
-    "terms": "Условия Wompi",
+    "terms": "условия Wompi",
     "privacy": "Согласие на обработку персональных данных",
-    "recurringConsent": "Я принимаю условия Wompi, даю согласие на обработку данных и разрешаю списание {{ price }} каждые 30 дней за AtlanPlus+.",
+    "recurringConsentBeforeTerms": "Я принимаю ",
+    "recurringConsentAfterTerms": ", даю согласие на обработку данных и разрешаю списание {{ price }} каждые 30 дней за AtlanPlus+.",
     "unavailable": "Не удалось проверить платёж в Wompi. Повторите попытку позже.",
     "resultTitle": "Статус платежа",
     "subscriptionApproved": "Платёж подтверждён. Ваша подписка AtlanPlus+ активна.",

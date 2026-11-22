@@ -1,9 +1,9 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { SessionService } from '../services/session.service';
 
-const BACKEND_ORIGIN = 'http://localhost:8080';
 
 // HttpClient entrega cada petición a este interceptor antes de enviarla al servidor.
 export const authInterceptor: HttpInterceptorFn = (request, next) => {

@@ -1,5 +1,7 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, NgZone } from '@angular/core';
+import { Router } from '@angular/router';
 import { Observable, concat, exhaustMap, take, takeWhile, timer } from 'rxjs';
 import { BookingDraft } from '../models/booking';
 import {
@@ -15,8 +17,17 @@ import {
   WompiPaymentStatus,
 } from '../models/dto/response/wompi-payment-dto';
 
-interface WompiTokenizationWidget {
+interface WompiWidget {
   open(onComplete: (result: unknown) => void): void;
+}
+
+interface WompiPaymentWidgetOptions {
+  publicKey: string;
+  currency: 'COP';
+  amountInCents: number;
+  reference: string;
+  signature: { integrity: string };
+  expirationTime: string;
 }
 
 const PAYMENT_CHECK_INTERVAL_MS = 3_000;
@@ -29,10 +40,12 @@ const PAYMENT_IN_PROGRESS = new Set<WompiPaymentStatus>([
   'REFUND_SUBMITTED',
 ]);
 
-type WompiWidgetConstructor = new (options: {
+type WompiWidgetConstructor = new (options: WompiPaymentWidgetOptions | {
   publicKey: string;
   widgetOperation: 'tokenize';
-}) => WompiTokenizationWidget;
+}) => WompiWidget;
+
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 declare global {
   interface Window {
@@ -43,9 +56,11 @@ declare global {
 @Injectable({ providedIn: 'root' })
 export class WompiService {
   private readonly http = inject(HttpClient);
-  private readonly api = 'http://localhost:8080';
+  private readonly router = inject(Router);
+  private readonly zone = inject(NgZone);
+  private readonly api = BACKEND_ORIGIN;
   private widgetLoader: Promise<WompiWidgetConstructor> | undefined;
-  private widget: WompiTokenizationWidget | undefined;
+  private widget: WompiWidget | undefined;
 
   holdRoom(
     clientId: number,
@@ -83,6 +98,72 @@ export class WompiService {
       { amount },
       { params: { clientId } },
     );
+  }
+
+  /** Abre el pago firmado. En Sandbox local el widget devuelve el ID sin pedir a Wompi una redirección a localhost. */
+  async openCheckout(
+    checkout: WompiCheckoutDTO,
+    isCurrent: () => boolean,
+  ): Promise<void> {
+    if (!isCurrent()) {
+      return;
+    }
+
+    const url = new URL(checkout.url);
+    const params = url.searchParams;
+    const publicKey = params.get('public-key');
+    const redirectUrl = params.get('redirect-url');
+    const isLocalSandbox = publicKey?.startsWith('pub_test_')
+      && redirectUrl !== null
+      && LOOPBACK_HOSTS.has(window.location.hostname)
+      && LOOPBACK_HOSTS.has(new URL(redirectUrl).hostname);
+    if (!isLocalSandbox) {
+      window.location.assign(checkout.url);
+      return;
+    }
+
+    const reference = params.get('reference');
+    const currency = params.get('currency');
+    const amountInCents = Number(params.get('amount-in-cents'));
+    const integrity = params.get('signature:integrity');
+    const expirationTime = params.get('expiration-time');
+    if (!publicKey || !reference || currency !== 'COP' || !integrity || !expirationTime
+        || !Number.isSafeInteger(amountInCents) || amountInCents <= 0) {
+      throw new Error('Invalid Wompi checkout parameters.');
+    }
+
+    const WidgetCheckout = await this.loadWidget();
+    if (!isCurrent()) {
+      return;
+    }
+
+    // Se conservan el monto, la referencia y el vencimiento exactos de la firma del servidor.
+    const widget = new WidgetCheckout({
+      publicKey,
+      reference,
+      currency,
+      amountInCents,
+      signature: { integrity },
+      expirationTime,
+    });
+    let completed = false;
+    widget.open((result) => {
+      if (completed || !isCurrent()) {
+        return;
+      }
+      const transactionId = this.checkoutTransactionId(result);
+      if (!transactionId) {
+        return;
+      }
+      completed = true;
+      // El perfil pide al backend verificar el ID. El estado que entrega el widget no autoriza la reserva.
+      this.zone.run(() => {
+        void this.router.navigate(
+          ['/profile'],
+          { queryParams: { reference, id: transactionId } },
+        );
+      });
+    });
   }
 
   cardConfiguration(clientId: number): Observable<WompiCardConfigDTO> {
@@ -267,5 +348,16 @@ export class WompiService {
       && typeof source.token === 'string' && /^tok_(test|prod)_/.test(source.token)
       ? source.token
       : undefined;
+  }
+
+  private checkoutTransactionId(result: unknown): string | undefined {
+    if (result === null || typeof result !== 'object' || !('transaction' in result)) {
+      return undefined;
+    }
+    const transaction = result.transaction;
+    if (transaction === null || typeof transaction !== 'object' || !('id' in transaction)) {
+      return undefined;
+    }
+    return typeof transaction.id === 'string' ? transaction.id : undefined;
   }
 }

@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -10,7 +11,7 @@ import { OperatorCreateRequestDTO, OperatorUpdateRequestDTO } from '../models/dt
 export class OperatorService {
   private readonly http = inject(HttpClient);
   // Recurso REST de OperatorController en Spring Boot.
-  private readonly apiUrl = 'http://localhost:8080/operators';
+  private readonly apiUrl = `${BACKEND_ORIGIN}/operators`;
 
   getAll(): Observable<OperatorDTO[]> {
     return this

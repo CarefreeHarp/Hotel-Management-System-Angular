@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { Injectable, inject } from '@angular/core';
 import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -182,7 +183,7 @@ export class SessionService {
         }
         try {
           await firstValueFrom(this.http.post<void>(
-            'http://localhost:8080/auth/logout',
+            `${BACKEND_ORIGIN}/auth/logout`,
             null,
             { headers: { Authorization: `Bearer ${token}` } },
           ).pipe(timeout(4000)));
@@ -296,7 +297,7 @@ export class SessionService {
     }
     try {
       const result = await firstValueFrom(this.http.post<{ token: string }>(
-        'http://localhost:8080/auth/renew',
+        `${BACKEND_ORIGIN}/auth/renew`,
         null,
         { headers: { Authorization: `Bearer ${token}` } },
       ).pipe(timeout(4000)));

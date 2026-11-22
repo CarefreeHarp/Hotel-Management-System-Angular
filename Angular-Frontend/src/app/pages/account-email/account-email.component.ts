@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../../config/backend-origin';
 import { EmailRequestDTO, VerificationRequestDTO, PasswordResetRequestDTO } from '../../models/dto/request/account-request-dto';
 import { EmailConfigDTO } from '../../models/dto/response/account-response-dto';
 import { HttpClient } from '@angular/common/http';
@@ -22,7 +23,7 @@ export class AccountEmailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly destroy = inject(DestroyRef);
   private readonly fb = inject(FormBuilder).nonNullable;
-  private readonly url = 'http://localhost:8080/account-email';
+  private readonly url = `${BACKEND_ORIGIN}/account-email`;
   private token = '';
   mode: 'forgot' | 'resend' | 'reset' | 'verify' = 'forgot';
   passwordVisible = false;

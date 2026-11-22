@@ -51,6 +51,7 @@ export class ReservationDetailComponent implements OnInit {
   private readonly reservations = inject(ReservationService);
   private readonly clients = inject(ClientService);
   private readonly destroyRef = inject(DestroyRef);
+  private destroyed = false;
   private pdfResetTimer?: ReturnType<typeof setTimeout>;
   downloadingPdf = false;
   pdfComplete = false;
@@ -189,6 +190,7 @@ export class ReservationDetailComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => { this.destroyed = true; });
     // exhaustMap evita dos cobros simultáneos por clics repetidos. Al terminar se muestra el saldo del servidor.
     this
       .paymentSubject
@@ -414,11 +416,12 @@ export class ReservationDetailComponent implements OnInit {
       clientId,
       payment,
     ).pipe(
-      tap(checkout => {
-        if (this.session.clientId() === clientId && this.detail?.reservation.reservationId === id) {
-          window.location.assign(checkout.url);
-        }
-      }),
+      switchMap((checkout) => this.wompi.openCheckout(
+        checkout,
+        () => !this.destroyed
+          && this.session.clientId() === clientId
+          && this.detail?.reservation.reservationId === id,
+      )),
       catchError((error: unknown) => {
         if (this.session.clientId() !== clientId || this
           .detail

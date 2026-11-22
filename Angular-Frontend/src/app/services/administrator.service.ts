@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -11,7 +12,7 @@ import { AdministratorListDTO } from '../models/dto/response/administrator-list-
 export class AdministratorService {
   private readonly http = inject(HttpClient);
   // Recurso REST de AdministratorController en Spring Boot.
-  private readonly apiUrl = 'http://localhost:8080/administrators';
+  private readonly apiUrl = `${BACKEND_ORIGIN}/administrators`;
 
   // Filas de la tabla, con cuántos operarios tiene cada uno.
   getAll(): Observable<AdministratorListDTO[]> {

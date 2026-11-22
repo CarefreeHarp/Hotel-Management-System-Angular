@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -11,7 +12,7 @@ import { RoomTypeRequestDTO } from '../models/dto/request/room-type-request-dto'
 })
 export class RoomTypeService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/room-types';
+  private readonly apiUrl = `${BACKEND_ORIGIN}/room-types`;
 
   getAll(): Observable<RoomTypeListDTO[]> {
     return this
