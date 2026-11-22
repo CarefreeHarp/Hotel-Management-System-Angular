@@ -1,4 +1,25 @@
 {
+  "wompi": {
+    "continueToCheckout": "前往 Wompi 付款",
+    "terms": "Wompi 条款",
+    "privacy": "个人数据授权",
+    "recurringConsent": "我同意 Wompi 条款及数据授权，并授权 AtlanPlus+ 每 30 天扣款 {{ price }}。",
+    "unavailable": "无法通过 Wompi 验证付款。请稍后重试。",
+    "resultTitle": "付款状态",
+    "subscriptionApproved": "付款已确认，你的 AtlanPlus+ 会员资格有效。",
+    "viewReservation": "查看预订",
+    "status": {
+      "OPEN": "正在等待付款确认。",
+      "QUEUED": "正在等待付款确认。",
+      "PENDING": "正在等待付款确认。",
+      "APPROVED": "付款已获批准。",
+      "DECLINED": "付款未能完成。",
+      "REFUND_REQUIRED": "此笔付款无法入账，正在处理全额退款。",
+      "REFUND_SUBMITTED": "此笔付款无法入账，正在处理全额退款。",
+      "REFUNDED": "Wompi 已批准全额退款。",
+      "REFUND_REVIEW": "退款正在审核中。"
+    }
+  },
   "examplePlaceholders": {
     "firstName": "Ana",
     "lastName": "García",
@@ -239,7 +260,7 @@
   "landing": {
     "scrollProgress": "页面滚动进度",
     "hero": {
-      "tagline": "{{ hotel }}，超越时间之境",
+      "tagline": "超越时间之境",
       "imageAlt": "{{ hotel }} 的主大堂",
       "cardLabel": "欢迎来到 {{ hotel }}",
       "eyebrow": "欢迎",
@@ -1574,7 +1595,7 @@
     "loading": "正在加载订阅…",
     "error": "无法完成请求，请检查信息和当前订阅状态后重试。",
     "paymentTitle": "支付 AtlanPlus+",
-    "paymentIntro": "使用银行卡全额支付，银行卡信息不会保存。",
+    "paymentIntro": "在 Wompi 中输入借记卡或信用卡，以授权自动续费。",
     "policiesTitle": "权益与规则，一目了然。",
     "policyDiscount": "订阅记录存在期间，所有新预订总额享八折，含72小时宽限期。",
     "policyHistory": "旧预订不变。已享优惠的预订在订阅结束后仍保留折扣，包括之后添加的服务。",

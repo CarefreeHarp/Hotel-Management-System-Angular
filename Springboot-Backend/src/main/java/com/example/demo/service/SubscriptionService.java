@@ -6,6 +6,9 @@ import com.example.demo.entities.Client;
 import com.example.demo.entities.Folio;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Subscription;
+import com.example.demo.entities.WompiPayment;
+import com.example.demo.entities.WompiPayment.Kind;
+import com.example.demo.entities.WompiPayment.Status;
 import com.example.demo.entities.enums.FolioStatus;
 import com.example.demo.entities.enums.FolioConcept;
 import com.example.demo.entities.enums.PaymentStatus;
@@ -14,18 +17,19 @@ import com.example.demo.repository.ClientRepository;
 import com.example.demo.repository.FolioRepository;
 import com.example.demo.repository.PaymentRepository;
 import com.example.demo.repository.SubscriptionRepository;
+import com.example.demo.repository.WompiPaymentRepository;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Afiliación, mensualidades simuladas y baja. Nunca guarda credenciales ni datos de tarjeta. */
+/** Afiliación, cobro periódico y baja. Del medio autorizado solo conserva su identificador externo. */
 @Service
 // Spring envuelve las llamadas externas al servicio en una transacción y revierte sus cambios si falla la operación.
 @Transactional
@@ -35,20 +39,21 @@ public class SubscriptionService {
     private final ClientRepository clients;
     private final FolioRepository folios;
     private final PaymentRepository payments;
-    private final BookingPaymentValidator validator;
     private final TimeService time;
     private final SubscriptionPaymentNoticeService paymentNotice;
+    private final WompiPaymentRepository wompiPayments;
 
     public SubscriptionService(SubscriptionRepository subscriptions, ClientRepository clients,
-            FolioRepository folios, PaymentRepository payments, BookingPaymentValidator validator, TimeService time,
-            SubscriptionPaymentNoticeService paymentNotice) {
+            FolioRepository folios, PaymentRepository payments, TimeService time,
+            SubscriptionPaymentNoticeService paymentNotice,
+            WompiPaymentRepository wompiPayments) {
         this.subscriptions = subscriptions;
         this.clients = clients;
         this.folios = folios;
         this.payments = payments;
-        this.validator = validator;
         this.time = time;
         this.paymentNotice = paymentNotice;
+        this.wompiPayments = wompiPayments;
     }
 
     /** Distingue un cliente inexistente de uno válido sin plan, cuyo resultado es null. */
@@ -66,19 +71,10 @@ public class SubscriptionService {
             .orElse(null);
     }
 
-    /** El cliente se bloquea antes de comprobar duplicados. El pago aprobado confirma toda la afiliación. */
-    public SubscriptionDetailDTO subscribe(
-        Integer clientId,
-        Payment input
+    private SubscriptionDetailDTO activateSubscription(
+        Client client,
+        Long sourceId
     ) {
-        Client client = lockClient(clientId);
-        if (subscriptions.existsByClient_ClientId(clientId)) {
-            throw conflict("This client already has an AtlanPlus+ subscription.");
-        }
-        validator.validateExact(
-            input,
-            PRICE
-        );
         LocalDateTime now = time.getCurrentDateTime();
         // Primero existen el folio y su pago aprobado. Solo entonces se crea y enlaza la afiliación.
         Folio folio = newFolio(
@@ -90,7 +86,8 @@ public class SubscriptionService {
         savePayment(
             folio,
             now,
-            true
+            true,
+            "WOMPI"
         );
         folio.setStatus(FolioStatus.PAID);
         Subscription subscription = subscriptions.save(Subscription
@@ -100,6 +97,7 @@ public class SubscriptionService {
                     .toLocalDate()
                     .plusDays(30))
                 .status(SubscriptionStatus.UP_TO_DATE)
+                .wompiPaymentSourceId(sourceId)
                 .build());
         folio.setSubscription(subscription);
         return SubscriptionDetailDTO.fromSubscription(
@@ -118,27 +116,12 @@ public class SubscriptionService {
         removeSubscription(subscription);
     }
 
-    /** Reutiliza el folio rechazado y avanza desde el vencimiento original, no desde el día de regularización. */
-    public SubscriptionDetailDTO settleSubscription(
-        Integer clientId,
-        Payment input
+    // La regularización conserva el vencimiento original para calcular el ciclo siguiente.
+    private SubscriptionDetailDTO settlePaidSubscription(
+        Subscription subscription,
+        Long sourceId
     ) {
-        lockClient(clientId);
-        Subscription subscription = lockSubscription(clientId);
-        if (subscription.getStatus() != SubscriptionStatus.DELAYED) {
-            throw conflict("This subscription has no delayed payment.");
-        }
         LocalDateTime now = time.getCurrentDateTime();
-        if (!now.isBefore(subscription
-            .getRenewalDate()
-            .plusDays(3)
-            .atStartOfDay())) {
-            throw conflict("The 72-hour payment period has expired.");
-        }
-        validator.validateExact(
-            input,
-            PRICE
-        );
         LocalDate due = subscription.getRenewalDate();
         Folio folio = folios
             .findBySubscription_SubscriptionIdAndBillingDate(
@@ -149,8 +132,10 @@ public class SubscriptionService {
         savePayment(
             folio,
             now,
-            true
+            true,
+            "WOMPI"
         );
+        subscription.setWompiPaymentSourceId(sourceId);
         folio.setStatus(FolioStatus.PAID);
         subscription.setStatus(SubscriptionStatus.UP_TO_DATE);
         subscription.setRenewalDate(subscription
@@ -191,31 +176,134 @@ public class SubscriptionService {
             return;
         }
         LocalDate due = subscription.getRenewalDate();
+        if (subscription.getWompiPaymentSourceId() == null) {
+            // La ausencia de medio autorizado se registra como un cobro fallido y activa el aviso habitual.
+            applyRenewal(
+                client,
+                subscription,
+                false
+            );
+            return;
+        }
+        if (wompiPayments.existsBySubscriptionIdAndRenewalDateAndKind(
+            subscription.getSubscriptionId(),
+            due,
+            Kind.RENEW
+        )) {
+            return;
+        }
+        // Se confirma una referencia única antes del primer POST externo. El procesador la reutiliza ante reintentos.
+        WompiPayment attempt = WompiPayment
+            .builder()
+            .reference("renew-" + subscription.getSubscriptionId() + "-" + due)
+            .kind(Kind.RENEW)
+            .status(Status.QUEUED)
+            .clientId(clientId)
+            .subscriptionId(subscription.getSubscriptionId())
+            .renewalDate(due)
+            .paymentSourceId(subscription.getWompiPaymentSourceId())
+            .amountInCents(WompiGateway.cents(PRICE))
+            .nextCheckAt(Instant.now())
+            .build();
+        wompiPayments.save(attempt);
+    }
+
+    /** Conserva el primer pago separado de la regularización del vencimiento actual. */
+    public Subscription prepareWompiSubscription(
+        Integer clientId,
+        Kind kind
+    ) {
+        lockClient(clientId);
+        if (kind == Kind.SUBSCRIBE) {
+            if (subscriptions.existsByClient_ClientId(clientId)) {
+                throw conflict("This client already has an AtlanPlus+ subscription.");
+            }
+            return null;
+        }
+        Subscription subscription = lockSubscription(clientId);
+        if (subscription.getStatus() != SubscriptionStatus.DELAYED) {
+            throw conflict("This subscription has no delayed payment.");
+        }
+        if (!time.getCurrentDate().isBefore(subscription.getRenewalDate().plusDays(3))) {
+            throw conflict("The 72-hour payment period has expired.");
+        }
+        return subscription;
+    }
+
+    /** Verifica que el plan y su ciclo sigan siendo los mismos después de un cobro asíncrono. */
+    public boolean applyWompiSubscription(
+        WompiPayment payment,
+        boolean approved
+    ) {
+        Client client = clients.lockForSubscription(payment.getClientId()).orElse(null);
+        if (client == null) {
+            return false;
+        }
+        Subscription subscription = subscriptions.lockByClientId(payment.getClientId()).orElse(null);
+        if (payment.getKind() == Kind.SUBSCRIBE) {
+            if (subscription != null || !approved) {
+                return false;
+            }
+            activateSubscription(
+                client,
+                payment.getPaymentSourceId()
+            );
+            return true;
+        }
+        if (subscription == null || !subscription.getSubscriptionId().equals(payment.getSubscriptionId())
+                || !subscription.getRenewalDate().equals(payment.getRenewalDate())) {
+            return false;
+        }
+        if (payment.getKind() == Kind.SETTLE) {
+            if (!approved || subscription.getStatus() != SubscriptionStatus.DELAYED
+                    || !time.getCurrentDate().isBefore(subscription.getRenewalDate().plusDays(3))) {
+                return false;
+            }
+            settlePaidSubscription(
+                subscription,
+                payment.getPaymentSourceId()
+            );
+            return true;
+        }
+        if (subscription.getStatus() != SubscriptionStatus.UP_TO_DATE) {
+            return false;
+        }
+        applyRenewal(
+            client,
+            subscription,
+            approved
+        );
+        return true;
+    }
+
+    private void applyRenewal(
+        Client client,
+        Subscription subscription,
+        boolean approved
+    ) {
+        LocalDate due = subscription.getRenewalDate();
         Folio folio = folios
             .findBySubscription_SubscriptionIdAndBillingDate(subscription.getSubscriptionId(), due)
-                .orElseGet(() -> newFolio(client, subscription, due, due.atStartOfDay()));
-        // La fila de suscripción está bloqueada. El pago previo protege también un reintento técnico.
-        if (payments
-            .findByFolio_FolioIdOrderByPaidAtAsc(folio.getFolioId())
-            .isEmpty()) {
-            // current obtiene el generador del hilo actual. nextBoolean elige true o false con probabilidad del 50 %.
-            // Cada renovación es independiente. No alterna resultados ni garantiza mitad de aprobados en pocos intentos.
-            boolean approved = ThreadLocalRandom
-                .current()
-                .nextBoolean();
-            savePayment(folio, due.atStartOfDay(), approved);
-            folio.setStatus(approved ? FolioStatus.PAID : FolioStatus.PENDING);
-            if (approved) {
-                subscription.setRenewalDate(due.plusDays(30));
-            } else {
-                subscription.setStatus(SubscriptionStatus.DELAYED);
-                // El bloqueo y la consulta previa de pagos evitan encolar el mismo rechazo en un reintento.
-                paymentNotice.enqueueRejectedPayment(
-                    client,
-                    due,
-                    PRICE
-                );
-            }
+            .orElseGet(() -> newFolio(client, subscription, due, due.atStartOfDay()));
+        if (!payments.findByFolio_FolioIdOrderByPaidAtAsc(folio.getFolioId()).isEmpty()) {
+            return;
+        }
+        savePayment(
+            folio,
+            due.atStartOfDay(),
+            approved,
+            "WOMPI"
+        );
+        folio.setStatus(approved ? FolioStatus.PAID : FolioStatus.PENDING);
+        if (approved) {
+            subscription.setRenewalDate(due.plusDays(30));
+        } else {
+            subscription.setStatus(SubscriptionStatus.DELAYED);
+            paymentNotice.enqueueRejectedPayment(
+                client,
+                due,
+                PRICE
+            );
         }
     }
 
@@ -268,12 +356,12 @@ public class SubscriptionService {
                 .build());
     }
 
-    private void savePayment(Folio folio, LocalDateTime paidAt, boolean approved) {
+    private void savePayment(Folio folio, LocalDateTime paidAt, boolean approved, String method) {
         payments.save(Payment
             .builder()
                 .folio(folio)
                 .amount(PRICE)
-                .paymentMethod("CARD")
+                .paymentMethod(method)
                 .paidAt(paidAt)
                 .status(approved ? PaymentStatus.APPROVED : PaymentStatus.REJECTED)
                 .build());

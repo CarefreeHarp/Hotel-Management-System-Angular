@@ -20,6 +20,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -69,8 +70,8 @@ public class Refund {
     private BigDecimal amount;
     @Column(name = "refund_method", nullable = false, length = 30)
     @NotBlank(message = "Choose how the money is returned.")
-    @Pattern(regexp = "CARD|CASH", message = "The refund method must be CARD or CASH.")
-    // Por dónde vuelve el dinero: CARD a la tarjeta o CASH en efectivo en recepción.
+    @Pattern(regexp = "CARD|CASH|WOMPI", message = "Choose CARD, CASH, or WOMPI.")
+    // Canal original de devolución. WOMPI se procesa por la API y CASH se registra en recepción.
     private String refundMethod;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -90,4 +91,18 @@ public class Refund {
     @NotNull(message = "Enter the refund date.")
     // Fecha del reembolso obligatoria, asignada al registrarlo.
     private LocalDateTime refundedAt;
+
+    // Se conserva el ID del cobro externo a devolver. Es nulo en movimientos históricos o en efectivo.
+    @JsonIgnore
+    @Column(length = 100)
+    private String wompiTransactionId;
+
+    // Fecha real del envío. Si se pierde la respuesta, evita devolver el mismo importe dos veces.
+    @JsonIgnore
+    private Instant wompiSubmittedAt;
+
+    // Identificador devuelto por Wompi. Sirve para conciliar un reembolso pendiente.
+    @JsonIgnore
+    @Column(length = 100)
+    private String wompiRefundId;
 }

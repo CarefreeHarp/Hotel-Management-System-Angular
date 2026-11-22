@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 import { adminGuard, clientGuard, homeRedirectGuard, operatorGuard, workerGuard } from './guards/auth.guard';
 import { AdministratorsDetailComponent } from './pages/administrators-detail/administrators-detail.component';
 import { AdministratorsFormComponent } from './pages/administrators-form/administrators-form.component';
@@ -45,6 +46,16 @@ export const routes: Routes = [
 
   { path: 'profile', canActivate: [clientGuard], loadComponent: () => import('./pages/client-profile/client-profile.component').then(module => module.ClientProfileComponent) },
   { path: 'atlan-plus', canActivate: [clientGuard], loadComponent: () => import('./pages/atlan-plus/atlan-plus.component').then(module => module.AtlanPlusComponent) },
+  // Los enlaces de Wompi emitidos antes del cambio conservan la referencia y el ID de la transacción.
+  {
+    path: 'payment-result',
+    pathMatch: 'full',
+    redirectTo: ({ queryParams }) => inject(Router)
+      .createUrlTree(
+        ['/profile'],
+        { queryParams },
+      ),
+  },
   { path: 'profile/payments', canActivate: [clientGuard], component: ClientPaymentHistoryComponent },
   {
     path: 'profile/edit',

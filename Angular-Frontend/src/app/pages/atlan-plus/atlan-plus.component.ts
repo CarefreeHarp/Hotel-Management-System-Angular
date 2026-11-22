@@ -1,10 +1,10 @@
-import { CardPaymentRequestDTO } from '../../models/dto/request/card-payment-request-dto';
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
-import { catchError, EMPTY, exhaustMap, finalize, forkJoin, Subject, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, finalize, forkJoin, of, Subject, switchMap, tap } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header.component';
 import { FooterComponent } from '../../components/footer/footer.component';
 import { ButtonComponent } from '../../components/button/button.component';
@@ -12,12 +12,13 @@ import { SubscriptionDetailDTO, SubscriptionReceiptDTO } from '../../models/dto/
 import { ATLAN_PLUS_PRICE } from '../../models/subscription';
 import { SubscriptionService } from '../../services/subscription.service';
 import { SessionService } from '../../services/session.service';
-import { BookingPaymentComponent } from '../book-now/components/booking-payment/booking-payment.component';
+import { WompiCardConfigDTO } from '../../models/dto/response/wompi-payment-dto';
+import { WompiService } from '../../services/wompi.service';
 
-/** Presenta políticas breves y reutiliza el formulario de tarjeta sin crear una reserva. */
+/** Presenta el plan y la autorización del medio que Wompi tokeniza para la renovación. */
 @Component({
   selector: 'app-atlan-plus',
-  imports: [HeaderComponent, FooterComponent, ButtonComponent, RouterLink, BookingPaymentComponent, CurrencyPipe, DatePipe, TranslocoPipe],
+  imports: [HeaderComponent, FooterComponent, ButtonComponent, RouterLink, FormsModule, CurrencyPipe, DatePipe, TranslocoPipe],
   templateUrl: './atlan-plus.component.html',
   styleUrl: './atlan-plus.component.scss',
 })
@@ -26,17 +27,24 @@ export class AtlanPlusComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly service = inject(SubscriptionService);
-  private readonly paySubject = new Subject<CardPaymentRequestDTO>();
+  private readonly wompi = inject(WompiService);
+  private readonly destroyRef = inject(DestroyRef);
+  cardConfig: WompiCardConfigDTO | undefined;
+  consent = false;
+  cardConfigError = false;
+  private readonly paySubject = new Subject<string>();
   readonly price = ATLAN_PLUS_PRICE;
   subscription: SubscriptionDetailDTO | undefined;
   receipts: SubscriptionReceiptDTO[] = [];
   loading = true;
   busy = false;
+  openingWidget = false;
   error = '';
   loadError = '';
 
 
   constructor() {
+    this.destroyRef.onDestroy(() => { this.cardConfig = undefined; });
     this
       .route
       .queryParamMap
@@ -47,6 +55,9 @@ export class AtlanPlusComponent {
         this.subscription = undefined;
         this.receipts = [];
         this.error = '';
+        this.consent = false;
+        this.cardConfig = undefined;
+        this.cardConfigError = false;
         const clientId = this.session.clientId();
         if (clientId === undefined) {
           void this
@@ -65,6 +76,22 @@ export class AtlanPlusComponent {
             .history(clientId),
         }).pipe(
           tap(() => { this.loadError = ''; }),
+          switchMap(data => {
+            if (data.subscription?.status === 'UP_TO_DATE') {
+              return of(data);
+            }
+            return this
+              .wompi
+              .cardConfiguration(clientId)
+              .pipe(
+                tap(config => { this.cardConfig = config; }),
+                catchError(() => {
+                  this.cardConfigError = true;
+                  return of(undefined);
+                }),
+                switchMap(() => of(data)),
+              );
+          }),
           catchError(() => {
             this.loading = false;
             this.loadError = translate('atlanPlus.error');
@@ -83,26 +110,29 @@ export class AtlanPlusComponent {
       .paySubject
       .pipe(
       // exhaustMap ignora nuevos envíos hasta acabar el pago actual. No cancela una escritura por otro clic.
-      exhaustMap((payment) => {
+      exhaustMap((cardToken) => {
         const clientId = this.session.clientId();
-        if (clientId === undefined || this.busy || this.loading || !!this.loadError) { return EMPTY; }
+        const config = this.cardConfig;
+        if (clientId === undefined || this.busy || this.loading || !config || !this.consent || this.loadError) {
+          return EMPTY;
+        }
         this.busy = true;
         this.error = '';
-        const request = this
-          .subscription
-          ?.status === 'DELAYED'
-          ? this
-            .service
-            .pay(clientId, payment) : this
-            .service
-            .subscribe(clientId, payment);
+        const request = this.wompi.startSubscription(
+          clientId,
+          cardToken,
+          config,
+          this.subscription?.status === 'DELAYED',
+        );
         return request.pipe(
-          tap((subscription) => {
+          tap(result => {
             if (this.session.clientId() === clientId) {
-              this.subscription = subscription;
               void this
                 .router
-                .navigate(['/profile']);
+                .navigate(
+                  ['/profile'],
+                  { queryParams: { reference: result.reference } },
+                );
             }
           }),
           catchError(() => {
@@ -118,7 +148,32 @@ export class AtlanPlusComponent {
       .subscribe();
   }
 
-  pay(payment: CardPaymentRequestDTO): void { this
-    .paySubject
-    .next(payment); }
+  async authorizeCard(): Promise<void> {
+    const config = this.cardConfig;
+    const clientId = this.session.clientId();
+    if (config === undefined || clientId === undefined || this.loading || this.busy
+        || this.openingWidget || !this.consent || this.loadError) {
+      return;
+    }
+    this.openingWidget = true;
+    this.error = '';
+    // Si el cliente sale de la página mientras se descarga o usa la ventana, se descarta el resultado.
+    const isCurrent = () => this.cardConfig === config
+      && this.consent && this.session.clientId() === clientId;
+
+    try {
+      await this.wompi.openCardAuthorization(
+        config.publicKey,
+        isCurrent,
+        cardToken => this.paySubject.next(cardToken),
+        () => { this.error = translate('atlanPlus.paymentIntro'); },
+      );
+    } catch {
+      if (isCurrent()) {
+        this.error = translate('wompi.unavailable');
+      }
+    } finally {
+      this.openingWidget = false;
+    }
+  }
 }

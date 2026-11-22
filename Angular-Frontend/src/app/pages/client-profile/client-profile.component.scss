@@ -8,6 +8,50 @@
     var(--page-bg);
 }
 
+.payment-notice {
+  --notice-color: var(--accent-text);
+  --notice-background: var(--accent-soft);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-block-end: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--notice-color);
+  border-radius: 0.75rem;
+  background: var(--notice-background);
+
+  strong {
+    color: var(--notice-color);
+    font-size: var(--text-m);
+  }
+
+  p {
+    margin: 0;
+    font-size: var(--text-s);
+  }
+
+  &[data-status='APPROVED'],
+  &[data-status='REFUNDED'] {
+    --notice-color: var(--ok-fg);
+    --notice-background: var(--ok-bg);
+  }
+
+  &[data-status='DECLINED'],
+  &[data-status='UNAVAILABLE'] {
+    --notice-color: var(--danger-fg);
+    --notice-background: var(--danger-bg);
+  }
+
+  &[data-status^='REFUND_'] {
+    --notice-color: var(--warn-fg);
+    --notice-background: var(--warn-bg);
+  }
+}
+
 .payments-link {
   display: inline-flex;
   align-items: center;

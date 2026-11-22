@@ -50,9 +50,9 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-// Los datos de demostración solo se cargan en el perfil normal, nunca en las pruebas.
+// Los perfiles de aplicación cargan los ejemplos iniciales. Las pruebas mantienen sus propios datos.
 @Component
-@Profile("default")
+@Profile({"default", "postgres"})
 // La carga completa participa en una transacción. Las entidades persistidas siguen administradas durante el seeding.
 @Transactional
 public class DataLoader implements CommandLineRunner {
@@ -869,6 +869,7 @@ public class DataLoader implements CommandLineRunner {
     /** Prepara planes al día y atrasados, sus recibos y una reserva que conserva su descuento histórico. */
     private void seedSubscriptionExamples() {
         LocalDateTime now = timeService.getCurrentDateTime();
+        // Emma empieza al día sin una fuente de Wompi. Su próximo vencimiento usa el flujo de pago fallido.
         Subscription currentPlan = saveSubscriptionExample("emma.thompson@example.com",
                 now.minusDays(2), SubscriptionStatus.UP_TO_DATE);
         saveSubscriptionExample("liam.anderson@example.com", now

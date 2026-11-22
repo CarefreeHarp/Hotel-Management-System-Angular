@@ -62,7 +62,7 @@ export class BookingFloorComponent {
   }
 
   get floor(): number | undefined {
-    return this.pickedFloor ?? this.selectedFloor ?? this.floors.find((floor) => this.countMatching(floor) > 0) ?? this.floors[0];
+    return this.pickedFloor ?? this.selectedFloor ?? this.rooms.find(room => room.heldByClient)?.floor ?? this.floors.find((floor) => this.countMatching(floor) > 0) ?? this.floors[0];
   }
 
   get floorRooms(): BookingFloorRoomDTO[] {
@@ -91,7 +91,7 @@ export class BookingFloorComponent {
 
   get choice(): BookingFloorRoomDTO | undefined {
     return this.selectedRoom ?? this.floorRooms.find((room) =>
-      room.roomId === this.previousRoomId && room.availability === 'AVAILABLE'
+      (room.roomId === this.previousRoomId || room.heldByClient) && room.availability === 'AVAILABLE'
     );
   }
 

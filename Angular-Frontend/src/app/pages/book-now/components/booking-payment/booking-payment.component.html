@@ -1,162 +1,53 @@
 @if (quote || additionalPayment) {
   @if (!additionalPayment) {
-    <button
-      class="go-back"
-      type="button"
-      [disabled]="busy"
-      (click)="payLaterSubject.next()"
-    >
+    <button class="go-back" type="button" [disabled]="busy" (click)="payLaterSubject.next()">
       <span aria-hidden="true">←</span> {{ 'booking.payment.orPayLater' | transloco }}
     </button>
   }
   <header class="booking-intro">
-    <p class="eyebrow" [class.plan-brand]="fixedAmount > 0">
-      @if (fixedAmount) {
-        <bdi class="atlan-plan-name" dir="ltr">{{ 'atlanPlus.name' | transloco }}</bdi>
-      } @else {
-        {{
-          additionalPayment
-            ? ('reservationContent.eyebrow' | transloco)
-            : ('booking.stepOf' | transloco: { step: 5, total: 5 })
-        }}
-      }
+    <p class="eyebrow">
+      {{
+        additionalPayment
+          ? ('reservationContent.eyebrow' | transloco)
+          : ('booking.stepOf' | transloco: { step: 5, total: 5 })
+      }}
     </p>
     @if (additionalPayment) {
-      <h2>{{ (fixedAmount ? 'atlanPlus.paymentTitle' : 'reservations.detail.addCardPayment') | transloco }}</h2>
+      <h2>{{ 'reservations.detail.addCardPayment' | transloco }}</h2>
+      <p>{{ 'booking.payment.introAdditional' | transloco }}</p>
     } @else {
       <h1>{{ 'booking.steps.payment' | transloco }}</h1>
     }
-    @if (fixedAmount || additionalPayment) {
-      <p [class.plan-payment-intro]="fixedAmount > 0">{{ (fixedAmount ? 'atlanPlus.paymentIntro' : 'booking.payment.introAdditional') | transloco }}</p>
-    }
   </header>
   <div class="payment-layout" [class.payment-layout--additional]="additionalPayment">
-    <form
-      class="payment-form"
-      (ngSubmit)="submit()"
-      aria-labelledby="payment-details-title"
-      novalidate
-    >
+    <form class="payment-form" (ngSubmit)="submit()" aria-labelledby="payment-details-title" novalidate>
       <section>
         <h2 id="payment-details-title">{{ 'booking.payment.choose' | transloco }}</h2>
         <div class="payment-fields">
-          <label
-            >{{ 'booking.payment.amountToday' | transloco }}
-            @if (!fixedAmount) {
-              <span class="amount-hint">{{ 'booking.payment.amountHint' | transloco }}</span>
-            }
-            <input
-              type="number"
-              [readonly]="fixedAmount > 0"
-              name="amount"
-              [(ngModel)]="amount"
-              (ngModelChange)="clearError('amount')"
-              (blur)="touch('amount')"
-              [min]="minimumPayment"
-              [max]="payableTotal"
-              step="0.01"
-              required
-              [attr.aria-invalid]="!!errorFor('amount')"
-            />
-            @if (errorFor("amount"); as message) {
+          <label>
+            {{ 'booking.payment.amountToday' | transloco }}
+            <span class="amount-hint">{{ 'booking.payment.amountHint' | transloco }}</span>
+            <input type="number" name="amount" [(ngModel)]="amount"
+              (ngModelChange)="amountError = undefined" (blur)="amountTouched = true"
+              [min]="minimumPayment" [max]="payableTotal" step="0.01" required
+              [attr.aria-invalid]="!!amountErrorMessage" />
+            @if (amountErrorMessage; as message) {
               <small class="field-error" role="alert">{{ message }}</small>
             }
           </label>
         </div>
-        @if (!fixedAmount) {
         <p class="payment-security">
           {{
             (additionalPayment ? 'booking.payment.partialBalance' : 'booking.payment.partialTotal')
               | transloco: { minimum: (minimumPayment | currency: 'COP' : 'symbol' : '1.0-2') }
           }}
         </p>
-        }
-      </section>
-      <section>
-        <h2>{{ 'booking.payment.cardDetails' | transloco }}</h2>
-        <div class="payment-fields">
-          <label
-            >{{ 'booking.payment.cardholderName' | transloco }}<input
-              #nameInput
-              name="cardholderName"
-              [ngModel]="cardholderName"
-              (input)="formatName(nameInput)"
-              (blur)="touch('cardholderName')"
-              maxlength="100"
-              autocomplete="cc-name"
-              [attr.aria-invalid]="!!errorFor('cardholderName')"
-            />
-            @if (errorFor("cardholderName"); as message) {
-              <small class="field-error" role="alert">{{ message }}</small>
-            }</label
-          ><label
-            >{{ 'booking.payment.cardNumber' | transloco }}<input
-              #cardNumberInput
-              name="cardNumber"
-              [ngModel]="cardNumber"
-              (input)="formatCardNumber(cardNumberInput)"
-              (keydown.backspace)="
-                eraseSeparator($event, cardNumberInput, 'card')
-              "
-              (blur)="touch('cardNumber')"
-              inputmode="numeric"
-              maxlength="19"
-              autocomplete="cc-number"
-              placeholder="0000 0000 0000 0000"
-              [attr.aria-invalid]="!!errorFor('cardNumber')"
-            />
-            @if (errorFor("cardNumber"); as message) {
-              <small class="field-error" role="alert">{{ message }}</small>
-            }
-          </label>
-        </div>
-        <div class="payment-fields payment-fields--two">
-          <label
-            >{{ 'booking.payment.expiryDate' | transloco }}<input
-              #expiryInput
-              name="expiryDate"
-              [ngModel]="expiryDate"
-              (input)="formatExpiry(expiryInput)"
-              (keydown.backspace)="
-                eraseSeparator($event, expiryInput, 'expiry')
-              "
-              (blur)="touch('expiryDate')"
-              inputmode="numeric"
-              maxlength="5"
-              autocomplete="cc-exp"
-              [placeholder]="'booking.payment.expiryPlaceholder' | transloco"
-              [attr.aria-invalid]="!!errorFor('expiryDate')"
-            />
-            @if (errorFor("expiryDate"); as message) {
-              <small class="field-error" role="alert">{{ message }}</small>
-            }</label
-          ><label
-            >{{ 'booking.payment.securityCode' | transloco }}<input
-              #securityCodeInput
-              name="securityCode"
-              [ngModel]="securityCode"
-              (input)="formatSecurityCode(securityCodeInput)"
-              (blur)="touch('securityCode')"
-              type="text"
-              inputmode="numeric"
-              maxlength="3"
-              autocomplete="cc-csc"
-              [placeholder]="'booking.payment.securityPlaceholder' | transloco"
-              [attr.aria-invalid]="!!errorFor('securityCode')"
-            />
-            @if (errorFor("securityCode"); as message) {
-              <small class="field-error" role="alert">{{ message }}</small>
-            }
-          </label>
-        </div>
       </section>
       <button class="payment-submit" type="submit" [disabled]="busy">
-        {{ (busy ? 'booking.payment.processing' : 'booking.payment.confirm') | transloco }}
+        {{ (busy ? 'booking.payment.processing' : 'wompi.continueToCheckout') | transloco }}
       </button>
-      @if ((submitted && !valid()) || hasFieldErrors) {
-        <p class="payment-error" role="alert">
-          {{ 'booking.payment.checkDetails' | transloco }}
-        </p>
+      @if ((submitted && amountErrorKey) || amountError) {
+        <p class="payment-error" role="alert">{{ 'booking.payment.checkDetails' | transloco }}</p>
       }
       <ng-content select="[bookingError]" />
     </form>

@@ -47,4 +47,8 @@ public class Subscription {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private SubscriptionStatus status;
+
+    // Identificador de Wompi. Puede faltar en planes anteriores y cuentas de demostración.
+    @Column(name = "wompi_payment_source_id")
+    private Long wompiPaymentSourceId;
 }

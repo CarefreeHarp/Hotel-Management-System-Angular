@@ -2,6 +2,8 @@ package com.example.demo.service;
 
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
+import com.example.demo.dto.response.BookingQuoteDTO;
+import com.example.demo.dto.response.QuoteServiceDTO;
 import com.example.demo.entities.Folio;
 import com.example.demo.entities.FolioItem;
 import com.example.demo.entities.enums.FolioConcept;
@@ -26,8 +28,10 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.stereotype.Component;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Folios, cargos históricos, pagos y reembolsos. Participa en la transacción de la reserva. */
@@ -87,6 +91,61 @@ public class ReservationBillingService {
         }
     }
 
+    /** Crea el folio con los conceptos y precios aceptados al abrir el checkout. */
+    public void createPaidWompiFolio(
+        Reservation reservation,
+        BookingQuoteDTO quote,
+        BigDecimal amount,
+        String transactionId
+    ) {
+        Folio folio = folioRepository.save(Folio
+            .builder()
+            .reservation(reservation)
+            .concept(FolioConcept.RESERVATION)
+            .total(quote.total())
+            .issuedAt(reservation.getCreatedAt())
+            .status(FolioStatus.PENDING)
+            .build());
+        for (QuoteServiceDTO charge : quote.services()) {
+            Service service = reservation
+                .getServices()
+                .stream()
+                .filter(selected -> selected.getServiceId().equals(charge.serviceId()))
+                .findFirst()
+                .orElseThrow();
+            folioItemRepository.save(FolioItem
+                .builder()
+                .folio(folio)
+                .service(service)
+                .concept(charge.name())
+                .unitPrice(charge.price())
+                .quantity(1)
+                .chargedAt(reservation.getCreatedAt())
+                .build());
+        }
+        addVerifiedWompiPayment(
+            reservation,
+            amount,
+            transactionId
+        );
+    }
+
+    /** Recibe un abono ya verificado. El llamador vuelve a comprobar el saldo bajo el bloqueo de reserva. */
+    public void addVerifiedWompiPayment(
+        Reservation reservation,
+        BigDecimal amount,
+        String transactionId
+    ) {
+        savePayment(
+            reservation,
+            detail(reservation),
+            amount,
+            "WOMPI",
+            null,
+            transactionId
+        );
+    }
+
     /** Conserva precios contratados y devuelve el exceso pagado si el nuevo total disminuye. */
     public ReservationStatus updateFolio(Reservation current, Reservation input,
             BigDecimal nightlyPrice, List<Service> selectedServices, boolean financialChange) {
@@ -113,7 +172,7 @@ public class ReservationBillingService {
         current.updateTotal(stayTotal(input, nightlyPrice).add(chargesTotal(charges)));
         BigDecimal total = current.getTotal();
         folio.setTotal(total);
-        BigDecimal paid = previous.paidTotal();
+        BigDecimal paid = previous.paidTotal().subtract(pendingRefundsTotal(refunds(folio)));
         checkBalance(input.getStatus(), total, paid);
         ReservationStatus status = input.getStatus();
         // Si una reserva confirmada y pagada aumenta de precio, vuelve a quedar pendiente de pago.
@@ -130,7 +189,7 @@ public class ReservationBillingService {
             // La edición del personal comparte la devolución idempotente bajo el bloqueo de la reserva.
             cancelFolio(current.getReservationId());
         } else {
-            // paidTotal ya descuenta devoluciones anteriores: nunca se reembolsa dos veces el mismo dinero.
+            // Lo pagado ya descuenta devoluciones aprobadas y pendientes para no duplicar importes.
             if (total.compareTo(paid) < 0) {
                 saveRefund(folio, paid.subtract(total), RefundReason.MODIFICATION);
                 paid = total;
@@ -193,8 +252,8 @@ public class ReservationBillingService {
             return;
         }
         BigDecimal paid = approvedPaymentsTotal(payments(folio));
-        BigDecimal refunded = approvedRefundsTotal(refunds(folio));
-        BigDecimal remainingRefund = paid.subtract(refunded);
+        BigDecimal reservedRefunds = allocatedRefundsTotal(refunds(folio));
+        BigDecimal remainingRefund = paid.subtract(reservedRefunds);
         if (remainingRefund.signum() > 0) {
             saveRefund(folio, remainingRefund, RefundReason.CANCELLATION);
         }
@@ -206,18 +265,18 @@ public class ReservationBillingService {
         ReservationDetailDTO previous = detail(reservation);
         paymentValidator.validateAdditional(input, previous.balance());
         // El servidor decide el método y el operario: los campos enviados por el cliente no alteran el registro.
-        savePayment(reservation, previous, input.getAmount(), "CARD", null);
+        savePayment(reservation, previous, input.getAmount(), "CARD", null, null);
     }
 
     /** Un pago presencial usa el mismo saldo y folio. El operario queda en el historial. */
     public void addCashPayment(Reservation reservation, Operator operator, BigDecimal amount) {
         ReservationDetailDTO previous = detail(reservation);
         paymentValidator.validateCash(amount, previous.balance());
-        savePayment(reservation, previous, amount, "CASH", operator);
+        savePayment(reservation, previous, amount, "CASH", operator, null);
     }
 
     private void savePayment(Reservation reservation, ReservationDetailDTO previous,
-            BigDecimal amount, String method, Operator operator) {
+            BigDecimal amount, String method, Operator operator, String transactionId) {
         Folio folio = folioRepository
             .findByReservation_ReservationId(reservation.getReservationId())
             .orElse(null);
@@ -235,11 +294,13 @@ public class ReservationBillingService {
             .operator(operator)
             .amount(amount)
                 .paymentMethod(method)
+            .wompiTransactionId(transactionId)
             .status(PaymentStatus.APPROVED)
             .paidAt(timeService.getCurrentDateTime())
             .build());
         BigDecimal paid = previous
-            .paidTotal()
+            .total()
+            .subtract(previous.balance())
             .add(amount);
         folio.setStatus(folioStatus(reservation.getStatus(), previous.total(), paid));
         // compareTo compara el importe sin exigir la misma escala. 100.0 y 100.00 satisfacen el mismo total.
@@ -250,40 +311,93 @@ public class ReservationBillingService {
         }
     }
 
-    /** Devuelve primero el efectivo disponible y después lo pagado con tarjeta. */
-    private void saveRefund(Folio folio, BigDecimal amount, RefundReason reason) {
-        BigDecimal cashAvailable = BigDecimal.ZERO;
-        for (Payment payment : payments(folio)) {
-            if (payment.getStatus() == PaymentStatus.APPROVED && "CASH".equals(payment.getPaymentMethod())) {
-                cashAvailable = cashAvailable.add(payment.getAmount());
+    /** Devuelve efectivo primero y reparte el resto entre los cobros originales del folio. */
+    private void saveRefund(
+        Folio folio,
+        BigDecimal amount,
+        RefundReason reason
+    ) {
+        List<Payment> paid = payments(folio);
+        List<Refund> existing = refunds(folio);
+        BigDecimal cash = availableForRefund(
+            paid,
+            existing,
+            "CASH",
+            null
+        ).min(amount);
+        if (cash.signum() > 0) {
+            saveRefundRow(folio, cash, "CASH", reason, null);
+            amount = amount.subtract(cash);
+        }
+        BigDecimal historicalCard = availableForRefund(
+            paid,
+            existing,
+            "CARD",
+            null
+        ).min(amount);
+        if (historicalCard.signum() > 0) {
+            saveRefundRow(folio, historicalCard, "CARD", reason, null);
+            amount = amount.subtract(historicalCard);
+        }
+        // Las devoluciones de Wompi deben referenciar cada cobro, incluso cuando solo se devuelve una parte.
+        for (Payment payment : paid) {
+            String transactionId = payment.getWompiTransactionId();
+            if (amount.signum() == 0) {
+                break;
             }
-        }
-        for (Refund refund : refunds(folio)) {
-            if (refund.getStatus() == PaymentStatus.APPROVED && "CASH".equals(refund.getRefundMethod())) {
-                cashAvailable = cashAvailable.subtract(refund.getAmount());
+            if (payment.getStatus() != PaymentStatus.APPROVED || transactionId == null) {
+                continue;
             }
-        }
-        if (cashAvailable.signum() > 0) {
-            // min elige el menor importe para no devolver más efectivo del que recibió el hotel.
-            BigDecimal cashPart = amount.min(cashAvailable);
-            saveRefundRow(folio, cashPart, "CASH", reason);
-            amount = amount.subtract(cashPart);
-        }
-        if (amount.signum() > 0) {
-            saveRefundRow(folio, amount, "CARD", reason);
+            BigDecimal part = availableForRefund(
+                List.of(payment),
+                existing,
+                "WOMPI",
+                transactionId
+            ).min(amount);
+            if (part.signum() > 0) {
+                saveRefundRow(folio, part, "WOMPI", reason, transactionId);
+                amount = amount.subtract(part);
+            }
         }
     }
 
-    /** PAYMENT queda intacto. cada método de devolución se registra en REFUND. */
-    private void saveRefundRow(Folio folio, BigDecimal amount, String method, RefundReason reason) {
+    private BigDecimal availableForRefund(
+        List<Payment> payments,
+        List<Refund> refunds,
+        String method,
+        String transactionId
+    ) {
+        BigDecimal available = BigDecimal.ZERO;
+        for (Payment payment : payments) {
+            if (payment.getStatus() == PaymentStatus.APPROVED && method.equals(payment.getPaymentMethod())) {
+                available = available.add(payment.getAmount());
+            }
+        }
+        for (Refund refund : refunds) {
+            if (method.equals(refund.getRefundMethod()) && refund.getStatus() != PaymentStatus.REJECTED
+                    && Objects.equals(transactionId, refund.getWompiTransactionId())) {
+                available = available.subtract(refund.getAmount());
+            }
+        }
+        return available.max(BigDecimal.ZERO);
+    }
+
+    /** Un reembolso externo permanece pendiente hasta que Wompi confirme su resultado. */
+    private void saveRefundRow(
+        Folio folio,
+        BigDecimal amount,
+        String method,
+        RefundReason reason,
+        String transactionId
+    ) {
         refundRepository.save(Refund
             .builder()
             .folio(folio)
-            .operator(null)
             .amount(amount)
             .refundMethod(method)
-                .reason(reason)
-            .status(PaymentStatus.APPROVED)
+            .reason(reason)
+            .status(transactionId == null ? PaymentStatus.APPROVED : PaymentStatus.PENDING)
+            .wompiTransactionId(transactionId)
             .notes("")
             .refundedAt(timeService.getCurrentDateTime())
             .build());
@@ -295,6 +409,10 @@ public class ReservationBillingService {
             .orElse(null);
         if (folio == null) {
             return;
+        }
+        if (refunds(folio).stream().anyMatch(refund -> refund.getWompiTransactionId() != null
+                && refund.getStatus() == PaymentStatus.PENDING)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This reservation has a Wompi refund in progress.");
         }
         // Las referencias se eliminan antes que el folio para respetar las llaves foráneas.
         paymentRepository.deleteAll(payments(folio));
@@ -361,7 +479,10 @@ public class ReservationBillingService {
         }
         // Cancelar conserva el total contratado como historial, pero ya no exige pagar la estancia.
         BigDecimal balance = reservation.getStatus() == ReservationStatus.CANCELLED
-                ? BigDecimal.ZERO : total.subtract(paid);
+                ? BigDecimal.ZERO : total
+                    .subtract(paid)
+                    .add(pendingRefundsTotal(refunds))
+                    .max(BigDecimal.ZERO);
         Room room = reservation.getRoom();
         return new ReservationDetailDTO(
             ReservationDTO.fromReservation(reservation),
@@ -439,6 +560,27 @@ public class ReservationBillingService {
         BigDecimal total = BigDecimal.ZERO;
         for (Refund refund : refunds) {
             if (refund.getStatus() == PaymentStatus.APPROVED) {
+                total = total.add(refund.getAmount());
+            }
+        }
+        return total;
+    }
+
+    // Lo pendiente compromete parte del pago para el saldo de la estancia, sin contabilizarlo como devuelto.
+    private BigDecimal pendingRefundsTotal(List<Refund> refunds) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (Refund refund : refunds) {
+            if (refund.getStatus() == PaymentStatus.PENDING && refund.getWompiTransactionId() != null) {
+                total = total.add(refund.getAmount());
+            }
+        }
+        return total;
+    }
+
+    private BigDecimal allocatedRefundsTotal(List<Refund> refunds) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (Refund refund : refunds) {
+            if (refund.getStatus() != PaymentStatus.REJECTED) {
                 total = total.add(refund.getAmount());
             }
         }

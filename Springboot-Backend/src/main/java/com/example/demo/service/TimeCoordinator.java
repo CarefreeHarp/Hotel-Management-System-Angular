@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
  * transacción antes de continuar. No bloquea formularios ni ejecuta check-in/check-out automáticos.
  */
 @Component
-@Profile("default")
+@Profile({"default", "postgres"})
 public class TimeCoordinator {
     private static final Logger LOGGER = LoggerFactory.getLogger(TimeCoordinator.class);
     private final TimeService time;

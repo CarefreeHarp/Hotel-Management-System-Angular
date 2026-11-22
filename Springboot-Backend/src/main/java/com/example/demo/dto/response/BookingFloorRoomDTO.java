@@ -16,6 +16,7 @@ public record BookingFloorRoomDTO(
     Integer doubleBeds,
     Integer bathrooms,
     Integer tvInches,
+    boolean heldByClient,
     Availability availability
 ) {
     public enum Availability {

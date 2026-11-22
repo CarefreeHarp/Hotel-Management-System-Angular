@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.request.RoomHoldRequestDTO;
 import com.example.demo.dto.response.BookingQuoteDTO;
+import com.example.demo.dto.response.RoomHoldDTO;
 import com.example.demo.dto.response.BookingFloorRoomDTO;
 import com.example.demo.dto.response.BookingFloorRoomDTO.Availability;
 import com.example.demo.dto.response.QuoteRoomTypeDTO;
@@ -13,6 +15,7 @@ import com.example.demo.entities.Client;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Reservation;
 import com.example.demo.entities.Room;
+import com.example.demo.entities.RoomHold;
 import com.example.demo.entities.RoomType;
 import com.example.demo.entities.Service;
 import com.example.demo.entities.enums.ReservationStatus;
@@ -23,8 +26,11 @@ import com.example.demo.repository.ClientRepository;
 import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.SubscriptionRepository;
 import com.example.demo.repository.RoomRepository;
+import com.example.demo.repository.RoomHoldRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -37,6 +43,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.stereotype.Component;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -49,6 +56,8 @@ import org.springframework.web.server.ResponseStatusException;
 // La transacción confirma todos los cambios juntos o los revierte si falla una etapa.
 @Transactional
 public class BookingService {
+    private static final Duration HOLD_DURATION = Duration.ofMinutes(15);
+    private final RoomHoldRepository holds;
     private final TimeService timeService;
     private final SubscriptionRepository subscriptions;
     private final RoomRepository roomRepository;
@@ -64,7 +73,8 @@ public class BookingService {
     public BookingService(TimeService timeService, SubscriptionRepository subscriptions, RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
             ClientRepository clientRepository, ReservationRules reservationRules,
             ReservationRepository reservationRepository, ReservationBillingService billingService,
-            BookingPaymentValidator paymentValidator, ReservationMailService reservationMail) {
+            BookingPaymentValidator paymentValidator, ReservationMailService reservationMail,
+            RoomHoldRepository holds) {
         this.timeService = timeService;
         this.subscriptions = subscriptions;
         this.roomRepository = roomRepository;
@@ -75,6 +85,7 @@ public class BookingService {
         this.billingService = billingService;
         this.paymentValidator = paymentValidator;
         this.reservationMail = reservationMail;
+        this.holds = holds;
     }
 
     /**
@@ -147,7 +158,8 @@ public class BookingService {
     public List<BookingFloorRoomDTO> listFloorRooms(
         LocalDate checkIn,
         LocalDate checkOut,
-        Integer guests
+        Integer guests,
+        Integer clientId
     ) {
         reservationRules.checkNewStay(
             checkIn,
@@ -158,6 +170,17 @@ public class BookingService {
             checkIn,
             checkOut
         ));
+        occupiedRooms.addAll(holds.findHeldRoomIds(
+            checkIn,
+            checkOut,
+            Instant.now(),
+            clientId
+        ));
+        Integer heldRoomId = clientId == null ? null : holds.findByClientId(clientId)
+            .filter(hold -> hold.getExpiresAt().isAfter(Instant.now()))
+            .filter(hold -> hold.matches(hold.getRoomId(), checkIn, checkOut))
+            .map(RoomHold::getRoomId)
+            .orElse(null);
         List<BookingFloorRoomDTO> result = new ArrayList<>();
         for (Room room : roomRepository.findRoomsOnBookableFloors()) {
             RoomType type = room.getRoomType();
@@ -174,6 +197,7 @@ public class BookingService {
                 type.getDoubleBeds(),
                 type.getBathrooms(),
                 type.getTvInches(),
+                room.getRoomId().equals(heldRoomId),
                 availability(
                     room,
                     guests,
@@ -284,7 +308,7 @@ public class BookingService {
         boolean automaticAssignment
     ) {
         Integer typeId = reservationRules.roomTypeId(input);
-        Client client = client(input);
+        Client client = lockClient(clientId(input));
         // El bloqueo se mantiene hasta terminar la transacción. Después se consulta la
         // disponibilidad real.
         roomTypeRepository
@@ -305,7 +329,8 @@ public class BookingService {
         Room room = selectAvailableRoom(
             input,
             typeId,
-            automaticAssignment
+            automaticAssignment,
+            client.getClientId()
         );
         Payment initial = input.getInitialPayment();
         if (initial != null) {
@@ -314,6 +339,204 @@ public class BookingService {
                 quote.total()
             );
         }
+        ReservationDetailDTO detail = saveBooking(
+            client,
+            room,
+            quote,
+            reservationRules.selectedServices(serviceIds),
+            initial,
+            null,
+            null
+        );
+        releaseMatchingHold(
+            client.getClientId(),
+            room.getRoomId(),
+            quote
+        );
+        return detail;
+    }
+
+    /** Crea o reutiliza la retención bajo los mismos bloqueos que una reserva definitiva. */
+    public RoomHoldDTO holdRoom(RoomHoldRequestDTO request) {
+        Client client = lockClient(request.client().clientId());
+        Reservation input = holdInput(request);
+        reservationRules.checkNewStay(
+            input.getCheckInDate(),
+            input.getCheckOutDate(),
+            input.getGuestCount()
+        );
+        Integer typeId = reservationRules.roomTypeId(input);
+        lockRoomType(typeId);
+        RoomHold previous = holds
+            .findByClientId(client.getClientId())
+            .orElse(null);
+        Instant now = Instant.now();
+        Room room = selectAvailableRoom(
+            input,
+            typeId,
+            true,
+            client.getClientId()
+        );
+        if (previous != null && previous.getExpiresAt().isAfter(now)
+                && previous.matches(room.getRoomId(), input.getCheckInDate(), input.getCheckOutDate())) {
+            return new RoomHoldDTO(
+                room.getRoomId(),
+                room.getFloor(),
+                previous.getExpiresAt()
+            );
+        }
+        if (previous != null) {
+            holds.deleteHold(previous.getId());
+        }
+        RoomHold hold = holds.save(RoomHold
+            .builder()
+            .roomId(room.getRoomId())
+            .clientId(client.getClientId())
+            .checkIn(input.getCheckInDate())
+            .checkOut(input.getCheckOutDate())
+            .expiresAt(now.plus(HOLD_DURATION))
+            .build());
+        return new RoomHoldDTO(
+            room.getRoomId(),
+            room.getFloor(),
+            hold.getExpiresAt()
+        );
+    }
+
+    /** Devuelve una selección válida. El vencimiento original también se aplica al enlace de Wompi. */
+    public RoomHold requireHold(RoomHoldRequestDTO request) {
+        Client client = lockClient(request.client().clientId());
+        Integer roomId = request.room().roomId();
+        RoomHold hold = holds.findByClientId(client.getClientId()).orElse(null);
+        if (hold == null || !hold.getExpiresAt().isAfter(Instant.now())
+                || !hold.matches(roomId, request.checkInDate(), request.checkOutDate())) {
+            throw new FieldException(
+                HttpStatus.CONFLICT,
+                "roomId",
+                "Your room hold has expired. Please select a room again."
+            );
+        }
+        Room room = roomRepository.findById(roomId).orElseThrow();
+        if (!room.getRoomType().getRoomTypeId().equals(reservationRules.roomTypeId(holdInput(request)))) {
+            throw conflictForRoom();
+        }
+        return hold;
+    }
+
+    /** Aplica una cotización aprobada con el precio firmado. Una habitación ocupada requiere reembolso. */
+    public Integer confirmPaidBooking(
+        Integer clientId,
+        Integer roomId,
+        BookingQuoteDTO quote,
+        BigDecimal amount,
+        String transactionId
+    ) {
+        Client client = clientRepository.lockForSubscription(clientId).orElse(null);
+        Room selected = roomRepository.findById(roomId).orElse(null);
+        if (client == null || selected == null || quote.checkInDate().isBefore(timeService.getCurrentDate())) {
+            return null;
+        }
+        lockRoomType(selected.getRoomType().getRoomTypeId());
+        List<Room> candidates = roomRepository.findAvailableForBooking(
+            quote.checkInDate(),
+            quote.checkOutDate(),
+            quote.guestCount(),
+            null,
+            clientId,
+            Instant.now()
+        );
+        Room room = candidates
+            .stream()
+            .filter(candidate -> candidate.getRoomId().equals(roomId))
+            .findFirst()
+            .orElse(null);
+        if (room == null) {
+            return null;
+        }
+        // Los servicios se mantienen por referencia. El folio toma nombre y precio de la cotización original.
+        List<Integer> serviceIds = quote
+            .services()
+            .stream()
+            .map(QuoteServiceDTO::serviceId)
+            .toList();
+        List<Service> services = reservationRules.resolveServices(
+            serviceIds,
+            Set.copyOf(serviceIds)
+        );
+        ReservationDetailDTO detail = saveBooking(
+            client,
+            room,
+            quote,
+            services,
+            null,
+            amount,
+            transactionId
+        );
+        releaseMatchingHold(
+            clientId,
+            roomId,
+            quote
+        );
+        return detail.reservation().getReservationId();
+    }
+
+    // La disponibilidad ya excluye retenciones vencidas. La tarea solo elimina esas filas.
+    @Scheduled(fixedDelay = 120000)
+    public void deleteExpiredRoomHolds() {
+        holds.deleteExpiredHolds(Instant.now());
+    }
+
+    private Reservation holdInput(RoomHoldRequestDTO request) {
+        Reservation input = new Reservation();
+        input.setCheckInDate(request.checkInDate());
+        input.setCheckOutDate(request.checkOutDate());
+        input.setGuestCount(request.guestCount());
+        input.setRoom(request.room().toRoom());
+        return input;
+    }
+
+    private Client lockClient(Integer clientId) {
+        return clientRepository
+            .lockForSubscription(clientId)
+            .orElseThrow(() -> problem("Client not found. Please sign in again."));
+    }
+
+    private void lockRoomType(Integer typeId) {
+        roomTypeRepository
+            .lockForBooking(typeId)
+            .orElseThrow(() -> invalid("roomType", "The selected room type does not exist."));
+    }
+
+    private FieldException conflictForRoom() {
+        return new FieldException(
+            HttpStatus.CONFLICT,
+            "roomId",
+            "The selected room is no longer available for these dates. Please choose another room."
+        );
+    }
+
+    private void releaseMatchingHold(
+        Integer clientId,
+        Integer roomId,
+        BookingQuoteDTO quote
+    ) {
+        holds.releaseMatchingHold(
+            clientId,
+            roomId,
+            quote.checkInDate(),
+            quote.checkOutDate()
+        );
+    }
+
+    private ReservationDetailDTO saveBooking(
+        Client client,
+        Room room,
+        BookingQuoteDTO quote,
+        List<Service> services,
+        Payment initial,
+        BigDecimal wompiAmount,
+        String transactionId
+    ) {
         LocalDateTime now = timeService.getCurrentDateTime();
         // UUID genera un valor aleatorio del que se toman ocho caracteres para el código visible, no para el ID de la BD.
         Reservation reservation = reservationRepository.save(Reservation
@@ -326,9 +549,9 @@ public class BookingService {
                     8
                 )
                     .toUpperCase())
-                .checkInDate(input.getCheckInDate())
-                .checkOutDate(input.getCheckOutDate())
-                .guestCount(input.getGuestCount())
+                .checkInDate(quote.checkInDate())
+                .checkOutDate(quote.checkOutDate())
+                .guestCount(quote.guestCount())
                 .nightlyPrice(quote
                     .roomType()
                     .nightlyPrice())
@@ -338,13 +561,22 @@ public class BookingService {
                 .status(ReservationStatus.PENDING)
                 .client(client)
                 .room(room)
-                .services(reservationRules.selectedServices(serviceIds))
+                .services(services)
                 .build());
-        billingService.createFolio(
-            reservation,
-            initial,
-            quote.total()
-        );
+        if (wompiAmount == null) {
+            billingService.createFolio(
+                reservation,
+                initial,
+                quote.total()
+            );
+        } else {
+            billingService.createPaidWompiFolio(
+                reservation,
+                quote,
+                wompiAmount,
+                transactionId
+            );
+        }
         ReservationDetailDTO detail = billingService.detail(reservation);
         reservationMail.enqueue(
             client.getEmail(),
@@ -357,14 +589,17 @@ public class BookingService {
     private Room selectAvailableRoom(
         Reservation input,
         Integer typeId,
-        boolean automaticAssignment
+        boolean automaticAssignment,
+        Integer clientId
     ) {
         Integer requestedRoomId = input.getRoom().getRoomId();
         List<Room> availableRooms = roomRepository.findAvailableForBooking(
             input.getCheckInDate(),
             input.getCheckOutDate(),
             input.getGuestCount(),
-            null
+            null,
+            clientId,
+            Instant.now()
         );
         List<Room> candidates = new ArrayList<>();
         for (Room room : availableRooms) {
@@ -380,11 +615,7 @@ public class BookingService {
             candidates.add(room);
         }
         if (requestedRoomId != null) {
-            throw new FieldException(
-                HttpStatus.CONFLICT,
-                "roomId",
-                "The selected room is no longer available for these dates. Please choose another room."
-            );
+            throw conflictForRoom();
         }
         if (!candidates.isEmpty()) {
             // El índice pseudoelegido tiene la misma probabilidad para cada habitación disponible del tipo.
@@ -395,17 +626,15 @@ public class BookingService {
                 "The selected room type is no longer available for these dates and guests. Please choose another room type, change the dates or reduce the number of guests.");
     }
 
-    /** Resuelve el cliente persistido a partir del identificador recibido. */
-    private Client client(Reservation input) {
+    /** Obtiene el identificador que permite bloquear el cliente persistido. */
+    private Integer clientId(Reservation input) {
         Integer id = input.getClient() == null ? null : input
             .getClient()
             .getClientId();
         if (id == null) {
             throw problem("Sign in to make a reservation.");
         }
-        return clientRepository
-            .findById(id)
-            .orElseThrow(() -> problem("Client not found. Please sign in again."));
+        return id;
     }
 
     /** Mantiene la respuesta general de error del contrato existente. */

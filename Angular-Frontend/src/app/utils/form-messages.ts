@@ -198,22 +198,4 @@ export const PAYMENT_MESSAGES = {
     decimals: 'validation.payment.amount.decimals',
     max: 'validation.payment.amount.max',
   },
-  cardholderName: {
-    required: 'validation.payment.cardholderName.required',
-    letters: 'validation.payment.cardholderName.letters',
-  },
-  cardNumber: {
-    required: 'validation.payment.cardNumber.required',
-    length: 'validation.payment.cardNumber.length',
-  },
-  expiryDate: {
-    required: 'validation.payment.expiryDate.required',
-    format: 'validation.payment.expiryDate.format',
-    expired: 'validation.payment.expiryDate.expired',
-    tooFar: 'validation.payment.expiryDate.tooFar',
-  },
-  securityCode: {
-    required: 'validation.payment.securityCode.required',
-    length: 'validation.payment.securityCode.length',
-  },
 } satisfies Record<string, FieldMessages>;

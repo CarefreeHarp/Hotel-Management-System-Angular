@@ -20,6 +20,7 @@ export interface BookingFloorRoomDTO {
   doubleBeds: number;
   bathrooms: number;
   tvInches?: number;
+  heldByClient: boolean;
   availability: 'AVAILABLE' | 'INACTIVE' | 'OCCUPIED' | 'MAINTENANCE' | 'INSUFFICIENT_CAPACITY';
 }
 

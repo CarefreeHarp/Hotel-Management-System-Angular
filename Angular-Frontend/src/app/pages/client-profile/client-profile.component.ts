@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, translate } from '@jsverse/transloco';
 import {
   EMPTY, Observable, Subject, catchError, concatMap, exhaustMap, finalize,
-  forkJoin, of, switchMap, tap,
+  filter, forkJoin, merge, of, switchMap, tap,
 } from 'rxjs';
 import { ButtonComponent } from '../../components/button/button.component';
 import { ClientInfoComponent } from '../../components/client-info/client-info.component';
@@ -15,9 +15,11 @@ import { ReservationHistoryComponent } from '../../components/reservation-histor
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
 import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
 import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
+import { WompiPaymentResultDTO, WompiPaymentStatus } from '../../models/dto/response/wompi-payment-dto';
 import { ClientService } from '../../services/client.service';
 import { AuthService } from '../../services/auth.service';
 import { ReservationService } from '../../services/reservation.service';
+import { WompiService } from '../../services/wompi.service';
 import { apiErrorMessage } from '../../utils/api-error';
 import { SessionService } from '../../services/session.service';
 import { catchErrorPage } from '../../utils/error-page';
@@ -54,6 +56,7 @@ export class ClientProfileComponent implements OnInit {
   private readonly actionSubject = new Subject<void>();
   private readonly clients = inject(ClientService);
   private readonly reservationsService = inject(ReservationService);
+  private readonly wompi = inject(WompiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -63,6 +66,9 @@ export class ClientProfileComponent implements OnInit {
   isDeleting = false;
   saved = false;
   errorMessage = '';
+  paymentStatus: WompiPaymentStatus | 'UNAVAILABLE' | undefined;
+  approvedReservationId: number | undefined;
+  approvedSubscriptionPayment: string | undefined;
 
   constructor() {
     // Una confirmación en curso no debe iniciar otra escritura ni cancelarse por un segundo clic.
@@ -95,6 +101,9 @@ export class ClientProfileComponent implements OnInit {
           this.client = undefined;
           this.reservations = [];
           this.isLoading = true;
+          this.paymentStatus = undefined;
+          this.approvedReservationId = undefined;
+          this.approvedSubscriptionPayment = undefined;
           this.saved = params.get('saved') === 'true';
           if (id === undefined) {
             void this
@@ -102,16 +111,29 @@ export class ClientProfileComponent implements OnInit {
               .navigate(['/login'], { replaceUrl: true });
             return of(undefined);
           }
-          // Si falla la consulta del perfil o de sus reservas, se muestra la pantalla de error correspondiente.
-          // forkJoin espera que terminen todas estas consultas y entrega sus resultados juntos.
-          return forkJoin({
-            client: this
-              .clients
-              .getById(id),
-            reservations: this
-              .reservationsService
-              .history(id),
-          }).pipe(catchErrorPage(this.router, this.route));
+          const reference = params.get('reference');
+          const approvedReservation = reference
+            ? this.watchPaymentReturn(
+              id,
+              reference,
+              params.get('id'),
+            ).pipe(filter((result) => result.status === 'APPROVED' && result.reservationId != null))
+            : EMPTY;
+
+          // El perfil carga en paralelo al seguimiento. Una reserva aprobada vuelve a leer el historial ya actualizado.
+          return merge(
+            of(undefined),
+            approvedReservation,
+          ).pipe(
+            switchMap(() => forkJoin({
+              client: this.clients.getById(id),
+              reservations: this.reservationsService.history(id),
+            })),
+            catchErrorPage(
+              this.router,
+              this.route,
+            ),
+          );
         }),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -121,6 +143,39 @@ export class ClientProfileComponent implements OnInit {
         this.isLoading = false;
       });
   }
+
+  /** Presenta el estado del cobro en el perfil y actualiza el plan solo al recibir su aprobación. */
+  private watchPaymentReturn(
+    clientId: number,
+    reference: string,
+    transactionId: string | null,
+  ): Observable<WompiPaymentResultDTO> {
+    this.paymentStatus = 'PENDING';
+    return this
+      .wompi
+      .watchResult(
+        clientId,
+        reference,
+        transactionId,
+      )
+      .pipe(
+        tap((result) => {
+          this.paymentStatus = result.status;
+          if (result.status === 'APPROVED') {
+            // Las aprobaciones de reserva incluyen su ID. Las de AtlanPlus+ actualizan solo el panel del plan.
+            this.approvedReservationId = result.reservationId ?? undefined;
+            if (this.approvedReservationId === undefined) {
+              this.approvedSubscriptionPayment = result.reference;
+            }
+          }
+        }),
+        catchError(() => {
+          this.paymentStatus = 'UNAVAILABLE';
+          return EMPTY;
+        }),
+      );
+  }
+
   get pendingCancellation(): ReservationDetailDTO | undefined {
     return this
       .reservations

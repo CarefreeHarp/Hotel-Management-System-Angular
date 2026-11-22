@@ -2,6 +2,8 @@ package com.example.demo.controller;
 
 import com.example.demo.security.ResourceAccessService;
 import com.example.demo.dto.response.BookingQuoteDTO;
+import com.example.demo.dto.response.RoomHoldDTO;
+import com.example.demo.dto.request.RoomHoldRequestDTO;
 import com.example.demo.dto.response.BookingFloorRoomDTO;
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
@@ -9,11 +11,12 @@ import com.example.demo.dto.response.RoomTypeAvailabilityDTO;
 import com.example.demo.dto.request.ReservationCreateRequestDTO;
 import com.example.demo.dto.request.ReservationStaffUpdateRequestDTO;
 import com.example.demo.dto.request.ReservationClientUpdateRequestDTO;
-import com.example.demo.dto.request.CardPaymentRequestDTO;
 import com.example.demo.dto.request.CashPaymentRequestDTO;
 import com.example.demo.service.BookingService;
 import com.example.demo.service.ReservationPdfService;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import com.example.demo.service.interfaces.ReservationService;
@@ -112,19 +115,36 @@ public class ReservationController {
     public List<BookingFloorRoomDTO> listBookingFloorRooms(
         @RequestParam LocalDate checkIn,
         @RequestParam LocalDate checkOut,
-        @RequestParam Integer guests
+        @RequestParam Integer guests,
+        @RequestParam(required = false) Integer clientId
     ) {
+        if (clientId != null) {
+            access.requireOwnClient(clientId);
+        }
         return bookingService.listFloorRooms(
             checkIn,
             checkOut,
-            guests
+            guests,
+            clientId
         );
+    }
+
+    @PostMapping("/room-holds")
+    public RoomHoldDTO retainRoom(@Valid @RequestBody RoomHoldRequestDTO request) {
+        access.requireOwnClient(request.client().clientId());
+        return bookingService.holdRoom(request);
     }
 
     @PostMapping
     public ReservationDetailDTO createReservation(@Valid @RequestBody ReservationCreateRequestDTO reservation) {
         if (reservation.client() != null && reservation.client().clientId() != null) {
             access.requireOwnClient(reservation.client().clientId());
+        }
+        if (reservation.initialPayment() != null) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Use Wompi to pay for a reservation."
+            );
         }
         return bookingService.createReservation(
             reservation.toReservation(),
@@ -155,21 +175,6 @@ public class ReservationController {
             id,
             clientId,
             reservation.toReservation()
-        );
-    }
-
-    /** Reutiliza la validación de tarjeta de la reserva inicial y fuerza CARD en el servidor. */
-    @PostMapping("/{id}/payments")
-    public ReservationDetailDTO addClientPayment(
-        @PathVariable Integer id,
-        @RequestParam Integer clientId,
-        @RequestBody CardPaymentRequestDTO payment
-    ) {
-        access.requireOwnReservation(id, clientId);
-        return reservationService.addClientPayment(
-            id,
-            clientId,
-            payment.toPayment()
         );
     }
 
