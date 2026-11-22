@@ -7,7 +7,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-/** Centraliza el origen autorizado para que el navegador pueda usar la API desde Angular. */
+/** Centraliza los orígenes autorizados para que Angular pueda usar la API desde el navegador. */
 @Configuration
 public class CorsConfig {
     /** Configura los orígenes permitidos y las cabeceras necesarias para las peticiones HTTP. */
