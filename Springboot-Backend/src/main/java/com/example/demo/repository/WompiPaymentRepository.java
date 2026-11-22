@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface WompiPaymentRepository extends JpaRepository<WompiPayment, String> {
     // Un resultado de la API, un evento repetido y un regreso del navegador comparten este bloqueo.
@@ -20,6 +21,9 @@ public interface WompiPaymentRepository extends JpaRepository<WompiPayment, Stri
     @Query("SELECT payment FROM WompiPayment payment WHERE payment.reference = :reference")
     Optional<WompiPayment> lockByReference(String reference);
 
+    // PostgreSQL necesita una transacción abierta para leer la cotización almacenada como objeto grande.
+    // La lectura termina antes de que el servicio consulte a Wompi por la red.
+    @Transactional(readOnly = true)
     Optional<WompiPayment> findByReferenceAndClientId(
         String reference,
         Integer clientId
