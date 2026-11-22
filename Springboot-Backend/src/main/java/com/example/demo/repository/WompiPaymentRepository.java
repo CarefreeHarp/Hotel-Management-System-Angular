@@ -1,5 +1,6 @@
 package com.example.demo.repository;
 
+import com.example.demo.dto.response.WompiPaymentResultDTO;
 import com.example.demo.entities.WompiPayment;
 import com.example.demo.entities.WompiPayment.Kind;
 import com.example.demo.entities.WompiPayment.Status;
@@ -13,7 +14,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.transaction.annotation.Transactional;
 
 public interface WompiPaymentRepository extends JpaRepository<WompiPayment, String> {
     // Un resultado de la API, un evento repetido y un regreso del navegador comparten este bloqueo.
@@ -21,12 +21,22 @@ public interface WompiPaymentRepository extends JpaRepository<WompiPayment, Stri
     @Query("SELECT payment FROM WompiPayment payment WHERE payment.reference = :reference")
     Optional<WompiPayment> lockByReference(String reference);
 
-    // PostgreSQL necesita una transacción abierta para leer la cotización almacenada como objeto grande.
-    // La lectura termina antes de que el servicio consulte a Wompi por la red.
-    @Transactional(readOnly = true)
-    Optional<WompiPayment> findByReferenceAndClientId(
+    // Lee los campos del resultado sin abrir la cotización ni conservar una entidad que pueda quedar obsoleta.
+    // Solo expone el ID de la reserva cuando el pago quedó aplicado.
+    @Query("""
+        SELECT new com.example.demo.dto.response.WompiPaymentResultDTO(
+            payment.reference,
+            payment.status,
+            CASE WHEN payment.status = :approvedStatus THEN payment.reservationId ELSE NULL END
+        )
+        FROM WompiPayment payment
+        WHERE payment.reference = :reference
+          AND payment.clientId = :clientId
+        """)
+    Optional<WompiPaymentResultDTO> findResultByReferenceAndClientId(
         String reference,
-        Integer clientId
+        Integer clientId,
+        Status approvedStatus
     );
 
     boolean existsBySubscriptionIdAndRenewalDateAndKind(

@@ -220,11 +220,11 @@ public class WompiPaymentService {
         String reference,
         String transactionId
     ) {
-        WompiPayment attempt = ownPayment(
+        WompiPaymentResultDTO attempt = ownPaymentResult(
             clientId,
             reference
         );
-        if (acceptsProviderResult(attempt.getStatus())) {
+        if (acceptsProviderResult(attempt.status())) {
             Transaction verified = gateway.readTransaction(transactionId);
             if (!reference.equals(verified.reference())) {
                 throw missingPayment();
@@ -241,14 +241,9 @@ public class WompiPaymentService {
         Integer clientId,
         String reference
     ) {
-        WompiPayment attempt = ownPayment(
+        return ownPaymentResult(
             clientId,
             reference
-        );
-        return new WompiPaymentResultDTO(
-            reference,
-            attempt.getStatus(),
-            attempt.getStatus() == Status.APPROVED ? attempt.getReservationId() : null
         );
     }
 
@@ -456,14 +451,17 @@ public class WompiPaymentService {
         return status == Status.OPEN || status == Status.QUEUED || status == Status.PENDING;
     }
 
-    private WompiPayment ownPayment(
+    private WompiPaymentResultDTO ownPaymentResult(
         Integer clientId,
         String reference
     ) {
-        return payments.findByReferenceAndClientId(
-            reference,
-            clientId
-        ).orElseThrow(WompiPaymentService::missingPayment);
+        return payments
+            .findResultByReferenceAndClientId(
+                reference,
+                clientId,
+                Status.APPROVED
+            )
+            .orElseThrow(WompiPaymentService::missingPayment);
     }
 
     private WompiPayment newAttempt(
