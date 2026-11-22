@@ -1,10 +1,9 @@
-import { CardPaymentRequestDTO } from '../models/dto/request/card-payment-request-dto';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map } from 'rxjs';
 import { SubscriptionDetailDTO, SubscriptionReceiptDTO } from '../models/dto/response/subscription-response-dto';
 
-/** La identidad solo viaja en la URL. Los datos de tarjeta se envían en el cuerpo y nunca se guardan. */
+/** Consulta y cancela planes. El JWT autentica al cliente y el backend comprueba la pertenencia. */
 @Injectable({ providedIn: 'root' })
 export class SubscriptionService {
   private readonly http = inject(HttpClient);
@@ -18,32 +17,6 @@ export class SubscriptionService {
       { params: { clientId } }
     )
       .pipe(map((value) => value ?? undefined));
-  }
-
-  subscribe(
-    clientId: number,
-    payment: CardPaymentRequestDTO
-  ) {
-    return this
-      .http
-      .post<SubscriptionDetailDTO>(
-      this.api,
-      payment,
-      { params: { clientId } }
-    );
-  }
-
-  pay(
-    clientId: number,
-    payment: CardPaymentRequestDTO
-  ) {
-    return this
-      .http
-      .post<SubscriptionDetailDTO>(
-      `${this.api}/payments`,
-      payment,
-      { params: { clientId } }
-    );
   }
 
   cancel(clientId: number) {

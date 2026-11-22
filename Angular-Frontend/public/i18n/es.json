@@ -1,4 +1,25 @@
 {
+  "wompi": {
+    "continueToCheckout": "Continuar a Wompi",
+    "terms": "Términos de Wompi",
+    "privacy": "Autorización de datos personales",
+    "recurringConsent": "Acepto los términos y la autorización de datos de Wompi y autorizo cobros de AtlanPlus+ de {{ price }} cada 30 días.",
+    "unavailable": "No pudimos verificar el pago con Wompi. Inténtalo en unos momentos.",
+    "resultTitle": "Estado del pago",
+    "subscriptionApproved": "Confirmamos tu pago. Tu plan AtlanPlus+ está al día.",
+    "viewReservation": "Ver reserva",
+    "status": {
+      "OPEN": "Estamos confirmando tu pago.",
+      "QUEUED": "Estamos confirmando tu pago.",
+      "PENDING": "Estamos confirmando tu pago.",
+      "APPROVED": "Pago aprobado.",
+      "DECLINED": "No se pudo completar el pago.",
+      "REFUND_REQUIRED": "No pudimos aplicar este pago. Estamos tramitando un reembolso total.",
+      "REFUND_SUBMITTED": "No pudimos aplicar este pago. Estamos tramitando un reembolso total.",
+      "REFUNDED": "Wompi aprobó el reembolso total.",
+      "REFUND_REVIEW": "El reembolso está en revisión."
+    }
+  },
   "examplePlaceholders": {
     "firstName": "Ana",
     "lastName": "García",
@@ -239,7 +260,7 @@
   "landing": {
     "scrollProgress": "Progreso de desplazamiento de la página",
     "hero": {
-      "tagline": "{{ hotel }}, un lugar más allá del tiempo",
+      "tagline": "Un lugar más allá del tiempo",
       "imageAlt": "Vestíbulo principal de {{ hotel }}",
       "cardLabel": "Bienvenido a {{ hotel }}",
       "eyebrow": "Bienvenida",
@@ -1574,7 +1595,7 @@
     "loading": "Cargando tu plan…",
     "error": "No se pudo completar la solicitud. Revisa los datos y el estado actual del plan e inténtalo de nuevo.",
     "paymentTitle": "Pagar AtlanPlus+",
-    "paymentIntro": "Paga el importe completo con tarjeta. Los datos de tu tarjeta no se guardan.",
+    "paymentIntro": "Ingresa una tarjeta de débito o crédito en Wompi para autorizar las renovaciones.",
     "policiesTitle": "Tus beneficios, claros.",
     "policyDiscount": "20 % sobre toda nueva reserva mientras exista tu plan, incluidas las 72 horas de gracia.",
     "policyHistory": "Las reservas anteriores no cambian. Las beneficiadas conservan el descuento al terminar el plan, incluso en servicios añadidos después.",

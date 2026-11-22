@@ -58,7 +58,7 @@
       @if (canPay) {
         @if (showPayment) {
           <app-booking-payment [additionalPayment]="true" [balance]="item.balance" [busy]="paying"
-            [serverErrors]="paymentErrors" (pay)="pay($event)">
+            [serverErrors]="paymentErrors" (checkout)="pay($event)">
             @if (paymentError) {
               <p bookingError role="alert">{{ paymentError }}</p>
             }

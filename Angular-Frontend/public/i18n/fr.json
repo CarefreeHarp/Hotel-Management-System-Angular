@@ -1,4 +1,25 @@
 {
+  "wompi": {
+    "continueToCheckout": "Continuer vers Wompi",
+    "terms": "Conditions de Wompi",
+    "privacy": "Autorisation relative aux données personnelles",
+    "recurringConsent": "J’accepte les conditions et l’autorisation de Wompi et j’autorise le prélèvement de {{ price }} tous les 30 jours pour AtlanPlus+.",
+    "unavailable": "Impossible de vérifier le paiement auprès de Wompi. Réessayez dans un instant.",
+    "resultTitle": "État du paiement",
+    "subscriptionApproved": "Votre paiement est confirmé. Votre abonnement AtlanPlus+ est à jour.",
+    "viewReservation": "Voir la réservation",
+    "status": {
+      "OPEN": "En attente de la confirmation du paiement.",
+      "QUEUED": "En attente de la confirmation du paiement.",
+      "PENDING": "En attente de la confirmation du paiement.",
+      "APPROVED": "Paiement approuvé.",
+      "DECLINED": "Le paiement a échoué.",
+      "REFUND_REQUIRED": "Le paiement n’a pas pu être appliqué. Un remboursement intégral est en cours.",
+      "REFUND_SUBMITTED": "Le paiement n’a pas pu être appliqué. Un remboursement intégral est en cours.",
+      "REFUNDED": "Wompi a approuvé le remboursement intégral.",
+      "REFUND_REVIEW": "Le remboursement est en cours de vérification."
+    }
+  },
   "examplePlaceholders": {
     "firstName": "Ana",
     "lastName": "García",
@@ -239,7 +260,7 @@
   "landing": {
     "scrollProgress": "Progression du défilement",
     "hero": {
-      "tagline": "{{ hotel }}, un lieu hors du temps",
+      "tagline": "Un lieu hors du temps",
       "imageAlt": "Hall principal de {{ hotel }}",
       "cardLabel": "Bienvenue à {{ hotel }}",
       "eyebrow": "Bienvenue",
@@ -1574,7 +1595,7 @@
     "loading": "Chargement de votre abonnement…",
     "error": "Impossible de terminer la demande. Vérifiez vos données et l’état de l’abonnement, puis réessayez.",
     "paymentTitle": "Payer AtlanPlus+",
-    "paymentIntro": "Payez le montant intégral par carte. Ses données ne sont jamais enregistrées.",
+    "paymentIntro": "Saisissez une carte de débit ou de crédit dans Wompi pour autoriser les renouvellements.",
     "policiesTitle": "Vos avantages, en bref.",
     "policyDiscount": "20 % sur toute nouvelle réservation tant que l’abonnement existe, y compris pendant les 72 heures de grâce.",
     "policyHistory": "Les réservations antérieures restent inchangées. Les réservations remisées gardent leur avantage après résiliation, même pour les services ajoutés ensuite.",

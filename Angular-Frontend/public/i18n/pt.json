@@ -1,4 +1,25 @@
 {
+  "wompi": {
+    "continueToCheckout": "Continuar para a Wompi",
+    "terms": "Termos da Wompi",
+    "privacy": "Autorização de dados pessoais",
+    "recurringConsent": "Aceito os termos e a autorização de dados da Wompi e autorizo cobranças de {{ price }} do AtlanPlus+ a cada 30 dias.",
+    "unavailable": "Não foi possível verificar o pagamento com a Wompi. Tente novamente em instantes.",
+    "resultTitle": "Status do pagamento",
+    "subscriptionApproved": "Seu pagamento foi confirmado e sua assinatura AtlanPlus+ está em dia.",
+    "viewReservation": "Ver reserva",
+    "status": {
+      "OPEN": "Aguardando a confirmação do pagamento.",
+      "QUEUED": "Aguardando a confirmação do pagamento.",
+      "PENDING": "Aguardando a confirmação do pagamento.",
+      "APPROVED": "Pagamento aprovado.",
+      "DECLINED": "O pagamento não foi concluído.",
+      "REFUND_REQUIRED": "Não foi possível aplicar o pagamento. Um reembolso integral está em andamento.",
+      "REFUND_SUBMITTED": "Não foi possível aplicar o pagamento. Um reembolso integral está em andamento.",
+      "REFUNDED": "A Wompi aprovou o reembolso integral.",
+      "REFUND_REVIEW": "O reembolso está em análise."
+    }
+  },
   "examplePlaceholders": {
     "firstName": "Ana",
     "lastName": "García",
@@ -239,7 +260,7 @@
   "landing": {
     "scrollProgress": "Progresso da rolagem",
     "hero": {
-      "tagline": "{{ hotel }}, um lugar além do tempo",
+      "tagline": "Um lugar além do tempo",
       "imageAlt": "Saguão principal do {{ hotel }}",
       "cardLabel": "Bem-vindo ao {{ hotel }}",
       "eyebrow": "Bem-vindo",
@@ -1574,7 +1595,7 @@
     "loading": "Carregando seu plano…",
     "error": "Não foi possível concluir. Confira os dados e o estado atual do plano e tente novamente.",
     "paymentTitle": "Pagar AtlanPlus+",
-    "paymentIntro": "Pague o valor integral com cartão. Os dados do cartão não são armazenados.",
+    "paymentIntro": "Informe um cartão de débito ou crédito na Wompi para autorizar as renovações.",
     "policiesTitle": "Seus benefícios, com clareza.",
     "policyDiscount": "20% sobre toda nova reserva enquanto o plano existir, inclusive nas 72 horas de tolerância.",
     "policyHistory": "Reservas anteriores não mudam. As reservas beneficiadas mantêm o desconto após o fim do plano, inclusive em serviços adicionados depois.",

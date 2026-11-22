@@ -62,6 +62,11 @@ public class Payment {
     // Fecha del pago obligatoria, asignada al confirmar.
     private LocalDateTime paidAt;
 
+    // Identifica el cobro original para solicitar devoluciones sin afectar pagos históricos.
+    @JsonIgnore
+    @Column(unique = true, length = 100)
+    private String wompiTransactionId;
+
     @Transient
     // Titular recibido solo al confirmar. No se persiste ni se devuelve en el detalle.
     private String cardholderName;

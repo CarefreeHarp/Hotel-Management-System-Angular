@@ -1,4 +1,3 @@
-import { CardPaymentRequestDTO } from './card-payment-request-dto';
 import { ReservationStatus } from '../../enums/reservation-status';
 
 // El cliente envía fechas, huéspedes y servicios. El servidor conserva tipo y estado.
@@ -22,7 +21,6 @@ export interface ReservationCreateRequestDTO extends ReservationClientUpdateRequ
     roomId?: number;
     automaticAssignment?: boolean;
   };
-  initialPayment?: CardPaymentRequestDTO;
 }
 
 export interface CashPaymentRequestDTO {

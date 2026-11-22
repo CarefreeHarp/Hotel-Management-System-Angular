@@ -159,6 +159,44 @@ public class ReservationServiceImpl implements ReservationService {
         return billingService.detail(current);
     }
 
+    /** Comprueba el estado y devuelve el saldo con la reserva bloqueada. */
+    public BigDecimal balanceForWompi(
+        Integer reservationId,
+        Integer clientId
+    ) {
+        Reservation current = clientReservation(reservationId, clientId);
+        checkPaymentAllowed(current);
+        return billingService.detail(current).balance();
+    }
+
+    /** Revalida el saldo tras el checkout. Un cobro incompatible queda disponible para reembolso. */
+    public boolean applyWompiBalance(
+        Integer reservationId,
+        Integer clientId,
+        BigDecimal amount,
+        String transactionId
+    ) {
+        Reservation current;
+        try {
+            current = clientReservation(reservationId, clientId);
+            checkPaymentAllowed(current);
+        } catch (ResponseStatusException error) {
+            if (error.getStatusCode().is4xxClientError()) {
+                return false;
+            }
+            throw error;
+        }
+        if (amount.compareTo(billingService.detail(current).balance()) > 0) {
+            return false;
+        }
+        billingService.addVerifiedWompiPayment(
+            current,
+            amount,
+            transactionId
+        );
+        return true;
+    }
+
     /** El operario registra efectivo sobre el mismo saldo que usa el pago del cliente. */
     @Override
     public ReservationDetailDTO addOperatorCashPayment(Integer id, Integer operatorId, Payment payment) {

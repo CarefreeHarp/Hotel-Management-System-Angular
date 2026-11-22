@@ -115,7 +115,7 @@
               [quote]="quote"
               [busy]="busy"
               [serverErrors]="paymentErrors"
-              (pay)="confirm($event)"
+              (checkout)="confirm($event)"
               (payLater)="confirm()"
             >
               <ng-container bookingError [ngTemplateOutlet]="bookingError" />

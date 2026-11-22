@@ -76,7 +76,8 @@ public class SecurityConfig {
                     "/account-email/forgot",
                     "/account-email/resend",
                     "/account-email/verify",
-                    "/account-email/reset"
+                    "/account-email/reset",
+                    "/wompi/events"
                 )
                 .permitAll()
                 // El catálogo y la consulta de disponibilidad se pueden usar antes de iniciar sesión.
@@ -201,7 +202,10 @@ public class SecurityConfig {
                     "OPERATOR",
                     "CLIENT"
                 )
-                .requestMatchers("/subscriptions/**")
+                .requestMatchers(
+                    "/subscriptions/**",
+                    "/wompi/**"
+                )
                 .hasAuthority("CLIENT")
                 // Solo recepción puede registrar efectivo y realizar entradas o salidas.
                 .requestMatchers(
@@ -217,18 +221,14 @@ public class SecurityConfig {
                 )
                 .hasAuthority("OPERATOR")
                 .requestMatchers(
-                    HttpMethod.POST,
-                    "/reservations/{id}/payments"
-                )
-                .hasAuthority("CLIENT")
-                .requestMatchers(
                     HttpMethod.PUT,
                     "/reservations/{id}/client"
                 )
                 .hasAuthority("CLIENT")
                 .requestMatchers(
                     HttpMethod.POST,
-                    "/reservations"
+                    "/reservations",
+                    "/reservations/room-holds"
                 )
                 .hasAuthority("CLIENT")
                 .requestMatchers(

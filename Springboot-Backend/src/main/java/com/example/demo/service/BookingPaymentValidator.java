@@ -28,14 +28,6 @@ public class BookingPaymentValidator {
         validate(payment, total, MIN_PAYMENT);
     }
 
-    /** Las mensualidades exigen el importe completo y nunca conservan los datos de la tarjeta. */
-    public void validateExact(Payment payment, BigDecimal amount) {
-        if (payment == null) {
-            throw new FieldException(HttpStatus.BAD_REQUEST, "amount", "Enter the payment details.");
-        }
-        validate(payment, amount, amount);
-    }
-
     /** El último abono puede ser menor al mínimo habitual para permitir saldar el resto exacto. */
     public void validateAdditional(Payment payment, BigDecimal balance) {
         if (balance.signum() <= 0) {
@@ -43,6 +35,34 @@ public class BookingPaymentValidator {
         }
         // BigDecimal.min devuelve el menor importe sin convertir el dinero a double.
         validate(payment, balance, MIN_PAYMENT.min(balance));
+    }
+
+
+    /** Valida el importe firmado sin pedir los datos que solo recibe el checkout de Wompi. */
+    public void validateWompiAmount(
+        BigDecimal amount,
+        BigDecimal balance,
+        boolean additionalPayment
+    ) {
+        if (balance.signum() <= 0) {
+            throw new FieldException(
+                HttpStatus.CONFLICT,
+                "initialPayment.amount",
+                "This reservation has no outstanding balance."
+            );
+        }
+        BigDecimal minimum = additionalPayment ? MIN_PAYMENT.min(balance) : MIN_PAYMENT;
+        Map<String, String> errors = new LinkedHashMap<>();
+        validateAmount(
+            amount,
+            balance,
+            minimum,
+            "initialPayment.amount",
+            errors
+        );
+        if (!errors.isEmpty()) {
+            throw new FieldException(HttpStatus.BAD_REQUEST, errors);
+        }
     }
 
     /** Para efectivo solo se valida el importe. no se reciben datos de tarjeta. */

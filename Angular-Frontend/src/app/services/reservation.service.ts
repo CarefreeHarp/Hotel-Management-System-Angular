@@ -1,5 +1,4 @@
 import { ReservationCreateRequestDTO, ReservationStaffUpdateRequestDTO, ReservationClientUpdateRequestDTO, CashPaymentRequestDTO } from '../models/dto/request/reservation-request-dto';
-import { CardPaymentRequestDTO } from '../models/dto/request/card-payment-request-dto';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -51,12 +50,12 @@ export class ReservationService {
       { params: { ...stay } },
     );
   }
-  floorRooms(stay: BookingStay): Observable<BookingFloorRoomDTO[]> {
+  floorRooms(stay: BookingStay, clientId?: number): Observable<BookingFloorRoomDTO[]> {
     return this
       .http
       .get<BookingFloorRoomDTO[]>(
         `${this.apiUrl}/floor-rooms`,
-        { params: { ...stay } },
+        { params: { ...stay, ...(clientId === undefined ? {} : { clientId }) } },
       );
   }
   quote(
@@ -83,7 +82,6 @@ export class ReservationService {
   create(
     clientId: number,
     draft: BookingDraft,
-    payment?: CardPaymentRequestDTO,
   ): Observable<ReservationDetailDTO> {
     const body: ReservationCreateRequestDTO = {
       client: { clientId },
@@ -98,7 +96,6 @@ export class ReservationService {
       services: draft
         .serviceIds
         .map((serviceId) => ({ serviceId })),
-      ...(payment ? { initialPayment: payment } : {}),
     };
     return this
       .http
@@ -149,21 +146,6 @@ export class ReservationService {
       `${this.apiUrl}/${id}/client`,
       body,
       { params: { clientId } }
-    );
-  }
-  addPayment(
-    id: number,
-    clientId: number,
-    payment: CardPaymentRequestDTO
-  ): Observable<ReservationDetailDTO> {
-    return this
-      .http
-      .post<ReservationDetailDTO>(
-      `${this.apiUrl}/${id}/payments`,
-      payment,
-      {
-        params: { clientId },
-      }
     );
   }
   /** El operador envía solo el importe. El backend registra CASH y su identificador. */

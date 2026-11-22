@@ -1,4 +1,3 @@
-import { CardPaymentRequestDTO } from '../../models/dto/request/card-payment-request-dto';
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject } from '@angular/core';
@@ -12,7 +11,7 @@ import {
 } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
-  catchError, distinctUntilChanged, EMPTY, exhaustMap, forkJoin,
+  catchError, distinctUntilChanged, EMPTY, exhaustMap, finalize, forkJoin,
   map, Observable, of, Subject, switchMap, tap
 } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header.component';
@@ -25,6 +24,7 @@ import { ServiceService } from '../../services/service.service';
 import { SubscriptionService } from '../../services/subscription.service';
 import { apiErrorMessage, apiFieldErrors } from '../../utils/api-error';
 import { SessionService } from '../../services/session.service';
+import { WompiService } from '../../services/wompi.service';
 import { errorPageCode, showErrorPage } from '../../utils/error-page';
 import { BookingCheckoutComponent } from './components/booking-checkout/booking-checkout.component';
 import { BookingDatesComponent } from './components/booking-dates/booking-dates.component';
@@ -59,7 +59,9 @@ export class BookNowComponent {
     return this.session.clientId();
   }
 
-  private readonly confirmSubject = new Subject<CardPaymentRequestDTO | undefined>();
+  private readonly confirmSubject = new Subject<number | undefined>();
+  private readonly holdSubject = new Subject<BookingFloorRoomDTO | undefined>();
+  private readonly wompi = inject(WompiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly reservations = inject(ReservationService);
@@ -102,7 +104,7 @@ export class BookNowComponent {
   showPlanOffer = false;
   hasSubscription = false;
   error = '';
-  // Errores de la tarjeta que devuelve el backend, por campo del formulario de pago.
+  // Errores del importe que devuelve el backend.
   paymentErrors: Record<string, string> = {};
   private pendingError = '';
   clientId: number | undefined;
@@ -116,6 +118,13 @@ export class BookNowComponent {
       exhaustMap((payment) => this.createReservation(payment)),
       takeUntilDestroyed(),
     )
+      .subscribe();
+    this
+      .holdSubject
+      .pipe(
+        exhaustMap(room => this.holdRoom(room)),
+        takeUntilDestroyed(),
+      )
       .subscribe();
   }
 
@@ -234,7 +243,7 @@ export class BookNowComponent {
     if (this.step === 'floor') {
       return this
         .reservations
-        .floorRooms(this.stay)
+        .floorRooms(this.stay, this.clientId)
         .pipe(
           map((rooms) => {
             this.floorRooms = rooms;
@@ -327,17 +336,44 @@ export class BookNowComponent {
     });
   }
 
-  // El backend confirma la unidad concreta. Si falta roomId, sortea entre todas las del tipo.
   chooseRoom(room?: BookingFloorRoomDTO): void {
-    if (!this.draft) {
-      return;
+    this.holdSubject.next(room);
+  }
+
+  private holdRoom(room?: BookingFloorRoomDTO): Observable<unknown> {
+    const draft = this.draft;
+    const clientId = this.clientId;
+    if (!draft || clientId === undefined || this.busy) {
+      return EMPTY;
     }
-    void this.go('services', {
-      'room-type': room?.roomTypeId ?? this.draft.roomTypeId,
-      room: room?.roomId ?? null,
-      floor: room?.floor ?? null,
-      assignment: room ? null : 'automatic',
-    });
+    const assignedDraft: BookingDraft = {
+      checkIn: draft.checkIn,
+      checkOut: draft.checkOut,
+      guests: draft.guests,
+      roomTypeId: room?.roomTypeId ?? draft.roomTypeId,
+      serviceIds: draft.serviceIds,
+      ...(room ? { roomId: room.roomId } : { automaticAssignment: true }),
+    };
+    this.busy = true;
+    this.error = '';
+    return this.wompi.holdRoom(
+      clientId,
+      assignedDraft,
+    ).pipe(
+      tap(hold => {
+        void this.go('services', {
+          'room-type': assignedDraft.roomTypeId,
+          room: hold.roomId,
+          floor: hold.floor,
+          assignment: null,
+        });
+      }),
+      catchError((error: HttpErrorResponse) => {
+        this.error = this.bookingError(error);
+        return EMPTY;
+      }),
+      finalize(() => { this.busy = false; }),
+    );
   }
 
   chooseServices(ids: number[]): void {
@@ -353,14 +389,14 @@ export class BookNowComponent {
       void this.go(previous);
     }
   }
-  // El pago se envía en el cuerpo de la petición. La URL solo conserva el contexto del cliente.
-  confirm(payment?: CardPaymentRequestDTO): void {
+  // Pay later crea la reserva pendiente. Con un importe se abre el checkout de Wompi.
+  confirm(payment?: number): void {
     this
       .confirmSubject
       .next(payment);
   }
 
-  private createReservation(payment?: CardPaymentRequestDTO): Observable<unknown> {
+  private createReservation(payment?: number): Observable<unknown> {
     if (!this.draft || !this.quote || this.busy || this.clientId === undefined) {
       return EMPTY;
     }
@@ -368,22 +404,14 @@ export class BookNowComponent {
     this.busy = true;
     this.error = '';
     this.paymentErrors = {};
-    return this
-      .reservations
-      .create(
-        this.clientId,
-        this.draft,
-        payment
+    const request: Observable<unknown> = payment === undefined
+      ? this.reservations.create(this.clientId, this.draft).pipe(
+        tap(() => { void this.router.navigate(['/profile'], { replaceUrl: true }); }),
       )
-      .pipe(
-        tap((detail) => {
-          this.busy = false;
-          void this
-            .router
-            .navigate(['/profile'], {
-            replaceUrl: true,
-          });
-        }),
+      : this.wompi.startBooking(this.clientId, this.draft, payment).pipe(
+        tap(checkout => window.location.assign(checkout.url)),
+      );
+    return request.pipe(
         catchError((error: HttpErrorResponse) => {
           this.busy = false;
           this.showPaymentErrors(error);
@@ -404,10 +432,11 @@ export class BookNowComponent {
 
           return EMPTY;
         }),
+        finalize(() => { this.busy = false; }),
       );
   }
 
-  /** Separa los errores de tarjeta de los mensajes generales de la reserva. */
+  /** Separa los errores del importe de los mensajes generales de la reserva. */
   private showPaymentErrors(error: HttpErrorResponse): void {
     const payment: Record<string, string> = {};
     const others: string[] = [];

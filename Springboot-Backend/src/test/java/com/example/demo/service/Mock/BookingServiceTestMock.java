@@ -1,6 +1,8 @@
 package com.example.demo.service.Mock;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 
 import com.example.demo.dto.response.ReservationDTO;
@@ -15,6 +17,7 @@ import com.example.demo.repository.ClientRepository;
 import com.example.demo.repository.SubscriptionRepository;
 import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.RoomRepository;
+import com.example.demo.repository.RoomHoldRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import com.example.demo.service.BookingPaymentValidator;
 import com.example.demo.service.BookingService;
@@ -22,6 +25,7 @@ import com.example.demo.service.ReservationBillingService;
 import com.example.demo.service.ReservationMailService;
 import com.example.demo.service.ReservationRules;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +66,9 @@ public class BookingServiceTestMock {
 
     @Mock
     private RoomRepository roomRepository;
+
+    @Mock
+    private RoomHoldRepository roomHolds;
 
     @Mock
     private RoomTypeRepository roomTypeRepository;
@@ -138,7 +145,7 @@ public class BookingServiceTestMock {
 
         // La cotización usa el código real del servicio y datos válidos de sus colaboradores.
         when(reservationRules.roomTypeId(input)).thenReturn(ROOM_TYPE_ID);
-        when(clientRepository.findById(CLIENT_ID)).thenReturn(Optional.of(client));
+        when(clientRepository.lockForSubscription(CLIENT_ID)).thenReturn(Optional.of(client));
         when(roomTypeRepository.lockForBooking(ROOM_TYPE_ID)).thenReturn(Optional.of(roomType));
         when(roomTypeRepository.findById(ROOM_TYPE_ID)).thenReturn(Optional.of(roomType));
         when(reservationRules.serviceIds(input)).thenReturn(List.of());
@@ -151,7 +158,14 @@ public class BookingServiceTestMock {
     public void BookingService_createReservation_AvailableRoomCreatesReservationAndFolio() {
         // arrange
         // El mock devuelve dos habitaciones libres, en el mismo orden que la consulta real.
-        when(roomRepository.findAvailableForBooking(checkIn, checkOut, 2, null))
+        when(roomRepository.findAvailableForBooking(
+            eq(checkIn),
+            eq(checkOut),
+            eq(2),
+            isNull(),
+            eq(CLIENT_ID),
+            any(Instant.class)
+        ))
                 .thenReturn(List.of(firstRoom, secondRoom));
         prepareSuccessfulCreation();
 
@@ -223,7 +237,14 @@ public class BookingServiceTestMock {
     public void BookingService_createReservation_OverlappingReservationUsesAnotherRoom() {
         // arrange
         // Simula que el repositorio excluyó la habitación 101 por un cruce y dejó disponible la 102.
-        when(roomRepository.findAvailableForBooking(checkIn, checkOut, 2, null))
+        when(roomRepository.findAvailableForBooking(
+            eq(checkIn),
+            eq(checkOut),
+            eq(2),
+            isNull(),
+            eq(CLIENT_ID),
+            any(Instant.class)
+        ))
                 .thenReturn(List.of(secondRoom));
         prepareSuccessfulCreation();
 
@@ -263,7 +284,14 @@ public class BookingServiceTestMock {
     public void BookingService_createReservation_NoAvailableRoomsThrowsConflict() {
         // arrange
         // La lista vacía representa el resultado de no tener habitaciones disponibles para la estancia.
-        when(roomRepository.findAvailableForBooking(checkIn, checkOut, 2, null))
+        when(roomRepository.findAvailableForBooking(
+            eq(checkIn),
+            eq(checkOut),
+            eq(2),
+            isNull(),
+            eq(CLIENT_ID),
+            any(Instant.class)
+        ))
                 .thenReturn(List.of());
 
         // act

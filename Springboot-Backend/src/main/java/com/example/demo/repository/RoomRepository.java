@@ -3,6 +3,7 @@ package com.example.demo.repository;
 import com.example.demo.dto.response.RoomListDTO;
 import com.example.demo.entities.Room;
 import com.example.demo.entities.enums.ActivationStatus;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -28,7 +29,7 @@ public interface RoomRepository extends JpaRepository<Room, Integer> {
      * 2. Descarta reservas no canceladas que crucen las fechas.
      *    excludedId omite la propia al editar. Si es null, revisa todas.
      *    Las estancias contiguas no se cruzan.
-     * 3. Carga el tipo y devuelve las habitaciones ordenadas por número.
+     * 3. Descarta retenciones vigentes de otros clientes antes de ordenar por habitación.
      */
     @Query("""
             SELECT room
@@ -46,13 +47,40 @@ public interface RoomRepository extends JpaRepository<Room, Integer> {
                     AND reservation.checkInDate < :checkOut
                     AND reservation.checkOutDate > :checkIn
               )
+              AND NOT EXISTS (
+                  SELECT hold
+                  FROM RoomHold hold
+                  WHERE hold.roomId = room.roomId
+                    AND (:clientId IS NULL OR hold.clientId <> :clientId)
+                    AND hold.checkIn < :checkOut
+                    AND hold.checkOut > :checkIn
+                    AND hold.expiresAt > :now
+              )
             ORDER BY room.number
             """)
     List<Room> findAvailableForBooking(
             @Param("checkIn") LocalDate checkIn,
             @Param("checkOut") LocalDate checkOut,
             @Param("guests") Integer guests,
-            @Param("excludedId") Integer excludedId);
+            @Param("excludedId") Integer excludedId,
+            @Param("clientId") Integer clientId,
+            @Param("now") Instant now);
+
+    default List<Room> findAvailableForBooking(
+        LocalDate checkIn,
+        LocalDate checkOut,
+        Integer guests,
+        Integer excludedId
+    ) {
+        return findAvailableForBooking(
+            checkIn,
+            checkOut,
+            guests,
+            excludedId,
+            null,
+            Instant.now()
+        );
+    }
 
     /*
      * 1. Considera habitaciones activas y fuera de mantenimiento.

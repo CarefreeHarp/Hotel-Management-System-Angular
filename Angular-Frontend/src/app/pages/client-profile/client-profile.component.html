@@ -1,6 +1,25 @@
 <app-header [solid]="true" />
 <main class="catalog-page">
   <div class="catalog-page__container">
+    @if (paymentStatus; as status) {
+      <aside class="payment-notice" [attr.data-status]="status">
+        <div>
+          <strong>{{ 'wompi.resultTitle' | transloco }}</strong>
+          @if (status === 'UNAVAILABLE') {
+            <p role="alert">{{ 'wompi.unavailable' | transloco }}</p>
+          } @else if (status === 'APPROVED' && approvedSubscriptionPayment) {
+            <p role="status">{{ 'wompi.subscriptionApproved' | transloco }}</p>
+          } @else {
+            <p role="status">{{ ('wompi.status.' + status) | transloco }}</p>
+          }
+        </div>
+        @if (approvedReservationId !== undefined) {
+          <a appButton variant="secondary" [routerLink]="['/reservation', approvedReservationId]">
+            {{ 'wompi.viewReservation' | transloco }}
+          </a>
+        }
+      </aside>
+    }
     @if (isLoading) {
       <app-skeleton variant="detail" [label]="'profile.loading' | transloco" />
     } @else if (client) {
@@ -17,7 +36,10 @@
         <p class="saved-alert" role="status">{{ 'profile.saved' | transloco }}</p>
       }
       <app-client-info [client]="client" />
-      <app-subscription-status [clientId]="client.clientId" />
+      <app-subscription-status
+        [clientId]="client.clientId"
+        [approvedPaymentReference]="approvedSubscriptionPayment"
+      />
       <a class="payments-link" routerLink="/profile/payments">
         {{ 'profile.paymentsLink' | transloco }} <span aria-hidden="true">→</span>
       </a>

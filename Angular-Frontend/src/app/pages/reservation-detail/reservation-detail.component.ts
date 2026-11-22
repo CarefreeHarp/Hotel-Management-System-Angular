@@ -1,4 +1,4 @@
-import { CardPaymentRequestDTO } from '../../models/dto/request/card-payment-request-dto';
+import { WompiService } from '../../services/wompi.service';
 import { CurrencyPipe } from '@angular/common';
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -43,7 +43,8 @@ import { BookingPaymentComponent } from '../book-now/components/booking-payment/
 })
 export class ReservationDetailComponent implements OnInit {
   private readonly session = inject(SessionService);
-  private readonly paymentSubject = new Subject<CardPaymentRequestDTO>();
+  private readonly paymentSubject = new Subject<number>();
+  private readonly wompi = inject(WompiService);
   private readonly cashPaymentSubject = new Subject<number>();
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -292,7 +293,7 @@ export class ReservationDetailComponent implements OnInit {
       });
   }
 
-  pay(payment: CardPaymentRequestDTO): void {
+  pay(payment: number): void {
     this
       .paymentSubject
       .next(payment);
@@ -395,7 +396,7 @@ export class ReservationDetailComponent implements OnInit {
     );
   }
 
-  private performPayment(payment: CardPaymentRequestDTO): Observable<unknown> {
+  private performPayment(payment: number): Observable<unknown> {
     const clientId = this.session.clientId();
     const id = this
       .detail
@@ -408,25 +409,15 @@ export class ReservationDetailComponent implements OnInit {
     this.paymentSaved = false;
     this.paymentError = '';
     this.paymentErrors = {};
-    return this
-      .reservations
-      .addPayment(
+    return this.wompi.startBalance(
       id,
       clientId,
-      payment
-    )
-      .pipe(
-      tap((detail) => {
-        // Una respuesta tardía no debe sustituir otra reserva o cliente al cambiar la URL.
-        if (this.session.clientId() !== clientId || this
-          .detail
-          ?.reservation
-          .reservationId !== id) {
-          return;
+      payment,
+    ).pipe(
+      tap(checkout => {
+        if (this.session.clientId() === clientId && this.detail?.reservation.reservationId === id) {
+          window.location.assign(checkout.url);
         }
-        this.detail = detail;
-        this.showPayment = false;
-        this.paymentSaved = true;
       }),
       catchError((error: unknown) => {
         if (this.session.clientId() !== clientId || this
