@@ -67,7 +67,7 @@ export class LandingPageComponent implements AfterViewInit, OnDestroy {
   }
 
   // Los elementos con la clase fade-in aparecen una sola vez al entrar en pantalla.
-  // Los logos con logo-reveal (video y pie de página) se animan al verse, en cada visita a la portada.
+  // El logo del pie de página se anima al verse en cada visita a la portada.
   ngAfterViewInit(): void {
     // IntersectionObserver avisa al alcanzar el umbral visible, sin medir cada elemento en cada evento de scroll.
     const fadeObserver = new IntersectionObserver(

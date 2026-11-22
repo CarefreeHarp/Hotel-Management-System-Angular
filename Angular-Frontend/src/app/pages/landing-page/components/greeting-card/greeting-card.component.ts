@@ -1,10 +1,22 @@
 import { Component, ElementRef, inject, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { combineLatest, distinctUntilChanged, exhaustMap, filter, map, Subject, switchMap, timer } from 'rxjs';
+import {
+  concatMap,
+  defer,
+  distinctUntilChanged,
+  EMPTY,
+  from,
+  map,
+  Observable,
+  Subject,
+  switchMap,
+  take,
+  tap,
+  timer,
+} from 'rxjs';
 import { DecorationMotif } from '../../../../models/dto/response/decoration-response-dto';
 import { DecorationService } from '../../../../services/decoration.service';
-import { SessionService } from '../../../../services/session.service';
 import { prefersReducedMotion } from '../../../../utils/motion';
 
 // Mismos nombres de archivo que los ornamentos de la portada y de los PDF.
@@ -40,7 +52,6 @@ interface GreetingCard {
 })
 export class GreetingCardComponent {
   private readonly decorations = inject(DecorationService);
-  private readonly session = inject(SessionService);
   private readonly closeSubject = new Subject<void>();
   card: GreetingCard | undefined;
   closing = false;
@@ -53,46 +64,74 @@ export class GreetingCardComponent {
   }
 
   constructor() {
-    combineLatest([this.decorations.decoration$, this.session.profile$])
-      .pipe(
-        filter(([decoration]) => decoration.motif !== undefined),
-        map(([decoration, profile]): GreetingCard => ({
-          motif: decoration.motif!,
-          // FSI…PDI aíslan el nombre: un nombre latino dentro de un texto árabe o hebreo no desordena la puntuación.
-          name: profile?.name ? `\u2068${profile.name}\u2069` : undefined,
-          key: `${decoration.date}|${decoration.motif}|${profile?.name ?? ''}`,
-          keys: {
-            title: `greetings.${decoration.motif}.title`,
-            titleNamed: `greetings.${decoration.motif}.titleNamed`,
-            message: `greetings.${decoration.motif}.message`,
-          },
-        })),
-        distinctUntilChanged((previous, current) => previous.key === current.key),
-        // switchMap cancela la espera si cambia la celebración o se abandona la portada antes de tiempo.
-        switchMap((card) => timer(prefersReducedMotion() ? 0 : ARRIVAL_DELAY).pipe(map(() => card))),
-        // Solo se marca como entregada cuando de verdad se muestra.
-        filter((card) => this.decorations.claimGreeting(card.key)),
-        takeUntilDestroyed(),
-      )
-      .subscribe((card) => {
-        this.closing = false;
-        this.card = card;
-      });
-
-    // Primero se desvanece y después se retira del DOM. exhaustMap ignora clics repetidos.
     this
-      .closeSubject
+      .decorations
+      .decoration$
       .pipe(
-        exhaustMap(() => {
-          this.closing = true;
-          return timer(prefersReducedMotion() ? 0 : CLOSE_DURATION);
+        map(({ date, motif: accountMotif, holiday, profile }): GreetingCard[] => {
+          // El motivo personal va primero. Si coincide con la festividad, se entrega una sola tarjeta.
+          const motifs = new Set(
+            [accountMotif, holiday].filter((motif) => motif !== undefined),
+          );
+          // FSI y PDI aíslan el nombre para conservar la puntuación en árabe y hebreo.
+          const name = profile?.name ? `\u2068${profile.name}\u2069` : undefined;
+          const recipient = profile?.clientId ?? profile?.name ?? '';
+
+          return Array.from(motifs, (motif) => ({
+            motif,
+            name,
+            key: `${date}|${motif}|${recipient}`,
+            keys: {
+              title: `greetings.${motif}.title`,
+              titleNamed: `greetings.${motif}.titleNamed`,
+              message: `greetings.${motif}.message`,
+            },
+          }));
+        }),
+        distinctUntilChanged((previous, current) =>
+          previous.length === current.length &&
+          previous.every((card, index) => card.key === current[index]?.key),
+        ),
+        // Si cambia el día o la cuenta, se cancela la tanda anterior, incluido su temporizador de cierre.
+        switchMap((cards) => {
+          this.card = undefined;
+          this.closing = false;
+          if (cards.length === 0) {
+            return EMPTY;
+          }
+
+          return timer(prefersReducedMotion() ? 0 : ARRIVAL_DELAY).pipe(
+            switchMap(() => from(cards)),
+            // concatMap espera el cierre completo de una tarjeta antes de entregar la siguiente.
+            concatMap((card) => this.presentCard(card)),
+          );
         }),
         takeUntilDestroyed(),
       )
-      .subscribe(() => {
-        this.card = undefined;
-        this.closing = false;
-      });
+      .subscribe();
+  }
+
+  private presentCard(card: GreetingCard): Observable<number> {
+    return defer(() => {
+      // Se marca al mostrarla. Si se sale de la portada antes, la tarjeta sigue disponible.
+      if (!this.decorations.claimGreeting(card.key)) {
+        return EMPTY;
+      }
+      this.card = card;
+
+      return this.closeSubject.pipe(
+        // Solo el primer clic o Escape inicia el cierre de esta tarjeta.
+        take(1),
+        switchMap(() => {
+          this.closing = true;
+          return timer(prefersReducedMotion() ? 0 : CLOSE_DURATION);
+        }),
+        tap(() => {
+          this.card = undefined;
+          this.closing = false;
+        }),
+      );
+    });
   }
 
   ornamentSource(motif: DecorationMotif): string {

@@ -13,12 +13,18 @@ import {
   Subject,
   switchMap,
 } from 'rxjs';
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { DecorationDTO, DecorationMotif } from '../models/dto/response/decoration-response-dto';
 import { ApplicationTimeService } from './application-time.service';
-import { SessionService } from './session.service';
+import { SessionProfile, SessionService } from './session.service';
 
 // /account y no /auth: el interceptor solo añade el JWT a las rutas de /auth que lo necesitan.
-const API = 'http://localhost:8080/account';
+const API = `${BACKEND_ORIGIN}/account`;
+
+interface LandingDecoration extends DecorationDTO {
+  holiday: DecorationMotif | undefined;
+  profile: SessionProfile | undefined;
+}
 
 /**
  * Ornamento de la portada. El calendario vive en Spring Boot: sin sesión se usa la festividad
@@ -41,30 +47,43 @@ export class DecorationService {
     distinctUntilChanged((previous, current) => previous.date === current.date && previous.holiday === current.holiday),
   );
 
-  // Otra sesión (iniciar, cerrar o cambiar de cuenta) es otro token.
-  private readonly token$ = this.session.profile$.pipe(
-    map(() => this.session.token()),
-    distinctUntilChanged(),
-  );
-
-  /** Fecha hotelera y motivo vigente. Se actualiza al cambiar de día, sesión o perfil. */
-  readonly decoration$: Observable<DecorationDTO> = combineLatest([
-    this.token$,
+  /** Reúne el motivo personal y la festividad pública para las tarjetas de la misma fecha. */
+  readonly decoration$: Observable<LandingDecoration> = combineLatest([
+    this.session.profile$,
     this.day$,
     this.preferenceSubject.pipe(startWith(undefined)),
   ]).pipe(
     // switchMap descarta la respuesta de una sesión o un día que ya cambió.
-    switchMap(([token, day]) => {
-      const holiday: DecorationDTO = day.holiday ? { date: day.date, motif: day.holiday } : { date: day.date };
-      return token
+    switchMap(([profile, day]) => {
+      const publicDecoration: DecorationDTO = day.holiday
+        ? {
+          date: day.date,
+          motif: day.holiday,
+        }
+        : { date: day.date };
+      const decoration$ = this.session.token()
         ? this
           .http
           .get<DecorationDTO>(`${API}/decoration`)
           // Si falla la consulta personal se conserva al menos la festividad pública.
-          .pipe(catchError(() => of(holiday)))
-        : of(holiday);
+          .pipe(catchError(() => of(publicDecoration)))
+        : of(publicDecoration);
+
+      return decoration$.pipe(
+        map((decoration) => ({
+          ...decoration,
+          // La respuesta personal puede cruzar la medianoche antes del siguiente sondeo de /time.
+          holiday: decoration.date === day.date ? day.holiday : undefined,
+          profile,
+        })),
+      );
     }),
-    distinctUntilChanged((previous, current) => previous.date === current.date && previous.motif === current.motif),
+    distinctUntilChanged((previous, current) =>
+      previous.date === current.date &&
+      previous.motif === current.motif &&
+      previous.holiday === current.holiday &&
+      previous.profile === current.profile,
+    ),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 

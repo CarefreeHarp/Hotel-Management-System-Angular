@@ -14,7 +14,7 @@
     </div>
     <div class="greeting-card__body">
       <p class="greeting-card__eyebrow">{{ 'greetings.eyebrow' | transloco }}</p>
-      <h2 class="greeting-card__title" id="greeting-title">
+      <h2 class="greeting-card__title" id="greeting-title" aria-live="polite">
         @if (card.name; as name) {
           {{ card.keys.titleNamed | transloco: { name } }}
         } @else {

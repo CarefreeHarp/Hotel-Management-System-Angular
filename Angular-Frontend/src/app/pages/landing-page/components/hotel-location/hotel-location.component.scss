@@ -54,6 +54,15 @@ app-hotel-location {
     gap: 1.5rem 4rem;
     align-items: end;
     margin-bottom: 2rem;
+    font-size: var(--text-m);
+
+    .eyebrow {
+      font-size: var(--text-s);
+    }
+
+    .section-title {
+      font-size: var(--text-display);
+    }
 
     @media (min-width: 960px) {
       grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
@@ -64,7 +73,6 @@ app-hotel-location {
   .countries-text {
     max-width: 62ch;
     color: var(--text-muted);
-    font-size: var(--text-s);
   }
   .location-address {
     display: grid;

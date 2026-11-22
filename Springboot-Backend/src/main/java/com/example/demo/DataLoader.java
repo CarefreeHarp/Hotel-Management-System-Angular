@@ -30,6 +30,7 @@ import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.RoomRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import com.example.demo.repository.ServiceRepository;
+import com.example.demo.service.DecorationCalendar;
 import com.example.demo.service.GuestOrigins;
 import com.example.demo.service.SubscriptionService;
 import com.example.demo.service.TimeService;
@@ -212,9 +213,15 @@ public class DataLoader implements CommandLineRunner {
     /** Los ejemplos se guardan en orden estable para conservar sus identificadores de demostración. */
     private void seedClientExamples() {
         // Países ficticios de los titulares. Mia y James no lo informaron (ZZ).
-        saveClient("Emma", "Thompson", "1001001001", "3001001001",
+        Client emma = saveClient("Emma", "Thompson", "1001001001", "3001001001",
                 "emma.thompson@example.com", "Emma2026!",
                 "https://images.unsplash.com/photo-1494790108377-be9c29b29330", "GB");
+        // El 25 de diciembre permite probar la prioridad del saludo de cumpleaños sobre el de Navidad.
+        DecorationCalendar.applyBirthday(
+            emma.getUser(),
+            12,
+            25
+        );
         saveClient("Liam", "Anderson", "1001001002", "3001001002",
                 "liam.anderson@example.com", "Liam2026!",
                 "https://images.unsplash.com/photo-1500648767791-00dcc994a43e", "US");
@@ -1044,11 +1051,19 @@ public class DataLoader implements CommandLineRunner {
                 .build());
     }
 
-    /** Guarda un cliente creado mediante su builder. */
-    private void saveClient(String name, String lastName, String nationalId, String phone,
-            String email, String password, String profilePhoto, String countryCode) {
+    /** Guarda y devuelve el cliente para que la carga pueda completar sus datos de demostración. */
+    private Client saveClient(
+        String name,
+        String lastName,
+        String nationalId,
+        String phone,
+        String email,
+        String password,
+        String profilePhoto,
+        String countryCode
+    ) {
         String encodedPassword = passwords.encode(password);
-        clientRepository.save(Client
+        return clientRepository.save(Client
             .builder()
                 .name(name)
                 .lastName(lastName)
