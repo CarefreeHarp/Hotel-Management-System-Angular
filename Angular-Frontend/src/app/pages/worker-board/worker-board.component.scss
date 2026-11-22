@@ -4,7 +4,7 @@
 h1 {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(3rem, 6vw, 5rem);
+  font-size: var(--text-display);
   line-height: 1;
   margin: 0.6rem 0;
 }
@@ -19,8 +19,12 @@ h1 {
 
 .catalog-heading p {
   max-width: 60ch;
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   overflow-wrap: anywhere;
+}
+
+.catalog-heading .worker-welcome {
+  font-size: var(--text-m);
 }
 
 .desk-section {
@@ -39,15 +43,15 @@ h1 {
   h2 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: var(--text-xl);
     font-weight: 500;
   }
 
   p {
     max-width: 60ch;
     margin: 0;
-    color: #59616b;
-    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
   }
 }
 
@@ -59,8 +63,8 @@ h1 {
   gap: 1rem;
   padding: 1rem 1.25rem;
   border-radius: 8px;
-  color: #8b2f2f;
-  background: #fbe5e2;
+  color: var(--danger-fg);
+  background: var(--danger-bg);
 
   p {
     margin: 0;
@@ -73,6 +77,6 @@ h1 {
   }
 
   .toast-title {
-    color: #f1a3a3;
+    color: var(--danger-fg);
   }
 }

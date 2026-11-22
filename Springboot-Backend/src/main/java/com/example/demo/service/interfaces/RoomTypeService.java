@@ -21,9 +21,6 @@ public interface RoomTypeService {
 
     RoomType findByName(String name);
 
-    void create(RoomType roomType);
-
     void update(int roomTypeId, RoomType roomType);
 
-    void delete(int roomTypeId);
 }

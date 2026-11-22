@@ -7,6 +7,7 @@
     <div class="form-grid">
       <app-form-field
         fieldId="name"
+        [placeholder]="'examplePlaceholders.roomType' | transloco"
         [label]="'roomTypes.fields.name' | transloco"
         [control]="form
           .controls
@@ -17,6 +18,7 @@
       />
       <app-form-field
         fieldId="maxCapacity"
+        [placeholder]="'examplePlaceholders.capacity' | transloco"
         [label]="'roomTypes.fields.maxCapacity' | transloco"
         type="number"
         [control]="form
@@ -32,6 +34,7 @@
       <app-form-field
         class="full-width"
         fieldId="description"
+        [placeholder]="'examplePlaceholders.roomDescription' | transloco"
         [label]="'roomTypes.fields.description' | transloco"
         [multiline]="true"
         [control]="form
@@ -44,6 +47,7 @@
       />
       <app-form-field
         fieldId="nightlyPrice"
+        [placeholder]="'examplePlaceholders.price' | transloco"
         [label]="'roomTypes.fields.pricePerNightCop' | transloco"
         type="number"
         prefix="$"

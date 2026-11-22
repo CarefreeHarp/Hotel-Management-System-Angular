@@ -9,7 +9,7 @@
     border: 0;
     background: transparent;
     color: inherit;
-    font-size: 0.9rem;
+    font-size: var(--text-xs);
     letter-spacing: 0.05em;
     cursor: pointer;
 
@@ -32,7 +32,7 @@
       flex-direction: column;
       gap: 0.2rem;
       min-width: 44px;
-      font-size: 0.75rem;
+      font-size: var(--text-xs);
     }
   }
 }

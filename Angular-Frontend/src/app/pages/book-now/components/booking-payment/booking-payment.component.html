@@ -17,7 +17,7 @@
         {{
           additionalPayment
             ? ('reservationContent.eyebrow' | transloco)
-            : ('booking.stepOf' | transloco: { step: 4, total: 4 })
+            : ('booking.stepOf' | transloco: { step: 5, total: 5 })
         }}
       }
     </p>
@@ -26,7 +26,9 @@
     } @else {
       <h1>{{ 'booking.steps.payment' | transloco }}</h1>
     }
-    <p>{{ (fixedAmount ? 'atlanPlus.paymentIntro' : (additionalPayment ? 'booking.payment.introAdditional' : 'booking.payment.intro')) | transloco }}</p>
+    @if (fixedAmount || additionalPayment) {
+      <p [class.plan-payment-intro]="fixedAmount > 0">{{ (fixedAmount ? 'atlanPlus.paymentIntro' : 'booking.payment.introAdditional') | transloco }}</p>
+    }
   </header>
   <div class="payment-layout" [class.payment-layout--additional]="additionalPayment">
     <form
@@ -150,7 +152,6 @@
       </section>
       <button class="payment-submit" type="submit" [disabled]="busy">
         {{ (busy ? 'booking.payment.processing' : 'booking.payment.confirm') | transloco }}
-        <span>{{ amount | currency: "COP" : "symbol" : "1.0-2" }}</span>
       </button>
       @if ((submitted && !valid()) || hasFieldErrors) {
         <p class="payment-error" role="alert">

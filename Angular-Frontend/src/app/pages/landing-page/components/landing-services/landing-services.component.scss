@@ -12,23 +12,18 @@ ul {
   position: relative;
   overflow: hidden;
   padding: var(--gap-section) var(--pad-inline);
-  background: radial-gradient(
-    circle at 20% 75%,
-    #c7d6e1 0%,
-    #e5e9ee 42%,
-    #cbd9e5 100%
-  );
+  background: var(--page-gradient);
 }
 .experiences-watermark {
   position: absolute;
   top: clamp(1rem, 4vw, 3rem);
   left: clamp(1.5rem, 5vw, 4rem);
   font-family: var(--font-display);
-  font-size: clamp(5rem, 13vw, 13rem);
+  font-size: var(--text-decorative);
   line-height: 0.75;
   letter-spacing: -0.06em;
   text-transform: uppercase;
-  color: rgba(46, 52, 59, 0.045);
+  color: var(--watermark);
   pointer-events: none;
   user-select: none;
 }
@@ -75,13 +70,13 @@ ul {
 .experience-feature-content h3 {
   margin: 0.65rem 0 0.35rem;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-size: var(--text-heading);
   font-weight: 400;
   line-height: 0.95;
   text-transform: uppercase;
 }
 .experience-feature-content > p:last-child {
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   opacity: 0.78;
 }
 .experience-info {
@@ -89,14 +84,14 @@ ul {
   padding-inline: clamp(1rem, 5vw, 5rem);
 }
 .experience-info .section-title {
-  font-size: clamp(3rem, 5.3vw, 5rem);
+  font-size: var(--text-display);
   line-height: 0.96;
   text-transform: uppercase;
 }
 .experience-info .section-text {
   max-width: 30ch;
   font-family: var(--font-display);
-  font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+  font-size: var(--text-l);
   line-height: 1.35;
   opacity: 0.8;
 }
@@ -115,20 +110,28 @@ ul {
     background 0.3s var(--ease);
 }
 .btn-gold {
-  background: var(--color-gold);
-  color: var(--color-ink);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .btn-gold:hover {
-  background: #cba06c;
+  background: var(--accent-hover);
   transform: translateY(-2px);
 }
 .explore-services-btn {
   padding: 0.85rem 1.6rem;
-  font-size: 0.88rem;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  box-shadow: 0 4px 16px rgba(184, 140, 90, 0.25);
   margin-top: 0.5rem;
+}
+.explore-services-btn:hover,
+.explore-services-btn:focus-visible {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 4px 16px rgba(184, 140, 90, 0.25);
 }
 
 .experience-feature-card {
@@ -139,7 +142,7 @@ ul {
   min-width: 0;
   margin-top: clamp(2rem, 6vw, 5rem);
   padding-top: 1.5rem;
-  border-top: 1px solid #2e343b30;
+  border-top: 1px solid var(--line);
 }
 .carousel-viewport {
   overflow: hidden;
@@ -176,7 +179,7 @@ ul {
 .services-carousel {
   position: relative;
   padding-inline: 2.75rem;
-  --carousel-arrow-color: #27323d;
+  --carousel-arrow-color: var(--text);
 }
 @media (max-width: 639px) {
   .services-carousel {
@@ -189,4 +192,30 @@ ul {
 .experience-feature-card:hover img,
 .experience-feature-card:focus-visible img {
   transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  // Los contenedores permanecen visibles para que el observador active cada grupo de tarjetas.
+  .experiences-layout.fade-in,
+  .services-carousel.fade-in {
+    opacity: 1;
+    transform: none;
+  }
+  .experiences-layout:not(.is-visible) .experience-feature-card,
+  .services-carousel:not(.is-visible) app-service-card {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  .experiences-layout.is-visible .experience-feature-card,
+  .services-carousel.is-visible app-service-card:nth-child(-n + 4) {
+    animation: service-card-appear .8s var(--ease) both;
+  }
+  .services-carousel.is-visible app-service-card:nth-child(2) { animation-delay: .16s; }
+  .services-carousel.is-visible app-service-card:nth-child(3) { animation-delay: .32s; }
+  .services-carousel.is-visible app-service-card:nth-child(4) { animation-delay: .48s; }
+}
+
+@keyframes service-card-appear {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
 }

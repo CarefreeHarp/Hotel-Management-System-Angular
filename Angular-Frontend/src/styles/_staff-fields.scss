@@ -5,14 +5,14 @@
 h2 {
   margin: 0 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: var(--text-l);
   font-weight: 600;
 }
 
 .section-description {
   margin: 0 0 1.35rem;
-  color: #9faeb9;
-  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
 }
 
 .form-grid {
@@ -24,7 +24,7 @@ h2 {
 .fields-group + .fields-group {
   margin-top: 2.2rem;
   padding-top: 2rem;
-  border-top: 1px solid rgba(221, 232, 239, 0.14);
+  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 575px) {

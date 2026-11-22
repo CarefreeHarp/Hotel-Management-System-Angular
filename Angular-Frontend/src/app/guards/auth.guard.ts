@@ -36,7 +36,12 @@ export const workerGuard = requireRole(
 
 // Al abrir la página principal, el backend valida la credencial y entrega los roles vigentes.
 // Los guards de cada área y la autorización del backend vuelven a proteger las operaciones posteriores.
-export const homeRedirectGuard: CanActivateFn = () => {
+export const homeRedirectGuard: CanActivateFn = (route) => {
+  // El enlace «Ir al hotel» abre la landing pública con la sesión activa.
+  if (route.queryParamMap.get('view') === 'hotel') {
+    return true;
+  }
+
   const session = inject(SessionService);
   const router = inject(Router);
   const http = inject(HttpClient);

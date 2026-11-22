@@ -1,14 +1,17 @@
 :host {
   display: block;
-  background: var(--color-ink);
-  color: var(--color-text-light);
+  background:
+    radial-gradient(ellipse at 18% 20%, var(--page-glow-warm), transparent 36%),
+    radial-gradient(ellipse at 85% 45%, var(--page-glow-cool), transparent 38%),
+    var(--page-bg);
+  color: var(--text);
 }
 
 .plus-page {
   max-width: 78rem;
   padding: 8rem clamp(1.5rem, 5vw, 5rem) 4rem;
   margin: auto;
-  font-size: 1.05rem;
+  font-size: var(--text-xs);
 }
 
 .plus-hero {
@@ -20,9 +23,9 @@
 }
 
 .eyebrow {
-  color: var(--color-gold);
+  color: var(--accent-text);
   opacity: 1;
-  font-size: 2rem;
+  font-size: var(--text-xl);
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: normal;
@@ -35,7 +38,7 @@ h1 {
 }
 
 .plus-lead {
-  font-size: 1.15rem;
+  font-size: var(--text-m);
   line-height: 1.6;
   max-width: 30rem;
 }
@@ -53,7 +56,7 @@ h1 {
 }
 
 .back-link {
-  color: var(--color-gold);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: .25rem;
 }
@@ -61,16 +64,16 @@ h1 {
 .plus-benefits {
   position: relative;
   border-radius: 1.5rem;
-  border: 1px solid var(--color-gold);
-  background: var(--color-charcoal);
-  color: var(--color-text-light);
+  border: 1px solid var(--accent);
+  background: var(--surface-2);
+  color: var(--text);
   padding: clamp(1.5rem, 4vw, 3rem);
   box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .25);
 }
 
 .plus-mark {
   font: 500 5rem var(--font-display);
-  color: var(--color-gold);
+  color: var(--accent-text);
   margin: 0 0 1rem;
 }
 
@@ -78,8 +81,13 @@ h2 {
   font: 500 2rem var(--font-display);
 }
 
+.plus-benefits h2 {
+  font-size: var(--text-xxl);
+}
+
 .plus-benefits ul {
   padding-inline-start: 1.2rem;
+  font-size: var(--text-s);
   line-height: 1.55;
 }
 
@@ -93,14 +101,14 @@ h2 {
 }
 
 .notice {
-  border: 1px solid var(--color-gold);
+  border: 1px solid var(--accent);
   padding: 1rem;
   border-radius: .5rem;
 }
 
 .current-plan, .plus-history article {
-  background: var(--color-charcoal);
-  border: 1px solid rgba(229, 233, 238, .18);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   padding: 1.5rem;
   margin: 1rem 0;
   border-radius: .75rem;
@@ -111,11 +119,20 @@ h2 {
 }
 
 .plus-history h3 {
-  font-size: 1.5rem;
+  font-size: var(--text-xxl);
+}
+
+.plus-history h2 {
+  font-size: var(--text-heading);
+}
+
+.plus-history article p,
+.plus-history article ul {
+  font-size: var(--text-m);
 }
 
 .current-plan [appButton] {
-  font-size: 1rem;
+  font-size: var(--text-xs);
 }
 
 .plus-history ul {

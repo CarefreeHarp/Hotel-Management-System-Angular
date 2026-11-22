@@ -1,3 +1,4 @@
+import { syncAccountLanguage } from '../../utils/language';
 import { GoogleLoginRequestDTO, GoogleProfileRequestDTO } from '../../models/dto/request/account-request-dto';
 import { GoogleConfigDTO, GoogleProfileDTO } from '../../models/dto/response/account-response-dto';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -25,6 +26,9 @@ interface GoogleIdentity {
         config: {
           theme: string;
           size: string;
+          shape: string;
+          text: string;
+          width: number;
           locale: string
         }
       ): void;
@@ -153,8 +157,11 @@ export class GoogleSignInComponent implements AfterViewInit {
                 .button
                 .nativeElement,
               {
-                theme: 'outline',
+                theme: 'filled_black',
                 size: 'large',
+                shape: 'pill',
+                text: 'signin_with',
+                width: Math.min(this.button.nativeElement.clientWidth, 400),
                 locale: savedLanguage().code
               }
             );
@@ -219,9 +226,11 @@ export class GoogleSignInComponent implements AfterViewInit {
             .auth
             .storeToken(session);
           // El interceptor enviará el JWT propio al backend en las peticiones posteriores.
-          void this
-            .router
-            .navigate(['/profile']);
+          if (syncAccountLanguage(session.preferredLanguage)) {
+            window.location.assign('/profile');
+          } else {
+            void this.router.navigate(['/profile']);
+          }
         },
         error: (error: HttpErrorResponse) => {
           this.busy = false;

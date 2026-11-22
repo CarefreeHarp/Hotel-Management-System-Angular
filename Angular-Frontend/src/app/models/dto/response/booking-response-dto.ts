@@ -7,6 +7,22 @@ export interface RoomTypeAvailabilityDTO {
   availableRooms: number;
 }
 
+export interface BookingFloorRoomDTO {
+  roomId: number;
+  number: number;
+  floor: number;
+  roomTypeId: number;
+  roomTypeName: string;
+  nightlyPrice: number;
+  capacity: number;
+  areaSquareMeters: number;
+  singleBeds: number;
+  doubleBeds: number;
+  bathrooms: number;
+  tvInches?: number;
+  availability: 'AVAILABLE' | 'INACTIVE' | 'OCCUPIED' | 'MAINTENANCE' | 'INSUFFICIENT_CAPACITY';
+}
+
 export interface QuoteRoomTypeDTO {
   name: string;
   nightlyPrice: number;

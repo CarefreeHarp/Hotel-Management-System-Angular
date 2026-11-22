@@ -46,11 +46,11 @@
             <td [attr.data-label]="'reservations.fields.stay' | transloco">
               <div>
                 <time [attr.datetime]="stay.checkInDate">{{
-                  stay.checkInDate | date: "MMM d"
+                  stay.checkInDate | date: "dd/MM/yyyy"
                 }}</time>
                 –
                 <time [attr.datetime]="stay.checkOutDate">{{
-                  stay.checkOutDate | date: "mediumDate"
+                  stay.checkOutDate | date: "dd/MM/yyyy"
                 }}</time
                 ><small>{{
                   (nights(stay) === 1 ? 'common.nightsOne' : 'common.nightsMany')
@@ -63,7 +63,7 @@
                 }
               </div>
             </td>
-            <td [attr.data-label]="'reservations.fields.guests' | transloco">{{ stay.guestCount }}</td>
+            <td class="guest-count" [attr.data-label]="'reservations.fields.guests' | transloco">{{ stay.guestCount }}</td>
             <td [attr.data-label]="'reservationFinance.balance' | transloco">
               <div>
                 <span class="balance">{{

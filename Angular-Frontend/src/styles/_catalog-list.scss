@@ -1,13 +1,8 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: radial-gradient(
-    circle at 75% 20%,
-    #d8e5ef 0%,
-    #e5e9ee 45%,
-    #d1dfea 100%
-  );
-  color: var(--color-charcoal);
+  background: var(--page-gradient);
+  color: var(--text);
   position: relative;
 }
 
@@ -25,11 +20,11 @@
   top: clamp(4rem, 8vw, 7rem);
   right: clamp(1.5rem, 5vw, 5rem);
   font-family: var(--font-display);
-  font-size: clamp(6rem, 15vw, 15rem);
+  font-size: var(--text-decorative);
   line-height: 0.72;
   letter-spacing: -0.06em;
   text-transform: uppercase;
-  color: rgba(46, 52, 59, 0.04);
+  color: var(--watermark);
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -68,7 +63,7 @@
 .toast-indicator {
   width: 4px;
   height: 28px;
-  background: var(--color-gold);
+  background: var(--accent-strong);
   border-radius: 2px;
   flex-shrink: 0;
 }
@@ -81,15 +76,15 @@
 }
 
 .toast-title {
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-gold);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
 .toast-message {
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   color: rgba(244, 246, 248, 0.9);
   line-height: 1.35;
 }
@@ -97,8 +92,8 @@
 .btn-dismiss-toast {
   background: none;
   border: none;
-  color: rgba(244, 246, 248, 0.6);
-  font-size: 1rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
   cursor: pointer;
   padding: 0.2rem;
   line-height: 1;

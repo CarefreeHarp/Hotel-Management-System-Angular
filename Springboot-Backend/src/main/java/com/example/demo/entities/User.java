@@ -40,6 +40,11 @@ public class User {
     // Contraseña codificada antes de guardar la cuenta.
     private String password;
 
+    @Builder.Default
+    @Column(name = "preferred_language", nullable = false, length = 2, columnDefinition = "varchar(2) default 'en'")
+    // Idioma de la cuenta para documentos y notificaciones. Las cuentas nuevas empiezan en inglés.
+    private String preferredLanguage = "en";
+
     @JsonIgnore
     @ManyToMany
     @JoinTable(

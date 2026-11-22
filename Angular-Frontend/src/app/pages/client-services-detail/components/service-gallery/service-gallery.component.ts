@@ -12,16 +12,29 @@ export class ServiceGalleryComponent {
   @Input({ required: true }) mainPhoto = '';
   @Input() photos: string[] = [];
   @ViewChild('lightbox') lightbox?: ElementRef<HTMLDialogElement>;
-  selectedPhoto = '';
+  selectedIndex = 0;
   get images(): string[] {
     return [this.mainPhoto, ...this.photos].filter(Boolean);
   }
-  open(photo: string): void {
-    this.selectedPhoto = photo;
+  open(index: number): void {
+    this.selectedIndex = index;
     this
       .lightbox
       ?.nativeElement
       .showModal();
+  }
+  // La navegación vuelve al principio o al final al llegar a los extremos de la galería.
+  movePhoto(direction: number): void {
+    const count = this.images.length;
+    if (count < 2) return;
+    this.selectedIndex = (this.selectedIndex + direction + count) % count;
+  }
+
+  onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.movePhoto(event.key === 'ArrowLeft' ? -1 : 1);
+    }
   }
   close(): void {
     this

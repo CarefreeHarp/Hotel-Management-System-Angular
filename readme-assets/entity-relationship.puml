@@ -18,6 +18,7 @@ entity "USERS" as users {
   --
   * email : VARCHAR(100) [NOT NULL, UNIQUE]
   * password : VARCHAR(255) [NOT NULL]
+  * preferred_language : VARCHAR(2) [NOT NULL, DEFAULT en]
 }
 
 entity "ROLES" as roles {
@@ -86,6 +87,11 @@ entity "ROOM_TYPE" as room_type {
   * description : VARCHAR(500) [NOT NULL]
   * nightly_price : DECIMAL(10,2) [NOT NULL]
   * max_capacity : INT [NOT NULL]
+  area_square_meters : DECIMAL(6,2)
+  single_beds : INT
+  double_beds : INT
+  bathrooms : INT
+  tv_inches : INT
   * main_photo : VARCHAR(500) [NOT NULL]
 }
 

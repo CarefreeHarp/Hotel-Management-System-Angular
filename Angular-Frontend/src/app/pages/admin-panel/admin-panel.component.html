@@ -39,13 +39,6 @@
             <a appButton [routerLink]="[base, card.path]"
               >{{ 'adminPanel.manage' | transloco: { section: (card.titleKey | transloco).toLowerCase() } }}</a
             >
-            @if (card.createLabelKey) {
-              <a
-                class="panel-card__create"
-                [routerLink]="[base, card.path, 'new']"
-                >+ {{ card.createLabelKey | transloco }}</a
-              >
-            }
           </div>
         </article>
       }

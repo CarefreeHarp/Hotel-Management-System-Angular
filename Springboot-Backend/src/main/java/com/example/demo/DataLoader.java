@@ -1,5 +1,6 @@
 package com.example.demo;
 
+import com.example.demo.entities.User;
 import com.example.demo.entities.Administrator;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.Folio;
@@ -38,7 +39,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -98,8 +104,8 @@ public class DataLoader implements CommandLineRunner {
         roles.ensureRoles();
 
         // Con ddl-auto=update los datos sobreviven al reinicio. No se vuelven a
-        // insertar ejemplos si la base ya contiene registros: evita duplicados
-        // y conserva los perfiles, reservas y movimientos creados por el usuario.
+        // insertar los ejemplos iniciales si hay registros. Las ampliaciones
+        // explícitas se aplican por separado y conservan los datos existentes.
         if (roomTypeRepository.count() > 0 || clientRepository.count() > 0
                 || roomRepository.count() > 0 || serviceRepository.count() > 0
                 || reservationRepository.count() > 0 || folioRepository.count() > 0
@@ -109,62 +115,95 @@ public class DataLoader implements CommandLineRunner {
                 || entityManager
                     .createQuery("SELECT COUNT(o) FROM Operator o", Long.class)
                     .getSingleResult() > 0) {
+            migrateRoomInventory();
+            seedDecemberFloorExamples();
             return;
         }
 
-        // Tipos de habitación
+        seedRoomInventory();
+        seedClientExamples();
+        seedServiceExamples();
+        seedStaffExamples();
+        seedReservationHistory();
+        seedFrontDeskExamples();
+        seedSubscriptionExamples();
+        seedDecemberFloorExamples();
+    }
+
+    private void seedRoomInventory() {
         RoomType standardRoom = saveRoomType(
                 "Standard Room",
-                "A comfortable room with a queen bed, work desk and private bathroom.",
+                "A 32 m² room with one double bed, a private bathroom and a 43-inch TV.",
                 new BigDecimal("250000"),
-                2,
+                32,
+                0,
+                1,
+                1,
+                43,
                 "https://images.unsplash.com/photo-1631049307264-da0ec9d70304",
                 List.of("https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
                         "https://images.unsplash.com/photo-1566665797739-1674de7a421a"));
 
         RoomType deluxeRoom = saveRoomType(
                 "Deluxe Room",
-                "A spacious room with a king bed, lounge area and panoramic city views.",
-                new BigDecimal("360000"),
-                2,
+                "A 40 m² room with one double bed, one single bed, a bathroom and a 50-inch TV.",
+                new BigDecimal("390000"),
+                40,
+                1,
+                1,
+                1,
+                50,
                 "https://images.unsplash.com/photo-1590490360182-c33d57733427",
                 List.of("https://images.unsplash.com/photo-1616486338812-3dadae4b4ace",
                         "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0"));
 
         RoomType executiveRoom = saveRoomType(
                 "Executive Room",
-                "A refined room with a dedicated workspace, premium amenities and lounge access.",
-                new BigDecimal("450000"),
-                3,
+                "A 50 m² room with one double bed, two single beds, a bathroom and a 55-inch TV.",
+                new BigDecimal("530000"),
+                50,
+                2,
+                1,
+                1,
+                55,
                 "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b",
                 List.of("https://images.unsplash.com/photo-1618773928121-c32242e63f39",
                         "https://images.unsplash.com/photo-1595576508898-0ad5c879a061"));
 
-        RoomType familySuite = saveRoomType(
-                "Family Suite",
-                "A two-room suite designed for families, with extra beds and a generous living area.",
-                new BigDecimal("590000"),
-                5,
+        RoomType suite = saveRoomType(
+                "Suite",
+                "A 76 m² suite with two double beds, one single bed, two bathrooms and a 65-inch TV.",
+                new BigDecimal("750000"),
+                76,
+                1,
+                2,
+                2,
+                65,
                 "https://images.unsplash.com/photo-1566665797739-1674de7a421a",
                 List.of("https://images.unsplash.com/photo-1564078516393-cf04bd966897",
                         "https://images.unsplash.com/photo-1584132967334-10e028bd69f7"));
 
-        RoomType presidentialSuite = saveRoomType(
-                "Presidential Suite",
-                "Our signature suite with a private terrace, jacuzzi and personalized guest service.",
+        RoomType penthouse = saveRoomType(
+                "Penthouse",
+                "A 140 m² penthouse with two double beds, two single beds, three bathrooms and a 75-inch TV.",
                 new BigDecimal("950000"),
-                6,
+                140,
+                2,
+                2,
+                3,
+                75,
                 "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
                 List.of("https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
                         "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c"));
 
-        seedClientExamples();
-        seedRoomExamples(standardRoom, deluxeRoom, executiveRoom, familySuite, presidentialSuite);
-        seedServiceExamples();
-        seedStaffExamples();
-        seedReservationHistory();
-        seedFrontDeskExamples();
-        seedSubscriptionExamples();
+        seedRoomExamples(
+            standardRoom,
+            deluxeRoom,
+            executiveRoom,
+            suite,
+            penthouse
+        );
+        addExecutiveRoomsToSuiteFloors(executiveRoom);
     }
 
     /** Los ejemplos se guardan en orden estable para conservar sus identificadores de demostración. */
@@ -201,64 +240,241 @@ public class DataLoader implements CommandLineRunner {
                 "https://images.unsplash.com/photo-1507591064344-4c6ce005b128");
     }
 
-    private void seedRoomExamples(RoomType standardRoom, RoomType deluxeRoom, RoomType executiveRoom,
-            RoomType familySuite, RoomType presidentialSuite) {
-        saveRoom(101, 1, RoomStatus.AVAILABLE, standardRoom);
-        saveRoom(102, 1, RoomStatus.AVAILABLE, deluxeRoom);
-        saveRoom(103, 1, RoomStatus.AVAILABLE, executiveRoom);
-        saveRoom(104, 1, RoomStatus.AVAILABLE, familySuite);
-        saveRoom(105, 1, RoomStatus.MAINTENANCE, presidentialSuite);
-        saveRoom(106, 1, RoomStatus.AVAILABLE, standardRoom);
-        saveRoom(107, 1, RoomStatus.AVAILABLE, deluxeRoom);
-        saveRoom(108, 1, RoomStatus.OCCUPIED, executiveRoom);
-        saveRoom(109, 1, RoomStatus.AVAILABLE, familySuite);
-        saveRoom(110, 1, RoomStatus.AVAILABLE, presidentialSuite);
+    /** Carga las habitaciones base del plano. El número combina el piso y la posición de la unidad. */
+    private void seedRoomExamples(
+        RoomType standardRoom,
+        RoomType deluxeRoom,
+        RoomType executiveRoom,
+        RoomType suite,
+        RoomType penthouse
+    ) {
+        for (int floor = 40; floor <= 43; floor++) {
+            seedFloor(
+                floor,
+                List.of(
+                    standardRoom,
+                    standardRoom,
+                    deluxeRoom,
+                    standardRoom,
+                    standardRoom,
+                    deluxeRoom
+                )
+            );
+        }
+        for (int floor = 44; floor <= 46; floor++) {
+            seedFloor(
+                floor,
+                List.of(
+                    deluxeRoom,
+                    deluxeRoom,
+                    executiveRoom,
+                    deluxeRoom,
+                    deluxeRoom,
+                    executiveRoom
+                )
+            );
+        }
+        for (int floor = 47; floor <= 49; floor++) {
+            seedFloor(
+                floor,
+                List.of(
+                    suite,
+                    suite
+                )
+            );
+        }
+        seedFloor(
+            50,
+            List.of(
+                penthouse,
+                penthouse
+            )
+        );
+    }
 
-        // 202 y 204 tienen huéspedes alojados y la 207 se limpia tras una salida de hoy (tablero del operario).
-        saveRoom(201, 2, RoomStatus.AVAILABLE, standardRoom);
-        saveRoom(202, 2, RoomStatus.OCCUPIED, deluxeRoom);
-        saveRoom(203, 2, RoomStatus.AVAILABLE, executiveRoom);
-        saveRoom(204, 2, RoomStatus.OCCUPIED, familySuite);
-        saveRoom(205, 2, RoomStatus.MAINTENANCE, presidentialSuite);
-        saveRoom(206, 2, RoomStatus.AVAILABLE, standardRoom);
-        saveRoom(207, 2, RoomStatus.CLEANING, deluxeRoom);
-        saveRoom(208, 2, RoomStatus.AVAILABLE, executiveRoom);
-        saveRoom(209, 2, RoomStatus.AVAILABLE, familySuite);
-        saveRoom(210, 2, RoomStatus.AVAILABLE, presidentialSuite);
+    private void seedFloor(
+        int floor,
+        List<RoomType> roomTypes
+    ) {
+        for (int position = 0; position < roomTypes.size(); position++) {
+            int number = floor * 100 + position + 1;
+            // Conserva los casos de llegada, salida y preparación vinculados a las reservas de demostración.
+            RoomStatus status = switch (number) {
+                case 4103, 4406, 4801 -> RoomStatus.OCCUPIED;
+                case 4101, 4106, 4506 -> RoomStatus.CLEANING;
+                default -> RoomStatus.AVAILABLE;
+            };
+            saveRoom(
+                number,
+                floor,
+                status,
+                roomTypes.get(position)
+            );
+        }
+    }
 
-        saveRoom(301, 3, RoomStatus.AVAILABLE, standardRoom);
-        saveRoom(302, 3, RoomStatus.AVAILABLE, deluxeRoom);
-        saveRoom(303, 3, RoomStatus.AVAILABLE, executiveRoom);
-        saveRoom(304, 3, RoomStatus.AVAILABLE, familySuite);
-        saveRoom(305, 3, RoomStatus.MAINTENANCE, presidentialSuite);
-        // 306 y 408 no tienen reservas: dan trabajo al portal de los janitors junto con la 207.
-        saveRoom(306, 3, RoomStatus.CLEANING, standardRoom);
-        saveRoom(307, 3, RoomStatus.AVAILABLE, deluxeRoom);
-        saveRoom(308, 3, RoomStatus.AVAILABLE, executiveRoom);
-        saveRoom(309, 3, RoomStatus.AVAILABLE, familySuite);
-        saveRoom(310, 3, RoomStatus.AVAILABLE, presidentialSuite);
+    // Agrega las dos Executive de cada piso de suites por número físico. Si un
+    // arranque se repite, las unidades conservan sus identificadores y estados.
+    private void addExecutiveRoomsToSuiteFloors(RoomType executiveRoomType) {
+        for (int floor = 47; floor <= 49; floor++) {
+            for (int position = 3; position <= 4; position++) {
+                int number = floor * 100 + position;
+                if (roomRepository.findByNumber(number).isEmpty()) {
+                    saveRoom(
+                        number,
+                        floor,
+                        RoomStatus.AVAILABLE,
+                        executiveRoomType
+                    );
+                }
+            }
+        }
+    }
 
-        saveRoom(401, 4, RoomStatus.AVAILABLE, standardRoom);
-        saveRoom(402, 4, RoomStatus.AVAILABLE, deluxeRoom);
-        saveRoom(403, 4, RoomStatus.AVAILABLE, executiveRoom);
-        saveRoom(404, 4, RoomStatus.AVAILABLE, familySuite);
-        saveRoom(405, 4, RoomStatus.MAINTENANCE, presidentialSuite);
-        saveRoom(406, 4, RoomStatus.AVAILABLE, standardRoom);
-        saveRoom(407, 4, RoomStatus.AVAILABLE, deluxeRoom);
-        saveRoom(408, 4, RoomStatus.CLEANING, executiveRoom);
-        saveRoom(409, 4, RoomStatus.AVAILABLE, familySuite);
-        saveRoom(410, 4, RoomStatus.AVAILABLE, presidentialSuite);
+    /**
+     * Migra la distribución anterior dentro de la misma transacción que la carga.
+     * Solo se cambia la habitación de cada reserva. Los precios contratados y el historial se conservan.
+     */
+    private void migrateRoomInventory() {
+        List<Room> legacyRooms = roomRepository.findAll();
+        if (legacyRooms.isEmpty()) {
+            return;
+        }
+        if (legacyRooms.stream().allMatch(room -> room.getFloor() >= 40)) {
+            // En una base ya migrada, el 4403 identifica el tipo Executive del propio inventario.
+            // Así se reutilizan sus tarifas, fotos y descripción actuales.
+            roomRepository.findByNumber(4403)
+                .map(Room::getRoomType)
+                .ifPresent(this::addExecutiveRoomsToSuiteFloors);
+            return;
+        }
+        if (legacyRooms.stream().anyMatch(room -> room.getFloor() >= 40)) {
+            throw new IllegalStateException("The room inventory contains both layouts. Resolve it before migration.");
+        }
+        Set<String> originalNames = Set.of(
+            "Standard Room",
+            "Deluxe Room",
+            "Executive Room",
+            "Family Suite",
+            "Presidential Suite"
+        );
+        List<RoomType> originalTypes = roomTypeRepository.findAll();
+        if (originalTypes.size() != originalNames.size() || originalTypes.stream()
+            .anyMatch(type -> !originalNames.contains(type.getName()))) {
+            throw new IllegalStateException("The legacy room catalog must contain the five original types before migration.");
+        }
 
-        saveRoom(501, 5, RoomStatus.AVAILABLE, standardRoom);
-        saveRoom(502, 5, RoomStatus.AVAILABLE, deluxeRoom);
-        saveRoom(503, 5, RoomStatus.AVAILABLE, executiveRoom);
-        saveRoom(504, 5, RoomStatus.AVAILABLE, familySuite);
-        saveRoom(505, 5, RoomStatus.MAINTENANCE, presidentialSuite);
-        saveRoom(506, 5, RoomStatus.AVAILABLE, standardRoom);
-        saveRoom(507, 5, RoomStatus.AVAILABLE, deluxeRoom);
-        saveRoom(508, 5, RoomStatus.AVAILABLE, executiveRoom);
-        saveRoom(509, 5, RoomStatus.AVAILABLE, familySuite);
-        saveRoom(510, 5, RoomStatus.AVAILABLE, presidentialSuite);
+        seedRoomInventory();
+
+        Map<Integer, List<Room>> roomsByType = new HashMap<>();
+        for (Room room : roomRepository.findAll()) {
+            if (room.getFloor() >= 40) {
+                room.setStatus(RoomStatus.AVAILABLE);
+                roomsByType.computeIfAbsent(
+                    room.getRoomType().getRoomTypeId(),
+                    ignored -> new ArrayList<>()
+                ).add(room);
+            }
+        }
+        for (List<Room> rooms : roomsByType.values()) {
+            rooms.sort(Comparator.comparing(Room::getNumber));
+        }
+
+        Map<Integer, Room> preferredRooms = moveOperationalStatuses(
+            legacyRooms,
+            roomsByType
+        );
+        reassignLegacyReservations(
+            roomsByType,
+            preferredRooms
+        );
+        // Primero se escriben los nuevos vínculos. Las habitaciones anteriores dejan de existir al final.
+        entityManager.flush();
+        roomRepository.deleteAll(legacyRooms);
+    }
+
+    private Map<Integer, Room> moveOperationalStatuses(
+        List<Room> legacyRooms,
+        Map<Integer, List<Room>> roomsByType
+    ) {
+        Map<Integer, Room> preferredRooms = new HashMap<>();
+        Set<Integer> assigned = new HashSet<>();
+        legacyRooms.sort(Comparator.comparing(Room::getNumber));
+        for (Room previous : legacyRooms) {
+            RoomType type = previous.getRoomType();
+            // Los dos penthouses nuevos empiezan disponibles. Las suites presidenciales en mantenimiento se retiran.
+            boolean retiringMaintenance = "Penthouse".equals(type.getName()) && previous.getStatus() == RoomStatus.MAINTENANCE;
+            boolean needsOperationalStatus = previous.getActivationStatus() == ActivationStatus.INACTIVE
+                || (previous.getStatus() != RoomStatus.AVAILABLE && !retiringMaintenance);
+            if (!needsOperationalStatus) {
+                continue;
+            }
+            Room replacement = roomsByType.get(type.getRoomTypeId())
+                .stream()
+                .filter(room -> !assigned.contains(room.getRoomId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                    "No room can preserve the operational status of room " + previous.getNumber()
+                ));
+            replacement.setStatus(retiringMaintenance ? RoomStatus.AVAILABLE : previous.getStatus());
+            replacement.setActivationStatus(previous.getActivationStatus());
+            assigned.add(replacement.getRoomId());
+            preferredRooms.put(
+                previous.getRoomId(),
+                replacement
+            );
+        }
+        return preferredRooms;
+    }
+
+    private void reassignLegacyReservations(
+        Map<Integer, List<Room>> roomsByType,
+        Map<Integer, Room> preferredRooms
+    ) {
+        List<Reservation> reservations = reservationRepository.findAll();
+        reservations.sort(Comparator.comparing(Reservation::getCheckInDate)
+            .thenComparing(Reservation::getReservationId));
+        Map<Integer, LocalDate> occupiedUntil = new HashMap<>();
+        LocalDate today = timeService.getCurrentDate();
+        for (Reservation reservation : reservations) {
+            Room previous = reservation.getRoom();
+            if (previous == null) {
+                continue;
+            }
+
+            List<Room> options = roomsByType.getOrDefault(
+                previous.getRoomType().getRoomTypeId(),
+                List.of()
+            );
+            boolean cancelled = reservation.getStatus() == ReservationStatus.CANCELLED;
+            Room preferred = preferredRooms.get(previous.getRoomId());
+            boolean past = !reservation.getCheckOutDate().isAfter(today);
+            Room assigned = options.stream()
+                .filter(room -> cancelled || past || room == preferred
+                    || (room.getActivationStatus() == ActivationStatus.ACTIVE
+                        && room.getStatus() != RoomStatus.MAINTENANCE))
+                .filter(room -> cancelled || !occupiedUntil
+                    .getOrDefault(room.getRoomId(), LocalDate.MIN)
+                    .isAfter(reservation.getCheckInDate()))
+                .min(Comparator.comparingInt(room -> room == preferred ? 0 : preferredRooms.containsValue(room) ? 2 : 1))
+                .orElseThrow(() -> new IllegalStateException(
+                    "No room of the original type is available during reservation " + reservation.getReservationCode()
+                ));
+            reservation.setRoom(assigned);
+            preferredRooms.putIfAbsent(
+                previous.getRoomId(),
+                assigned
+            );
+            if (!cancelled) {
+                occupiedUntil.put(
+                    assigned.getRoomId(),
+                    reservation.getCheckOutDate()
+                );
+            }
+            if (reservation.getStatus() == ReservationStatus.CHECKED_IN) {
+                assigned.setStatus(RoomStatus.OCCUPIED);
+            }
+        }
     }
 
     private void seedServiceExamples() {
@@ -417,7 +633,7 @@ public class DataLoader implements CommandLineRunner {
                     .name("Administrator " + (index + 1))
                     .email("admin" + (index + 1) + "@atlansuites.com")
                     .password(encodedPassword)
-                    .user(roles.createUser("admin" + (index + 1) + "@atlansuites.com", encodedPassword, "ADMIN"))
+                    .user(createDemoUser("admin" + (index + 1) + "@atlansuites.com", encodedPassword, "ADMIN"))
                     .build();
             entityManager.persist(administrator);
             administrators.add(administrator);
@@ -433,7 +649,7 @@ public class DataLoader implements CommandLineRunner {
                     .lastName(String.format("%02d", index + 1))
                     .email("operator" + (index + 1) + "@atlansuites.com")
                     .password(encodedPassword)
-                    .user(roles.createUser("operator" + (index + 1) + "@atlansuites.com", encodedPassword, "OPERATOR"))
+                    .user(createDemoUser("operator" + (index + 1) + "@atlansuites.com", encodedPassword, "OPERATOR"))
                     .admin(administrators.get(index % administrators.size()))
                     .build();
             entityManager.persist(operator);
@@ -448,7 +664,7 @@ public class DataLoader implements CommandLineRunner {
                     .lastName(String.format("%02d", index + 1))
                     .email("janitor" + (index + 1) + "@atlansuites.com")
                     .password(encodedPassword)
-                    .user(roles.createUser("janitor" + (index + 1) + "@atlansuites.com", encodedPassword, "JANITOR"))
+                    .user(createDemoUser("janitor" + (index + 1) + "@atlansuites.com", encodedPassword, "JANITOR"))
                     .type(WorkerType.JANITOR)
                     .build());
         }
@@ -460,56 +676,72 @@ public class DataLoader implements CommandLineRunner {
                     .lastName(String.format("%02d", index + 1))
                     .email("laborer" + (index + 1) + "@atlansuites.com")
                     .password(encodedPassword)
-                    .user(roles.createUser("laborer" + (index + 1) + "@atlansuites.com", encodedPassword, "LABORER"))
+                    .user(createDemoUser("laborer" + (index + 1) + "@atlansuites.com", encodedPassword, "LABORER"))
                     .type(WorkerType.LABORER)
                     .build());
         }
+    }
+
+    // Distribuye idiomas entre las cuentas de demostración sin afectar las creadas por usuarios.
+    private User createDemoUser(
+        String email,
+        String encodedPassword,
+        String roleName
+    ) {
+        User user = roles.createUser(
+            email,
+            encodedPassword,
+            roleName
+        );
+        List<String> languages = List.of("en", "es", "fr", "zh");
+        user.setPreferredLanguage(languages.get(Math.floorMod(email.hashCode(), languages.size())));
+        return user;
     }
 
     /** Conserva fechas, precios, pagos y devoluciones de los ejemplos históricos. */
     private void seedReservationHistory() {
         // Casos de demostración coherentes con el 18 de octubre de 2026.
         // Cada reserva tiene folio. Las confirmadas y estancias realizadas tienen pagos completos.
-        Reservation emmaJuneStay = saveReservation("ATL-2026-0001", "emma.thompson@example.com", 101,
+        Reservation emmaJuneStay = saveReservation("ATL-2026-0001", "emma.thompson@example.com", 4001,
                 LocalDate.of(2026, 6, 2), LocalDate.of(2026, 6, 5), 2, ReservationStatus.CHECKED_OUT,
                 List.of("breakfast-buffet", "laundry-service"), new BigDecimal("825000"));
-        saveReservation("ATL-2026-0002", "emma.thompson@example.com", 103,
+        saveReservation("ATL-2026-0002", "emma.thompson@example.com", 4403,
                 LocalDate.of(2026, 10, 11), LocalDate.of(2026, 10, 15), 2, ReservationStatus.CHECKED_OUT,
                 List.of("breakfast-buffet", "signature-spa"), new BigDecimal("1965000"));
-        saveReservation("ATL-2026-0003", "liam.anderson@example.com", 104,
+        saveReservation("ATL-2026-0003", "liam.anderson@example.com", 4701,
                 LocalDate.of(2027, 11, 20), LocalDate.of(2027, 11, 23), 4, ReservationStatus.CONFIRMED,
                 List.of("airport-transfer"));
-        saveReservation("ATL-2026-0004", "olivia.martinez@example.com", 107,
+        saveReservation("ATL-2026-0004", "olivia.martinez@example.com", 4006,
                 LocalDate.of(2026, 10, 12), LocalDate.of(2026, 10, 14), 1, ReservationStatus.CHECKED_OUT,
                 List.of("room-service"));
-        saveReservation("ATL-2026-0005", "noah.williams@example.com", 102,
+        saveReservation("ATL-2026-0005", "noah.williams@example.com", 4003,
                 LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 3), 2, ReservationStatus.CANCELLED,
                 List.of());
-        saveReservation("ATL-2026-0006", "ava.robinson@example.com", 201,
+        saveReservation("ATL-2026-0006", "ava.robinson@example.com", 4004,
                 LocalDate.of(2027, 12, 18), LocalDate.of(2027, 12, 22), 2, ReservationStatus.PENDING,
                 List.of("secure-parking"));
 
-        saveReservation("ATL-2026-0007", "emma.thompson@example.com", 108,
+        saveReservation("ATL-2026-0007", "emma.thompson@example.com", 4406,
                 LocalDate.of(2026, 10, 16), LocalDate.of(2026, 12, 1), 2, ReservationStatus.CHECKED_IN,
                 List.of(), new BigDecimal("20700000"));
-        saveReservation("ATL-2026-0008", "emma.thompson@example.com", 102,
+        saveReservation("ATL-2026-0008", "emma.thompson@example.com", 4003,
                 LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 13), 2, ReservationStatus.CONFIRMED,
                 List.of("airport-transfer", "breakfast-buffet"), new BigDecimal("1215000"));
-        saveReservation("ATL-2026-0009", "emma.thompson@example.com", 104,
+        saveReservation("ATL-2026-0009", "emma.thompson@example.com", 4701,
                 LocalDate.of(2027, 3, 15), LocalDate.of(2027, 3, 19), 4, ReservationStatus.CONFIRMED,
                 List.of("airport-transfer", "breakfast-buffet", "laundry-service", "signature-spa"),
                 new BigDecimal("800000"), new BigDecimal("900000"), new BigDecimal("945000"));
-        saveReservation("ATL-2026-0010", "emma.thompson@example.com", 106,
+        saveReservation("ATL-2026-0010", "emma.thompson@example.com", 4002,
                 LocalDate.of(2027, 4, 20), LocalDate.of(2027, 4, 23), 1, ReservationStatus.PENDING,
                 List.of("secure-parking"));
-        saveReservation("ATL-2026-0011", "emma.thompson@example.com", 108,
+        saveReservation("ATL-2026-0011", "emma.thompson@example.com", 4406,
                 LocalDate.of(2027, 6, 5), LocalDate.of(2027, 6, 9), 2, ReservationStatus.PENDING,
                 List.of("signature-spa", "private-jacuzzi"), new BigDecimal("300000"));
         // Emma pagó un anticipo con tarjeta antes de cancelar. El reembolso se lo devuelve completo.
-        Reservation emmaCancelled = saveReservation("ATL-2026-0012", "emma.thompson@example.com", 109,
+        Reservation emmaCancelled = saveReservation("ATL-2026-0012", "emma.thompson@example.com", 4702,
                 LocalDate.of(2027, 8, 10), LocalDate.of(2027, 8, 12), 4, ReservationStatus.CANCELLED,
                 List.of(), new BigDecimal("300000"));
-        Reservation emmaAugustStay = saveReservation("ATL-2026-0013", "emma.thompson@example.com", 101,
+        Reservation emmaAugustStay = saveReservation("ATL-2026-0013", "emma.thompson@example.com", 4001,
                 LocalDate.of(2026, 8, 3), LocalDate.of(2026, 8, 6), 2, ReservationStatus.CHECKED_OUT,
                 List.of("breakfast-buffet", "laundry-service"),
                 new BigDecimal("200000"), new BigDecimal("300000"), new BigDecimal("325000"));
@@ -521,24 +753,114 @@ public class DataLoader implements CommandLineRunner {
                 LocalDateTime.of(2026, 10, 10, 15, 30), "Reservation cancelled by the guest. Deposit refunded in full.");
     }
 
+    private record FloorReservationExample(
+        String code,
+        String clientEmail,
+        int roomNumber
+    ) {}
+
+    // Esta tanda también se agrega a una base existente. Sus códigos sirven
+    // de marca para no recrear ejemplos ni volver a desactivar habitaciones al reiniciar.
+    private void seedDecemberFloorExamples() {
+        List<FloorReservationExample> examples = List.of(
+            new FloorReservationExample(
+                "ATL-2026-MAP-01",
+                "emma.thompson@example.com",
+                4001
+            ),
+            new FloorReservationExample(
+                "ATL-2026-MAP-02",
+                "olivia.martinez@example.com",
+                4003
+            ),
+            new FloorReservationExample(
+                "ATL-2026-MAP-03",
+                "noah.williams@example.com",
+                4102
+            )
+        );
+        List<String> codes = examples
+            .stream()
+            .map(FloorReservationExample::code)
+            .toList();
+        if (reservationRepository.existsByReservationCodeIn(codes)) {
+            return;
+        }
+
+        LocalDate checkIn = LocalDate.of(2026, 12, 8);
+        LocalDate checkOut = LocalDate.of(2026, 12, 10);
+        int guests = 2;
+        List<Integer> availableRoomNumbers = roomRepository
+            .findAvailableForBooking(
+                checkIn,
+                checkOut,
+                guests,
+                null
+            )
+            .stream()
+            .map(Room::getNumber)
+            .toList();
+
+        // La consulta ya aplica los límites de fechas y deja fuera las unidades ocupadas.
+        // Una base sin cuentas de demostración tampoco recibe estas reservas.
+        boolean seeded = false;
+        for (FloorReservationExample example : examples) {
+            if (!availableRoomNumbers.contains(example.roomNumber())
+                    || clientRepository.findByEmailIgnoreCase(example.clientEmail()).isEmpty()) {
+                continue;
+            }
+            saveReservation(
+                example.code(),
+                example.clientEmail(),
+                example.roomNumber(),
+                checkIn,
+                checkOut,
+                guests,
+                ReservationStatus.CONFIRMED,
+                List.of()
+            );
+            seeded = true;
+        }
+
+        if (seeded) {
+            deactivateDecemberFloorExamples();
+        }
+    }
+
+    // Se aplica la misma protección de Recepción para conservar estancias
+    // vigentes y futuras si alguna de estas unidades se reservó en la base existente.
+    private void deactivateDecemberFloorExamples() {
+        LocalDate today = timeService.getCurrentDate();
+        for (int roomNumber : List.of(4006, 4104, 4203)) {
+            Room room = roomRepository.findByNumber(roomNumber).orElse(null);
+            if (room != null && !reservationRepository.existsByRoom_RoomIdAndStatusNotAndCheckOutDateAfter(
+                room.getRoomId(),
+                ReservationStatus.CANCELLED,
+                today
+            )) {
+                room.setActivationStatus(ActivationStatus.INACTIVE);
+            }
+        }
+    }
+
     /** Genera los casos del tablero con fechas relativas al día de arranque. */
     private void seedFrontDeskExamples() {
         // Tablero del operario: fechas relativas al día en que arranca la aplicación, para que
         // siempre haya llegadas, huéspedes alojados, salidas pendientes y una habitación en limpieza.
         LocalDate today = timeService.getCurrentDate();
-        saveReservation("ATL-2026-0014", "liam.anderson@example.com", 203,
+        saveReservation("ATL-2026-0014", "liam.anderson@example.com", 4503,
                 today, today.plusDays(3), 2, ReservationStatus.CONFIRMED, List.of("breakfast-buffet"));
-        saveReservation("ATL-2026-0015", "sophia.harris@example.com", 206,
+        saveReservation("ATL-2026-0015", "sophia.harris@example.com", 4005,
                 today, today.plusDays(2), 2, ReservationStatus.PENDING, List.of(), new BigDecimal("200000"));
-        // Ethan dejó la 207 esta mañana. Lucas llega hoy y espera a que termine la limpieza.
-        saveReservation("ATL-2026-0016", "ethan.walker@example.com", 207,
+        // Ethan dejó la 4106 esta mañana. Lucas llega hoy y espera a que termine la limpieza.
+        saveReservation("ATL-2026-0016", "ethan.walker@example.com", 4106,
                 today.minusDays(2), today, 1, ReservationStatus.CHECKED_OUT, List.of());
-        saveReservation("ATL-2026-0017", "lucas.clark@example.com", 207,
+        saveReservation("ATL-2026-0017", "lucas.clark@example.com", 4106,
                 today, today.plusDays(1), 1, ReservationStatus.CONFIRMED, List.of());
-        saveReservation("ATL-2026-0018", "mia.lewis@example.com", 202,
+        saveReservation("ATL-2026-0018", "mia.lewis@example.com", 4103,
                 today.minusDays(3), today, 2, ReservationStatus.CHECKED_IN, List.of("room-service"));
         // Se guarda pendiente para que no se completen sus pagos: los consumos dejan COP 50.000 por cobrar al salir.
-        Reservation jamesStay = saveReservation("ATL-2026-0019", "james.young@example.com", 204,
+        Reservation jamesStay = saveReservation("ATL-2026-0019", "james.young@example.com", 4801,
                 today.minusDays(2), today, 3, ReservationStatus.PENDING,
                 List.of("laundry-service", "in-room-minibar"), new BigDecimal("1180000"));
         jamesStay.setStatus(ReservationStatus.CHECKED_IN);
@@ -557,7 +879,7 @@ public class DataLoader implements CommandLineRunner {
 
         // La reserva se creó después de contratar el plan. Las reservas anteriores de Emma siguen sin descuento.
         Room room = roomRepository
-            .findByNumber(101)
+            .findByNumber(4001)
             .orElseThrow();
         Service breakfast = serviceRepository
             .findByUrlNameIgnoreCase("breakfast-buffet")
@@ -639,14 +961,47 @@ public class DataLoader implements CommandLineRunner {
     }
 
     /** Guarda un tipo de habitación creado mediante su builder. */
-    private RoomType saveRoomType(String name, String description, BigDecimal nightlyPrice,
-            Integer maxCapacity, String mainPhoto, List<String> secondaryPhotos) {
+    private RoomType saveRoomType(
+        String name,
+        String description,
+        BigDecimal nightlyPrice,
+        int areaSquareMeters,
+        int singleBeds,
+        int doubleBeds,
+        int bathrooms,
+        int tvInches,
+        String mainPhoto,
+        List<String> secondaryPhotos
+    ) {
+        String previousName = switch (name) {
+            case "Suite" -> "Family Suite";
+            case "Penthouse" -> "Presidential Suite";
+            default -> name;
+        };
+        RoomType existing = roomTypeRepository.findByNameIgnoreCase(previousName).orElse(null);
+        if (existing != null) {
+            // Conserva el identificador, la descripción y las fotos que ya tenía el tipo.
+            existing.setName(name);
+            existing.setNightlyPrice(nightlyPrice);
+            existing.setMaxCapacity(singleBeds + doubleBeds * 2);
+            existing.setAreaSquareMeters(BigDecimal.valueOf(areaSquareMeters));
+            existing.setSingleBeds(singleBeds);
+            existing.setDoubleBeds(doubleBeds);
+            existing.setBathrooms(bathrooms);
+            existing.setTvInches(tvInches);
+            return existing;
+        }
         return roomTypeRepository.save(RoomType
             .builder()
                 .name(name)
                 .description(description)
                 .nightlyPrice(nightlyPrice)
-                .maxCapacity(maxCapacity)
+                .maxCapacity(singleBeds + doubleBeds * 2)
+                .areaSquareMeters(BigDecimal.valueOf(areaSquareMeters))
+                .singleBeds(singleBeds)
+                .doubleBeds(doubleBeds)
+                .bathrooms(bathrooms)
+                .tvInches(tvInches)
                 .mainPhoto(mainPhoto)
                 .secondaryPhotos(new ArrayList<>(secondaryPhotos))
                 .build());
@@ -664,7 +1019,7 @@ public class DataLoader implements CommandLineRunner {
                 .phone(phone)
                 .email(email)
                 .password(encodedPassword)
-                .user(roles.createUser(email, encodedPassword, "CLIENT"))
+                .user(createDemoUser(email, encodedPassword, "CLIENT"))
                 .profilePhoto(profilePhoto)
                 .build());
     }
@@ -702,9 +1057,7 @@ public class DataLoader implements CommandLineRunner {
                 .checkInDate(checkIn)
                 .checkOutDate(checkOut)
                 .guestCount(guestCount)
-                .nightlyPrice(room
-                    .getRoomType()
-                    .getNightlyPrice())
+                .nightlyPrice(historicalNightlyPrice(room.getRoomType()))
                 .status(status)
                 .createdAt(createdOn.atTime(10, 0))
                 .client(clientRepository
@@ -715,6 +1068,16 @@ public class DataLoader implements CommandLineRunner {
                 .build());
         saveReservationFolio(reservation, paymentAmounts);
         return reservation;
+    }
+
+    /** Mantiene la tarifa pactada en los ejemplos previos a la apertura del nuevo inventario. */
+    private BigDecimal historicalNightlyPrice(RoomType type) {
+        return switch (type.getName()) {
+            case "Deluxe Room" -> new BigDecimal("360000");
+            case "Executive Room" -> new BigDecimal("450000");
+            case "Suite" -> new BigDecimal("590000");
+            default -> type.getNightlyPrice();
+        };
     }
 
     /** Guarda la calificación de una estadía terminada, hecha el día siguiente a la salida. */

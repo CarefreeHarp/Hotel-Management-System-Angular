@@ -5,7 +5,9 @@ import com.example.demo.entities.Client;
 import com.example.demo.repository.AccountTokenRepository;
 import com.example.demo.repository.ClientRepository;
 import java.nio.charset.StandardCharsets;
-import java.security.*;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
@@ -15,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
 
 /** Confirmación y recuperación con enlaces aleatorios, caducidad real y consumo único. */
 @Service
@@ -24,14 +27,16 @@ public class AccountEmailService {
     private final ClientRepository clients;
     private final ClientMailService mail;
     private final PasswordEncoder passwords;
+    private final DocumentLanguageService languages;
     private final String frontend;
 
     public AccountEmailService(AccountTokenRepository tokens, ClientRepository clients, ClientMailService mail,
-            PasswordEncoder passwords, @Value("${app.frontend-url:http://localhost:4200}") String frontend) {
+            PasswordEncoder passwords, DocumentLanguageService languages, @Value("${app.frontend-url:http://localhost:4200}") String frontend) {
         this.tokens = tokens;
         this.clients = clients;
         this.mail = mail;
         this.passwords = passwords;
+        this.languages = languages;
         // La URL se configura en el servidor; nunca se construye desde el encabezado Host del solicitante.
         this.frontend = frontend.replaceAll("/+$", "");
     }
@@ -75,12 +80,18 @@ public class AccountEmailService {
         token.setExpiresAt(now.plusSeconds(seconds));
         tokens.save(token);
         String url = frontend + "/account-email?mode=" + (purpose.equals("RESET") ? "reset" : "verify") + "&token=" + raw;
-        String subject = purpose.equals("RESET") ? "Atlan Suites - Recuperar contraseña" : "Atlan Suites - Confirmar correo";
-        String body = purpose.equals("RESET")
-                ? "Para elegir una contraseña nueva, abre este enlace. Caduca en 30 minutos."
-                : "Confirma tu correo abriendo este enlace. Caduca en 24 horas.";
-        mail.enqueue(client.getEmail(), subject, body + "\n\n" + url
-                + "\n\nSi no solicitaste este mensaje, puedes ignorarlo. No compartas este enlace.", null, null, token.getExpiresAt());
+        JsonNode message = languages.translations(languages.forEmail(client.getEmail())).path("documentMail");
+        boolean recovery = purpose.equals("RESET");
+        String subject = "Atlan Suites - " + message.path(recovery ? "resetSubject" : "verifySubject").asText();
+        String body = message.path(recovery ? "resetBody" : "verifyBody").asText();
+        mail.enqueue(
+            client.getEmail(),
+            subject,
+            body + "\n\n" + url + "\n\n" + message.path("securityNote").asText(),
+            null,
+            null,
+            token.getExpiresAt()
+        );
     }
 
     public void consume(String raw, String password, boolean recovery) {

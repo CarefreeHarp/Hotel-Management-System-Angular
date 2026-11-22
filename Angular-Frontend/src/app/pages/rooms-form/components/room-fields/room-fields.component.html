@@ -30,6 +30,7 @@
       >
       <app-form-field
         fieldId="number"
+        [placeholder]="'examplePlaceholders.roomNumber' | transloco"
         [label]="'rooms.fields.roomNumber' | transloco"
         type="number"
         [control]="form
@@ -44,6 +45,7 @@
       />
       <app-form-field
         fieldId="floor"
+        [placeholder]="'examplePlaceholders.floor' | transloco"
         [label]="'rooms.fields.floor' | transloco"
         type="number"
         [control]="form

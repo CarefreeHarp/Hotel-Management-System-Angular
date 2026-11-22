@@ -1,4 +1,5 @@
 .membership {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 2rem;
@@ -6,10 +7,21 @@
   justify-content: space-between;
   margin: 1.5rem 0;
   padding: 1.5rem;
-  border: 1px solid #b89b6666;
+  border: 1px solid var(--line-accent);
   border-radius: 1rem;
-  background: linear-gradient(115deg, #25312f, #191f25);
-  color: #faf6ee;
+  background: linear-gradient(115deg, var(--surface-2), var(--surface-2));
+  color: var(--text);
+}
+
+.membership-sparkle {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  filter: invert(72%) sepia(20%) saturate(697%) hue-rotate(351deg) brightness(89%);
+  pointer-events: none;
 }
 
 h2 {
@@ -23,19 +35,19 @@ p {
 
 // Los enlaces de texto conservan el dorado. Los botones usan su propio contraste.
 a:not([appButton]) {
-  color: #d6bc8a;
+  color: var(--accent-text);
 }
 
 .eyebrow {
   opacity: 1;
-  font-size: 2rem;
+  font-size: var(--text-xl);
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: normal;
   text-transform: none;
-  color: #d6bc8a;
+  color: var(--accent-text);
 }
 
 [role="alert"] {
-  color: #ffbdb5;
+  color: var(--danger-fg);
 }

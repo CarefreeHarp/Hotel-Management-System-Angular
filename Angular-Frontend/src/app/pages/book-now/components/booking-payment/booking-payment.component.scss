@@ -7,6 +7,9 @@
 .booking-intro h2 {
   font: 500 2rem var(--font-display);
 }
+.plan-payment-intro {
+  font-size: var(--text-m);
+}
 .go-back-form {
   margin-bottom: 1.75rem;
 }
@@ -14,25 +17,25 @@
   display: inline-flex;
   border: 0;
   padding: 1rem 1.35rem;
-  background: var(--color-gold);
-  color: var(--color-ink);
+  background: var(--accent-hover);
+  color: var(--on-accent);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
 }
 .go-back:hover {
-  background: var(--color-mist);
-  color: var(--color-ink);
+  background: var(--surface);
+  color: var(--text);
 }
 .payment-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(19rem, 0.62fr);
   align-items: start;
-  background: var(--color-mist);
-  color: var(--color-ink);
+  background: var(--surface);
+  color: var(--text);
   box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.3);
 }
 .payment-form {
@@ -49,7 +52,7 @@
 }
 .payment-form h2 {
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: var(--text-xl);
   font-weight: 600;
 }
 .payment-fields {
@@ -62,41 +65,43 @@
 .payment-fields label {
   display: grid;
   gap: 0.4rem;
-  color: var(--color-charcoal);
-  font-size: 0.875rem;
+  color: var(--text);
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .payment-fields input {
   width: 100%;
-  border: 1px solid rgba(46, 52, 59, 0.25);
+  border: 1px solid var(--line-strong);
   border-radius: 0;
   padding: 0.8rem 0.9rem;
-  background: #fff;
-  color: var(--color-ink);
+  background: var(--surface-inset);
+  color: var(--text);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
   letter-spacing: normal;
   text-transform: none;
 }
 .payment-fields input:focus {
-  outline: 2px solid var(--color-sky-deep);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 .payment-fields input[aria-invalid="true"] {
-  border-color: #a42c2c;
+  border-color: var(--danger-fg);
 }
 .field-error {
-  color: #8b2f2f;
-  font-size: 0.8rem;
+  color: var(--danger-fg);
+  font-size: var(--text-xs);
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
 }
 .payment-security {
-  color: var(--color-charcoal);
-  font-size: 0.95rem;
+  color: var(--text);
+  font-size: var(--text-m);
   line-height: 1.6;
 }
 .payment-submit {
@@ -107,18 +112,18 @@
   justify-content: space-between;
   border: 0;
   padding: 1rem 1.2rem;
-  background: var(--color-ink);
-  color: var(--color-mist);
+  background: var(--accent);
+  color: var(--on-accent);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
 }
 .payment-submit:hover {
-  background: var(--color-gold);
-  color: var(--color-ink);
+  background: var(--accent-hover);
+  color: var(--on-accent);
 }
 .go-back {
   margin-bottom: 1.75rem;
@@ -133,7 +138,7 @@
 }
 
 .amount-hint {
-  font-size: 0.9rem;
+  font-size: var(--text-s);
   line-height: 1.5;
   text-transform: none;
   letter-spacing: normal;
@@ -142,7 +147,7 @@
 
 .eyebrow.plan-brand {
   opacity: 1;
-  font-size: 2rem;
+  font-size: var(--text-xl);
   line-height: 1.15;
   text-transform: none;
   letter-spacing: normal;
@@ -150,8 +155,8 @@
 .payment-error {
   margin: 0;
   padding: 0.8rem 1rem;
-  background: #fbe5e2;
-  border-left: 3px solid #a42c2c;
-  color: #8b2f2f;
-  font-size: 0.95rem;
+  background: var(--danger-bg);
+  border-left: 3px solid var(--danger-fg);
+  color: var(--danger-fg);
+  font-size: var(--text-xs);
 }

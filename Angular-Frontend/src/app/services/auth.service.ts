@@ -33,7 +33,7 @@ export class AuthService {
         credentials
       )
       .pipe(
-        // El backend valida las credenciales antes de devolver el JWT de 20 segundos.
+        // El backend valida las credenciales antes de devolver el JWT de 20 minutos.
         tap((response) => this.storeToken(response)),
         catchError((error: unknown) => {
           let message = apiErrorMessage(error, 'auth.errors.signInFailed');

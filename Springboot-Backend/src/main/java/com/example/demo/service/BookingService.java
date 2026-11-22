@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
 import com.example.demo.dto.response.BookingQuoteDTO;
+import com.example.demo.dto.response.BookingFloorRoomDTO;
+import com.example.demo.dto.response.BookingFloorRoomDTO.Availability;
 import com.example.demo.dto.response.QuoteRoomTypeDTO;
 import com.example.demo.dto.response.QuoteServiceDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
@@ -14,6 +16,8 @@ import com.example.demo.entities.Room;
 import com.example.demo.entities.RoomType;
 import com.example.demo.entities.Service;
 import com.example.demo.entities.enums.ReservationStatus;
+import com.example.demo.entities.enums.ActivationStatus;
+import com.example.demo.entities.enums.RoomStatus;
 import com.example.demo.exception.FieldException;
 import com.example.demo.repository.ClientRepository;
 import com.example.demo.repository.ReservationRepository;
@@ -25,10 +29,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.stereotype.Component;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -135,6 +142,68 @@ public class BookingService {
         return new ArrayList<>(result.values());
     }
 
+    /** Devuelve el inventario del plano. La selección se vuelve a validar al confirmar. */
+    @Transactional(readOnly = true)
+    public List<BookingFloorRoomDTO> listFloorRooms(
+        LocalDate checkIn,
+        LocalDate checkOut,
+        Integer guests
+    ) {
+        reservationRules.checkNewStay(
+            checkIn,
+            checkOut,
+            guests
+        );
+        Set<Integer> occupiedRooms = new HashSet<>(reservationRepository.findOccupiedRoomIds(
+            checkIn,
+            checkOut
+        ));
+        List<BookingFloorRoomDTO> result = new ArrayList<>();
+        for (Room room : roomRepository.findRoomsOnBookableFloors()) {
+            RoomType type = room.getRoomType();
+            result.add(new BookingFloorRoomDTO(
+                room.getRoomId(),
+                room.getNumber(),
+                room.getFloor(),
+                type.getRoomTypeId(),
+                type.getName(),
+                type.getNightlyPrice(),
+                type.getMaxCapacity(),
+                type.getAreaSquareMeters(),
+                type.getSingleBeds(),
+                type.getDoubleBeds(),
+                type.getBathrooms(),
+                type.getTvInches(),
+                availability(
+                    room,
+                    guests,
+                    occupiedRooms
+                )
+            ));
+        }
+        return result;
+    }
+
+    private Availability availability(
+        Room room,
+        int guests,
+        Set<Integer> occupiedRooms
+    ) {
+        if (occupiedRooms.contains(room.getRoomId())) {
+            return Availability.OCCUPIED;
+        }
+        if (room.getActivationStatus() == ActivationStatus.INACTIVE) {
+            return Availability.INACTIVE;
+        }
+        if (room.getStatus() == RoomStatus.MAINTENANCE) {
+            return Availability.MAINTENANCE;
+        }
+        if (room.getRoomType().getMaxCapacity() < guests) {
+            return Availability.INSUFFICIENT_CAPACITY;
+        }
+        return Availability.AVAILABLE;
+    }
+
     /**
      * Valida fechas, capacidad y servicios. Calcula noches, alojamiento y total sin
      * guardar nada.
@@ -198,11 +267,22 @@ public class BookingService {
         );
     }
 
+    /** Conserva la asignación histórica para las llamadas que solo indican un tipo. */
+    public ReservationDetailDTO createReservation(Reservation input) {
+        return createReservation(
+            input,
+            false
+        );
+    }
+
     /**
      * Resuelve el cliente, bloquea el tipo, cotiza, asigna habitación y guarda
      * reserva y folio.
      */
-    public ReservationDetailDTO createReservation(Reservation input) {
+    public ReservationDetailDTO createReservation(
+        Reservation input,
+        boolean automaticAssignment
+    ) {
         Integer typeId = reservationRules.roomTypeId(input);
         Client client = client(input);
         // El bloqueo se mantiene hasta terminar la transacción. Después se consulta la
@@ -224,7 +304,8 @@ public class BookingService {
         );
         Room room = selectAvailableRoom(
             input,
-            typeId
+            typeId,
+            automaticAssignment
         );
         Payment initial = input.getInitialPayment();
         if (initial != null) {
@@ -272,17 +353,43 @@ public class BookingService {
         return detail;
     }
 
-    /** Busca la primera habitación del tipo después de adquirir el bloqueo de asignación. */
-    private Room selectAvailableRoom(Reservation input, Integer typeId) {
+    /** Respeta la unidad elegida o sortea una de las unidades del tipo después de adquirir el bloqueo. */
+    private Room selectAvailableRoom(
+        Reservation input,
+        Integer typeId,
+        boolean automaticAssignment
+    ) {
+        Integer requestedRoomId = input.getRoom().getRoomId();
         List<Room> availableRooms = roomRepository.findAvailableForBooking(
-                input.getCheckInDate(), input.getCheckOutDate(), input.getGuestCount(), null);
+            input.getCheckInDate(),
+            input.getCheckOutDate(),
+            input.getGuestCount(),
+            null
+        );
+        List<Room> candidates = new ArrayList<>();
         for (Room room : availableRooms) {
-            if (room
-                .getRoomType()
-                .getRoomTypeId()
-                .equals(typeId)) {
+            if (!room.getRoomType().getRoomTypeId().equals(typeId)) {
+                continue;
+            }
+            if (requestedRoomId == null && !automaticAssignment) {
                 return room;
             }
+            if (requestedRoomId != null && requestedRoomId.equals(room.getRoomId())) {
+                return room;
+            }
+            candidates.add(room);
+        }
+        if (requestedRoomId != null) {
+            throw new FieldException(
+                HttpStatus.CONFLICT,
+                "roomId",
+                "The selected room is no longer available for these dates. Please choose another room."
+            );
+        }
+        if (!candidates.isEmpty()) {
+            // El índice pseudoelegido tiene la misma probabilidad para cada habitación disponible del tipo.
+            int index = ThreadLocalRandom.current().nextInt(candidates.size());
+            return candidates.get(index);
         }
         throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "The selected room type is no longer available for these dates and guests. Please choose another room type, change the dates or reduce the number of guests.");

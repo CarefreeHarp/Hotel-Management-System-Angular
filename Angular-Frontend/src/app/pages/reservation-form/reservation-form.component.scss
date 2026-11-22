@@ -1,13 +1,58 @@
 @use "../../../styles/reservation-page";
 
+.cash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.cash-actions button,
+.cash-payment-panel button {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+
+  &:not(:disabled):hover,
+  &:focus-visible {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+.cash-payment-panel {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 1.5rem;
+  border: 1px solid var(--line-accent);
+  border-radius: 1rem;
+  background: var(--surface-2);
+}
+.cash-payment-panel h2,
+.cash-payment-panel p { margin: 0; }
+.cash-payment-panel h2 { font-size: var(--text-l); font-weight: 500; }
+.cash-payment-panel input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface-inset);
+  color: var(--text);
+  font: inherit;
+}
+.cash-payment-panel input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cash-payment-panel small { color: var(--text-muted); }
+
 .editor-panel,
 .preview-panel {
   min-width: 0;
   margin: 0;
   padding: 1.6rem;
-  border: 1px solid rgba(184, 140, 90, 0.25);
+  border: 1px solid var(--line-accent);
   border-radius: 1rem;
-  background: linear-gradient(145deg, #1e2c38, #141e28);
+  background: linear-gradient(145deg, var(--surface-2), var(--surface));
 }
 .editor-panel legend {
   // La leyenda se mantiene dentro del panel sin interrumpir su borde superior.
@@ -15,9 +60,9 @@
   width: 100%;
   padding: 0;
   margin: 0 0 0.65rem;
-  color: var(--color-gold);
+  color: var(--accent-text);
   text-transform: uppercase;
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.15em;
   opacity: 1;
 }
@@ -33,12 +78,12 @@
 }
 .preview-panel p,
 .preview-panel dt {
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }
 .preview-panel dd {
   margin: 0.5rem 0 0;
-  color: var(--color-gold);
-  font-size: 1.4rem;
+  color: var(--accent-text);
+  font-size: var(--text-m);
 }
 .form-actions {
   display: flex;
@@ -52,8 +97,8 @@
 }
 .form-alert {
   padding: 1rem;
-  color: #ffd6d2;
-  border: 1px solid #da7e76;
+  color: var(--danger-fg);
+  border: 1px solid var(--danger-line);
   border-radius: 0.8rem;
 }
 @media (max-width: 500px) {

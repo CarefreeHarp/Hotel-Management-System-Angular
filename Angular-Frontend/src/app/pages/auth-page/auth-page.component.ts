@@ -1,3 +1,4 @@
+import { syncAccountLanguage } from '../../utils/language';
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
@@ -273,24 +274,19 @@ export class AuthPageComponent implements OnInit {
 
   /** La navegación usa los perfiles devueltos, sin tratar sus identificadores como autenticación. */
   private navigateAfterLogin(session: LoginResponseDTO): void {
-    // Se elige una pantalla según los perfiles devueltos. Si hay varios, ADMIN tiene prioridad.
-    // La navegación solo organiza la interfaz. No sustituye la autorización del backend.
+    let destination = '/profile';
     if (session.roles.includes('ADMIN') && session.adminId !== undefined) {
-      void this
-        .router
-        .navigate(['/admin']);
+      destination = '/admin';
     } else if (session.roles.includes('OPERATOR') && session.operatorId !== undefined) {
-      void this
-        .router
-        .navigate(['/operator']);
+      destination = '/operator';
     } else if ((session.roles.includes('JANITOR') || session.roles.includes('LABORER')) && session.workerId !== undefined) {
-      void this
-        .router
-        .navigate(['/worker']);
-    } else if (session.roles.includes('CLIENT') && session.clientId !== undefined) {
-      void this
-        .router
-        .navigate(['/profile']);
+      destination = '/worker';
+    }
+    // La recarga vuelve a crear los proveedores de idioma y formato con la preferencia de la cuenta.
+    if (syncAccountLanguage(session.preferredLanguage)) {
+      window.location.assign(destination);
+    } else {
+      void this.router.navigate([destination]);
     }
   }
 

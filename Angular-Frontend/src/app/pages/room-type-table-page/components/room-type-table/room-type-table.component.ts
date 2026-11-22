@@ -1,10 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, inject } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
-import { ButtonComponent } from '../../../../components/button/button.component';
 import { ListControlsComponent } from '../../../../components/list-controls/list-controls.component';
 import { OptimizedImageDirective } from '../../../../directives/optimized-image.directive';
 import { RoomTypeListDTO } from '../../../../models/dto/response/room-type-list-dto';
@@ -25,7 +24,6 @@ import {
     FormsModule,
     RouterLink,
     ListControlsComponent,
-    ButtonComponent,
     TranslocoPipe,
   ],
   templateUrl: './room-type-table.component.html',
@@ -39,10 +37,7 @@ export class RoomTypeTableComponent {
   readonly adminArea = isAdminArea(this.route);
 
   @Input() roomTypes: RoomTypeListDTO[] = [];
-  protected readonly deleteSubject = new Subject<number>();
-  @Output('delete') readonly delete$ = this
-    .deleteSubject
-    .asObservable();
+
 
   listState = initialListState();
   // Las opciones se traducen al crear el componente: la traducción ya está cargada.

@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: var(--color-text-light);
+  color: var(--text);
   font-variant-numeric: lining-nums;
 }
 .reservation-page {
@@ -9,16 +9,16 @@
   background:
     radial-gradient(
       circle at 92% 0%,
-      rgba(95, 125, 149, 0.18),
+      var(--page-glow-cool),
       transparent 26rem
     ),
     radial-gradient(
       circle at 0% 78%,
-      rgba(184, 140, 90, 0.1),
+      var(--accent-soft),
       transparent 30rem
     ),
-    #0c1218;
-  color: var(--color-text-light);
+    var(--page-bg);
+  color: var(--text);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }

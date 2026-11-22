@@ -1,5 +1,36 @@
 {
+  "examplePlaceholders": {
+    "firstName": "Ana",
+    "lastName": "García",
+    "nationalId": "1001234567",
+    "phone": "3001234567",
+    "email": "ana@example.com",
+    "photo": "https://example.com/photo.jpg",
+    "roomNumber": "203",
+    "floor": "2",
+    "capacity": "2",
+    "price": "250000",
+    "service": {
+      "name": "自助早餐",
+      "category": "餐饮",
+      "summary": "丰富的早餐",
+      "duration": "1小时",
+      "availability": "每天",
+      "location": "餐厅"
+    },
+    "password": "创建密码",
+    "roomType": "豪华客房",
+    "roomDescription": "宽敞的双人床客房",
+    "serviceDescription": "服务描述"
+  },
+  "passwordVisibility": {
+    "show": "显示密码",
+    "hide": "隐藏密码"
+  },
   "emailAccount": {
+    "here": "点击此处",
+    "resendAccountEmail": "重新发送账户确认邮件",
+    "forgotQuestion": "忘记密码？",
     "forgot": "找回密码",
     "resend": "重新发送确认邮件",
     "reset": "设置新密码",
@@ -159,7 +190,11 @@
     "guestBadge": "住客",
     "login": "登录",
     "bookNow": "立即预订",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "theme": {
+      "light": "浅色模式",
+      "dark": "深色模式"
+    }
   },
   "footer": {
     "reserve": "预订",
@@ -195,7 +230,7 @@
       "text": "订阅我们的通讯，获取最新故事和优惠。"
     },
     "legal": {
-      "privacy": "隐私声明",
+      "privacy": "数据处理政策",
       "terms": "使用条款",
       "accessibility": "无障碍"
     },
@@ -204,6 +239,7 @@
   "landing": {
     "scrollProgress": "页面滚动进度",
     "hero": {
+      "tagline": "{{ hotel }}，超越时间之境",
       "imageAlt": "{{ hotel }} 的主大堂",
       "cardLabel": "欢迎来到 {{ hotel }}",
       "eyebrow": "欢迎",
@@ -219,10 +255,10 @@
     "suites": {
       "watermarkLine1": "客房",
       "watermarkLine2": "与",
-      "watermarkLine3": "套房",
-      "eyebrow": "客房与套房",
+      "watermarkLine3": "休憩",
+      "eyebrow": "住宿",
       "titleStart": "客房与",
-      "titleEnd": "套房",
+      "titleEnd": "休憩",
       "descriptionLabel": "客房与套房介绍",
       "description": "我们的客房与套房是宁静的私密居所，以宽敞的空间、匠心细节和精致舒适，搭配海岸的悠然。每一次入住都为深度休憩、静谧清晨和从容奢华而设计。",
       "carousel": "套房轮播",
@@ -567,7 +603,7 @@
     "roomNumber": "{{ number }} 号房",
     "list": {
       "title": "客房",
-      "create": "+ 添加客房",
+      "create": "创建客房",
       "loading": "正在加载客房…",
       "active": "启用的客房",
       "inactive": "停用的客房"
@@ -623,7 +659,7 @@
     "included": "已包含",
     "list": {
       "title": "服务",
-      "create": "+ 添加服务",
+      "create": "创建服务",
       "loading": "正在加载服务…",
       "active": "启用的服务",
       "inactive": "停用的服务"
@@ -671,7 +707,7 @@
       "watermarkLine1": "房",
       "watermarkLine2": "型",
       "title": "房型",
-      "create": "+ 添加房型",
+      "create": "创建房型",
       "loading": "正在加载房型…",
       "toastTitle": "目录已更新",
       "confirmDelete": "删除房型“{{ name }}”？此操作无法撤销。",
@@ -725,8 +761,7 @@
       "emptyTitle": "未找到房型",
       "emptyText": "没有符合当前搜索或筛选条件的房型。请尝试重置筛选条件。",
       "emptyTextAdmin": "没有符合当前搜索或筛选条件的房型。请尝试重置筛选条件或创建新房型。",
-      "clearFilters": "清除所有筛选",
-      "addNew": "+ 添加新房型"
+      "clearFilters": "清除所有筛选"
     }
   },
   "reservations": {
@@ -781,6 +816,7 @@
       "backToMyReservations": "返回我的预订"
     },
     "cash": {
+      "savedBalanceNote": "付款将用于已保存的余额。保存预订更改后余额才会更新。",
       "title": "收取现金付款",
       "close": "关闭现金付款",
       "balance": "未付余额：{{ balance }}",
@@ -940,10 +976,13 @@
       "pricePerService": "每次服务价格",
       "quickFacts": "服务概览",
       "about": "关于此服务",
+      "enjoyForPrice": "入住期间以 {{ price }} 享受此服务",
       "enjoy": "在住宿期间尽情享受",
       "bookRoom": "预订客房，亲身体验！"
     },
     "gallery": {
+      "previous": "上一张照片",
+      "next": "下一张照片",
       "eyebrow": "图片导览",
       "title": "服务图库",
       "description": "{{ name }} 的相关图片。",
@@ -958,6 +997,7 @@
     "loading": "正在加载您的住宿…",
     "error": "无法完成预订请求，请重试。",
     "stepOf": "第 {{ step }} 步，共 {{ total }} 步",
+    "stepCompleted": "已完成",
     "progress": "预订进度",
     "navigation": "预订导航",
     "previousStep": "上一步",
@@ -966,7 +1006,35 @@
       "dates": "日期",
       "room": "选择客房",
       "services": "服务",
-      "payment": "付款"
+      "payment": "付款",
+      "floor": "楼层"
+    },
+    "floor": {
+      "area": "{{ meters }} 平方米",
+      "title": "选择楼层和房间",
+      "pickRoom": "点击你最喜欢的客房",
+      "roomList": "本层客房",
+      "automatic": "为我分配房间",
+      "level": "{{ floor }} 层",
+      "available": "{{ count }} 间可选",
+      "stairs": "楼梯",
+      "elevators": "电梯",
+      "corridor": "走廊",
+      "matching": "已选房型",
+      "other": "其他房型",
+      "INACTIVE": "未启用",
+      "OCCUPIED": "所选日期已预订",
+      "MAINTENANCE": "维护中",
+      "INSUFFICIENT_CAPACITY": "入住人数超过容量",
+      "guests": "{{ count }} 位客人",
+      "beds": "{{ singles }} 张单人床和 {{ doubles }} 张双人床",
+      "bathrooms": "{{ count }} 间浴室",
+      "television": "{{ inches }} 英寸电视",
+      "changeTypeTitle": "更改房型？",
+      "acceptTypeChange": "接受更改",
+      "changeType": "此选择会更改您的房型和房价。",
+      "continue": "选择此房间并继续",
+      "empty": "平面图上没有可显示的房间。"
     },
     "dates": {
       "title": "选择日期",
@@ -1067,7 +1135,7 @@
       "occupiedMany": "{{ count }} 间客房已入住",
       "withBalance": "有未付余额：{{ count }}",
       "roomsToPrepare": "待准备客房",
-      "cleaningMaintenance": "清洁中 {{ cleaning }} · 维修中 {{ maintenance }}"
+      "cleaningMaintenance": "清洁中 {{ cleaning }}，维修中 {{ maintenance }}"
     },
     "arrivals": {
       "title": "到店",
@@ -1134,6 +1202,10 @@
     }
   },
   "accounting": {
+    "pdfComplete": "完成",
+    "pdfDownload": "下载 PDF",
+    "pdfDownloading": "正在准备 PDF…",
+    "pdfError": "无法下载 PDF，请重试。",
     "title": "财务与统计",
     "period": "报告期间",
     "from": "从",
@@ -1165,14 +1237,16 @@
       "chartLabel": "按当前状态统计的预订数量。可通过图例显示或隐藏某个状态。",
       "details": "查看数量和百分比",
       "caption": "预订状态分布",
-      "share": "占比"
+      "share": "占比",
+      "empty": "此期间没有新建预订。财务总额按付款和退款日期计算。"
     },
     "trend": {
       "title": "预订趋势",
       "chartLabel": "随时间新建的预订，支持缩放和时间范围滑块。",
       "details": "查看各期间合计",
       "caption": "新建预订合计",
-      "periodStarts": "期间开始"
+      "periodStarts": "期间开始",
+      "empty": "此期间没有新建预订。财务总额按付款和退款日期计算。"
     },
     "roomTypes": {
       "title": "最受欢迎的房型",
@@ -1250,14 +1324,14 @@
     "titles": {
       "403": "您没有访问权限",
       "400": "此地址无效",
-      "404": "找不到此页面",
+      "404": "未找到页面",
       "500": "我们这边出了点问题",
       "503": "无法连接服务器"
     },
     "messages": {
       "403": "您的账户无权查看此信息或执行此操作。",
       "400": "链接中包含酒店无法识别的值，例如不是数字的标识符。请检查地址或返回上一页。",
-      "404": "您要查找的页面或记录不存在或已被删除。",
+      "404": "我们找不到此页面或您要查找的内容。请检查链接后重试。",
       "500": "服务器无法完成请求，请稍后重试。",
       "503": "酒店服务器没有响应。请检查网络连接并稍后重试。"
     }
@@ -1558,7 +1632,7 @@
     "list": {
       "title": "工作人员",
       "description": "通过专属门户整理房间的保洁员和维修工。",
-      "create": "新建工作人员",
+      "create": "创建工作人员",
       "loading": "正在加载工作人员…",
       "countOne": "已登记 1 名工作人员",
       "countMany": "已登记 {{ count }} 名工作人员",
@@ -1599,5 +1673,8 @@
       "selectType": "请选择工作人员类型",
       "typeHint": "保洁员查看待清洁的房间；维修工查看维修中的房间。"
     }
+  },
+  "language": {
+    "saveError": "无法保存语言，请重试。"
   }
 }

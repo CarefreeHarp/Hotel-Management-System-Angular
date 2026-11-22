@@ -22,12 +22,10 @@ import { RoomsDetailComponent } from './pages/rooms-detail/rooms-detail.componen
 import { RoomsFormComponent } from './pages/rooms-form/rooms-form.component';
 import { RoomsListComponent } from './pages/rooms-list/rooms-list.component';
 
-import { AdminPanelComponent } from './pages/admin-panel/admin-panel.component';
 import { ClientPaymentHistoryComponent } from './pages/client-payment-history/client-payment-history.component';
 import { ClientServicesDetailComponent } from './pages/client-services-detail/client-services-detail.component';
 import { ClientServicesListComponent } from './pages/client-services-list/client-services-list.component';
 
-import { BookNowComponent } from './pages/book-now/book-now.component';
 import { ReservationDetailComponent } from './pages/reservation-detail/reservation-detail.component';
 
 import { ErrorPageComponent } from './pages/error-page/error-page.component';
@@ -37,7 +35,7 @@ import { ReservationsListComponent } from './pages/reservations-list/reservation
 export const routes: Routes = [
   // Los enlaces de correo se cargan en una pantalla propia bajo demanda.
   { path: 'account-email', loadComponent: () => import('./pages/account-email/account-email.component').then(m => m.AccountEmailComponent) },
-  // Una sesión válida se dirige a su área. Sin sesión se conserva el sitio público.
+  // Una sesión válida se dirige a su área salvo cuando el enlace solicita la landing pública.
   { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], component: LandingPageComponent },
   // El acceso y su integración Google se descargan al visitar /login, reduciendo el paquete inicial.
   { path: 'login', loadComponent: () => import('./pages/auth-page/auth-page.component').then(m => m.AuthPageComponent) },
@@ -54,7 +52,12 @@ export const routes: Routes = [
     component: ClientsFormComponent,
     data: { profile: true },
   },
-  { path: 'book-now', canActivate: [clientGuard], component: BookNowComponent },
+  {
+    path: 'book-now',
+    canActivate: [clientGuard],
+    loadComponent: () => import('./pages/book-now/book-now.component')
+      .then((module) => module.BookNowComponent),
+  },
   { path: 'reservation/:id/edit', canActivate: [clientGuard], component: ReservationFormComponent },
   { path: 'reservation/:id', canActivate: [clientGuard], component: ReservationDetailComponent },
   // Pantallas de error (400, 403, 404, 500 y 503). Las páginas llegan a ellas sin cambiar la URL.
@@ -66,15 +69,18 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     canActivateChild: [adminGuard],
     children: [
-      { path: '', component: AdminPanelComponent },
+      // Igual que recepción, el panel solo se descarga al abrir el área correspondiente.
+      {
+        path: '',
+        loadComponent: () => import('./pages/admin-panel/admin-panel.component')
+          .then((module) => module.AdminPanelComponent),
+      },
       { path: 'control-time', loadComponent: () => import('./pages/control-time/control-time.component').then(module => module.ControlTimeComponent) },
       { path: 'accounting', loadComponent: () => import('./pages/accounting/accounting.component').then(module => module.AccountingComponent) },
       { path: 'room-types', component: RoomTypeTablePageComponent },
-      { path: 'room-types/new', component: RoomTypeFormPageComponent },
       { path: 'room-types/:id/edit', component: RoomTypeFormPageComponent },
       { path: 'room-types/:id', component: RoomTypeDetailComponent },
       { path: 'rooms', component: RoomsListComponent },
-      { path: 'rooms/new', component: RoomsFormComponent },
       { path: 'rooms/:id/edit', component: RoomsFormComponent },
       { path: 'rooms/:id', component: RoomsDetailComponent },
       { path: 'services', component: ServicesListComponent },
@@ -117,7 +123,11 @@ export const routes: Routes = [
       // El tablero es el inicio del operario, como el panel del administrador. Se carga aparte
       // porque comparte la tabla de habitaciones con el portal del trabajador.
       { path: '', loadComponent: () => import('./pages/front-desk/front-desk.component').then(module => module.FrontDeskComponent) },
-      { path: 'profile', canActivate: [clientGuard], component: OperatorsDetailComponent },
+      // El guard del área permite al operador abrir su perfil. El servidor verifica la titularidad.
+      {
+        path: 'profile',
+        component: OperatorsDetailComponent,
+      },
       { path: 'reservations', component: ReservationsListComponent },
       { path: 'reservations/:id/edit', component: ReservationFormComponent },
       { path: 'reservations/:id', component: ReservationDetailComponent },

@@ -1,5 +1,36 @@
 {
+  "examplePlaceholders": {
+    "firstName": "Ana",
+    "lastName": "García",
+    "nationalId": "1001234567",
+    "phone": "3001234567",
+    "email": "ana@example.com",
+    "photo": "https://example.com/photo.jpg",
+    "roomNumber": "203",
+    "floor": "2",
+    "capacity": "2",
+    "price": "250000",
+    "service": {
+      "name": "Café da manhã buffet",
+      "category": "Gastronomia",
+      "summary": "Café da manhã variado",
+      "duration": "1 hora",
+      "availability": "Todos os dias",
+      "location": "Restaurante"
+    },
+    "password": "Crie uma senha",
+    "roomType": "Quarto deluxe",
+    "roomDescription": "Quarto espaçoso com cama de casal",
+    "serviceDescription": "Descrição do serviço"
+  },
+  "passwordVisibility": {
+    "show": "Mostrar senha",
+    "hide": "Ocultar senha"
+  },
   "emailAccount": {
+    "here": "Aqui",
+    "resendAccountEmail": "Reenviar confirmação de conta por e-mail",
+    "forgotQuestion": "Esqueceu sua senha?",
     "forgot": "Recuperar senha",
     "resend": "Reenviar confirmação",
     "reset": "Escolher nova senha",
@@ -159,7 +190,11 @@
     "guestBadge": "Hóspede",
     "login": "Entrar",
     "bookNow": "Reservar",
-    "logout": "Sair"
+    "logout": "Sair",
+    "theme": {
+      "light": "Modo claro",
+      "dark": "Modo escuro"
+    }
   },
   "footer": {
     "reserve": "Reservar",
@@ -195,7 +230,7 @@
       "text": "Assine nossa newsletter para receber as últimas histórias e ofertas."
     },
     "legal": {
-      "privacy": "Aviso de privacidade",
+      "privacy": "Política de tratamento de dados",
       "terms": "Termos de uso",
       "accessibility": "Acessibilidade"
     },
@@ -204,6 +239,7 @@
   "landing": {
     "scrollProgress": "Progresso da rolagem",
     "hero": {
+      "tagline": "{{ hotel }}, um lugar além do tempo",
       "imageAlt": "Saguão principal do {{ hotel }}",
       "cardLabel": "Bem-vindo ao {{ hotel }}",
       "eyebrow": "Bem-vindo",
@@ -218,11 +254,11 @@
     },
     "suites": {
       "watermarkLine1": "Quartos",
-      "watermarkLine2": "E",
-      "watermarkLine3": "Suítes",
-      "eyebrow": "Quartos e suítes",
+      "watermarkLine2": "e",
+      "watermarkLine3": "Descanso",
+      "eyebrow": "Estadias",
       "titleStart": "Quartos e",
-      "titleEnd": "Suítes",
+      "titleEnd": "descanso",
       "descriptionLabel": "Descrição dos quartos e suítes",
       "description": "Nossos quartos e suítes são refúgios privados e serenos, que unem espaços amplos, detalhes artesanais e conforto refinado à calma do litoral. Cada estadia é pensada para um descanso profundo, manhãs tranquilas e um luxo sem esforço.",
       "carousel": "Carrossel de suítes",
@@ -567,7 +603,7 @@
     "roomNumber": "Quarto {{ number }}",
     "list": {
       "title": "Quartos",
-      "create": "+ Adicionar quarto",
+      "create": "Criar quarto",
       "loading": "Carregando quartos…",
       "active": "Quartos ativos",
       "inactive": "Quartos inativos"
@@ -623,7 +659,7 @@
     "included": "Incluído",
     "list": {
       "title": "Serviços",
-      "create": "+ Adicionar serviço",
+      "create": "Criar serviço",
       "loading": "Carregando serviços…",
       "active": "Serviços ativos",
       "inactive": "Serviços inativos"
@@ -671,7 +707,7 @@
       "watermarkLine1": "Tipos de",
       "watermarkLine2": "quarto",
       "title": "Tipos de quarto",
-      "create": "+ Adicionar tipo de quarto",
+      "create": "Criar tipo de quarto",
       "loading": "Carregando tipos de quarto…",
       "toastTitle": "Catálogo atualizado",
       "confirmDelete": "Excluir o tipo de quarto \"{{ name }}\"? Esta ação não pode ser desfeita.",
@@ -725,8 +761,7 @@
       "emptyTitle": "Nenhum tipo de quarto encontrado",
       "emptyText": "Nenhum tipo de quarto corresponde à sua busca ou aos filtros. Tente limpar os filtros.",
       "emptyTextAdmin": "Nenhum tipo de quarto corresponde à sua busca ou aos filtros. Tente limpar os filtros ou criar um novo tipo de quarto.",
-      "clearFilters": "Limpar todos os filtros",
-      "addNew": "+ Adicionar novo tipo de quarto"
+      "clearFilters": "Limpar todos os filtros"
     }
   },
   "reservations": {
@@ -781,6 +816,7 @@
       "backToMyReservations": "Voltar às minhas reservas"
     },
     "cash": {
+      "savedBalanceNote": "O pagamento é aplicado ao saldo salvo. Salve as alterações da reserva para atualizá-lo.",
       "title": "Receber pagamento em dinheiro",
       "close": "Fechar pagamento em dinheiro",
       "balance": "Saldo pendente: {{ balance }}",
@@ -940,10 +976,13 @@
       "pricePerService": "Preço por serviço",
       "quickFacts": "Resumo do serviço",
       "about": "Sobre este serviço",
+      "enjoyForPrice": "Aproveite durante sua estadia por {{ price }}",
       "enjoy": "Aproveite durante sua estadia",
       "bookRoom": "Reserve um quarto conosco para experimentar!"
     },
     "gallery": {
+      "previous": "Foto anterior",
+      "next": "Próxima foto",
       "eyebrow": "Tour visual",
       "title": "Galeria do serviço",
       "description": "Imagens de {{ name }}.",
@@ -958,6 +997,7 @@
     "loading": "Carregando sua estadia…",
     "error": "Não foi possível concluir a solicitação de reserva. Tente novamente.",
     "stepOf": "Etapa {{ step }} de {{ total }}",
+    "stepCompleted": "Concluído",
     "progress": "Progresso da reserva",
     "navigation": "Navegação da reserva",
     "previousStep": "Etapa anterior",
@@ -966,7 +1006,35 @@
       "dates": "Datas",
       "room": "Escolher quarto",
       "services": "Serviços",
-      "payment": "Pagamento"
+      "payment": "Pagamento",
+      "floor": "Andar"
+    },
+    "floor": {
+      "area": "{{ meters }} m²",
+      "title": "Escolha seu andar e quarto",
+      "pickRoom": "Clique no quarto de que mais gosta",
+      "roomList": "Quartos deste andar",
+      "automatic": "Atribuir um quarto automaticamente",
+      "level": "Andar {{ floor }}",
+      "available": "{{ count }} disponíveis",
+      "stairs": "Escadas",
+      "elevators": "Elevadores",
+      "corridor": "Corredor",
+      "matching": "Tipo de quarto selecionado",
+      "other": "Outros tipos de quarto",
+      "INACTIVE": "Inativo",
+      "OCCUPIED": "Reservado para estas datas",
+      "MAINTENANCE": "Em manutenção",
+      "INSUFFICIENT_CAPACITY": "Capacidade insuficiente",
+      "guests": "{{ count }} hóspedes",
+      "beds": "{{ singles }} camas de solteiro e {{ doubles }} de casal",
+      "bathrooms": "{{ count }} banheiros",
+      "television": "TV de {{ inches }} polegadas",
+      "changeTypeTitle": "Alterar o tipo de quarto?",
+      "acceptTypeChange": "Aceitar alteração",
+      "changeType": "Esta seleção altera o tipo de quarto e a tarifa.",
+      "continue": "Continuar com este quarto",
+      "empty": "Não há quartos para mostrar na planta."
     },
     "dates": {
       "title": "Escolha suas datas",
@@ -1067,7 +1135,7 @@
       "occupiedMany": "{{ count }} quartos ocupados",
       "withBalance": "Com saldo pendente: {{ count }}",
       "roomsToPrepare": "Quartos a preparar",
-      "cleaningMaintenance": "{{ cleaning }} em limpeza · {{ maintenance }} em manutenção"
+      "cleaningMaintenance": "{{ cleaning }} em limpeza e {{ maintenance }} em manutenção"
     },
     "arrivals": {
       "title": "Chegadas",
@@ -1134,6 +1202,10 @@
     }
   },
   "accounting": {
+    "pdfComplete": "Concluído",
+    "pdfDownload": "Baixar PDF",
+    "pdfDownloading": "Preparando PDF…",
+    "pdfError": "Não foi possível baixar o PDF. Tente novamente.",
     "title": "Contabilidade e estatísticas",
     "period": "Período do relatório",
     "from": "De",
@@ -1165,14 +1237,16 @@
       "chartLabel": "Quantidade de reservas por status atual. Use a legenda para mostrar ou ocultar um status.",
       "details": "Ver quantidades e porcentagens",
       "caption": "Distribuição das reservas por status",
-      "share": "Participação"
+      "share": "Participação",
+      "empty": "Nenhuma reserva foi criada neste período. Os totais financeiros usam as datas de pagamentos e reembolsos."
     },
     "trend": {
       "title": "Tendência de reservas",
       "chartLabel": "Reservas criadas ao longo do tempo, com zoom e controle deslizante de período.",
       "details": "Ver totais por período",
       "caption": "Totais de reservas criadas",
-      "periodStarts": "Início do período"
+      "periodStarts": "Início do período",
+      "empty": "Nenhuma reserva foi criada neste período. Os totais financeiros usam as datas de pagamentos e reembolsos."
     },
     "roomTypes": {
       "title": "Tipos de quarto mais reservados",
@@ -1250,14 +1324,14 @@
     "titles": {
       "403": "Você não tem permissão de acesso",
       "400": "Este endereço não é válido",
-      "404": "Não encontramos esta página",
+      "404": "Página não encontrada",
       "500": "Algo deu errado do nosso lado",
       "503": "Não conseguimos acessar o servidor"
     },
     "messages": {
       "403": "Sua conta não tem permissão para ver estas informações ou realizar esta ação.",
       "400": "O link contém um valor que o hotel não consegue ler, como um identificador que não é um número. Verifique o endereço ou volte.",
-      "404": "A página ou o registro que você procura não existe ou foi removido.",
+      "404": "Não encontramos esta página ou o conteúdo que você procura. Confira o link e tente novamente.",
       "500": "O servidor não conseguiu concluir a solicitação. Tente novamente em alguns instantes.",
       "503": "O servidor do hotel não está respondendo. Verifique sua conexão e tente novamente em instantes."
     }
@@ -1599,5 +1673,8 @@
       "selectType": "Selecione um tipo de funcionário",
       "typeHint": "Auxiliares de limpeza veem os quartos em limpeza; técnicos de manutenção, os quartos em manutenção."
     }
+  },
+  "language": {
+    "saveError": "Não foi possível salvar o idioma. Tente novamente."
   }
 }

@@ -3,7 +3,7 @@ import { CardPaymentRequestDTO } from '../models/dto/request/card-payment-reques
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BookingQuoteDTO, ReservationDetailDTO, RoomTypeAvailabilityDTO } from '../models/dto/response/booking-response-dto';
+import { BookingFloorRoomDTO, BookingQuoteDTO, ReservationDetailDTO, RoomTypeAvailabilityDTO } from '../models/dto/response/booking-response-dto';
 import { BookingDraft, BookingStay } from '../models/booking';
 import { ReservationDTO } from '../models/dto/response/reservation-dto';
 import { ReservationStatus } from '../models/enums/reservation-status';
@@ -16,6 +16,13 @@ export interface ReservationUpdate extends BookingDraft {
 export class ReservationService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'http://localhost:8080/reservations';
+
+  downloadPdf(id: number): Observable<Blob> {
+    return this.http.get(
+      `${this.apiUrl}/${id}/pdf`,
+      { responseType: 'blob' },
+    );
+  }
 
   getAll(): Observable<ReservationDTO[]> {
     return this
@@ -43,6 +50,14 @@ export class ReservationService {
       `${this.apiUrl}/available-room-types`,
       { params: { ...stay } },
     );
+  }
+  floorRooms(stay: BookingStay): Observable<BookingFloorRoomDTO[]> {
+    return this
+      .http
+      .get<BookingFloorRoomDTO[]>(
+        `${this.apiUrl}/floor-rooms`,
+        { params: { ...stay } },
+      );
   }
   quote(
     draft: BookingDraft,
@@ -72,7 +87,11 @@ export class ReservationService {
   ): Observable<ReservationDetailDTO> {
     const body: ReservationCreateRequestDTO = {
       client: { clientId },
-      room: { roomType: { roomTypeId: draft.roomTypeId } },
+      room: {
+        roomType: { roomTypeId: draft.roomTypeId },
+        ...(draft.roomId === undefined ? {} : { roomId: draft.roomId }),
+        ...(draft.automaticAssignment ? { automaticAssignment: true } : {}),
+      },
       checkInDate: draft.checkIn,
       checkOutDate: draft.checkOut,
       guestCount: draft.guests,

@@ -1,5 +1,36 @@
 {
+  "examplePlaceholders": {
+    "firstName": "Ana",
+    "lastName": "García",
+    "nationalId": "1001234567",
+    "phone": "3001234567",
+    "email": "ana@example.com",
+    "photo": "https://example.com/photo.jpg",
+    "roomNumber": "203",
+    "floor": "2",
+    "capacity": "2",
+    "price": "250000",
+    "service": {
+      "name": "Desayuno buffet",
+      "category": "Gastronomía",
+      "summary": "Desayuno variado",
+      "duration": "1 hora",
+      "availability": "Todos los días",
+      "location": "Restaurante"
+    },
+    "password": "Crea una contraseña",
+    "roomType": "Habitación deluxe",
+    "roomDescription": "Habitación amplia con cama doble",
+    "serviceDescription": "Descripción del servicio"
+  },
+  "passwordVisibility": {
+    "show": "Mostrar contraseña",
+    "hide": "Ocultar contraseña"
+  },
   "emailAccount": {
+    "here": "Aquí",
+    "resendAccountEmail": "Reenviar confirmación de cuenta al correo electrónico",
+    "forgotQuestion": "¿Olvidaste tu contraseña?",
     "forgot": "Recuperar contraseña",
     "resend": "Reenviar confirmación",
     "reset": "Elegir contraseña nueva",
@@ -159,7 +190,11 @@
     "guestBadge": "Huésped",
     "login": "Iniciar sesión",
     "bookNow": "Reservar ahora",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "theme": {
+      "light": "Modo claro",
+      "dark": "Modo oscuro"
+    }
   },
   "footer": {
     "reserve": "Reserva",
@@ -195,7 +230,7 @@
       "text": "Suscríbete a nuestro boletín para recibir nuestras novedades y ofertas."
     },
     "legal": {
-      "privacy": "Aviso de privacidad",
+      "privacy": "Política de tratamiento de datos",
       "terms": "Términos de uso",
       "accessibility": "Accesibilidad"
     },
@@ -204,6 +239,7 @@
   "landing": {
     "scrollProgress": "Progreso de desplazamiento de la página",
     "hero": {
+      "tagline": "{{ hotel }}, un lugar más allá del tiempo",
       "imageAlt": "Vestíbulo principal de {{ hotel }}",
       "cardLabel": "Bienvenido a {{ hotel }}",
       "eyebrow": "Bienvenida",
@@ -219,10 +255,10 @@
     "suites": {
       "watermarkLine1": "Habitaciones",
       "watermarkLine2": "y",
-      "watermarkLine3": "Suites",
-      "eyebrow": "Habitaciones y suites",
+      "watermarkLine3": "Descanso",
+      "eyebrow": "Estancias",
       "titleStart": "Habitaciones y",
-      "titleEnd": "suites",
+      "titleEnd": "descanso",
       "descriptionLabel": "Descripción de habitaciones y suites",
       "description": "Nuestras habitaciones y suites son refugios privados y serenos que combinan amplios espacios, detalles artesanales y comodidades refinadas con la calma de la costa. Cada estadía está pensada para un descanso profundo, mañanas tranquilas y un lujo sin esfuerzo.",
       "carousel": "Carrusel de suites",
@@ -567,7 +603,7 @@
     "roomNumber": "Habitación {{ number }}",
     "list": {
       "title": "Habitaciones",
-      "create": "+ Agregar habitación",
+      "create": "Crear habitación",
       "loading": "Cargando habitaciones…",
       "active": "Habitaciones activas",
       "inactive": "Habitaciones inactivas"
@@ -623,7 +659,7 @@
     "included": "Incluido",
     "list": {
       "title": "Servicios",
-      "create": "+ Agregar servicio",
+      "create": "Crear servicio",
       "loading": "Cargando servicios…",
       "active": "Servicios activos",
       "inactive": "Servicios inactivos"
@@ -671,7 +707,7 @@
       "watermarkLine1": "Tipos de",
       "watermarkLine2": "habitación",
       "title": "Tipos de habitación",
-      "create": "+ Agregar tipo de habitación",
+      "create": "Crear tipo de habitación",
       "loading": "Cargando tipos de habitación…",
       "toastTitle": "Catálogo actualizado",
       "confirmDelete": "¿Eliminar el tipo de habitación \"{{ name }}\"? Esta acción no se puede deshacer.",
@@ -725,8 +761,7 @@
       "emptyTitle": "No se encontraron tipos de habitación",
       "emptyText": "Ningún tipo de habitación coincide con tu búsqueda o filtros. Prueba a limpiar los filtros.",
       "emptyTextAdmin": "Ningún tipo de habitación coincide con tu búsqueda o filtros. Prueba a limpiar los filtros o crea un tipo de habitación nuevo.",
-      "clearFilters": "Limpiar todos los filtros",
-      "addNew": "+ Agregar tipo de habitación"
+      "clearFilters": "Limpiar todos los filtros"
     }
   },
   "reservations": {
@@ -781,6 +816,7 @@
       "backToMyReservations": "Volver a mis reservas"
     },
     "cash": {
+      "savedBalanceNote": "El pago se aplica al saldo guardado. Guarda los cambios de la reserva para actualizarlo.",
       "title": "Recibir pago en efectivo",
       "close": "Cerrar pago en efectivo",
       "balance": "Saldo pendiente: {{ balance }}",
@@ -940,10 +976,13 @@
       "pricePerService": "Precio por servicio",
       "quickFacts": "Datos rápidos del servicio",
       "about": "Acerca de este servicio",
+      "enjoyForPrice": "Disfrútalo durante tu estadía por {{ price }}",
       "enjoy": "Disfrútalo durante tu estadía",
-      "bookRoom": "¡Reserva una habitación con nosotros para probarlo!"
+      "bookRoom": "¡Reserva ahora!"
     },
     "gallery": {
+      "previous": "Foto anterior",
+      "next": "Foto siguiente",
       "eyebrow": "Recorrido visual",
       "title": "Galería del servicio",
       "description": "Imágenes de {{ name }}.",
@@ -958,6 +997,7 @@
     "loading": "Cargando tu estadía…",
     "error": "No se pudo completar la solicitud de reserva. Inténtalo de nuevo.",
     "stepOf": "Paso {{ step }} de {{ total }}",
+    "stepCompleted": "Completado",
     "progress": "Progreso de la reserva",
     "navigation": "Navegación de la reserva",
     "previousStep": "Paso anterior",
@@ -966,7 +1006,35 @@
       "dates": "Fechas",
       "room": "Elegir habitación",
       "services": "Servicios",
-      "payment": "Pago"
+      "payment": "Pago",
+      "floor": "Piso"
+    },
+    "floor": {
+      "area": "{{ meters }} m²",
+      "title": "Elige tu piso y habitación",
+      "pickRoom": "Haz clic en la habitación que más te guste",
+      "roomList": "Habitaciones de este piso",
+      "automatic": "Asígname una habitación",
+      "level": "Piso {{ floor }}",
+      "available": "{{ count }} disponibles",
+      "stairs": "Escaleras",
+      "elevators": "Ascensores",
+      "corridor": "Pasillo",
+      "matching": "Tipo de habitación elegido",
+      "other": "Otros tipos de habitación",
+      "INACTIVE": "Inactiva",
+      "OCCUPIED": "Reservada para estas fechas",
+      "MAINTENANCE": "En mantenimiento",
+      "INSUFFICIENT_CAPACITY": "Capacidad insuficiente",
+      "guests": "{{ count }} huéspedes",
+      "beds": "{{ singles }} camas individuales y {{ doubles }} dobles",
+      "bathrooms": "{{ count }} baños",
+      "television": "Televisor de {{ inches }} pulgadas",
+      "changeTypeTitle": "¿Cambiar de tipo de habitación?",
+      "acceptTypeChange": "Aceptar cambio",
+      "changeType": "Esta selección cambia tu tipo de habitación y la tarifa.",
+      "continue": "Continuar con esta habitación",
+      "empty": "El plano no tiene habitaciones para mostrar."
     },
     "dates": {
       "title": "Elige tus fechas",
@@ -1067,7 +1135,7 @@
       "occupiedMany": "{{ count }} habitaciones ocupadas",
       "withBalance": "{{ count }} con saldo pendiente",
       "roomsToPrepare": "Habitaciones por preparar",
-      "cleaningMaintenance": "{{ cleaning }} en limpieza · {{ maintenance }} en mantenimiento"
+      "cleaningMaintenance": "{{ cleaning }} en limpieza y {{ maintenance }} en mantenimiento"
     },
     "arrivals": {
       "title": "Llegadas",
@@ -1134,6 +1202,10 @@
     }
   },
   "accounting": {
+    "pdfComplete": "Listo",
+    "pdfDownload": "Descargar PDF",
+    "pdfDownloading": "Preparando PDF…",
+    "pdfError": "No se pudo descargar el PDF. Inténtalo de nuevo.",
     "title": "Contabilidad y estadísticas",
     "period": "Período del informe",
     "from": "Desde",
@@ -1165,14 +1237,16 @@
       "chartLabel": "Cantidad de reservas por estado actual. Usa la leyenda para mostrar u ocultar un estado.",
       "details": "Ver cantidades y porcentajes",
       "caption": "Distribución de reservas por estado",
-      "share": "Porcentaje"
+      "share": "Porcentaje",
+      "empty": "No se crearon reservas en este período. Los totales financieros usan las fechas de pagos y reembolsos."
     },
     "trend": {
       "title": "Tendencia de reservas",
       "chartLabel": "Reservas creadas en el tiempo, con zoom y un control deslizante de rango.",
       "details": "Ver totales por período",
       "caption": "Totales de reservas creadas",
-      "periodStarts": "Inicio del período"
+      "periodStarts": "Inicio del período",
+      "empty": "No se crearon reservas en este período. Los totales financieros usan las fechas de pagos y reembolsos."
     },
     "roomTypes": {
       "title": "Tipos de habitación más reservados",
@@ -1250,14 +1324,14 @@
     "titles": {
       "403": "No tienes permiso para acceder",
       "400": "Esta dirección no es válida",
-      "404": "No encontramos esta página",
+      "404": "Página no encontrada",
       "500": "Algo salió mal de nuestro lado",
       "503": "No podemos conectar con el servidor"
     },
     "messages": {
-      "403": "Tu cuenta no tiene permiso para ver esta información o realizar esta acción.",
-      "400": "El enlace contiene un valor que el hotel no puede leer, como un identificador que no es un número. Revisa la dirección o vuelve atrás.",
-      "404": "La página o el registro que buscas no existe o fue eliminado.",
+      "403": "Tu cuenta no tiene permiso para acceder a esta información. Vuelve a la página anterior o inicia sesión con una cuenta autorizada.",
+      "400": "No pudimos entender esta dirección. Revisa el enlace e inténtalo de nuevo o vuelve a la página anterior.",
+      "404": "No encontramos esta página o el contenido que buscas. Revisa el enlace e inténtalo de nuevo.",
       "500": "El servidor no pudo completar la solicitud. Inténtalo de nuevo en unos momentos.",
       "503": "El servidor del hotel no responde. Revisa tu conexión e inténtalo de nuevo en un momento."
     }
@@ -1599,5 +1673,8 @@
       "selectType": "Selecciona un tipo de trabajador",
       "typeHint": "El personal de limpieza ve las habitaciones en limpieza; el de mantenimiento, las que están en mantenimiento."
     }
+  },
+  "language": {
+    "saveError": "No se pudo guardar el idioma. Vuelve a intentarlo."
   }
 }

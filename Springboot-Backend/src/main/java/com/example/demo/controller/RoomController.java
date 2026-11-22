@@ -10,7 +10,6 @@ import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,19 +38,10 @@ public class RoomController {
         return service.findDetail(id);
     }
 
-    @PostMapping("")
-    @Operation(
-        summary = "Crear una habitación",
-        description = "El servidor genera el identificador. La respuesta exitosa no tiene cuerpo."
-    )
-    public void createRoom(@Valid @RequestBody RoomRequestDTO room) {
-        service.create(room.toRoom());
-    }
-
     @PutMapping("/{id}")
     @Operation(
         summary = "Actualizar una habitación",
-        description = "Reemplaza los campos editables. El identificador de la ruta se mantiene. roomType.roomTypeId debe corresponder a un tipo de habitación existente."
+        description = "Actualiza el estado físico y la activación sin modificar la ubicación ni el tipo."
     )
     public void updateRoom(
         @Parameter(

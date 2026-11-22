@@ -8,16 +8,16 @@
 h1 {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(3rem, 6vw, 5rem);
+  font-size: var(--text-display);
   line-height: 1;
   margin: 0.6rem 0;
 }
 .catalog-heading p {
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
 }
 .notice {
-  background: #e2efe7;
-  color: #276144;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
   padding: 1rem;
   border-radius: 8px;
 }
@@ -38,8 +38,8 @@ h1 {
   overflow-wrap: anywhere;
 }
 .notice[role="alert"] {
-  color: #8b2f2f;
-  background: #fbe5e2;
+  color: var(--danger-fg);
+  background: var(--danger-bg);
 }
 .inactive-section {
   display: flex;
@@ -51,12 +51,12 @@ h1 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-size: var(--text-xxl);
 }
 .inactive-heading p {
   margin: 0.25rem 0 0;
-  color: #59616b;
-  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
 }
 @media (max-width: 640px) {
   .catalog-heading > a {

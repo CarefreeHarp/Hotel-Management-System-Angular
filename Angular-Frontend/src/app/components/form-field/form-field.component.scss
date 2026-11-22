@@ -5,8 +5,8 @@
 .field-label {
   display: block;
   margin-bottom: 0.45rem;
-  color: #dfe7ec;
-  font-size: 0.72rem;
+  color: var(--text);
+  font-size: var(--text-s);
   font-weight: 700;
 }
 
@@ -18,12 +18,12 @@
   width: 100%;
   min-height: 3.15rem;
   padding: 0.75rem 1rem;
-  border: 1px solid rgba(221, 232, 239, 0.14);
+  border: 1px solid var(--line);
   border-radius: 0.8rem;
-  color: #f2f5f7;
-  background: rgba(7, 12, 16, 0.42);
+  color: var(--text);
+  background: var(--surface-inset);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: var(--text-s);
 }
 
 textarea.field-input {
@@ -32,17 +32,17 @@ textarea.field-input {
 }
 
 .field-input::placeholder {
-  color: #9faeb9;
+  color: var(--text-muted);
 }
 
 .field-input:focus {
-  outline: 2px solid #b88c5a;
+  outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
-  background: rgba(7, 12, 16, 0.62);
+  background: var(--surface-inset-focus);
 }
 
 .field-input[aria-invalid="true"] {
-  border-color: #da7e76;
+  border-color: var(--danger-line);
 }
 
 .field-control--prefixed::before {
@@ -51,7 +51,7 @@ textarea.field-input {
   position: absolute;
   top: 50%;
   left: 1rem;
-  color: #d3ae7b;
+  color: var(--accent-text);
   transform: translateY(-50%);
 }
 
@@ -61,14 +61,14 @@ textarea.field-input {
 
 .field-hint {
   margin: 0.4rem 0 0;
-  color: #9faeb9;
-  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
 }
 
 .field-error {
   margin: 0.35rem 0 0;
-  color: #ffd6d2;
-  font-size: 0.75rem;
+  color: var(--danger-fg);
+  font-size: var(--text-xs);
 }
 
 .field-error:empty {
@@ -77,4 +77,34 @@ textarea.field-input {
 
 select.field-input {
   color-scheme: dark;
+}
+
+.field-control:has(.password-toggle) .field-input {
+  padding-right: 3.5rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 0;
+  right: 0.25rem;
+  display: grid;
+  width: 2.75rem;
+  height: 3.15rem;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.password-toggle img {
+  width: 1.25rem;
+  height: 1.25rem;
+  object-fit: contain;
+  filter: var(--icon-filter);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -3px;
+  border-radius: 0.6rem;
 }

@@ -8,10 +8,10 @@
 }
 article {
   overflow: hidden;
-  border: 1px solid #654a322f;
+  border: 1px solid var(--line);
   border-radius: 1rem;
-  background: #ffffffb3;
-  color: #27323d;
+  background: var(--surface);
+  color: var(--text);
   box-shadow: 0 12px 35px #1114170d;
 }
 img {
@@ -29,11 +29,11 @@ header {
   padding-bottom: 0;
 }
 small {
-  color: #697b8c;
+  color: var(--text-muted);
 }
 h2 {
   font-family: var(--font-display);
-  font-size: 1.65rem;
+  font-size: var(--text-l);
   margin: 0.3rem 0;
 }
 a {
@@ -46,8 +46,8 @@ a {
 }
 .title-star {
   flex-shrink: 0;
-  color: #a87918;
-  font-size: 1.2rem;
+  color: var(--accent-text);
+  font-size: var(--text-s);
   line-height: 1;
 }
 dl > div {
@@ -55,8 +55,8 @@ dl > div {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.4rem 0;
-  border-bottom: 1px solid #697b8c22;
-  font-size: 0.8rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-xs);
 }
 dd {
   margin: 0;
@@ -64,7 +64,7 @@ dd {
   overflow-wrap: anywhere;
 }
 dt {
-  color: #697b8c;
+  color: var(--text-muted);
 }
 footer {
   display: flex;
@@ -76,10 +76,10 @@ button {
   border: 0;
   background: transparent;
   font: inherit;
-  color: #654a32;
+  color: var(--accent-text);
   text-decoration: underline;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 
 footer {
@@ -91,11 +91,11 @@ footer button {
   align-items: center;
   justify-content: center;
   padding: 0.45rem 0.6rem;
-  background: #fff;
-  border: 1px solid #cbd3da;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
-  color: #27323d;
-  font-size: 0.75rem;
+  color: var(--text);
+  font-size: var(--text-xs);
   text-decoration: none;
   transition:
     background 0.2s,
@@ -103,16 +103,16 @@ footer button {
 }
 footer a:hover,
 footer button:hover {
-  background: #f4eee7;
-  border-color: #b88c5a;
+  background: var(--accent-soft);
+  border-color: var(--accent-strong);
 }
 footer .danger {
-  color: #a42c2c;
+  color: var(--danger-fg);
 }
 
 footer button.toggle-action {
-  color: #806015;
+  color: var(--warn-fg);
 }
 footer button.toggle-action.activate {
-  color: #276144;
+  color: var(--ok-fg);
 }

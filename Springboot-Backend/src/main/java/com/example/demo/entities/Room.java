@@ -43,13 +43,13 @@ public class Room {
     @NotNull(message = "Enter the room number.")
     @Min(value = 1, message = "The room number must be at least 1.")
     @Max(value = 9999, message = "The room number cannot exceed 9999.")
-    // Número físico de la habitación. Restricciones: Obligatorio. Entero de 1 a 9999. Único.
+    // Número físico del inventario fijo. Es obligatorio, único y está entre 1 y 9999.
     private Integer number;
     @Column(nullable = false)
     @NotNull(message = "Enter the floor.")
     @Min(value = 0, message = "The floor cannot be negative.")
     @Max(value = 200, message = "The floor cannot exceed 200.")
-    // Piso donde se ubica la habitación. Restricciones: Obligatorio. Entero de 0 a 200.
+    // Piso fijo de la unidad. La columna admite valores de 0 a 200. El plano de reservas usa los pisos 40 a 50.
     private Integer floor;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -60,7 +60,7 @@ public class Room {
     @ManyToOne(optional = false)
     @JoinColumn(name = "room_type_id", nullable = false)
     @NotNull(message = "Select a room type.")
-    // Tipo de habitación asignado. Restricciones: Obligatorio. roomType.roomTypeId debe ser un tipo existente. Los campos adicionales recibidos no modifican ese registro.
+    // Tipo fijo de la unidad. La clave foránea es obligatoria y apunta a un tipo existente.
     private RoomType roomType;
     @Enumerated(EnumType.STRING)
     @Column(name = "activation_status", nullable = false, length = 8)

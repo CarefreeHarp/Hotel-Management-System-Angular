@@ -1,9 +1,21 @@
 @use "../../../styles/catalog-list";
 
+.refresh-button {
+  color: var(--accent-text);
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.refresh-button:not(.is-secondary):hover,
+.refresh-button:focus-visible {
+  color: var(--on-accent);
+  background: var(--accent-strong);
+}
+
 h1 {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(3rem, 6vw, 5rem);
+  font-size: var(--text-display);
   line-height: 1;
   margin: 0.6rem 0;
 }
@@ -16,16 +28,16 @@ h1 {
   gap: 1rem;
 }
 
-.catalog-heading p {
+.catalog-heading p:not(.eyebrow) {
   max-width: 60ch;
-  font-size: 0.85rem;
+  font-size: var(--text-m);
   overflow-wrap: anywhere;
 }
 
 .desk-date {
   margin: 0 0 -1rem;
-  color: #59616b;
-  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -41,10 +53,13 @@ h1 {
 .desk-tile {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 0.4rem;
   padding: 1.35rem 1.5rem;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(46, 52, 59, 0.08);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: 0 10px 30px rgba(46, 52, 59, 0.06);
   transition:
@@ -58,54 +73,72 @@ h1 {
 
   strong {
     font-family: var(--font-display);
-    font-size: 2.75rem;
+    font-size: var(--text-xxl);
     font-weight: 500;
     line-height: 1;
-    color: var(--color-gold);
+    color: var(--accent-text);
   }
 
   small {
-    color: rgba(46, 52, 59, 0.75);
-    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-size: var(--text-s);
   }
 }
 
 .desk-tile__label {
-  color: #59616b;
-  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .desk-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
   // La barra de administración es fija: el ancla deja visible el título de la sección.
   scroll-margin-top: 6.5rem;
 }
 
 .desk-section__heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 60ch);
+  align-items: start;
   gap: 0.5rem 1.5rem;
+  cursor: pointer;
+  margin-bottom: 1rem;
 
   h2 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: var(--text-xl);
     font-weight: 500;
   }
 
   p {
     max-width: 60ch;
     margin: 0;
-    color: #59616b;
-    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-size: var(--text-m);
   }
+}
+
+@media (max-width: 767px) {
+  .desk-section__heading {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .desk-section__heading p {
+    grid-column: 2;
+  }
+}
+
+.desk-section__heading::before {
+  content: '▸';
+  color: var(--accent-text);
+  font-size: var(--text-m);
+}
+
+.desk-section[open] .desk-section__heading::before {
+  content: '▾';
 }
 
 .notice {
@@ -116,8 +149,8 @@ h1 {
   gap: 1rem;
   padding: 1rem 1.25rem;
   border-radius: 8px;
-  color: #8b2f2f;
-  background: #fbe5e2;
+  color: var(--danger-fg);
+  background: var(--danger-bg);
 
   p {
     margin: 0;
@@ -130,7 +163,7 @@ h1 {
   }
 
   .toast-title {
-    color: #f1a3a3;
+    color: var(--danger-fg);
   }
 }
 

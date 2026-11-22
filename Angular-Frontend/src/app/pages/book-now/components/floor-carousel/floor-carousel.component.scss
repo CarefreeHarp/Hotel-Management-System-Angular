@@ -1,0 +1,83 @@
+:host {
+  display: block;
+  max-width: 45rem;
+  margin: 1rem auto;
+  container-type: inline-size;
+}
+
+.carousel {
+  --direction: 1;
+  --floor-step-ratio: .17;
+  --fade-start: 2;
+  position: relative;
+  isolation: isolate;
+  height: 10.5rem;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+}
+
+.carousel:dir(rtl) { --direction: -1; }
+
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(10.5rem, 33cqw);
+  height: 8.5rem;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  line-height: 1;
+  gap: .3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .7rem;
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: 0 .3rem .8rem #0002;
+  cursor: inherit;
+  transform: translate(-50%, -50%)
+    translateX(calc(var(--offset) * var(--floor-step-ratio) * 100cqw * var(--direction)))
+    scale(clamp(.67, calc(1 - var(--distance) * .165), 1));
+  opacity: clamp(0, calc(var(--fade-start) + 1 - var(--distance)), 1);
+  transition: transform .44s cubic-bezier(.22,.72,.2,1), opacity .3s;
+  z-index: calc(100 - var(--distance) * 10);
+}
+
+.card::before {
+  position: absolute;
+  inset: .33rem;
+  border: 1px solid currentColor;
+  border-radius: .45rem;
+  opacity: .22;
+  content: '';
+}
+
+.card.current {
+  color: #34261b;
+  background: linear-gradient(145deg, #f3e4cb, #d8b581);
+  border-color: #b79668;
+}
+
+.card strong { font-size: var(--text-heading); font-weight: 500; font-variant-numeric: lining-nums; }
+.floor-label, .availability { font-size: var(--text-xs); }
+.floor-label { letter-spacing: .08em; }
+.card:not(.current) .availability { visibility: hidden; }
+.card:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+
+.carousel.dragging { cursor: grabbing; }
+.dragging .card { transition: none; }
+
+@container (max-width: 32rem) {
+  .carousel {
+    --floor-step-ratio: .22;
+    --fade-start: 1;
+  }
+
+  .carousel:not(.dragging) .outer { visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}

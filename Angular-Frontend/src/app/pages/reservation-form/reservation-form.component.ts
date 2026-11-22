@@ -5,7 +5,7 @@ import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { translate, TranslocoPipe } from '@jsverse/transloco';
 import {
   catchError,
   combineLatest,
@@ -26,7 +26,7 @@ import { HeaderComponent } from '../../components/header/header.component';
 import { ReservationContentComponent } from '../../components/reservation-content/reservation-content.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
 import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
-import { canModifyReservation, MILLISECONDS_PER_DAY } from '../../models/booking';
+import { canModifyReservation, canPayReservation, MAX_PAYMENT, MIN_PAYMENT, MILLISECONDS_PER_DAY } from '../../models/booking';
 import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
 import { RoomTypeListDTO } from '../../models/dto/response/room-type-list-dto';
 import { ServiceListDTO } from '../../models/dto/response/service-list-dto';
@@ -34,10 +34,11 @@ import { ClientService } from '../../services/client.service';
 import { ReservationService } from '../../services/reservation.service';
 import { RoomTypeService } from '../../services/room-type.service';
 import { ServiceService } from '../../services/service.service';
-import { clearApiErrors, showApiErrors } from '../../utils/api-error';
+import { apiErrorMessage, apiFieldErrors, clearApiErrors, showApiErrors } from '../../utils/api-error';
 import { basePath } from '../../utils/base-path';
 import { SessionService } from '../../services/session.service';
 import { catchErrorPage, showErrorPage } from '../../utils/error-page';
+import { hasMaxDecimals } from '../../utils/form-validators';
 import {
   createReservationForm,
   ReservationFieldsComponent,
@@ -100,6 +101,84 @@ export class ReservationFormComponent {
   saving = false;
   submitted = false;
   error = '';
+  showCashPayment = false;
+  cashAmount: number | null = null;
+  cashAmountText = '';
+  cashError = '';
+  cashSaved = false;
+  payingCash = false;
+  readonly minPayment = MIN_PAYMENT;
+
+  get canTakeCash(): boolean {
+    return this.base === '/operator' && this.session.profile()?.operatorId !== undefined && !!this.detail && canPayReservation(this.detail);
+  }
+
+  get minimumCashPayment(): number {
+    return Math.min(MIN_PAYMENT, this.detail?.balance ?? 0);
+  }
+
+  toggleCashPayment(): void {
+    this.showCashPayment = !this.showCashPayment;
+    this.cashAmount = null;
+    this.cashAmountText = '';
+    this.cashError = '';
+    this.cashSaved = false;
+  }
+
+  // El punto separa miles y la coma representa centavos. El servidor recibe un número.
+  updateCashAmount(input: HTMLInputElement): void {
+    const cursor = input.selectionStart ?? input.value.length;
+    const charactersBeforeCursor = input.value.slice(0, cursor).replace(/[^0-9,]/g, '').length;
+    const parts = input.value.replace(/[^0-9,]/g, '').split(',');
+    const integer = parts[0] ?? '';
+    const decimals = parts.slice(1).join('');
+    this.cashAmountText = integer.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (parts.length > 1 ? ',' + decimals : '');
+    this.cashAmount = integer ? Number(integer + (decimals ? '.' + decimals : '')) : null;
+    this.cashError = '';
+    input.value = this.cashAmountText;
+    let position = 0;
+    let remaining = charactersBeforeCursor;
+    while (position < this.cashAmountText.length && remaining > 0) {
+      if (this.cashAmountText[position] !== '.') remaining--;
+      position++;
+    }
+    input.setSelectionRange(position, position);
+  }
+
+  payCash(): void {
+    const detail = this.detail;
+    const operatorId = this.session.profile()?.operatorId;
+    const amount = this.cashAmount;
+    if (!detail || operatorId === undefined || !this.canTakeCash || this.payingCash || this.saving) return;
+    if (amount === null || !Number.isFinite(amount)) {
+      this.cashError = translate('reservations.cash.required');
+      return;
+    }
+    if (!hasMaxDecimals(amount, 2)) {
+      this.cashError = translate('validation.payment.amount.decimals');
+      return;
+    }
+    if (amount < this.minimumCashPayment || amount > detail.balance || amount > MAX_PAYMENT) {
+      this.cashError = translate('reservations.cash.range');
+      return;
+    }
+    // El pago usa el saldo guardado. El borrador de edición permanece intacto hasta que se guarde.
+    this.payingCash = true;
+    this.cashError = '';
+    this.reservations.addCashPayment(detail.reservation.reservationId, operatorId, amount)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => { this.payingCash = false; }))
+      .subscribe({
+        next: (updated) => {
+          if (this.session.profile()?.operatorId !== operatorId || this.detail?.reservation.reservationId !== detail.reservation.reservationId) return;
+          this.detail = updated;
+          this.showCashPayment = false;
+          this.cashSaved = true;
+        },
+        error: (error: unknown) => {
+          this.cashError = apiFieldErrors(error)['amount'] || apiErrorMessage(error);
+        }
+      });
+  }
   get base(): string {
     return basePath(this.route);
   }
@@ -323,7 +402,7 @@ export class ReservationFormComponent {
   }
 
   private saveChanges(): Observable<unknown> {
-    if (this.saving || this.loading || !this.detail) {
+    if (this.saving || this.payingCash || this.loading || !this.detail) {
       return EMPTY;
     }
     const clientId = this.session.clientId();

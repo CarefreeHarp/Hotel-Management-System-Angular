@@ -37,15 +37,18 @@ public class SubscriptionService {
     private final PaymentRepository payments;
     private final BookingPaymentValidator validator;
     private final TimeService time;
+    private final SubscriptionPaymentNoticeService paymentNotice;
 
     public SubscriptionService(SubscriptionRepository subscriptions, ClientRepository clients,
-            FolioRepository folios, PaymentRepository payments, BookingPaymentValidator validator, TimeService time) {
+            FolioRepository folios, PaymentRepository payments, BookingPaymentValidator validator, TimeService time,
+            SubscriptionPaymentNoticeService paymentNotice) {
         this.subscriptions = subscriptions;
         this.clients = clients;
         this.folios = folios;
         this.payments = payments;
         this.validator = validator;
         this.time = time;
+        this.paymentNotice = paymentNotice;
     }
 
     /** Distingue un cliente inexistente de uno válido sin plan, cuyo resultado es null. */
@@ -182,6 +185,8 @@ public class SubscriptionService {
                 .getRenewalDate()
                 .plusDays(3))) {
                 removeSubscription(subscription);
+                // La baja y el aviso se confirman juntos. Un reintento no encuentra el plan eliminado.
+                paymentNotice.enqueueExpiredSubscription(client);
             }
             return;
         }
@@ -204,6 +209,12 @@ public class SubscriptionService {
                 subscription.setRenewalDate(due.plusDays(30));
             } else {
                 subscription.setStatus(SubscriptionStatus.DELAYED);
+                // El bloqueo y la consulta previa de pagos evitan encolar el mismo rechazo en un reintento.
+                paymentNotice.enqueueRejectedPayment(
+                    client,
+                    due,
+                    PRICE
+                );
             }
         }
     }

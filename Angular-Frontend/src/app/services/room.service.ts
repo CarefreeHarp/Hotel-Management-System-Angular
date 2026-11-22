@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { translate } from '@jsverse/transloco';
-import { Observable, concatMap, map } from 'rxjs';
+import { Observable } from 'rxjs';
 import { RoomDetailDTO } from '../models/dto/response/room-detail-dto';
 import { RoomListDTO } from '../models/dto/response/room-list-dto';
 import { RoomRequestDTO } from '../models/dto/request/room-request-dto';
@@ -20,25 +19,6 @@ export class RoomService {
     return this
       .http
       .get<RoomDetailDTO>(this.apiUrl + '/' + id);
-  }
-  // El POST devuelve un cuerpo vacío. concatMap espera su respuesta antes de consultar el id para navegar.
-  add(room: RoomRequestDTO): Observable<RoomListDTO> {
-    return this
-      .http
-      .post<void>(
-      this.apiUrl,
-      room
-    )
-      .pipe(
-      concatMap(() => this.getAll()),
-      map((rooms) => {
-        const created = rooms.find((item) => item.number === room.number);
-        if (!created) {
-          throw new Error(translate('api.createdNotFound'));
-        }
-        return created;
-      }),
-    );
   }
   update(
     id: number,

@@ -76,7 +76,7 @@ export class SessionService {
     window.addEventListener('storage', (event) => {
       if (event.key === TOKEN_KEY || event.key === PROFILE_KEY || event.key === null) {
         const wasSignedIn = this.profileSubject.value !== undefined;
-        this.restore();
+        this.restoreFromStorageEvent();
         if (wasSignedIn && !this.profileSubject.value) {
           this.redirectFromPrivatePage();
         }
@@ -119,11 +119,14 @@ export class SessionService {
   // Devuelve el token solo mientras la fecha exp del JWT no haya pasado en el reloj del navegador.
   token(): string | undefined {
     const token = localStorage.getItem(TOKEN_KEY);
-    const expiration = token ? expirationTime(token) : undefined;
-    if (!token || expiration === undefined || expiration <= Date.now() || !this.profileSubject.value) {
-      if (token || this.profileSubject.value) {
-        this.expire();
-      }
+    // Otra pestaña puede guardar el token antes de que llegue el evento que restaura
+    // el perfil en memoria. No se debe borrar la sesión compartida durante esa espera.
+    if (!token || !this.profileSubject.value) {
+      return undefined;
+    }
+    const expiration = expirationTime(token);
+    if (expiration === undefined || expiration <= Date.now()) {
+      this.expire();
       return undefined;
     }
     return token;
@@ -221,6 +224,38 @@ export class SessionService {
     const expiration = token ? expirationTime(token) : undefined;
     if (!profile || expiration === undefined || expiration <= Date.now()) {
       this.clear();
+      return;
+    }
+    this.profileSubject.next(profile);
+    this.scheduleExpiration(expiration);
+  }
+
+  // Las dos claves se escriben por separado. Una pestaña no debe borrar una sesión
+  // que otra todavía está guardando, ni redirigir durante ese estado intermedio.
+  private restoreFromStorageEvent(): void {
+    const token = localStorage.getItem(TOKEN_KEY);
+    const storedProfile = localStorage.getItem(PROFILE_KEY);
+    if ((token === null) !== (storedProfile === null)) {
+      return;
+    }
+    if (token === null && storedProfile === null) {
+      if (this.expirationTimer !== undefined) {
+        clearTimeout(this.expirationTimer);
+        this.expirationTimer = undefined;
+      }
+      this.profileSubject.next(undefined);
+      return;
+    }
+    // La restauración ordinaria elimina datos inválidos. Aquí solo se acepta una
+    // sesión completa para no modificar el almacenamiento de la otra pestaña.
+    let profile: SessionProfile | undefined;
+    try {
+      profile = storedProfile ? readProfile(JSON.parse(storedProfile)) : undefined;
+    } catch {
+      profile = undefined;
+    }
+    const expiration = token ? expirationTime(token) : undefined;
+    if (!profile || expiration === undefined || expiration <= Date.now()) {
       return;
     }
     this.profileSubject.next(profile);

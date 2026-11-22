@@ -7,20 +7,20 @@
 h1 {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(3rem, 6vw, 5rem);
+  font-size: var(--text-display);
   line-height: 1;
   margin: 0.6rem 0;
 }
-.catalog-heading p {
-  font-size: 0.9rem;
+.catalog-heading p:not(.eyebrow) {
+  font-size: var(--text-m);
 }
 .notice {
-  background: #e2efe7;
-  color: #276144;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
   padding: 1rem;
   border-radius: 0.5rem;
 }
 .notice.is-error {
-  background: #fbe5e2;
-  color: #8b2f2f;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
 }

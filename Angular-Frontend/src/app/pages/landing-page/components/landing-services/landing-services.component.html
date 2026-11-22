@@ -4,7 +4,7 @@
   aria-labelledby="services-title"
 >
   <span class="experiences-watermark" aria-hidden="true">{{ 'landing.services.title' | transloco }}</span>
-  <div class="experiences-layout">
+  <div class="experiences-layout fade-in">
     @if (featured; as item) {
       <a
         class="experience-feature-card"
@@ -38,7 +38,7 @@
       </a>
     </header>
     <section
-      class="services-carousel"
+      class="services-carousel fade-in"
       [attr.aria-label]="'landing.services.carousel' | transloco"
     >
       @if (loading) {

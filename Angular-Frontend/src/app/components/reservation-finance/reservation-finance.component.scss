@@ -1,24 +1,24 @@
 :host {
-  color: var(--color-text-light);
+  color: var(--text);
   display: grid;
   gap: 1.25rem;
   min-width: 0;
 }
 .panel {
-  color: var(--color-text-light);
+  color: var(--text);
   padding: 1.5rem;
-  border: 1px solid rgba(184, 140, 90, 0.25);
+  border: 1px solid var(--line-accent);
   border-radius: 1rem;
-  background: linear-gradient(145deg, #1e2c38, #141e28);
+  background: linear-gradient(145deg, var(--surface-2), var(--surface));
 }
 h2 {
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: var(--text-l);
   font-weight: 500;
   margin: 0 0 1.25rem;
 }
 h3 {
-  font-size: 0.9rem;
+  font-size: var(--text-xs);
   margin: 0;
 }
 p {
@@ -39,8 +39,8 @@ dd {
   align-items: baseline;
 }
 dt {
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
 }
 dd {
   overflow-wrap: anywhere;
@@ -52,20 +52,20 @@ dd {
 small {
   display: block;
   margin-top: 0.3rem;
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
 }
 .total {
-  border-top: 1px solid rgba(184, 140, 90, 0.25);
+  border-top: 1px solid var(--line-accent);
   padding-top: 1rem;
-  font-size: 1.2rem;
+  font-size: var(--text-s);
 }
 .total dd,
 .balance dd,
 .record > strong {
-  color: var(--color-gold);
+  color: var(--accent-text);
 }
 .total dt {
-  color: var(--color-text-light);
+  color: var(--text);
   flex-shrink: 0;
 }
 .total dd {
@@ -74,11 +74,11 @@ small {
 }
 .balance {
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(229, 233, 238, 0.1);
+  border-top: 1px solid var(--line);
 }
 .record {
   padding: 1rem 0;
-  border-top: 1px solid rgba(229, 233, 238, 0.1);
+  border-top: 1px solid var(--line);
 }
 .record:last-child {
   padding-bottom: 0;
@@ -96,16 +96,16 @@ small {
 }
 .record header span,
 .folio span {
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.04em;
-  color: var(--color-sky-deep);
-  background: rgba(175, 207, 227, 0.08);
+  color: var(--info-fg);
+  background: var(--surface-hover);
   padding: 0.3rem 0.6rem;
   border-radius: 2rem;
 }
 .muted {
-  color: var(--color-text-muted);
-  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
 }
 .payment-facts {
   display: grid;
@@ -117,7 +117,7 @@ small {
   gap: 0.2rem;
 }
 .payment-facts dd {
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
 }
 @media (max-width: 500px) {
   .panel {

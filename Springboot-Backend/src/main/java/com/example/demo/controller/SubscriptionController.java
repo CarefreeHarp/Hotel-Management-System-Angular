@@ -30,7 +30,8 @@ public class SubscriptionController {
 
     @GetMapping
     public SubscriptionDetailDTO readSubscription(@RequestParam Integer clientId) {
-        access.requireOwnClient(clientId);
+        // El personal consulta el estado. Un cliente solo puede consultar su propia suscripción.
+        access.requireClientOrStaff(clientId);
         return subscriptions.readSubscription(clientId);
     }
 

@@ -2,83 +2,79 @@
   <button
     class="nav-toggle"
     type="button"
-    aria-haspopup="dialog"
-    [attr.aria-expanded]="menu.isOpen"
+    [attr.aria-haspopup]="docked ? null : 'dialog'"
+    [attr.aria-label]="'header.menu' | transloco"
+    [attr.aria-expanded]="docked ? sidebarExpanded : menu.isOpen"
     aria-controls="site-menu"
-    (click)="menu.open()"
+    (click)="toggleMenu(menu)"
   >
-    <span class="menu-bars" aria-hidden="true"
-      ><span></span><span></span><span></span
-    ></span>
-    <span>{{ 'header.menu' | transloco }}</span>
+    <span class="menu-bars" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+    @if (!isWorker) {
+      <span>{{ 'header.menu' | transloco }}</span>
+    }
   </button>
 
-  <a
-    id="staff-home"
-    class="admin-brand"
-    [routerLink]="base"
-    [attr.aria-label]="homeLabelKey | transloco"
-  >
-    <img
-      loading="eager"
-      appImage
-      imageWidth="240"
-      src="/images/images-utils/hotel-identity/logo-transparent-320.webp"
-      alt="Atlan Suites"
-    />
-  </a>
+  @if (isWorker) {
+    <a
+      id="staff-home"
+      class="admin-brand"
+      [routerLink]="base"
+      [attr.aria-label]="homeLabelKey | transloco"
+    >
+      <ng-container [ngTemplateOutlet]="brandImage" />
+    </a>
+  } @else {
+    <div class="admin-brand">
+      <ng-container [ngTemplateOutlet]="brandImage" />
+    </div>
+  }
 
-  @if (showSectionsBar) {
+  @if (showWorkerNavigation) {
     <nav class="admin-nav" [attr.aria-label]="'adminHeader.navigation' | transloco">
-      @for (link of menuLinks; track link.labelKey) {
-        <a
-          [id]="link.labelKey === 'adminHeader.sections.reservations' ? 'staff-reservations' : null"
-          [routerLink]="link.path"
-          routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: link.exact ?? false }"
-          >{{ link.labelKey | transloco }}</a
-        >
-      }
+      <a [routerLink]="base" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
+        {{ homeLabelKey | transloco }}
+      </a>
     </nav>
   }
-  @if (!compactHeader) {
+  @if (showWorkerActions) {
     <div class="admin-actions">
       <ng-container [ngTemplateOutlet]="accountActions" />
     </div>
   }
+</header>
 
-  <app-header-menu #menu [links]="menuLinks">
-    @if (compactHeader) {
-      <div class="drawer-actions">
-        <ng-container [ngTemplateOutlet]="accountActions" />
-      </div>
-    }
-  </app-header-menu>
+<app-header-menu
+  #menu
+  [links]="menuLinks"
+  [staffLayout]="!isWorker"
+  [docked]="docked"
+  [expanded]="sidebarExpanded"
+>
+  @if (!showWorkerActions) {
+    <div class="drawer-actions">
+      <ng-container [ngTemplateOutlet]="accountActions" />
+    </div>
+  }
+</app-header-menu>
 
-  <ng-template #accountActions>
-    @if (!isWorker) {
-      <a
-        class="admin-link"
-        [routerLink]="isOperator ? [base, 'profile'] : [base, 'administrators', adminId]"
-        (click)="menu.close()"
-        ><svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          width="17"
-          height="17"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.7"
-        >
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 22v-3a8 8 0 0 1 16 0v3" /></svg
-        >{{ 'adminHeader.myProfile' | transloco }}</a
-      >
-    }
-    <button
-      class="admin-link admin-logout"
-      type="button"
-      (click)="menu.close(); logout()"
+<ng-template #brandImage>
+  <img
+    loading="eager"
+    appImage
+    imageWidth="240"
+    src="/images/images-utils/hotel-identity/logo-transparent-320.webp"
+    alt="Atlan Suites"
+  />
+</ng-template>
+
+<ng-template #accountActions>
+  @if (!isWorker) {
+    <a
+      class="admin-link"
+      [routerLink]="isOperator ? [base, 'profile'] : [base, 'administrators', adminId]"
+      (click)="menu.close()"
     >
       <svg
         aria-hidden="true"
@@ -89,9 +85,36 @@
         stroke="currentColor"
         stroke-width="1.7"
       >
-        <path d="M9 4H4v16h5M14 7l5 5-5 5M8 12h11" /></svg
-      >{{ 'adminHeader.logout' | transloco }}
-    </button>
-    <a class="admin-exit" routerLink="/" (click)="menu.close()">{{ 'adminHeader.goToHotel' | transloco }}</a>
-  </ng-template>
-</header>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 22v-3a8 8 0 0 1 16 0v3" />
+      </svg>
+      {{ 'adminHeader.myProfile' | transloco }}
+    </a>
+  }
+  <button
+    class="admin-link admin-logout"
+    type="button"
+    (click)="menu.close(); logout()"
+  >
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="17"
+      height="17"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+    >
+      <path d="M9 4H4v16h5M14 7l5 5-5 5M8 12h11" />
+    </svg>
+    {{ 'adminHeader.logout' | transloco }}
+  </button>
+  <a
+    class="admin-exit"
+    routerLink="/"
+    [queryParams]="isWorker ? null : { view: 'hotel' }"
+    (click)="menu.close()"
+  >
+    {{ 'adminHeader.goToHotel' | transloco }}
+  </a>
+</ng-template>

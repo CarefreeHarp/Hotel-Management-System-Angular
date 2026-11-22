@@ -2,8 +2,8 @@
   display: block;
 }
 .catalog-table {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(46, 52, 59, 0.1);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 10px 35px rgba(17, 20, 23, 0.05);
@@ -15,16 +15,16 @@ table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 th,
 td {
   padding: 1rem;
-  border-bottom: 1px solid rgba(46, 52, 59, 0.08);
+  border-bottom: 1px solid var(--line);
 }
 thead {
-  background: rgba(175, 207, 227, 0.18);
-  font-size: 0.7rem;
+  background: var(--thead-bg);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -43,39 +43,39 @@ thead {
 }
 .service-name {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--text-m);
   font-weight: 600;
 }
 .service-name:hover {
-  color: var(--color-gold);
+  color: var(--accent-text);
 }
 small {
   display: block;
   max-width: 30ch;
   margin-top: 0.2rem;
   font-weight: 400;
-  color: #59616b;
+  color: var(--text-muted);
 }
 .price {
   white-space: nowrap;
 }
 .status {
-  color: #276144;
-  background: #e2efe7;
+  color: var(--ok-fg);
+  background: var(--ok-bg);
   padding: 0.3rem 0.6rem;
   border-radius: 20px;
 }
 .status.occupied {
-  color: #a42c2c;
-  background: #fbe5e2;
+  color: var(--danger-fg);
+  background: var(--danger-bg);
 }
 .status.cleaning {
-  color: #1f5670;
-  background: #dcebf4;
+  color: var(--info-fg);
+  background: var(--info-bg);
 }
 .status.maintenance {
-  color: #806015;
-  background: #fff3cd;
+  color: var(--warn-fg);
+  background: var(--warn-bg);
 }
 .actions {
   display: flex;
@@ -84,20 +84,20 @@ small {
 .actions a,
 .actions button {
   padding: 0.45rem 0.6rem;
-  background: white;
-  border: 1px solid #cbd3da;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 .actions button {
-  color: #a42c2c;
+  color: var(--danger-fg);
 }
 .actions button.toggle-action {
-  color: #806015;
+  color: var(--warn-fg);
 }
 .actions button.toggle-action.activate {
-  color: #276144;
+  color: var(--ok-fg);
 }
 .empty {
   padding: 3rem;
@@ -105,8 +105,8 @@ small {
 }
 
 .service-id {
-  color: #68717c;
-  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -138,9 +138,9 @@ small {
   }
   tr {
     padding: 0.5rem;
-    border: 1px solid #d5dce2;
+    border: 1px solid var(--line-strong);
     border-radius: 8px;
-    background: #fff;
+    background: var(--surface);
   }
   tr + tr {
     margin-top: 0.75rem;
@@ -160,8 +160,8 @@ small {
     // Conserva la etiqueta de columna cuando la tabla se presenta como tarjetas en pantallas pequeñas.
     content: attr(data-label);
     flex-shrink: 0;
-    color: #68717c;
-    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
     font-weight: 600;
   }
   td:last-child {
@@ -180,7 +180,7 @@ small {
     flex-shrink: 0;
   }
   .service-name {
-    font-size: 1.25rem;
+    font-size: var(--text-s);
   }
   .actions {
     justify-content: flex-end;

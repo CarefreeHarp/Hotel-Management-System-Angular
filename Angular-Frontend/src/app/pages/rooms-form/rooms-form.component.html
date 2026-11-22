@@ -6,7 +6,7 @@
     } @else {
       <app-page-heading
         [eyebrow]="'rooms.detail.eyebrow' | transloco"
-        [title]="(isCreateMode ? 'rooms.form.createTitle' : 'rooms.form.editTitle') | transloco"
+        [title]="'rooms.form.editTitle' | transloco"
         [description]="'rooms.form.description' | transloco"
       >
         <a appButton variant="secondary" [routerLink]="[base, 'rooms']">{{
@@ -29,16 +29,14 @@
             {{
               (saving
                 ? 'common.saving'
-                : isCreateMode
-                  ? 'rooms.form.create'
-                  : 'rooms.form.save'
+                : 'rooms.form.save'
               ) | transloco
             }}
           </button>
           <a
             appButton
             variant="secondary"
-            [routerLink]="isCreateMode ? [base, 'rooms'] : [base, 'rooms', item?.roomId]"
+            [routerLink]="[base, 'rooms', item?.roomId]"
             >{{ 'common.actions.cancel' | transloco }}</a
           >
         </div>
@@ -49,14 +47,6 @@
           <p class="form-alert" role="alert">
             {{ 'common.checkFields' | transloco }}
           </p>
-        }
-        @if (!roomTypes.length) {
-          <p class="form-alert" role="alert">
-            {{ 'rooms.form.needsRoomType' | transloco }}
-          </p>
-          <a appButton variant="secondary" [routerLink]="[base, 'room-types', 'new']"
-            >{{ 'rooms.form.createRoomType' | transloco }}</a
-          >
         }
       </form>
     }

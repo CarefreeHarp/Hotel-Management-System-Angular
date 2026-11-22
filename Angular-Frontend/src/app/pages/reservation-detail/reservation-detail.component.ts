@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
-import { catchError, combineLatest, EMPTY, exhaustMap, finalize, map, Observable, of, Subject, switchMap, tap } from 'rxjs';
+import { catchError, combineLatest, EMPTY, exhaustMap, finalize, forkJoin, map, Observable, of, Subject, switchMap, tap, timer } from 'rxjs';
 import { AdminHeaderComponent } from '../../components/admin-header/admin-header.component';
 import { ButtonComponent } from '../../components/button/button.component';
 import { HeaderComponent } from '../../components/header/header.component';
@@ -50,6 +50,10 @@ export class ReservationDetailComponent implements OnInit {
   private readonly reservations = inject(ReservationService);
   private readonly clients = inject(ClientService);
   private readonly destroyRef = inject(DestroyRef);
+  private pdfResetTimer?: ReturnType<typeof setTimeout>;
+  downloadingPdf = false;
+  pdfComplete = false;
+  pdfError = '';
   detail: ReservationDetailDTO | undefined;
   client: ClientDetailDTO | undefined;
   isLoading = true;
@@ -60,6 +64,7 @@ export class ReservationDetailComponent implements OnInit {
   paymentErrors: Record<string, string> = {};
   showCashPayment = false;
   cashAmount: number | null = null;
+  cashAmountText = '';
   cashSubmitted = false;
   cashAmountError = '';
   readonly minPayment = MIN_PAYMENT;
@@ -249,6 +254,44 @@ export class ReservationDetailComponent implements OnInit {
       });
   }
 
+  downloadPdf(): void {
+    const id = this.detail?.reservation.reservationId;
+    if (id === undefined || this.downloadingPdf) {
+      return;
+    }
+    clearTimeout(this.pdfResetTimer);
+    this.downloadingPdf = true;
+    this.pdfComplete = false;
+    this.pdfError = '';
+    // La espera mínima permite ver la animación. El éxito se muestra solo al recibir el archivo.
+    forkJoin({
+      pdf: this.reservations.downloadPdf(id),
+      animation: timer(1200),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ pdf }) => {
+          if (this.detail?.reservation.reservationId !== id) {
+            this.downloadingPdf = false;
+            return;
+          }
+          const url = URL.createObjectURL(pdf);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `reserva-${id}.pdf`;
+          link.click();
+          URL.revokeObjectURL(url);
+          this.downloadingPdf = false;
+          this.pdfComplete = true;
+          this.pdfResetTimer = setTimeout(() => { this.pdfComplete = false; }, 1800);
+        },
+        error: () => {
+          this.downloadingPdf = false;
+          this.pdfError = translate('accounting.pdfError');
+        },
+      });
+  }
+
   pay(payment: CardPaymentRequestDTO): void {
     this
       .paymentSubject
@@ -269,12 +312,34 @@ export class ReservationDetailComponent implements OnInit {
       return;
     }
     this.showCashPayment = !this.showCashPayment;
-    this.cashAmount = this.showCashPayment ? Math.min(this
-      .detail
-      ?.balance ?? 0, MAX_PAYMENT) : null;
+    this.cashAmount = null;
+    this.cashAmountText = '';
     this.cashSubmitted = false;
     this.cashAmountError = '';
     this.paymentError = '';
+  }
+
+  // El punto separa miles y la coma conserva los centavos. El pago se envía como número.
+  updateCashAmount(input: HTMLInputElement): void {
+    const original = input.value;
+    const cursor = input.selectionStart ?? original.length;
+    const beforeCursor = original.slice(0, cursor).replace(/[^0-9,]/g, '').length;
+    const parts = original.replace(/[^0-9,]/g, '').split(',');
+    const integer = parts[0] ?? '';
+    const decimals = parts.slice(1).join('');
+    const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    this.cashAmountText = grouped + (parts.length > 1 ? ',' + decimals : '');
+    this.cashAmount = integer ? Number(integer + (decimals ? '.' + decimals : '')) : null;
+    this.cashAmountError = '';
+    input.value = this.cashAmountText;
+
+    let position = 0;
+    let remaining = beforeCursor;
+    while (position < this.cashAmountText.length && remaining > 0) {
+      if (this.cashAmountText[position] !== '.') remaining--;
+      position++;
+    }
+    input.setSelectionRange(position, position);
   }
 
   payCash(): void {

@@ -3,8 +3,8 @@
 }
 .checkout-card {
   box-sizing: border-box;
-  background: var(--color-mist);
-  color: var(--color-ink);
+  background: var(--surface);
+  color: var(--text);
   box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.3);
 }
 .checkout-intro {
@@ -14,12 +14,12 @@
 .checkout-intro h1 {
   margin: 0.4rem 0 0.8rem;
   font-family: var(--font-display);
-  font-size: clamp(2.75rem, 7vw, 5.4rem);
+  font-size: var(--text-display);
   font-weight: 500;
   line-height: 0.9;
 }
 .checkout-intro > p:last-child {
-  color: var(--color-slate);
+  color: var(--text-muted);
 }
 .checkout-options {
   display: grid;
@@ -31,25 +31,39 @@
   gap: 1rem;
   min-height: 22rem;
   padding: clamp(1.75rem, 5vw, 3.75rem);
-  background: #d8c7a8;
+  background: var(--accent-soft);
 }
 .checkout-option--dark {
-  background: var(--color-ink);
-  color: var(--color-mist);
+  background: var(--surface-2);
+  color: var(--text);
 }
 .checkout-option h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3.3rem);
+  font-size: var(--text-heading);
   font-weight: 500;
 }
 .checkout-option p:not(.eyebrow) {
   max-width: 23rem;
-  color: var(--color-slate);
+  color: var(--text);
+  font-size: var(--text-m);
   line-height: 1.7;
 }
 .checkout-option--dark p:not(.eyebrow) {
-  color: rgba(229, 233, 238, 0.7);
+  color: var(--text-muted);
+}
+.checkout-details summary {
+  width: fit-content;
+  color: var(--accent-text);
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+.checkout-details summary:hover {
+  color: var(--accent-text);
+}
+.checkout-details summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 .checkout-services {
   display: grid;
@@ -57,9 +71,9 @@
   margin: 0;
   padding: 0.9rem 0;
   list-style: none;
-  border-top: 1px solid rgba(229, 233, 238, 0.18);
-  color: rgba(229, 233, 238, 0.84);
-  font-size: 0.73rem;
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: var(--text-s);
 }
 .checkout-services li {
   display: flex;
@@ -74,15 +88,15 @@
 }
 .checkout-stay-cost {
   padding-bottom: 0.65rem;
-  border-bottom: 1px solid rgba(229, 233, 238, 0.13);
-  color: var(--color-mist);
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
 }
 .checkout-services .checkout-discount {
   align-items: baseline;
   padding-top: .75rem;
-  border-top: 1px solid rgba(229, 233, 238, .18);
-  color: var(--color-gold);
-  font-size: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--accent-text);
+  font-size: var(--text-s);
   font-weight: 600;
 }
 
@@ -91,13 +105,14 @@
 }
 .checkout-option strong {
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: var(--text-l);
   font-weight: 500;
 }
 .checkout-option app-atlan-benefit {
   // Personaliza solo el desglose de checkout. Las demás secciones conservan sus tamaños actuales.
-  --original-price-size: 2rem;
-  --original-price-label-size: 1rem;
+  --original-price-size: var(--text-m);
+  --original-price-label-size: var(--text-s);
+  --benefit-label-size: var(--text-m);
   // El precio original está junto al total y usa su misma fuente, aunque no esté dentro de strong.
   font-family: var(--font-display);
   font-weight: 500;
@@ -109,23 +124,23 @@
   margin-top: auto;
   border: 0;
   padding: 1rem 1.15rem;
-  background: var(--color-ink);
-  color: var(--color-mist);
+  background: var(--accent);
+  color: var(--on-accent);
   font: inherit;
-  font-size: 0.67rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   cursor: pointer;
 }
 .checkout-option--dark .pay-now {
-  background: var(--color-gold);
-  color: var(--color-ink);
+  background: var(--accent-hover);
+  color: var(--on-accent);
 }
 .checkout-option button:hover,
 .checkout-option a:hover {
-  background: var(--color-gold);
-  color: var(--color-ink);
+  background: var(--accent-hover);
+  color: var(--on-accent);
 }
 @media (max-width: 767px) {
   .checkout-options {

@@ -17,7 +17,11 @@ export interface ReservationStaffUpdateRequestDTO extends ReservationClientUpdat
 // Solo viajan identificadores. El servidor valida las referencias y asigna la habitación.
 export interface ReservationCreateRequestDTO extends ReservationClientUpdateRequestDTO {
   client: { clientId: number };
-  room: { roomType: { roomTypeId: number } };
+  room: {
+    roomType: { roomTypeId: number };
+    roomId?: number;
+    automaticAssignment?: boolean;
+  };
   initialPayment?: CardPaymentRequestDTO;
 }
 

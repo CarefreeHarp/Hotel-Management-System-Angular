@@ -15,12 +15,20 @@
           </label>
         }
         @if (mode === 'reset') {
-          <label>{{ 'common.fields.password' | transloco }}
-            <input type="password" formControlName="password" autocomplete="new-password" minlength="8" maxlength="255" required />
-          </label>
-          <label>{{ 'emailAccount.confirmPassword' | transloco }}
-            <input type="password" formControlName="confirm" autocomplete="new-password" maxlength="255" required />
-          </label>
+          <label for="reset-password">{{ 'common.fields.password' | transloco }}</label>
+            <span class="password-control">
+              <input id="reset-password" [type]="passwordVisible ? 'text' : 'password'" formControlName="password" autocomplete="new-password" minlength="8" maxlength="255" required />
+              <button type="button" class="password-toggle" [attr.aria-label]="(passwordVisible ? 'passwordVisibility.hide' : 'passwordVisibility.show') | transloco" [attr.aria-pressed]="passwordVisible" aria-controls="reset-password" (click)="passwordVisible = !passwordVisible">
+                <img [src]="passwordVisible ? '/images/icons/password-visible.png' : '/images/icons/password-hidden.png'" alt="" />
+              </button>
+            </span>
+          <label for="reset-confirm-password">{{ 'emailAccount.confirmPassword' | transloco }}</label>
+            <span class="password-control">
+              <input id="reset-confirm-password" [type]="confirmationVisible ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password" maxlength="255" required />
+              <button type="button" class="password-toggle" [attr.aria-label]="(confirmationVisible ? 'passwordVisibility.hide' : 'passwordVisibility.show') | transloco" [attr.aria-pressed]="confirmationVisible" aria-controls="reset-confirm-password" (click)="confirmationVisible = !confirmationVisible">
+                <img [src]="confirmationVisible ? '/images/icons/password-visible.png' : '/images/icons/password-hidden.png'" alt="" />
+              </button>
+            </span>
           <p>{{ 'emailAccount.passwordHint' | transloco }}</p>
         }
         <button type="submit" [disabled]="busy || ((mode === 'forgot' || mode === 'resend') && (!enabled || form

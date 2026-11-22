@@ -1,0 +1,229 @@
+<section aria-labelledby="booking-floor-heading">
+  <header class="floor-intro">
+    <h1 id="booking-floor-heading">{{ 'booking.floor.title' | transloco }}</h1>
+    <button appButton variant="action" type="button" [disabled]="!canAssignAutomatically" (click)="assignAutomatically()">
+      {{ 'booking.floor.automatic' | transloco }}
+    </button>
+  </header>
+
+  @if (floor; as currentFloor) {
+    <app-floor-carousel
+      [options]="floorOptions"
+      [activeLevel]="currentFloor"
+      (floorChange)="chooseFloor($event)"
+    />
+    @let displayedRooms = floorRooms;
+    @let selectedRoom = choice;
+    @let selectedRoomId = selectedRoom?.roomId;
+    <div class="floor-layout">
+      <figure class="floor-plan">
+        <figcaption>
+          {{ 'booking.floor.level' | transloco: { floor: currentFloor } }}
+          · {{ 'booking.floor.pickRoom' | transloco }}
+        </figcaption>
+        <div class="plan-scroll">
+          <div class="plan" dir="ltr" [attr.data-floor]="currentFloor" [class.large-units]="currentFloor === 50"
+            [class.suite-floor]="currentFloor >= 47 && currentFloor <= 49">
+            @if (currentFloor === 50) {
+              <svg class="terrace" aria-hidden="true"><use href="/floor-plan/furnishings.svg#terrace"/></svg>
+              <svg class="terrace opposite" aria-hidden="true"><use href="/floor-plan/furnishings.svg#terrace"/></svg>
+            } @else if (currentFloor >= 47) {
+              <svg class="floor-lounge" aria-hidden="true"><use href="/floor-plan/furnishings.svg#salon"/></svg>
+              <svg class="floor-lounge opposite" aria-hidden="true"><use href="/floor-plan/furnishings.svg#salon"/></svg>
+            } @else {
+              <svg class="service-room" aria-hidden="true"><use href="/floor-plan/furnishings.svg#linen"/></svg>
+              <svg class="service-room opposite" aria-hidden="true"><use href="/floor-plan/furnishings.svg#linen"/></svg>
+            }
+            <span class="walkways">{{ 'booking.floor.corridor' | transloco }}</span>
+            <div class="stairs stairs-north" [attr.aria-label]="'booking.floor.stairs' | transloco" role="img">
+              <span aria-hidden="true">↑</span>
+            </div>
+            <div class="stairs stairs-south" [attr.aria-label]="'booking.floor.stairs' | transloco" role="img">
+              <span aria-hidden="true">↓</span>
+            </div>
+            <div class="elevators">
+              <span class="lift-doors" aria-hidden="true"><span></span><span></span></span>
+              {{ 'booking.floor.elevators' | transloco }}
+            </div>
+
+            @for (room of displayedRooms; track room.roomId) {
+              <button
+                type="button"
+                class="unit"
+                [attr.data-position]="roomPosition(room)"
+                [attr.data-room-id]="room.roomId"
+                [attr.title]="room.number + ' · ' + room.roomTypeName"
+                [style.--unit-area]="room.areaSquareMeters"
+                [class.matching]="room.roomTypeId === selectedTypeId && room.availability === 'AVAILABLE'"
+                [class.selected]="room.roomId === selectedRoomId"
+                [class.inactive]="room.availability === 'INACTIVE'"
+                [class.occupied]="room.availability === 'OCCUPIED'"
+                [disabled]="room.availability !== 'AVAILABLE'"
+                [attr.aria-pressed]="room.roomId === selectedRoomId"
+                (click)="chooseRoom(room, roomTypeDialog)"
+              >
+                <span class="unit-window" aria-hidden="true"></span>
+                <span class="unit-door" aria-hidden="true"></span>
+                @if (room.bathrooms > 1) {
+                  <svg class="interior" viewBox="0 0 300 550" preserveAspectRatio="none" aria-hidden="true">
+                    <!-- Los dormitorios ocupan extremos opuestos. Cada baño privado abre dentro de su dormitorio. -->
+                    <path class="partition" d="M0 169H112 M144 169H300 M0 379H144 M176 379H300"/>
+                    <use href="/floor-plan/furnishings.svg#doorway" x="112" y="138" width="32" height="32"/>
+                    <use href="/floor-plan/furnishings.svg#doorway" width="32" height="32" transform="translate(176 411) rotate(180)"/>
+                    <use href="/floor-plan/furnishings.svg#bath" width="85" height="78" transform="translate(85 78) rotate(180)"/>
+                    <use href="/floor-plan/furnishings.svg#bath" x="215" y="471" width="85" height="79"/>
+                    @for (bed of fixtureSlots(room.doubleBeds); track bed) {
+                      <use href="/floor-plan/furnishings.svg#double" [attr.x]="bed === 0 ? 111 : 22" [attr.y]="bed === 0 ? 6 : 440" width="103" height="101"/>
+                    }
+                    @for (bed of fixtureSlots(room.singleBeds); track bed) {
+                      <use href="/floor-plan/furnishings.svg#single" [attr.x]="bed === 0 ? 228 : 143" [attr.y]="bed === 0 ? 8 : 440" width="57" height="96"/>
+                    }
+                    <use href="/floor-plan/furnishings.svg#closet" x="3" y="145" width="85" height="22"/>
+                    <use href="/floor-plan/furnishings.svg#closet" x="198" y="382" width="99" height="20"/>
+                    <use href="/floor-plan/furnishings.svg#desk" x="211" y="123" width="70" height="42"/>
+                    <use href="/floor-plan/furnishings.svg#desk" x="9" y="382" width="72" height="46"/>
+                    <use href="/floor-plan/furnishings.svg#salon" x="10" y="180" width="131" height="81"/>
+                    @if (room.tvInches; as inches) {
+                      <use href="/floor-plan/furnishings.svg#television" x="41" y="268" [attr.width]="inches" height="38"/>
+                    }
+                    <use href="/floor-plan/furnishings.svg#dining" x="137" y="289" width="78" height="78"/>
+                    @if (room.bathrooms === 3) {
+                      <use href="/floor-plan/furnishings.svg#bath" x="222" y="310" width="78" height="69"/>
+                    }
+                  </svg>
+                } @else {
+                  <svg class="interior" viewBox="0 0 260 164" preserveAspectRatio="none" aria-hidden="true">
+                    <!-- El tabique separa la entrada de la zona de descanso y deja un vano con giro de puerta. -->
+                    <path class="partition" d="M0 79H163 M190 79H195V0"/>
+                    <use href="/floor-plan/furnishings.svg#doorway" x="163" y="52" width="28" height="28"/>
+                    @for (bed of fixtureSlots(room.doubleBeds); track bed) {
+                      <use href="/floor-plan/furnishings.svg#double" x="4" y="2" width="81" height="68"/>
+                    }
+                    @for (bed of fixtureSlots(room.singleBeds); track bed) {
+                      <use href="/floor-plan/furnishings.svg#single" [attr.x]="84 + bed * 38" y="2" width="35" height="65"/>
+                    }
+                    <use href="/floor-plan/furnishings.svg#closet" x="203" y="0" width="57" height="16"/>
+                    <use href="/floor-plan/furnishings.svg#desk" x="206" y="21" width="49" height="31"/>
+                    <use href="/floor-plan/furnishings.svg#bath" x="180" y="104" width="80" height="60"/>
+                    <use href="/floor-plan/furnishings.svg#salon" x="70" y="101" width="74" height="42"/>
+                    @if (room.tvInches; as inches) {
+                      <use href="/floor-plan/furnishings.svg#television" x="87" y="142" [attr.width]="inches * 0.75" height="22"/>
+                    }
+                  </svg>
+                }
+                <span class="unit-title" dir="auto">
+                  <strong>{{ room.number }}</strong>
+                  <span class="sr-only">{{ room.roomTypeName }}</span>
+                </span>
+                @if (room.roomId === selectedRoomId) {
+                  <span class="room-mark selection-mark" aria-hidden="true">✓</span>
+                } @else if (room.availability === 'INACTIVE') {
+                  <span class="room-mark centered-mark">
+                    <img class="availability-icon lock-icon" src="/icons/lock-icon.png" alt="" />
+                  </span>
+                } @else if (room.availability === 'OCCUPIED') {
+                  <span class="room-mark centered-mark">
+                    <img class="availability-icon" src="/icons/busy-room-icon.png" alt="" />
+                  </span>
+                } @else if (room.availability !== 'AVAILABLE') {
+                  <span class="room-mark" aria-hidden="true">–</span>
+                }
+                @if (room.availability !== 'AVAILABLE') {
+                  <span class="sr-only">{{ ('booking.floor.' + room.availability) | transloco }}</span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+        <ul class="legend">
+          <li><span class="key matching"></span>{{ 'booking.floor.matching' | transloco }}</li>
+          <li><span class="key"></span>{{ 'booking.floor.other' | transloco }}</li>
+          <li><img class="availability-icon" src="/icons/lock-icon.png" alt="" /> {{ 'booking.floor.INACTIVE' | transloco }}</li>
+          <li><img class="availability-icon" src="/icons/busy-room-icon.png" alt="" /> {{ 'booking.floor.OCCUPIED' | transloco }}</li>
+        </ul>
+      </figure>
+      <div class="floor-sidebar">
+        <section class="floor-room-list" aria-labelledby="floor-room-heading">
+          <h2 id="floor-room-heading">{{ 'booking.floor.roomList' | transloco }}</h2>
+          @for (group of roomGroups(displayedRooms); track group.label) {
+            @if (group.rooms.length) {
+              <h3>{{ group.label | transloco }}</h3>
+              <ul>
+                @for (room of group.rooms; track room.roomId) {
+                  <li>
+                    <button
+                      class="room-option"
+                      type="button"
+                      [class.selected]="room.roomId === selectedRoomId"
+                      [attr.aria-pressed]="room.roomId === selectedRoomId"
+                      [disabled]="room.availability !== 'AVAILABLE'"
+                      (click)="chooseRoom(room, roomTypeDialog)"
+                    >
+                      <strong>{{ room.number }}</strong>
+                      <span class="room-option-type">{{ room.roomTypeName }}</span>
+                      @if (room.roomId === selectedRoomId) {
+                        <span class="option-mark" aria-hidden="true">✓</span>
+                      } @else if (room.availability !== 'AVAILABLE') {
+                        <small>{{ ('booking.floor.' + room.availability) | transloco }}</small>
+                      }
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </section>
+        @if (selectedRoom; as room) {
+          <aside class="room-choice" aria-live="polite">
+            <div>
+              <strong>{{ room.number }} · {{ room.roomTypeName }}</strong>
+              <p>{{ 'booking.floor.level' | transloco: { floor: room.floor } }} · {{ 'booking.floor.area' | transloco: { meters: room.areaSquareMeters } }} ·
+                {{ 'booking.floor.guests' | transloco: { count: room.capacity } }}</p>
+              <p>{{ 'booking.floor.beds' | transloco: { singles: room.singleBeds, doubles: room.doubleBeds } }} ·
+                {{ 'booking.floor.bathrooms' | transloco: { count: room.bathrooms } }}
+                @if (room.tvInches; as tv) { · {{ 'booking.floor.television' | transloco: { inches: tv } }} }
+              </p>
+            </div>
+            <div>
+              <p>
+                {{ room.nightlyPrice | currency: 'COP' : 'symbol' : '1.0-2' }} {{ 'roomTypes.table.perNight' | transloco }}
+              </p>
+              <button appButton type="button" (click)="continueWithRoom(room)">{{ 'booking.floor.continue' | transloco }}</button>
+            </div>
+          </aside>
+        }
+      </div>
+    </div>
+  } @else {
+    <p role="status">{{ 'booking.floor.empty' | transloco }}</p>
+  }
+
+  <dialog
+    #roomTypeDialog
+    aria-labelledby="room-type-change-title"
+    aria-describedby="room-type-change-description"
+    (close)="!roomTypeDialog.open && (pendingRoom = undefined)"
+  >
+    <h2 id="room-type-change-title">{{ 'booking.floor.changeTypeTitle' | transloco }}</h2>
+    <p id="room-type-change-description">{{ 'booking.floor.changeType' | transloco }}</p>
+    @if (pendingRoom; as room) {
+      <strong>{{ room.number }} · {{ room.roomTypeName }}</strong>
+      <p class="room-type-rate">
+        @if (typeRate; as previousRate) {
+          <del>{{ previousRate | currency: 'COP' : 'symbol' : '1.0-2' }}</del>
+        }
+        <span>{{ room.nightlyPrice | currency: 'COP' : 'symbol' : '1.0-2' }} {{ 'roomTypes.table.perNight' | transloco }}</span>
+      </p>
+    }
+    <footer>
+      <button appButton type="button" variant="secondary" autofocus (click)="roomTypeDialog.close()">
+        {{ 'common.actions.cancel' | transloco }}
+      </button>
+      <button appButton type="button" (click)="confirmRoomTypeChange(roomTypeDialog)">
+        {{ 'booking.floor.acceptTypeChange' | transloco }}
+      </button>
+    </footer>
+  </dialog>
+
+  <ng-content />
+</section>

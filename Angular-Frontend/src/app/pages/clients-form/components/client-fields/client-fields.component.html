@@ -7,6 +7,7 @@
     <div class="form-grid">
       <app-form-field
         fieldId="name"
+        [placeholder]="'examplePlaceholders.firstName' | transloco"
         [label]="'common.fields.firstName' | transloco"
         type="text"
         [control]="form
@@ -18,6 +19,7 @@
       />
       <app-form-field
         fieldId="lastName"
+        [placeholder]="'examplePlaceholders.lastName' | transloco"
         [label]="'common.fields.lastName' | transloco"
         type="text"
         [control]="form
@@ -29,6 +31,7 @@
       />
       <app-form-field
         fieldId="nationalId"
+        [placeholder]="'examplePlaceholders.nationalId' | transloco"
         [label]="'common.fields.nationalId' | transloco"
         type="text"
         [control]="form
@@ -41,6 +44,7 @@
       />
       <app-form-field
         fieldId="phone"
+        [placeholder]="'examplePlaceholders.phone' | transloco"
         [label]="'common.fields.phone' | transloco"
         type="tel"
         [control]="form
@@ -55,6 +59,7 @@
       />
       <app-form-field
         fieldId="email"
+        [placeholder]="'examplePlaceholders.email' | transloco"
         [label]="'common.fields.emailAddress' | transloco"
         type="email"
         [control]="form
@@ -66,6 +71,7 @@
       />
       <app-form-field
         fieldId="profilePhoto"
+        [placeholder]="'examplePlaceholders.photo' | transloco"
         [label]="'clients.form.profilePhoto' | transloco"
         type="url"
         [control]="form
@@ -83,6 +89,7 @@
       <h2 id="password-title">{{ 'account.passwordTitle' | transloco }}</h2>
       <app-form-field
         fieldId="password"
+        [placeholder]="'examplePlaceholders.password' | transloco"
         [label]="'common.fields.password' | transloco"
         type="password"
         [control]="form

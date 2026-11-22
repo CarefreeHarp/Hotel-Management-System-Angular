@@ -10,7 +10,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { EMPTY, Observable, Subject, catchError, exhaustMap, finalize, of, switchMap, tap } from 'rxjs';
+import { EMPTY, Observable, Subject, catchError, exhaustMap, finalize, switchMap, tap } from 'rxjs';
 import { AdminHeaderComponent } from '../../components/admin-header/admin-header.component';
 import { ButtonComponent } from '../../components/button/button.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
@@ -67,7 +67,6 @@ export class RoomTypeFormPageComponent {
     return basePath(this.route);
   }
   roomType: RoomTypeDetailDTO | undefined;
-  isCreateMode = false;
   submitted = false;
   loading = false;
   saving = false;
@@ -75,7 +74,7 @@ export class RoomTypeFormPageComponent {
 
   // Mismas reglas que la entidad RoomType en el backend.
   readonly form: RoomTypeForm = new FormGroup({
-    name: new FormControl('', {
+    name: new FormControl({ value: '', disabled: true }, {
       nonNullable: true,
       validators: [requiredText, Validators.maxLength(50)],
     }),
@@ -89,7 +88,7 @@ export class RoomTypeFormPageComponent {
       Validators.max(99999999.99),
       maxDecimals(2),
     ]),
-    maxCapacity: new FormControl<number | null>(null, [
+    maxCapacity: new FormControl<number | null>({ value: null, disabled: true }, [
       Validators.required,
       Validators.min(1),
       Validators.max(10),
@@ -119,7 +118,6 @@ export class RoomTypeFormPageComponent {
       // switchMap descarta la lectura anterior si cambia la ruta para mostrar solo la más reciente.
       switchMap((params) => {
         const idParam = params.get('id');
-        this.isCreateMode = idParam === null;
         const id = Number(idParam);
         this.submitted = false;
         this.error = '';
@@ -132,10 +130,7 @@ export class RoomTypeFormPageComponent {
         this
           .form
           .reset();
-        this.loading = !this.isCreateMode;
-        if (this.isCreateMode) {
-          return of(undefined);
-        }
+        this.loading = true;
 
         // Una id inválida muestra la pantalla 400. Si el tipo no carga, la que corresponda.
         if (!Number.isSafeInteger(id) || id <= 0) {
@@ -218,18 +213,14 @@ export class RoomTypeFormPageComponent {
     const value = this
       .form
       .getRawValue();
-    if (value.nightlyPrice === null || value.maxCapacity === null) {
+    if (value.nightlyPrice === null) {
       return EMPTY;
     }
     const roomTypeData = {
-      name: value
-        .name
-        .trim(),
       description: value
         .description
         .trim(),
       nightlyPrice: value.nightlyPrice,
-      maxCapacity: value.maxCapacity,
       mainPhoto: value
         .mainPhoto
         .trim(),
@@ -239,36 +230,10 @@ export class RoomTypeFormPageComponent {
         .filter(Boolean),
     };
     const roomType = this.roomType;
-    if (!this.isCreateMode && !roomType) {
-      return EMPTY;
-    }
-    this.saving = true;
-    if (this.isCreateMode) {
-      return this
-        .service
-        .add(roomTypeData)
-        .pipe(finalize(() => (this.saving = false)))
-        .pipe(
-          tap((createdRoomType) => {
-            void this
-              .router
-              .navigate(
-              [this.base, 'room-types', createdRoomType.roomTypeId],
-              {
-                queryParams: { saved: true },
-              },
-            );
-          }),
-          catchError((err: HttpErrorResponse) => {
-            this.showError(err);
-            return EMPTY;
-          }),
-        );
-      return EMPTY;
-    }
     if (!roomType) {
       return EMPTY;
     }
+    this.saving = true;
     return this
       .service
       .update(
@@ -292,10 +257,9 @@ export class RoomTypeFormPageComponent {
           return EMPTY;
         }),
       );
-    return EMPTY;
   }
 
-  // Si el nombre ya existe (409) o una foto no es válida, el motivo se muestra bajo su campo.
+  // Las restricciones comerciales del servidor se muestran en su campo.
   private showError(err: HttpErrorResponse): void {
     this.error = showApiErrors(this.form, err);
   }

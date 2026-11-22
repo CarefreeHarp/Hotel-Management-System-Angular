@@ -1,45 +1,65 @@
-<dialog
-  #drawer
-  id="site-menu"
-  class="menu-drawer"
-  [class.is-closing]="isClosing"
-  (transitionend)="finishClose($event)"
-  (cancel)="$event.preventDefault(); close()"
-  aria-labelledby="menu-title"
-  (close)="resetState()"
-  (click)="closeFromBackdrop($event)"
->
-  <header class="menu-heading">
-    <h2 id="menu-title">{{ 'header.menu' | transloco }}</h2>
-    <button
-      type="button"
-      class="close-menu"
-      [attr.aria-label]="'header.closeMenu' | transloco"
-      (click)="close()"
-      autofocus
-    >
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
-        <path d="m6 6 12 12M6 18 18 6" />
-      </svg>
-    </button>
-  </header>
+@if (docked) {
+  <aside
+    id="site-menu"
+    class="menu-drawer staff-drawer docked-drawer"
+    [class.is-expanded]="expanded"
+    [attr.inert]="expanded ? null : ''"
+    [attr.aria-label]="'header.menu' | transloco"
+  >
+    <ng-container [ngTemplateOutlet]="menuContents" />
+  </aside>
+} @else {
+  <dialog
+    #drawer
+    id="site-menu"
+    class="menu-drawer"
+    [class.staff-drawer]="staffLayout"
+    [class.is-closing]="isClosing"
+    (transitionend)="finishClose($event)"
+    (cancel)="$event.preventDefault(); close()"
+    [attr.aria-label]="'header.menu' | transloco"
+    (close)="resetState()"
+    (click)="closeFromBackdrop($event)"
+  >
+    <header class="menu-heading">
+      <button
+        type="button"
+        class="close-menu"
+        [attr.aria-label]="'header.closeMenu' | transloco"
+        (click)="close()"
+        autofocus
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+          <path d="m6 6 12 12M6 18 18 6" />
+        </svg>
+      </button>
+    </header>
+    <ng-container [ngTemplateOutlet]="menuContents" />
+  </dialog>
+}
+
+<ng-template #menuContents>
   <nav
     id="main-nav"
     class="header-navigation"
-    [attr.aria-label]="'header.mainNavigation' | transloco"
+    [attr.aria-label]="(staffLayout ? 'adminHeader.navigation' : 'header.mainNavigation') | transloco"
   >
     <ul class="main-nav">
       @for (link of links; track link.labelKey) {
         <li>
           <a
+            [attr.id]="link.id ?? null"
             [routerLink]="link.path"
             [queryParams]="queryParams"
             [fragment]="$any(link.fragment)"
             [routerLinkActive]="link.highlight ? 'active' : ''"
             [routerLinkActiveOptions]="{ exact: link.exact ?? false }"
+            #activeLink="routerLinkActive"
+            [attr.aria-current]="staffLayout && link.highlight && activeLink.isActive ? 'page' : null"
             (click)="close()"
-            >{{ link.labelKey | transloco }}</a
           >
+            {{ link.labelKey | transloco }}
+          </a>
         </li>
       }
       <li class="language">
@@ -62,42 +82,87 @@
             <circle cx="12" cy="12" r="9" />
             <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
           </svg>
-          <span>{{ 'header.language.button' | transloco }}</span>
-          <span class="language-current"
-            ><span class="sr-only">: </span>{{ currentLanguage.name }}</span
-          >
+          @if (staffLayout) {
+            <span class="sr-only">{{ 'header.language.button' | transloco }}: </span>
+            <span>{{ currentLanguage.name }}</span>
+            <svg
+              class="language-chevron"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          } @else {
+            <span>{{ 'header.language.button' | transloco }}</span>
+            <span class="language-current">
+              <span class="sr-only">: </span>{{ currentLanguage.name }}
+            </span>
+          }
         </button>
-        @if (languagesOpen) {
-          <ul
+        @if (staffLayout || languagesOpen) {
+          <div
             id="language-list"
-            class="language-list"
-            [attr.aria-label]="'header.language.list' | transloco"
+            class="language-disclosure"
+            [class.is-expanded]="languagesOpen"
+            [attr.inert]="languagesOpen ? null : ''"
           >
-            @for (language of languages; track language.code) {
-              @let current = language.code === currentLanguage.code;
-              <li>
-                <button
-                  type="button"
-                  class="language-option"
-                  [class.is-current]="current"
-                  [attr.aria-current]="current ? 'true' : null"
-                  [attr.lang]="language.code"
-                  (click)="selectLanguage(language)"
-                >
-                  {{ language.name }}
-                  @if (current) {
-                    <span aria-hidden="true">✓</span>
-                    <span class="sr-only">
-                      ({{ 'header.language.current' | transloco }})</span
+            <ul class="language-list" [attr.aria-label]="'header.language.list' | transloco">
+              @for (language of languages; track language.code) {
+                @let current = language.code === currentLanguage.code;
+                @if (!staffLayout || !current) {
+                  <li>
+                    <button
+                      type="button"
+                      class="language-option"
+                      [class.is-current]="current"
+                      [attr.aria-current]="current ? 'true' : null"
+                      [attr.lang]="language.code"
+                      (click)="selectLanguage(language)"
                     >
-                  }
-                </button>
-              </li>
-            }
-          </ul>
+                      {{ language.name }}
+                      @if (current) {
+                        <span aria-hidden="true">✓</span>
+                        <span class="sr-only">({{ 'header.language.current' | transloco }})</span>
+                      }
+                    </button>
+                  </li>
+                }
+              }
+            </ul>
+          </div>
         }
       </li>
+      <li class="theme">
+        <button type="button" class="language-toggle" (click)="toggleTheme()">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            @if (theme === 'dark') {
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+            } @else {
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            }
+          </svg>
+          <span>{{ (theme === 'dark' ? 'header.theme.light' : 'header.theme.dark') | transloco }}</span>
+        </button>
+      </li>
     </ul>
+    @if (staffLayout && languageError) {
+      <p role="alert">{{ 'language.saveError' | transloco }}</p>
+    }
   </nav>
   <ng-content />
-</dialog>
+  @if (!staffLayout && languageError) {
+    <p role="alert">{{ 'language.saveError' | transloco }}</p>
+  }
+</ng-template>

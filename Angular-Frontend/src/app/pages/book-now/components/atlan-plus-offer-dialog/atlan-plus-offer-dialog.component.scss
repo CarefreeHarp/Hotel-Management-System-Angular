@@ -4,10 +4,10 @@ dialog {
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   padding: clamp(1.25rem, 4vw, 2rem);
-  border: 1px solid #b88c5a66;
+  border: 1px solid var(--line-accent);
   border-radius: 1rem;
-  background: linear-gradient(145deg, #1e2c38, #141e28);
-  color: var(--color-text-light);
+  background: linear-gradient(145deg, var(--surface-2), var(--surface));
+  color: var(--text);
   box-shadow: 0 1.5rem 5rem #0008;
   font-family: var(--font-body);
   line-height: 1.6;
@@ -20,8 +20,8 @@ dialog::backdrop {
 
 .plan-name {
   margin: 0 0 .75rem;
-  color: var(--color-gold);
-  font-size: 2rem;
+  color: var(--accent-text);
+  font-size: var(--text-xl);
   line-height: 1.15;
 }
 
@@ -31,7 +31,7 @@ h2 {
 }
 
 .plan-price {
-  color: var(--color-mist);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -44,5 +44,5 @@ footer {
 }
 
 footer [appButton] {
-  font-size: .9rem;
+  font-size: var(--text-xs);
 }

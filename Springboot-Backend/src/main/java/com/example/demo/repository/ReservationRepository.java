@@ -17,6 +17,20 @@ import org.springframework.stereotype.Repository;
 /** Consultas y proyecciones de lectura de Reservation. */
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Integer> {
+    // Usa el mismo cruce de fechas del catálogo. Una partida puede coincidir con la siguiente llegada.
+    @Query("""
+            SELECT DISTINCT reservation.room.roomId
+            FROM Reservation reservation
+            WHERE reservation.room IS NOT NULL
+              AND reservation.status <> com.example.demo.entities.enums.ReservationStatus.CANCELLED
+              AND reservation.checkInDate < :checkOut
+              AND reservation.checkOutDate > :checkIn
+            """)
+    List<Integer> findOccupiedRoomIds(
+        @Param("checkIn") LocalDate checkIn,
+        @Param("checkOut") LocalDate checkOut
+    );
+
     // La cuenta asociada al recurso permite comprobar su propiedad sin cargar todos sus datos.
     boolean existsByReservationIdAndClient_User_Id(Integer reservationId, Integer userId);
 
@@ -136,6 +150,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Intege
             WHERE reservation.client.clientId = :clientId
             """)
     int clearClient(@Param("clientId") Integer clientId);
+
+    boolean existsByReservationCodeIn(List<String> reservationCodes);
 
     /* Total de reservas de una habitación. */
     long countByRoom_RoomId(Integer roomId);

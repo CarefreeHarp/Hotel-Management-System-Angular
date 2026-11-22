@@ -1,4 +1,6 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { SessionService } from '../../../../services/session.service';
 import {
   Component,
   ElementRef,
@@ -12,12 +14,14 @@ import { Params, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject, switchMap, takeUntil, timer } from 'rxjs';
 import { AppLanguage, changeLanguage, LANGUAGES, savedLanguage } from '../../../../utils/language';
+import { AppTheme, changeTheme, savedTheme } from '../../../../utils/theme';
 
 /** Enlace del menú lateral. El sitio público y las áreas del personal pasan cada uno los suyos. */
 export interface MenuLink {
   // Clave de traducción del texto.
   labelKey: string;
   path: string;
+  id?: string;
   // Sección de la landing. Sin ella, RouterLink recibe undefined y arma la URL sin "#"
   // (con exactOptionalPropertyTypes su tipo no lo admite, por eso la plantilla usa $any).
   fragment?: string;
@@ -29,7 +33,7 @@ export interface MenuLink {
 
 @Component({
   selector: 'app-header-menu',
-  imports: [RouterLink, RouterLinkActive, TranslocoPipe],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, TranslocoPipe],
   templateUrl: './header-menu.component.html',
   styleUrl: './header-menu.component.scss',
 })
@@ -37,8 +41,28 @@ export class HeaderMenuComponent implements OnDestroy {
   @Input({ required: true }) links: MenuLink[] = [];
   // Parámetros que conservan todos los enlaces: en el sitio público, auth del cliente.
   @Input() queryParams: Params = {};
+  @Input() staffLayout = false;
+  @Input() expanded = false;
+  private isDocked = false;
+
+  @Input() set docked(value: boolean) {
+    if (value && !this.isDocked) {
+      // Al pasar a escritorio, hay que cerrar el modal y liberar el scroll antes de quitarlo de la vista.
+      this.dismissDialog();
+    }
+    this.isDocked = value;
+  }
+
+  get docked(): boolean {
+    return this.isDocked;
+  }
+
   @ViewChild('drawer') private drawer?: ElementRef<HTMLDialogElement>;
   private readonly document = inject(DOCUMENT);
+  private readonly http = inject(HttpClient);
+  private readonly session = inject(SessionService);
+  languageError = false;
+  languageSaving = false;
   private previousOverflow: string | undefined;
   isOpen = false;
   isClosing = false;
@@ -46,6 +70,8 @@ export class HeaderMenuComponent implements OnDestroy {
   // Idioma con el que arrancó la aplicación: es el que se marca como actual en la lista.
   readonly currentLanguage = savedLanguage();
   languagesOpen = false;
+  // Tema activo: decide el icono y el texto del botón del menú.
+  theme: AppTheme = savedTheme();
   private readonly closeSubject = new Subject<void>();
   private readonly cancelCloseSubject = new Subject<void>();
 
@@ -54,7 +80,10 @@ export class HeaderMenuComponent implements OnDestroy {
     this
       .closeSubject
       .pipe(
-      switchMap(() => timer(350).pipe(takeUntil(this.cancelCloseSubject))),
+      switchMap(() => {
+        const fallbackMilliseconds = this.staffLayout ? 620 : 350;
+        return timer(fallbackMilliseconds).pipe(takeUntil(this.cancelCloseSubject));
+      }),
       takeUntilDestroyed(),
     )
       .subscribe(() => this.finishClose());
@@ -127,6 +156,11 @@ export class HeaderMenuComponent implements OnDestroy {
   }
 
   // Elegir otro idioma lo guarda y recarga la página. El idioma actual solo cierra la lista.
+  /** Alterna entre el tono oscuro y el claro sin recargar la página. */
+  toggleTheme(): void {
+    this.theme = changeTheme(this.theme === 'dark' ? 'light' : 'dark');
+  }
+
   selectLanguage(language: AppLanguage): void {
     if (language.code === this
       .currentLanguage
@@ -134,7 +168,24 @@ export class HeaderMenuComponent implements OnDestroy {
       this.languagesOpen = false;
       return;
     }
-    changeLanguage(language.code);
+    if (this.languageSaving) {
+      return;
+    }
+    const token = this.session.token();
+    if (!token) {
+      changeLanguage(language.code);
+      return;
+    }
+    this.languageSaving = true;
+    this.languageError = false;
+    // Solo se cambia el navegador después de confirmar que la cuenta quedó actualizada.
+    this.http.put<void>('http://localhost:8080/auth/language', { language: language.code }).subscribe({
+      next: () => {
+        this.languageSaving = false;
+        if (this.session.token() === token) changeLanguage(language.code);
+      },
+      error: () => { this.languageSaving = false; this.languageError = true; },
+    });
   }
 
   resetState(): void {
@@ -172,6 +223,10 @@ export class HeaderMenuComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.dismissDialog();
+  }
+
+  private dismissDialog(): void {
     this
       .drawer
       ?.nativeElement

@@ -23,10 +23,16 @@ export interface AdminSection {
 
 // Secciones administrativas. El operador tiene su tablero como inicio y conserva solo clientes y reservas.
 export const ADMIN_SECTIONS: AdminSection[] = [
+  {
+    labelKey: 'adminHeader.sections.controlTime',
+    path: 'control-time',
+  },
+  {
+    labelKey: 'adminHeader.sections.accounting',
+    path: 'accounting',
+  },
   { labelKey: 'adminHeader.sections.clients', path: 'clients' },
   { labelKey: 'adminHeader.sections.reservations', path: 'reservations' },
-  { labelKey: 'adminHeader.sections.accounting', path: 'accounting' },
-  { labelKey: 'adminHeader.sections.controlTime', path: 'control-time' },
   { labelKey: 'adminHeader.sections.roomTypes', path: 'room-types' },
   { labelKey: 'adminHeader.sections.rooms', path: 'rooms' },
   { labelKey: 'adminHeader.sections.services', path: 'services' },
@@ -35,18 +41,13 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { labelKey: 'adminHeader.sections.workers', path: 'workers' },
 ];
 
-// Ancho de ventana desde el que la barra de secciones cabe en todos los idiomas. Los más largos
-// necesitan unos 2080 px en el área del administrador (ruso, con la sección de trabajadores) y
-// 1100 px en la del operador (ruso). Con menos ancho, las secciones se abren desde el botón Menú.
-// El trabajador solo tiene el enlace a sus habitaciones.
-const SECTIONS_BAR_MIN_WIDTH = { admin: 2100, operator: 1200, worker: 900 };
-// Igual que en la barra pública: por debajo, las acciones de la cuenta también pasan al menú lateral.
-const COMPACT_WIDTH = 1100;
+const DESKTOP_SIDEBAR_QUERY = '(min-width: 64rem)';
+const WORKER_NAV_MIN_WIDTH = 900;
+const WORKER_ACTIONS_MIN_WIDTH = 1100;
 
 /**
- * Barra de las páginas de administración. Reemplaza la barra de la landing:
- * los enlaces se arman con la id del administrador que viene en la URL.
- * Tiene el mismo menú lateral que el sitio público, con el selector de idioma.
+ * Encabezado del personal. Admin y recepción usan el menú como barra lateral de escritorio
+ * o como diálogo en pantallas estrechas. El portal de trabajadores conserva su encabezado.
  */
 @Component({
   selector: 'app-admin-header',
@@ -60,6 +61,11 @@ const COMPACT_WIDTH = 1100;
   ],
   templateUrl: './admin-header.component.html',
   styleUrl: './admin-header.component.scss',
+  host: {
+    '[class.staff-sidebar-layout]': '!isWorker',
+    '[class.is-sidebar-expanded]': 'docked && sidebarExpanded',
+    '[class.animate-sidebar]': 'animateSidebar',
+  },
 })
 export class AdminHeaderComponent {
   private readonly auth = inject(AuthService);
@@ -68,9 +74,18 @@ export class AdminHeaderComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  readonly isOperator = basePath(this.route) === '/operator';
+  readonly base = basePath(this.route);
+  readonly isOperator = this.base === '/operator';
   // Janitor o laborer: su portal es una sola página y no tiene perfil.
-  readonly isWorker = basePath(this.route) === '/worker';
+  readonly isWorker = this.base === '/worker';
+  private readonly desktopViewport = window.matchMedia(DESKTOP_SIDEBAR_QUERY);
+  private readonly sidebarStorageKey = `atlan-staff-sidebar${this.base}`;
+  docked = !this.isWorker && this.desktopViewport.matches;
+  animateSidebar = false;
+  // Las páginas del área crean su propio encabezado. La preferencia se conserva al navegar en la pestaña.
+  sidebarExpanded = !this.isWorker && sessionStorage.getItem(this.sidebarStorageKey) !== 'collapsed';
+  showWorkerNavigation = this.isWorker && window.innerWidth >= WORKER_NAV_MIN_WIDTH;
+  showWorkerActions = this.isWorker && window.innerWidth >= WORKER_ACTIONS_MIN_WIDTH;
   readonly sections = this.isWorker
     ? []
     : this.isOperator
@@ -85,13 +100,10 @@ export class AdminHeaderComponent {
     : this.isOperator
       ? 'adminHeader.frontDesk'
       : 'adminHeader.adminPanel';
-  get base(): string {
-    return basePath(this.route);
-  }
   get adminId(): number | undefined {
     return this.session.profile()?.adminId;
   }
-  // Inicio del área (panel o tablero) y sus secciones. Los muestran la barra de secciones y el menú lateral.
+  // Recepción y administración tienen destinos distintos, con el inicio activo solo en su ruta exacta.
   get menuLinks(): MenuLink[] {
     return [
       {
@@ -99,41 +111,69 @@ export class AdminHeaderComponent {
         path: this.base,
         highlight: true,
         exact: true,
+        ...(!this.isWorker ? { id: 'staff-home' } : {}),
       },
-      ...this
-        .sections
-        .map((section) => ({
+      ...this.sections.map((section) => ({
         labelKey: section.labelKey,
         path: `${this.base}/${section.path}`,
         highlight: true,
+        ...(section.path === 'reservations' ? { id: 'staff-reservations' } : {}),
       })),
     ];
   }
-  private readonly sectionsBarMinWidth = this.isWorker
-    ? SECTIONS_BAR_MIN_WIDTH.worker
-    : this.isOperator
-      ? SECTIONS_BAR_MIN_WIDTH.operator
-      : SECTIONS_BAR_MIN_WIDTH.admin;
-  showSectionsBar = window.innerWidth >= this.sectionsBarMinWidth;
-  compactHeader = window.innerWidth < COMPACT_WIDTH;
 
   constructor() {
-    fromEvent(window, 'resize')
+    if (this.isWorker) {
+      fromEvent(
+        window,
+        'resize',
+      )
+        .pipe(takeUntilDestroyed())
+        .subscribe(() => {
+          this.showWorkerNavigation = window.innerWidth >= WORKER_NAV_MIN_WIDTH;
+          this.showWorkerActions = window.innerWidth >= WORKER_ACTIONS_MIN_WIDTH;
+        });
+      return;
+    }
+
+    // matchMedia solo emite al cruzar el ancho de escritorio. En móvil el diálogo comienza cerrado.
+    fromEvent<MediaQueryListEvent>(
+      this.desktopViewport,
+      'change',
+    )
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.updateHeaderLayout());
+      .subscribe(({ matches }) => {
+        this.animateSidebar = false;
+        this.docked = matches;
+      });
+  }
+
+  toggleMenu(menu: HeaderMenuComponent): void {
+    if (!this.docked) {
+      menu.open();
+      return;
+    }
+
+    // La página reserva el ancho de inmediato al entrar. El desplazamiento se anima al pulsar el botón.
+    this.animateSidebar = true;
+    this.sidebarExpanded = !this.sidebarExpanded;
+    if (this.sidebarExpanded) {
+      sessionStorage.removeItem(this.sidebarStorageKey);
+    } else {
+      sessionStorage.setItem(
+        this.sidebarStorageKey,
+        'collapsed',
+      );
+    }
   }
 
   async logout(): Promise<void> {
     if (!await this.auth.logout()) {
-      alert(translate('auth.errors.signOutFailed')); 
+      alert(translate('auth.errors.signOutFailed'));
       return;
     }
     void this
       .router
       .navigate(['/']);
-  }
-  updateHeaderLayout(): void {
-    this.showSectionsBar = window.innerWidth >= this.sectionsBarMinWidth;
-    this.compactHeader = window.innerWidth < COMPACT_WIDTH;
   }
 }

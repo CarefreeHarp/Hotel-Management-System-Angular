@@ -5,6 +5,11 @@ export interface RoomTypeDetailDTO {
   description: string;
   nightlyPrice: number;
   maxCapacity: number;
+  areaSquareMeters: number;
+  singleBeds: number;
+  doubleBeds: number;
+  bathrooms: number;
+  tvInches?: number;
   mainPhoto: string;
   secondaryPhotos: string[];
 }

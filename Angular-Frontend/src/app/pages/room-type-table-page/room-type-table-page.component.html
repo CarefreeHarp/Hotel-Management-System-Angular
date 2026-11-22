@@ -14,10 +14,10 @@
 
   <div class="page-container">
     <header class="catalog-heading">
-      <h1>{{ 'roomTypes.list.title' | transloco }}</h1>
-      <a appButton [create]="true" [routerLink]="[base, 'room-types', 'new']"
-        >{{ 'roomTypes.list.create' | transloco }}</a
-      >
+      <div>
+        <p class="eyebrow">{{ 'common.managementEyebrow' | transloco }}</p>
+        <h1>{{ 'roomTypes.list.title' | transloco }}</h1>
+      </div>
     </header>
 
     @if (isLoading) {
@@ -26,25 +26,6 @@
     <app-room-type-table
       [style.display]="isLoading ? 'none' : null"
       [roomTypes]="roomTypes"
-      (delete)="handleDelete($event)"
     />
   </div>
 </main>
-
-@if (toastMessage) {
-  <aside class="toast-notification" role="status" aria-live="polite">
-    <div class="toast-indicator"></div>
-    <div class="toast-text-content">
-      <span class="toast-title">{{ 'roomTypes.list.toastTitle' | transloco }}</span>
-      <span class="toast-message">{{ toastMessage }}</span>
-    </div>
-    <button
-      type="button"
-      class="btn-dismiss-toast"
-      (click)="dismissToast()"
-      [attr.aria-label]="'common.closeNotification' | transloco"
-    >
-      ✕
-    </button>
-  </aside>
-}

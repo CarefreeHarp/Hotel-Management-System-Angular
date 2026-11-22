@@ -10,5 +10,6 @@ public record LoginResponseDTO(
     Integer clientId,
     Integer adminId,
     Integer operatorId,
-    Integer workerId
+    Integer workerId,
+    String preferredLanguage
 ) {}

@@ -3,6 +3,7 @@ import { ApplicationTimeService } from '../services/application-time.service';
 export type BookingStep =
   | 'dates'
   | 'room-types'
+  | 'floor'
   | 'services'
   | 'checkout'
   | 'payment';
@@ -14,6 +15,8 @@ export interface BookingStay {
 // El borrador se puede reconstruir desde la URL. Los datos de tarjeta viajan por separado.
 export interface BookingDraft extends BookingStay {
   roomTypeId: number;
+  roomId?: number;
+  automaticAssignment?: boolean;
   serviceIds: number[];
 }
 

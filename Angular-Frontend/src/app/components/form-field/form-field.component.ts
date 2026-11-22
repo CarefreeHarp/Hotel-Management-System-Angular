@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { translate } from '@jsverse/transloco';
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { FieldMessages } from '../../utils/form-messages';
 
 /** Caracteres que admite un campo mientras se escribe. */
@@ -20,7 +20,7 @@ const keepAllowed: Record<InputRestriction, (value: string) => string> = {
  */
 @Component({
   selector: 'app-form-field',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TranslocoPipe],
   templateUrl: './form-field.component.html',
   styleUrl: './form-field.component.scss',
 })
@@ -30,6 +30,7 @@ export class FormFieldComponent {
   @Input({ required: true }) label = '';
   @Input() hideLabel = false;
   @Input() type = 'text';
+  passwordVisible = false;
   @Input() multiline = false;
   @Input() options: { value: string; label: string }[] = [];
   @Input() rows = 4;

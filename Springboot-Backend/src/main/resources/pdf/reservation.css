@@ -1,0 +1,25 @@
+@page { size: A4; margin: 28pt 46pt 28pt; }
+body { font-family: 'Liberation Sans', 'Droid Sans', 'DejaVu Sans', sans-serif; font-size: 10pt; color: #25303a; line-height: 1.45; }
+.masthead { background: #16222a; color: #ffffff; padding: 14pt 22pt; }
+.brand { margin: 0; font-size: 18pt; letter-spacing: 3pt; color: #dfbd8c; }
+.brand-caption { margin: 4pt 0 0; font-size: 7pt; letter-spacing: 1.2pt; color: #d9d9d9; }
+.intro { padding: 12pt 0 4pt; }
+.eyebrow, .label { color: #957347; font-size: 8pt; letter-spacing: .6pt; }
+h1 { font-size: 23pt; color: #17242c; margin: 4pt 0; }
+h2 { font-size: 13pt; color: #17242c; margin: 13pt 0 6pt; }
+p { margin: 4pt 0; }
+table { width: 100%; border-collapse: collapse; }
+td { vertical-align: top; }
+.right { text-align: right; }
+.code { background: #f4efe8; margin: 8pt 0; }
+.code td { padding: 10pt 13pt; }
+.code strong { font-size: 12pt; }
+.details td { width: 50%; padding: 6pt 0; border-bottom: 1px solid #e5e5e2; }
+.charges th { background: #f4efe8; color: #755b39; font-size: 8pt; text-align: left; padding: 8pt; }
+.charges th.right { text-align: right; }
+.charges td { padding: 8pt; border-bottom: 1px solid #e5e5e2; }
+.totals { margin-top: 12pt; }
+.totals td { padding: 4pt 8pt; }
+.totals .total { background: #16222a; color: white; font-weight: bold; font-size: 12pt; }
+.note { margin-top: 12pt; font-size: 8pt; color: #6e777d; }
+.footer { border: 0; border-top: 1px solid #d9c5a8; margin-top: 10pt; }

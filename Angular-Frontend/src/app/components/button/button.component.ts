@@ -7,11 +7,13 @@ import { Component, Input } from '@angular/core';
   styleUrl: './button.component.scss',
   host: {
     '[class.is-create]': 'create',
+    '[class.is-action]': "create || variant === 'action'",
     '[class.is-secondary]': "variant === 'secondary'",
     '[class.is-danger]': "variant === 'danger'",
   },
 })
 export class ButtonComponent {
   @Input() create = false;
-  @Input() variant: 'primary' | 'secondary' | 'danger' = 'primary';
+  // La variante de acción comparte la apariencia del botón de creación sin agregar su icono.
+  @Input() variant: 'primary' | 'secondary' | 'danger' | 'action' = 'primary';
 }

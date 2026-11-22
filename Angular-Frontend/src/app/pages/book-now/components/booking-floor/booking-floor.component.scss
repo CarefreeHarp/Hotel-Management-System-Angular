@@ -1,0 +1,469 @@
+.floor-intro button { margin-block-start: .5rem; }
+
+h1 {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 500;
+}
+
+.room-choice p {
+  margin: 0.25rem 0;
+}
+
+.legend,
+.unit-title {
+  font-size: var(--text-xs);
+}
+
+.floor-plan,
+.floor-room-list,
+.room-choice {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.floor-layout {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.floor-plan { min-width: 0; margin: 0; padding: clamp(0.8rem, 3vw, 1.5rem); }
+
+.floor-sidebar {
+  display: grid;
+  align-self: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.room-choice { display: grid; gap: .75rem; font-size: var(--text-m); }
+.room-choice button { width: 100%; margin-top: .5rem; }
+
+.floor-room-list h2 {
+  margin: 0 0 .75rem;
+  font-size: var(--text-l);
+}
+
+.floor-room-list h3 { margin: .8rem 0 .4rem; font-size: var(--text-s); }
+
+.floor-room-list ul {
+  display: grid;
+  gap: .45rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.room-option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: .15rem .65rem;
+  width: 100%;
+  padding: .65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .55rem;
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: start;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.room-option strong { font-variant-numeric: lining-nums; }
+.room-option small { grid-column: 2 / -1; font-size: inherit; }
+.room-option:disabled { opacity: .65; cursor: default; }
+.room-option.selected {
+  background: #f2d7a4;
+  border-color: #96611a;
+  color: #35240e;
+}
+
+.room-option:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+
+@media (min-width: 60rem) {
+  .floor-layout { grid-template-columns: minmax(0, 1fr) clamp(15rem, 24%, 20rem); }
+}
+
+figcaption {
+  margin-bottom: 0.8rem;
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+
+.plan-scroll {
+  overflow-x: auto;
+  padding: 0.25rem;
+}
+
+
+.plan {
+  --wall: #29393e;
+  --brass: #f9c45b;
+  --linen: #f8f1df;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  min-width: 33rem;
+  max-width: 46rem;
+  aspect-ratio: 1;
+  margin: 0.25rem auto;
+  border: 0.4rem solid var(--wall);
+  background:
+    linear-gradient(90deg, #7e684b24 1px, transparent 1px) 50% 50% / 3% 3%,
+    linear-gradient(#7e684b24 1px, transparent 1px) 50% 50% / 3% 3%,
+    #e6dac3;
+  box-shadow: 0 0 0 1px #a78b62, 0 0.7rem 1.5rem #0003;
+  text-align: center;
+}
+
+// Las terrazas amueblan las esquinas exteriores y dejan libres los cruces hacia las escaleras.
+.terrace,
+.service-room {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8%;
+  height: 28%;
+  background: #bca885;
+  border: 1px solid #92856c;
+}
+
+.opposite {
+  inset: auto auto 0 0;
+  rotate: 180deg;
+}
+
+.large-units .terrace { height: 10%; width: 30%; }
+.service-room { height: 17%; background: #d6cbb6; border: 0; }
+
+.stairs::after {
+  position: absolute;
+  content: "";
+  bottom: -3px;
+  right: 12%;
+  width: 36%;
+  height: 3px;
+  background: #e6dac3;
+}
+
+.stairs-south::after { top: -3px; }
+
+.walkways {
+  position: absolute;
+  top: 57%;
+  left: 50%;
+  translate: -50%;
+  font-size: var(--text-xs);
+  color: #594b38;
+}
+
+.stairs,
+.elevators {
+  position: absolute;
+  z-index: 1;
+  border: 3px solid var(--wall);
+  color: #302b21;
+  background-color: #d1bea0;
+}
+
+.stairs {
+  display: grid;
+  place-items: center;
+  width: 8%;
+  height: 10%;
+  background-image:
+    linear-gradient(90deg, transparent 47%, var(--wall) 47% 53%, transparent 53%),
+    repeating-linear-gradient(0deg, #60533c 0 1px, transparent 1px 1.14cqw);
+}
+
+.stairs span {
+  padding: 0 0.28rem;
+  border-radius: 0.25rem;
+  background: var(--linen);
+  font-weight: 700;
+}
+
+.stairs-north { top: 0; left: 0; }
+.stairs-south { right: 0; bottom: 0; }
+
+.elevators {
+  top: 42%;
+  left: 42%;
+  width: 16%;
+  padding: 0.25rem 0.12rem;
+  font-size: var(--text-xs);
+  line-height: 1;
+}
+
+.lift-doors {
+  display: flex;
+  justify-content: center;
+  gap: 0.24rem;
+  margin-bottom: 0.23rem;
+}
+
+.lift-doors span {
+  width: 33%;
+  height: 3.4cqw;
+  border: 1px solid #594628;
+  background: linear-gradient(90deg, #917448, #e5d2a4 49%, #55442d 50% 53%, #e6d4ad 54%, #ae8b52);
+}
+
+.unit {
+  // Cada metro cuadrado usa la misma superficie del dibujo. La posición solo orienta los accesos.
+  --room-width: calc(34 + (var(--unit-area) - 32) * 0.36);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(var(--room-width) * 1%);
+  height: calc(var(--unit-area) * 22.5% / var(--room-width));
+  padding: 0;
+  border: 0.3rem solid var(--wall);
+  color: #212e32;
+  background: repeating-linear-gradient(90deg, #74593220 0 1px, transparent 1px 1.45cqw), #d9bd95;
+  box-shadow: 0 0.22rem 0.45rem #382c214a, inset 0 0 0.6rem #68533e60;
+  cursor: pointer;
+}
+
+[data-position="north-west"] { top: 0; right: 50%; }
+[data-position="north-east"] { top: 0; left: 50%; }
+[data-position="east"] { top: 34.6%; right: 0; }
+[data-position="south-east"] { bottom: 0; left: 50%; }
+[data-position="south-west"] { bottom: 0; right: 50%; }
+[data-position="west"] { top: 34.6%; left: 0; }
+
+.large-units .unit {
+  --room-width: calc(37 + (var(--unit-area) - 76) * 0.07);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+[data-position^="west-"] { left: 0; }
+[data-position^="east-"] { right: 0; }
+
+// Las suites de dos dormitorios y las Executive se alternan junto a la fachada.
+// Los rellanos enfrentados dejan paso al núcleo de ascensores y las escaleras.
+.suite-floor [data-position$="-wing"] {
+  --room-width: 37;
+}
+
+.suite-floor [data-position="west-wing"] { top: 11%; }
+.suite-floor [data-position="east-wing"] { bottom: 11%; }
+.suite-floor [data-position="west-guest"] { bottom: 0; }
+.suite-floor [data-position="east-guest"] { top: 0; }
+
+.suite-floor[data-floor="48"] [data-position="west-wing"] { inset-block: auto 0; }
+.suite-floor[data-floor="48"] [data-position="east-wing"] { inset-block: 0 auto; }
+.suite-floor[data-floor="48"] [data-position="west-guest"] { inset-block: 11% auto; }
+.suite-floor[data-floor="48"] [data-position="east-guest"] { inset-block: auto 11%; }
+
+.floor-lounge {
+  position: absolute;
+  top: .5%;
+  left: 12%;
+  width: 17%;
+  height: 9%;
+}
+
+.floor-lounge.opposite { inset: auto 12% .5% auto; }
+
+.unit-window,
+.unit-door {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.unit-window {
+  top: -0.25rem;
+  left: 18%;
+  width: 64%;
+  height: 0.18rem;
+  border-block: 1px solid #719299;
+  background: repeating-linear-gradient(90deg, #d1e5df 0 21%, #4d6570 21% 25%);
+}
+
+.unit-door {
+  bottom: -0.3rem;
+  left: 15%;
+  width: 3.7cqw;
+  aspect-ratio: 1;
+  border: 1px solid #725a3c;
+  border-bottom: 0.3rem solid #deca9f;
+  border-radius: 100% 0 0;
+}
+
+[data-position^="south"] .unit-window {
+  top: auto;
+  bottom: -0.25rem;
+}
+
+[data-position^="south"] .unit-door {
+  top: -0.3rem;
+  bottom: auto;
+  left: auto;
+  right: 15%;
+  rotate: 180deg;
+}
+
+[data-position^="west"] .unit-door {
+  inset: 42% -0.3rem auto auto;
+  rotate: -90deg;
+}
+
+[data-position^="east"] .unit-door {
+  inset: 42% auto auto -0.3rem;
+  rotate: 90deg;
+}
+
+:is([data-position^="west"], [data-position^="east"]) .unit-window {
+  inset: 19% auto auto -0.25rem;
+  width: 0.18rem;
+  height: 62%;
+  background: repeating-linear-gradient(0deg, #d1e5df 0 21%, #4d6570 21% 25%);
+}
+
+[data-position^="east"] .unit-window {
+  right: -0.25rem;
+  left: auto;
+}
+
+.unit.matching {
+  border-color: #805823;
+  outline: 2px solid var(--brass);
+  outline-offset: -4px;
+}
+
+.unit:is(:hover:not(:disabled), :focus-visible) {
+  z-index: 2;
+  outline: 3px solid #96611a;
+  outline-offset: 2px;
+}
+
+.unit.selected {
+  z-index: 3;
+  border-color: #603e13;
+  outline: 3px solid #603e13;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff4da, 0 0 0 7px #e9ad4e;
+}
+
+.unit.selected .unit-title { background: #603e13; color: #fff4da; }
+.room-mark.selection-mark,
+.option-mark {
+  background: #603e13;
+  color: #fff4da;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.option-mark { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; }
+
+.unit:disabled { opacity: 1; cursor: default; }
+.unit:is(.inactive, .occupied) { filter: grayscale(1); }
+
+.unit-title {
+  z-index: 1;
+  position: absolute;
+  top: 55%;
+  translate: 0 -50%;
+  padding: 0 0.35rem;
+  background: #f4e8cfe8;
+  border: 1px solid #a8916f;
+  border-radius: 0.25rem;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+[data-position^="south"] .unit-title { top: 45%; }
+[data-position$="-wing"] .unit-title { top: 50%; }
+
+.unit-title strong {
+  font-size: var(--text-m);
+}
+
+// El interior se refleja al cambiar la fachada. Así los baños comparten muros
+// con el perímetro y sus puertas siempre abren hacia el espacio privado.
+.interior {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+[data-position^="south"] .interior { transform: rotate(180deg); }
+[data-position^="east"] .interior { transform: scaleX(-1); }
+
+.partition {
+  fill: none;
+  stroke: var(--wall);
+  stroke-width: 3;
+}
+
+.room-mark {
+  position: absolute;
+  z-index: 2;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--wall);
+}
+
+.availability-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  filter: var(--icon-filter);
+}
+
+.centered-mark { inset: 0; margin: auto; }
+.unit:is(.inactive, .occupied) .unit-title {
+  top: calc(50% + 1.55rem);
+  translate: none;
+}
+.lock-icon { scale: .72; }
+
+.room-mark .availability-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  filter: brightness(0) invert(1);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem 1rem;
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.key {
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1px solid var(--line-strong);
+  background: #d9bd95;
+}
+
+.key.matching {
+  border-color: #805823;
+  box-shadow: inset 0 0 0 2px #f9c45b;
+}

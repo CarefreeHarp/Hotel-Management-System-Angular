@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import com.example.demo.security.ResourceAccessService;
 import com.example.demo.dto.response.BookingQuoteDTO;
+import com.example.demo.dto.response.BookingFloorRoomDTO;
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
 import com.example.demo.dto.response.RoomTypeAvailabilityDTO;
@@ -11,6 +12,10 @@ import com.example.demo.dto.request.ReservationClientUpdateRequestDTO;
 import com.example.demo.dto.request.CardPaymentRequestDTO;
 import com.example.demo.dto.request.CashPaymentRequestDTO;
 import com.example.demo.service.BookingService;
+import com.example.demo.service.ReservationPdfService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import com.example.demo.service.interfaces.ReservationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -34,15 +39,18 @@ public class ReservationController {
 
     private final ReservationService reservationService;
     private final BookingService bookingService;
+    private final ReservationPdfService pdfService;
 
     public ReservationController(
         ReservationService reservationService,
         BookingService bookingService,
-        ResourceAccessService access
+        ResourceAccessService access,
+        ReservationPdfService pdfService
     ) {
         this.access = access;
         this.reservationService = reservationService;
         this.bookingService = bookingService;
+        this.pdfService = pdfService;
     }
 
     @GetMapping
@@ -100,12 +108,28 @@ public class ReservationController {
         );
     }
 
+    @GetMapping("/floor-rooms")
+    public List<BookingFloorRoomDTO> listBookingFloorRooms(
+        @RequestParam LocalDate checkIn,
+        @RequestParam LocalDate checkOut,
+        @RequestParam Integer guests
+    ) {
+        return bookingService.listFloorRooms(
+            checkIn,
+            checkOut,
+            guests
+        );
+    }
+
     @PostMapping
     public ReservationDetailDTO createReservation(@Valid @RequestBody ReservationCreateRequestDTO reservation) {
         if (reservation.client() != null && reservation.client().clientId() != null) {
             access.requireOwnClient(reservation.client().clientId());
         }
-        return bookingService.createReservation(reservation.toReservation());
+        return bookingService.createReservation(
+            reservation.toReservation(),
+            reservation.room() != null && Boolean.TRUE.equals(reservation.room().automaticAssignment())
+        );
     }
 
     @PutMapping("/{id}")
@@ -192,6 +216,21 @@ public class ReservationController {
     public ReservationDetailDTO readReservationDetails(@PathVariable Integer id) {
         access.requireReservationOrStaff(id);
         return reservationService.readReservationDetails(id);
+    }
+
+    /** Comprueba la propiedad antes de generar el comprobante con los movimientos de la reserva. */
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> downloadReservationPdf(@PathVariable Integer id) {
+        access.requireReservationOrStaff(id);
+        ReservationDetailDTO detail = reservationService.readReservationDetails(id);
+        byte[] pdf = pdfService.createDetailed(detail);
+        return ResponseEntity.ok()
+            .contentType(MediaType.APPLICATION_PDF)
+            .header(
+                HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"reserva-" + id + ".pdf\""
+            )
+            .body(pdf);
     }
 
     @GetMapping("/history")

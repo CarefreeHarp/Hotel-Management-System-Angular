@@ -12,9 +12,4 @@ export class HeroComponent {
   // La marca se muestra igual en todos los idiomas.
   hotelName: string = 'Atlan Suites';
 
-  scrollToHotel(): void {
-    document
-      .getElementById('video-section')
-      ?.scrollIntoView({ behavior: 'smooth' });
-  }
 }

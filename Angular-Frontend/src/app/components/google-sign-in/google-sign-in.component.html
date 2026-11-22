@@ -1,6 +1,6 @@
 <!-- Google dibuja su botón oficial en este contenedor para las cuentas de cliente. -->
 <section class="google-auth" [attr.aria-label]="'googleAuth.title' | transloco" [attr.aria-busy]="busy">
-  <div #googleButton [class.blocked]="busy"></div>
+  <div #googleButton class="google-button" [class.blocked]="busy"></div>
   @if (message) { <p role="status">{{ message }}</p> }
   @if (busy) { <p role="status">{{ 'common.loading' | transloco }}</p> }
   <!-- Este formulario no solicita contraseña: la identidad ya fue comprobada mediante Google. -->
@@ -19,7 +19,7 @@
       <label>{{ 'common.fields.phone' | transloco }}
         <input formControlName="phone" autocomplete="tel" type="tel" maxlength="16" required />
       </label>
-      <button type="submit" [disabled]="busy || profile.invalid">{{ 'auth.completeRegistration' | transloco }}</button>
+      <button type="submit" [disabled]="busy || profile.invalid || profile.pending">{{ 'auth.completeRegistration' | transloco }}</button>
       <!-- Permite abandonar Google y recuperar el formulario de correo y contraseña. -->
       <button type="button" (click)="cancelGoogle()" [disabled]="busy">{{ 'common.actions.cancel' | transloco }}</button>
     </form>

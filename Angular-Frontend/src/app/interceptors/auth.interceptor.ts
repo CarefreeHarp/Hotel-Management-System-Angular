@@ -10,7 +10,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const session = inject(SessionService);
   const url = new URL(request.url, window.location.origin);
   // Nunca se envía la credencial a otros orígenes ni a los endpoints que crean la sesión.
-  if (url.origin !== BACKEND_ORIGIN || (url.pathname.startsWith('/auth/') && url.pathname !== '/auth/me')) {
+  if (url.origin !== BACKEND_ORIGIN || (url.pathname.startsWith('/auth/') && url.pathname !== '/auth/me' && url.pathname !== '/auth/language')) {
     return next(request);
   }
   const token = session.token();

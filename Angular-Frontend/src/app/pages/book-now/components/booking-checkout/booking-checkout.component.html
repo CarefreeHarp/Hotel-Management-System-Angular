@@ -27,6 +27,8 @@
         <p>
           {{ 'booking.checkout.payNowText' | transloco }}
         </p>
+        <details class="checkout-details">
+        <summary>{{ 'catalog.viewDetails' | transloco }}</summary>
         <ul class="checkout-services">
           <li class="checkout-stay-cost">
             <span
@@ -57,6 +59,7 @@
             </li>
           }
         </ul>
+        </details>
         <strong
           >{{ 'booking.checkout.totalStay' | transloco }}
           {{ quote.total | currency: "COP" : "symbol" : "1.0-2" }}</strong
