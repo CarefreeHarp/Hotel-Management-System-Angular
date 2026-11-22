@@ -285,7 +285,7 @@
 }
 
 .card-summary {
-  font-size: var(--text-xs);
+  font-size: var(--text-s);
   line-height: 1.5;
   color: var(--text-muted);
   margin: 0 0 1.25rem;
@@ -305,7 +305,7 @@
   margin: 0 0 1.5rem;
   border-top: 1px solid var(--line);
   padding-top: 0.9rem;
-  font-size: var(--text-xs);
+  font-size: var(--text-s);
   color: var(--text-muted);
 
   li {
