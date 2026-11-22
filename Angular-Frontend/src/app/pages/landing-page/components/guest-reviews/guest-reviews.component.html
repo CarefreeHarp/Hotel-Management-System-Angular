@@ -1,0 +1,71 @@
+@let state = (state$ | async) ?? loading;
+<section class="reviews-section" id="reviews-section" aria-labelledby="reviews-title">
+  <span class="reviews-watermark" aria-hidden="true">{{ 'landing.reviews.title' | transloco }}</span>
+  <header class="reviews-heading">
+    <p class="eyebrow">{{ 'landing.reviews.eyebrow' | transloco }}</p>
+    <h2 class="section-title" id="reviews-title">{{ 'landing.reviews.title' | transloco }}</h2>
+    @if (state.status === 'ready') {
+      @let summary = state.summary;
+      @if (summary.average !== undefined) {
+        @let average = summary.average | number: '1.1-1';
+        <div class="reviews-summary">
+          <p class="reviews-average">{{ average }}</p>
+          <div>
+            <div
+              class="star-row"
+              role="img"
+              [attr.aria-label]="'landing.reviews.averageLabel' | transloco: { average }"
+            >
+              @for (star of stars; track star) {
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" [class.is-filled]="filled(summary.average, star)">
+                  <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z" />
+                </svg>
+              }
+            </div>
+            <p class="reviews-count">
+              {{ (summary.count === 1 ? 'landing.reviews.countOne' : 'landing.reviews.countMany') | transloco: { count: summary.count } }}
+            </p>
+          </div>
+        </div>
+      }
+    }
+  </header>
+
+  @if (state.status === 'ready') {
+    @if (state.summary.reviews.length) {
+      <ul class="reviews-grid">
+        @for (review of state.summary.reviews; track review.createdAt + review.comment) {
+          <li class="review-card">
+            <div
+              class="star-row"
+              role="img"
+              [attr.aria-label]="'landing.reviews.scoreLabel' | transloco: { count: review.score }"
+            >
+              @for (star of stars; track star) {
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" [class.is-filled]="star <= review.score">
+                  <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z" />
+                </svg>
+              }
+            </div>
+            <blockquote>{{ review.comment }}</blockquote>
+            <footer>
+              <strong>{{ review.guestName ?? ('landing.reviews.anonymous' | transloco) }}</strong>
+              <span>
+                @if (review.roomTypeName) {
+                  {{ review.roomTypeName }} ·
+                }
+                <time [attr.datetime]="review.stayDate">{{ review.stayDate | date: 'MMMM y' }}</time>
+              </span>
+            </footer>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="reviews-note">{{ 'landing.reviews.empty' | transloco }}</p>
+    }
+  } @else if (state.status === 'error') {
+    <p class="reviews-note" role="alert">{{ 'landing.reviews.loadError' | transloco }}</p>
+  } @else {
+    <app-skeleton variant="cards" [label]="'landing.reviews.loading' | transloco" />
+  }
+</section>

@@ -8,6 +8,12 @@ main {
     flex: 1;
 }
 
+// Reserva el alto aproximado de las reseñas para que el pie no salte cuando la sección carga.
+.reviews-placeholder {
+    min-height: 36rem;
+    background: var(--page-gradient);
+}
+
 .scroll-progress {
     position: fixed;
     top: 0;

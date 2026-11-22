@@ -24,3 +24,9 @@ export interface ReservationCreateRequestDTO extends ReservationClientUpdateRequ
 export interface CashPaymentRequestDTO {
   amount: number;
 }
+
+// La reserva y la fecha las fija el servidor. El comentario es opcional.
+export interface RatingRequestDTO {
+  score: number;
+  comment?: string;
+}

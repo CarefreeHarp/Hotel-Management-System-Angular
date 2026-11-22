@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.entities.AccountToken;
 import com.example.demo.entities.Client;
+import com.example.demo.entities.enums.NotificationType;
 import com.example.demo.repository.AccountTokenRepository;
 import com.example.demo.repository.ClientRepository;
 import java.nio.charset.StandardCharsets;
@@ -28,15 +29,18 @@ public class AccountEmailService {
     private final ClientMailService mail;
     private final PasswordEncoder passwords;
     private final DocumentLanguageService languages;
+    private final NotificationService notifications;
     private final String frontend;
 
     public AccountEmailService(AccountTokenRepository tokens, ClientRepository clients, ClientMailService mail,
-            PasswordEncoder passwords, DocumentLanguageService languages, @Value("${app.frontend-url:http://localhost:4200}") String frontend) {
+            PasswordEncoder passwords, DocumentLanguageService languages, NotificationService notifications,
+            @Value("${app.frontend-url:http://localhost:4200}") String frontend) {
         this.tokens = tokens;
         this.clients = clients;
         this.mail = mail;
         this.passwords = passwords;
         this.languages = languages;
+        this.notifications = notifications;
         // La URL se configura en el servidor; nunca se construye desde el encabezado Host del solicitante.
         this.frontend = frontend.replaceAll("/+$", "");
     }
@@ -125,6 +129,8 @@ public class AccountEmailService {
         // Usar un enlace enviado al correo también demuestra acceso a ese buzón.
         client.setEmailVerified(true);
         token.setConsumedAt(Instant.now());
+        // El aviso de correo por confirmar (C24) ya no requiere acción.
+        notifications.markTypeRead(client.getUser(), NotificationType.EMAIL_CONFIRMATION_PENDING);
     }
 
     private String digest(String value) {

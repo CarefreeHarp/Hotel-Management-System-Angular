@@ -20,6 +20,7 @@ import com.example.demo.service.BookingPaymentValidator;
 import com.example.demo.service.BookingService;
 import com.example.demo.service.ReservationBillingService;
 import com.example.demo.service.ReservationMailService;
+import com.example.demo.service.ReservationNotificationService;
 import com.example.demo.service.ReservationRules;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -50,6 +51,10 @@ public class BookingServiceTestMock {
     // Evita generar o encolar correos en estas pruebas unitarias de asignación de habitaciones.
     @Mock
     private ReservationMailService reservationMail;
+
+    // Las reglas de las notificaciones tienen su propia prueba. Aquí solo se evita guardarlas.
+    @Mock
+    private ReservationNotificationService notifications;
 
     private static final Integer CLIENT_ID = 10;
     private static final Integer ROOM_TYPE_ID = 20;
@@ -337,7 +342,8 @@ public class BookingServiceTestMock {
                 List.of(),
                 List.of(),
                 roomType.getMainPhoto(),
-                false
+                false,
+                null
             );
         });
     }

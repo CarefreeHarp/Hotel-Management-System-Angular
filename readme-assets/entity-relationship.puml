@@ -79,6 +79,27 @@ entity "SUBSCRIPTIONS" as subscription {
   * status : VARCHAR(20) [NOT NULL] -- UP_TO_DATE, DELAYED
 }
 
+' ───────────── Notificaciones ─────────────
+' Una fila por destinatario. Copia los datos del aviso, así sigue legible si la reserva cambia o se elimina.
+entity "NOTIFICATION" as notification {
+  * notification_id : INT <<PK, auto_increment>>
+  --
+  * user_id : INT <<FK>> [NOT NULL] -- [ON DELETE CASCADE]
+  * audience : VARCHAR(20) [NOT NULL] -- CLIENT, OPERATOR, JANITOR, LABORER, ADMIN
+  * type : VARCHAR(40) [NOT NULL] -- evento que originó el aviso
+  reservation_id : INT [NULLABLE] -- referencia histórica sin FK
+  reservation_code : VARCHAR(30) [NULLABLE]
+  operator_id : INT [NULLABLE] -- referencia sin FK
+  room_number : INT [NULLABLE]
+  person_name : VARCHAR(125) [NULLABLE]
+  amount : DECIMAL(14,2) [NULLABLE]
+  balance : DECIMAL(14,2) [NULLABLE]
+  event_date : DATETIME [NULLABLE]
+  detail : VARCHAR(500) [NULLABLE]
+  * created_at : DATETIME [NOT NULL]
+  read_at : DATETIME [NULLABLE]
+}
+
 ' ───────────── Alojamiento ─────────────
 entity "ROOM_TYPE" as room_type {
   * room_type_id : INT <<PK, auto_increment>>
@@ -216,6 +237,7 @@ users ||--o| administrator : "administrator profile"
 users ||--o| operator : "operator profile"
 users ||--o| worker : "worker profile"
 users ||--o| client : "client profile"
+users ||--o{ notification : "receives [ON DELETE CASCADE]"
 room_type ||-right-o{ room_type_photo : "has [ON DELETE CASCADE]"
 room_type ||--o{ room : "classifies [ON DELETE RESTRICT]"
 administrator ||--o{ operator : "creates [ON DELETE RESTRICT]"

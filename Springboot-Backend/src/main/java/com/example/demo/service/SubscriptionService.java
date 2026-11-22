@@ -38,10 +38,12 @@ public class SubscriptionService {
     private final BookingPaymentValidator validator;
     private final TimeService time;
     private final SubscriptionPaymentNoticeService paymentNotice;
+    // Los avisos dentro de la web se confirman junto con el cambio del plan, igual que el correo.
+    private final SubscriptionNotificationService notifications;
 
     public SubscriptionService(SubscriptionRepository subscriptions, ClientRepository clients,
             FolioRepository folios, PaymentRepository payments, BookingPaymentValidator validator, TimeService time,
-            SubscriptionPaymentNoticeService paymentNotice) {
+            SubscriptionPaymentNoticeService paymentNotice, SubscriptionNotificationService notifications) {
         this.subscriptions = subscriptions;
         this.clients = clients;
         this.folios = folios;
@@ -49,6 +51,7 @@ public class SubscriptionService {
         this.validator = validator;
         this.time = time;
         this.paymentNotice = paymentNotice;
+        this.notifications = notifications;
     }
 
     /** Distingue un cliente inexistente de uno válido sin plan, cuyo resultado es null. */
@@ -102,6 +105,7 @@ public class SubscriptionService {
                 .status(SubscriptionStatus.UP_TO_DATE)
                 .build());
         folio.setSubscription(subscription);
+        notifications.started(client, subscription);
         return SubscriptionDetailDTO.fromSubscription(
             subscription,
             PRICE
@@ -110,12 +114,13 @@ public class SubscriptionService {
 
     /** Solo se permite la cancelación voluntaria al día. Los movimientos históricos se conservan. */
     public void cancelSubscription(Integer clientId) {
-        lockClient(clientId);
+        Client client = lockClient(clientId);
         Subscription subscription = lockSubscription(clientId);
         if (subscription.getStatus() != SubscriptionStatus.UP_TO_DATE) {
             throw conflict("A delayed subscription can be paid or will expire automatically after 72 hours.");
         }
         removeSubscription(subscription);
+        notifications.cancelled(client);
     }
 
     /** Reutiliza el folio rechazado y avanza desde el vencimiento original, no desde el día de regularización. */
@@ -123,7 +128,7 @@ public class SubscriptionService {
         Integer clientId,
         Payment input
     ) {
-        lockClient(clientId);
+        Client client = lockClient(clientId);
         Subscription subscription = lockSubscription(clientId);
         if (subscription.getStatus() != SubscriptionStatus.DELAYED) {
             throw conflict("This subscription has no delayed payment.");
@@ -156,6 +161,7 @@ public class SubscriptionService {
         subscription.setRenewalDate(subscription
             .getRenewalDate()
             .plusDays(30));
+        notifications.renewed(client, subscription);
         return SubscriptionDetailDTO.fromSubscription(
             subscription,
             PRICE
@@ -187,6 +193,7 @@ public class SubscriptionService {
                 removeSubscription(subscription);
                 // La baja y el aviso se confirman juntos. Un reintento no encuentra el plan eliminado.
                 paymentNotice.enqueueExpiredSubscription(client);
+                notifications.expired(client);
             }
             return;
         }
@@ -207,6 +214,7 @@ public class SubscriptionService {
             folio.setStatus(approved ? FolioStatus.PAID : FolioStatus.PENDING);
             if (approved) {
                 subscription.setRenewalDate(due.plusDays(30));
+                notifications.renewed(client, subscription);
             } else {
                 subscription.setStatus(SubscriptionStatus.DELAYED);
                 // El bloqueo y la consulta previa de pagos evitan encolar el mismo rechazo en un reintento.
@@ -215,6 +223,7 @@ public class SubscriptionService {
                     due,
                     PRICE
                 );
+                notifications.paymentRejected(client, due);
             }
         }
     }

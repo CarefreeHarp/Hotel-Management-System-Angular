@@ -6,15 +6,23 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
-import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
+import { RatingDTO, ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
 import { canModifyReservation, MILLISECONDS_PER_DAY } from '../../models/booking';
 import { basePath } from '../../utils/base-path';
 
 import { ButtonComponent } from '../button/button.component';
+// Import propio: Angular solo carga aparte la calificación si nada más comparte esta línea.
+import { ReservationRatingComponent } from './components/reservation-rating/reservation-rating.component';
+
+// Calificación guardada de una estancia. El perfil la usa para actualizar sus filtros sin otra consulta.
+export interface ReservationRated {
+  reservationId: number;
+  rating: RatingDTO;
+}
 
 @Component({
   selector: 'app-reservation-card',
-  imports: [AtlanBenefitComponent, CurrencyPipe, DatePipe, OptimizedImageDirective, ButtonComponent, TranslocoPipe],
+  imports: [AtlanBenefitComponent, CurrencyPipe, DatePipe, OptimizedImageDirective, ButtonComponent, ReservationRatingComponent, TranslocoPipe],
   templateUrl: './reservation-card.component.html',
   styleUrl: './reservation-card.component.scss',
 })
@@ -28,6 +36,28 @@ export class ReservationCardComponent {
   @Output() readonly cancellationRequested = this
     .cancellationRequestedSubject
     .asObservable();
+  private readonly ratedSubject = new Subject<ReservationRated>();
+  @Output() readonly rated = this
+    .ratedSubject
+    .asObservable();
+
+  // Solo las estancias terminadas tienen calificación: el cliente la envía y el personal ve la que ya exista.
+  get showsRating(): boolean {
+    const detail = this.detail;
+    return detail?.reservation.status === 'CHECKED_OUT' && (!this.staff || !!detail.rating);
+  }
+
+  // La calificación llega sin la reserva. La tarjeta la agrega para que el historial y el perfil sepan cuál cambió.
+  forwardRating(rating: RatingDTO): void {
+    if (this.detail) {
+      this
+        .ratedSubject
+        .next({ reservationId: this
+          .detail
+          .reservation
+          .reservationId, rating });
+    }
+  }
 
   /** Solicita confirmación al perfil. La tarjeta no modifica ni elimina la reserva. */
   requestCancellation(): void {
@@ -49,8 +79,6 @@ export class ReservationCardComponent {
       .reservationId);
   }
 
-  readonly stars = [1, 2, 3, 4, 5];
-  selectedRating = 0;
   get canModify(): boolean {
     return !this.staff && !!this.detail && canModifyReservation(this.detail);
   }
@@ -71,8 +99,9 @@ export class ReservationCardComponent {
     }
     if (event?.target instanceof Element && event
       .target
-      .closest('button, a')) {
+      .closest('button, a, form')) {
       // closest reconoce controles anidados. Su clic debe ejecutar la acción propia sin abrir también la tarjeta.
+      // El formulario de calificación también queda fuera: escribir el comentario no debe navegar.
       return;
     }
     void this

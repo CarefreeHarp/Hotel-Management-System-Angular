@@ -3,7 +3,9 @@ package com.example.demo.service;
 
 import com.example.demo.dto.response.OperatorDTO;
 import com.example.demo.entities.Administrator;
+import com.example.demo.entities.Notification;
 import com.example.demo.entities.Operator;
+import com.example.demo.entities.enums.NotificationType;
 import com.example.demo.exception.FieldException;
 import com.example.demo.repository.AdministratorRepository;
 import com.example.demo.repository.OperatorRepository;
@@ -29,17 +31,21 @@ public class OperatorServiceImpl implements OperatorService {
 
     private final WorkerRepository workerRepository;
 
+    // Avisa al administrador cuando un operario queda a su cargo (A7).
+    private final NotificationService notifications;
+
     public OperatorServiceImpl(
         OperatorRepository operatorRepository,
         AdministratorRepository administratorRepository,
         WorkerRepository workerRepository,
         PasswordEncoder passwords
-    , RoleService roles) {
+    , RoleService roles, NotificationService notifications) {
         this.operatorRepository = operatorRepository;
         this.administratorRepository = administratorRepository;
         this.workerRepository = workerRepository;
         this.passwords = passwords;
         this.roles = roles;
+        this.notifications = notifications;
     }
 
     @Override
@@ -62,7 +68,8 @@ public class OperatorServiceImpl implements OperatorService {
             operator.getPassword(),
             "OPERATOR"
         ));
-        operatorRepository.save(operator);
+        Operator saved = operatorRepository.save(operator);
+        notifyAssignment(saved);
     }
 
     @Override
@@ -95,6 +102,11 @@ public class OperatorServiceImpl implements OperatorService {
 
         checkEmailIsFree(operator.getEmail(), registeredOperator.getOperatorId());
         Administrator adminInCharge = adminInCharge(adminId);
+        // El administrador anterior se lee antes de save: la entidad administrada recibe los valores nuevos.
+        boolean reassigned = registeredOperator.getAdmin() == null || !registeredOperator
+            .getAdmin()
+            .getAdminId()
+            .equals(adminInCharge.getAdminId());
 
         // Se conserva el id para que save() actualice la fila que ya existe en vez
         // de insertar una nueva, y la contraseña porque el CRUD REST no la modifica.
@@ -112,7 +124,20 @@ public class OperatorServiceImpl implements OperatorService {
             .setEmail(operator.getEmail());
         operator.setAdmin(adminInCharge);
 
-        operatorRepository.save(operator);
+        Operator saved = operatorRepository.save(operator);
+        if (reassigned) {
+            notifyAssignment(saved);
+        }
+    }
+
+    /** A7: el administrador a cargo recibe el aviso, salvo que él mismo haya hecho la asignación. */
+    private void notifyAssignment(Operator operator) {
+        notifications.notifyAdmin(operator.getAdmin(), Notification
+            .builder()
+            .type(NotificationType.OPERATOR_ASSIGNED)
+            .operatorId(operator.getOperatorId())
+            .personName(operator.getName() + " " + operator.getLastName())
+            .build());
     }
 
 

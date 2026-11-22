@@ -1,0 +1,120 @@
+@let feed = feed$ | async;
+@let unread = feed?.unread ?? 0;
+<button
+  #bellButton
+  class="bell-button"
+  type="button"
+  aria-controls="notification-panel"
+  [attr.aria-expanded]="open"
+  [attr.aria-label]="'notifications.open' | transloco: { count: unread }"
+  (click)="toggle()"
+>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    width="20"
+    height="20"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.7"
+  >
+    <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
+    <path d="M10 20a2 2 0 0 0 4 0" />
+  </svg>
+  @if (unread > 0) {
+    <span class="bell-badge" aria-hidden="true">{{ unread > 99 ? '99+' : unread }}</span>
+  }
+</button>
+@if (open) {
+  <section
+    id="notification-panel"
+    class="notification-panel"
+    [attr.aria-label]="'notifications.title' | transloco"
+  >
+    <header class="panel-heading">
+      <h2>{{ 'notifications.title' | transloco }}</h2>
+      <button
+        class="mark-all"
+        type="button"
+        [disabled]="busy || unread === 0"
+        (click)="markAllRead()"
+      >
+        {{ 'notifications.markAll' | transloco }}
+      </button>
+    </header>
+    @if (feed?.notifications?.length) {
+      <ul class="notification-list">
+        @for (item of feed?.notifications ?? []; track item.notificationId) {
+          @let target = link(item);
+          <li>
+            <a
+              class="notification-item"
+              [class.is-unread]="!item.read"
+              [routerLink]="target.path"
+              [fragment]="$any(target.fragment)"
+              (click)="read(item)"
+            >
+              <span class="notification-dot" aria-hidden="true"></span>
+              <span class="notification-text">
+                <strong>{{ 'enums.notificationType.' + item.type | transloco }}</strong>
+                <span>{{ message(item) }}</span>
+                <time [attr.datetime]="item.createdAt">{{ item.createdAt | date: 'short' }}</time>
+              </span>
+              @if (!item.read) {
+                <span class="sr-only">{{ 'notifications.unread' | transloco }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="notification-empty">{{ 'notifications.empty' | transloco }}</p>
+    }
+  </section>
+}
+<!-- Avisos que llegan mientras se usa la página. Salen bajo la campana, donde quedan guardados después. -->
+<!-- La región existe siempre para que los lectores de pantalla anuncien cada aviso al aparecer. -->
+<div
+  class="toast-stack"
+  role="status"
+  aria-live="polite"
+  [attr.aria-label]="'notifications.toastRegion' | transloco"
+  (mouseenter)="pauseToasts(true)"
+  (mouseleave)="pauseToasts(false)"
+  (focusin)="pauseToasts(true)"
+  (focusout)="pauseToasts(false)"
+>
+  @for (toast of toasts; track toast.notificationId) {
+    @let target = link(toast);
+    <article class="toast">
+      <span class="toast-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
+          <path d="M10 20a2 2 0 0 0 4 0" />
+        </svg>
+      </span>
+      <div class="toast-text">
+        <strong>{{ 'enums.notificationType.' + toast.type | transloco }}</strong>
+        <p>{{ message(toast) }}</p>
+        <a
+          class="toast-action"
+          [routerLink]="target.path"
+          [fragment]="$any(target.fragment)"
+          (click)="openToast(toast)"
+        >
+          {{ target.actionKey | transloco }} <span class="toast-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+      <button
+        class="toast-close"
+        type="button"
+        [attr.aria-label]="'notifications.dismiss' | transloco"
+        (click)="dismiss(toast)"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </article>
+  }
+</div>

@@ -1,6 +1,7 @@
 package com.example.demo.repository;
 
 import com.example.demo.entities.User;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,6 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 /** Consultas de las credenciales compartidas de cada cuenta. */
 public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findByEmailIgnoreCase(String email);
+
+    // Cuentas que tienen un rol. Las notificaciones de recepción, limpieza, mantenimiento y administración se copian a cada una.
+    List<User> findByRoles_Name(String name);
 
     // Cambia solo la preferencia y evita sobrescribir credenciales modificadas en paralelo.
     @Modifying

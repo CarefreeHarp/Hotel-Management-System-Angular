@@ -41,6 +41,13 @@
       }
     </nav>
   }
+  <!-- La campana queda en la barra también en pantallas angostas, donde la cuenta pasa al menú lateral. -->
+  <!-- Se carga por separado para no aumentar el paquete inicial de toda la aplicación. -->
+  @if (notificationAudience; as audience) {
+    @defer (on immediate) {
+      <app-notification-bell [audience]="audience" />
+    }
+  }
   @if (!compactHeader) {
     <div class="admin-actions">
       <ng-container [ngTemplateOutlet]="accountActions" />

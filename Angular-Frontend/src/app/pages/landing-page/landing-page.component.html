@@ -13,5 +13,12 @@
   <app-hotel-video (fullscreenChange)="isHeaderHidden = $event" />
   <app-suites />
   <app-landing-services />
+  <!-- Las reseñas se cargan por separado para no aumentar el paquete inicial de toda la aplicación. -->
+  <!-- on immediate reutiliza el disparador que ya usan otras partes; on viewport sumaba su propio código al paquete. -->
+  @defer (on immediate) {
+    <app-guest-reviews />
+  } @placeholder {
+    <div class="reviews-placeholder" aria-hidden="true"></div>
+  }
 </main>
 <app-footer />

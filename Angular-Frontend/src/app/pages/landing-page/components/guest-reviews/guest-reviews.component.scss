@@ -1,0 +1,131 @@
+// Misma estructura que las demás secciones de la landing: marca de agua, encabezado y contenido.
+:host {
+  display: block;
+}
+p,
+ul,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+.reviews-section {
+  position: relative;
+  overflow: hidden;
+  padding: var(--gap-section) var(--pad-inline);
+  background: var(--page-gradient);
+  color: var(--text);
+}
+.reviews-watermark {
+  position: absolute;
+  top: clamp(1rem, 4vw, 3rem);
+  inset-inline-end: clamp(1.5rem, 5vw, 4rem);
+  font-family: var(--font-display);
+  font-size: var(--text-decorative);
+  line-height: 0.75;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+  color: var(--watermark);
+  pointer-events: none;
+  user-select: none;
+}
+.reviews-heading {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  margin-bottom: 2.5rem;
+
+  .eyebrow {
+    flex-basis: 100%;
+  }
+  .section-title {
+    margin-bottom: 0;
+  }
+}
+.reviews-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.reviews-average {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--accent-text);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.reviews-count {
+  margin-top: 0.3rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+.star-row {
+  display: flex;
+  gap: 0.15rem;
+
+  svg {
+    fill: transparent;
+    stroke: var(--accent-text);
+    stroke-width: 1.4;
+  }
+  svg.is-filled {
+    fill: var(--accent-text);
+  }
+}
+.reviews-grid {
+  position: relative;
+  display: grid;
+  // auto-fit reparte el ancho entre las reseñas que haya, también cuando son pocas.
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.25rem;
+  list-style: none;
+}
+.review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line-accent);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+
+  blockquote {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: var(--text-l);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+
+    &::before {
+      content: "“";
+    }
+    &::after {
+      content: "”";
+    }
+  }
+
+  footer {
+    display: grid;
+    gap: 0.15rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-xs);
+
+    strong {
+      font-size: var(--text-s);
+      font-weight: 600;
+    }
+    span {
+      color: var(--text-muted);
+    }
+  }
+}
+.reviews-note {
+  position: relative;
+  color: var(--text-muted);
+  font-size: var(--text-s);
+}

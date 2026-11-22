@@ -27,6 +27,7 @@
       <app-reservation-history
         [reservations]="reservations"
         (cancellationRequested)="requestCancellation($event)"
+        (rated)="applyRating($event)"
         [guestName]="client.name + ' ' + client.lastName"
       />
       <footer class="detail-actions">

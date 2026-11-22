@@ -53,11 +53,14 @@ public class BookingService {
     private final BookingPaymentValidator paymentValidator;
     // El correo se encola al confirmar la reserva; SMTP no bloquea ni revierte su creación.
     private final ReservationMailService reservationMail;
+    // Los avisos dentro de la web se guardan en la misma transacción que la reserva.
+    private final ReservationNotificationService notifications;
 
     public BookingService(TimeService timeService, SubscriptionRepository subscriptions, RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
             ClientRepository clientRepository, ReservationRules reservationRules,
             ReservationRepository reservationRepository, ReservationBillingService billingService,
-            BookingPaymentValidator paymentValidator, ReservationMailService reservationMail) {
+            BookingPaymentValidator paymentValidator, ReservationMailService reservationMail,
+            ReservationNotificationService notifications) {
         this.timeService = timeService;
         this.subscriptions = subscriptions;
         this.roomRepository = roomRepository;
@@ -68,6 +71,7 @@ public class BookingService {
         this.billingService = billingService;
         this.paymentValidator = paymentValidator;
         this.reservationMail = reservationMail;
+        this.notifications = notifications;
     }
 
     /**
@@ -267,6 +271,10 @@ public class BookingService {
         ReservationDetailDTO detail = billingService.detail(reservation);
         reservationMail.enqueue(
             client.getEmail(),
+            detail
+        );
+        notifications.reservationCreated(
+            reservation,
             detail
         );
         return detail;

@@ -79,7 +79,7 @@ public class SecurityConfig {
                     "/account-email/reset"
                 )
                 .permitAll()
-                // El catálogo y la consulta de disponibilidad se pueden usar antes de iniciar sesión.
+                // El catálogo, la disponibilidad y las reseñas de la landing se pueden usar antes de iniciar sesión.
                 .requestMatchers(
                     HttpMethod.GET,
                     "/auth/google/config",
@@ -88,7 +88,8 @@ public class SecurityConfig {
                     "/reservations/available-room-types",
                     "/reservations/quote",
                     "/services/catalog",
-                    "/services/by-url-name/{urlName}"
+                    "/services/by-url-name/{urlName}",
+                    "/ratings/public"
                 )
                 .permitAll()
                 .requestMatchers(
@@ -221,6 +222,12 @@ public class SecurityConfig {
                     "/reservations/{id}/payments"
                 )
                 .hasAuthority("CLIENT")
+                // Solo el cliente dueño califica su estancia. El controlador compara la reserva con la cuenta.
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/reservations/{id}/rating"
+                )
+                .hasAuthority("CLIENT")
                 .requestMatchers(
                     HttpMethod.PUT,
                     "/reservations/{id}/client"
@@ -269,6 +276,15 @@ public class SecurityConfig {
                 .hasAnyAuthority(
                     "ADMIN",
                     "OPERATOR"
+                )
+                // Cada cuenta lee sus propias notificaciones. El controlador comprueba el área solicitada.
+                .requestMatchers("/notifications/**")
+                .hasAnyAuthority(
+                    "CLIENT",
+                    "ADMIN",
+                    "OPERATOR",
+                    "JANITOR",
+                    "LABORER"
                 )
                 // Los controladores comparan las reservas solicitadas con la identidad autenticada.
                 // Se exige autenticación para toda ruta que no coincida con una excepción anterior.

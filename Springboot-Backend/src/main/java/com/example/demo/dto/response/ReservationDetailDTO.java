@@ -33,7 +33,9 @@ public record ReservationDetailDTO(
     List<PaymentViewDTO> payments,
     List<RefundViewDTO> refunds,
     String roomTypeMainPhoto,
-    boolean discountApplied
+    boolean discountApplied,
+    // Calificación de la estancia. Es null hasta que el cliente la envía después del check-out.
+    RatingDTO rating
 ) {
     public record ChargeDTO(
         Integer itemId,

@@ -5,6 +5,7 @@ import com.example.demo.entities.Reservation;
 import com.example.demo.entities.enums.ReservationStatus;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,6 +33,24 @@ public interface ReservationRepository extends JpaRepository<Reservation, Intege
               AND reservation.checkOutDate <= :day
             """)
     int markNoShows(@Param("day") LocalDate day);
+
+    // Bloquea las mismas reservas que cerrará markNoShows, así el aviso llega exactamente a esos clientes.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT reservation
+            FROM Reservation reservation
+            WHERE reservation.status IN (com.example.demo.entities.enums.ReservationStatus.PENDING,
+                                         com.example.demo.entities.enums.ReservationStatus.CONFIRMED)
+              AND reservation.checkOutDate <= :day
+            """)
+    List<Reservation> lockNoShowCandidates(@Param("day") LocalDate day);
+
+    // Recordatorios de medianoche: reservas en un estado que llegan o salen en una fecha.
+    List<Reservation> findByStatusAndCheckInDate(ReservationStatus status, LocalDate checkInDate);
+
+    List<Reservation> findByStatusAndCheckOutDate(ReservationStatus status, LocalDate checkOutDate);
+
+    List<Reservation> findByStatusInAndCheckInDate(Collection<ReservationStatus> statuses, LocalDate checkInDate);
 
     // PESSIMISTIC_WRITE hace esperar otras escrituras sobre esta reserva hasta que termine la transacción.
     @Lock(LockModeType.PESSIMISTIC_WRITE)

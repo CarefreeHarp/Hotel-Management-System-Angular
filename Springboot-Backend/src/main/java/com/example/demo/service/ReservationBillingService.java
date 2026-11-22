@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.RatingDTO;
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
 import com.example.demo.entities.Folio;
@@ -19,6 +20,7 @@ import com.example.demo.exception.FieldException;
 import com.example.demo.repository.FolioItemRepository;
 import com.example.demo.repository.FolioRepository;
 import com.example.demo.repository.PaymentRepository;
+import com.example.demo.repository.RatingRepository;
 import com.example.demo.repository.RefundRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -40,16 +42,20 @@ public class ReservationBillingService {
     private final PaymentRepository paymentRepository;
     private final RefundRepository refundRepository;
     private final BookingPaymentValidator paymentValidator;
+    // El detalle incluye la calificación de la estancia para que la tarjeta la muestre sin otra consulta.
+    private final RatingRepository ratingRepository;
 
     public ReservationBillingService(TimeService timeService, FolioRepository folioRepository,
             FolioItemRepository folioItemRepository, PaymentRepository paymentRepository,
-            RefundRepository refundRepository, BookingPaymentValidator paymentValidator) {
+            RefundRepository refundRepository, BookingPaymentValidator paymentValidator,
+            RatingRepository ratingRepository) {
         this.timeService = timeService;
         this.folioRepository = folioRepository;
         this.folioItemRepository = folioItemRepository;
         this.paymentRepository = paymentRepository;
         this.refundRepository = refundRepository;
         this.paymentValidator = paymentValidator;
+        this.ratingRepository = ratingRepository;
     }
 
     /** Crea los cargos con su precio contratado y registra el pago inicial si existe. */
@@ -391,7 +397,11 @@ public class ReservationBillingService {
             room == null ? null : room
                 .getRoomType()
                 .getMainPhoto(),
-            reservation.isDiscountApplied()
+            reservation.isDiscountApplied(),
+            ratingRepository
+                .findByReservation_ReservationId(reservation.getReservationId())
+                .map(RatingDTO::fromRating)
+                .orElse(null)
         );
     }
 

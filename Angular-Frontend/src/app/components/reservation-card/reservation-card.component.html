@@ -173,42 +173,11 @@
       </div>
     </div>
     <footer class="booking-actions">
-      @if (!staff && detail
-        .reservation
-        .status === "CHECKED_OUT") {
-        <div class="review-prompt">
-          <p>{{ 'reservationCard.rateTitle' | transloco }}</p>
-          <div
-            class="review-stars"
-            role="group"
-            [attr.aria-label]="'reservationCard.rateLabel' | transloco"
-          >
-            @for (star of stars; track star) {
-              <button
-                class="star-button"
-                type="button"
-                [class.is-selected]="star <= selectedRating"
-                [attr.aria-label]="
-                  (star === 1 ? 'reservationCard.rateOne' : 'reservationCard.rateMany')
-                    | transloco: { count: star }
-                "
-                [attr.aria-pressed]="star === selectedRating"
-                (click)="selectedRating = star"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  width="25"
-                  height="25"
-                >
-                  <path
-                    d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"
-                  />
-                </svg>
-              </button>
-            }
-          </div>
-        </div>
+      @if (showsRating) {
+        <!-- La calificación se carga por separado para no aumentar el paquete inicial de toda la aplicación. -->
+        @defer (on immediate) {
+          <app-reservation-rating [detail]="detail" [staff]="staff" (rated)="forwardRating($event)" />
+        }
       }
       <button [id]="'reservation-details-' + detail
         .reservation

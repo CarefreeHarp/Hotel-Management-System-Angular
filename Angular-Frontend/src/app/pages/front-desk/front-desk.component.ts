@@ -24,6 +24,7 @@ import { ButtonComponent } from '../../components/button/button.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
 import { FrontDeskBoardDTO, RoomToPrepareDTO, StayDTO } from '../../models/dto/response/front-desk-response-dto';
 import { FrontDeskService } from '../../services/front-desk.service';
+import { NotificationService } from '../../services/notification.service';
 import { OperatorService } from '../../services/operator.service';
 import { ReservationService } from '../../services/reservation.service';
 import { RoomService } from '../../services/room.service';
@@ -123,6 +124,7 @@ export class FrontDeskComponent {
   private readonly frontDesk = inject(FrontDeskService);
   private readonly reservations = inject(ReservationService);
   private readonly rooms = inject(RoomService);
+  private readonly notifications = inject(NotificationService);
   private readonly reloadSubject = new Subject<void>();
   private readonly actionSubject = new Subject<DeskAction>();
   private readonly toastSubject = new Subject<void>();
@@ -189,6 +191,12 @@ export class FrontDeskComponent {
       takeUntilDestroyed(),
     )
       .subscribe(() => (this.notice = null));
+    // Un aviso nuevo de recepción (habitación lista, llegada, cancelación...) recarga el tablero sin pulsar Refresh.
+    this
+      .notifications
+      .arrivals('OPERATOR')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.refresh());
   }
 
   checkIn(stay: StayDTO): void {

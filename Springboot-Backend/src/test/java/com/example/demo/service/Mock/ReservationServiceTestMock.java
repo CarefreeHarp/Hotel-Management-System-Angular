@@ -13,6 +13,7 @@ import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.RoomRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import com.example.demo.service.ReservationBillingService;
+import com.example.demo.service.ReservationNotificationService;
 import com.example.demo.service.ReservationRules;
 import com.example.demo.service.ReservationServiceImpl;
 import java.time.LocalDate;
@@ -57,6 +58,10 @@ public class ReservationServiceTestMock {
 
     @Mock
     private OperatorRepository operatorRepository;
+
+    // Las reglas de las notificaciones tienen su propia prueba. Aquí solo se evita guardarlas.
+    @Mock
+    private ReservationNotificationService notifications;
 
     // Spy conserva el comportamiento real del reloj. Los repositorios y las reglas marcados Mock siguen siendo simulados.
     // El publicador vacío mantiene el reloj independiente del planificador de Spring en esta prueba unitaria.

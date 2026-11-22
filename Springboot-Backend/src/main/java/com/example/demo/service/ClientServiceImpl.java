@@ -4,6 +4,8 @@ package com.example.demo.service;
 import com.example.demo.dto.response.ClientDetailDTO;
 import com.example.demo.dto.response.ClientListDTO;
 import com.example.demo.entities.Client;
+import com.example.demo.entities.Notification;
+import com.example.demo.entities.enums.NotificationType;
 import com.example.demo.exception.FieldException;
 import com.example.demo.repository.ClientRepository;
 import com.example.demo.service.interfaces.ClientService;
@@ -30,15 +32,18 @@ public class ClientServiceImpl implements ClientService {
     private final AccountEmailService accountEmail;
     private final PasswordEncoder passwords;
     private final RoleService roles;
+    private final NotificationService notifications;
 
     public ClientServiceImpl(ClientRepository clientRepository, ReservationService reservationService, SubscriptionService subscriptionService,
-            AccountEmailService accountEmail, PasswordEncoder passwords, RoleService roles) {
+            AccountEmailService accountEmail, PasswordEncoder passwords, RoleService roles,
+            NotificationService notifications) {
         this.clientRepository = clientRepository;
         this.reservationService = reservationService;
         this.subscriptionService = subscriptionService;
         this.accountEmail = accountEmail;
         this.passwords = passwords;
         this.roles = roles;
+        this.notifications = notifications;
     }
 
     @Override
@@ -112,7 +117,15 @@ public class ClientServiceImpl implements ClientService {
         client.setEmailVerified(!emailChanged && registeredClient.isEmailVerified());
 
         clientRepository.save(client);
-        if (emailChanged) accountEmail.confirmation(client);
+        if (emailChanged) {
+            accountEmail.confirmation(client);
+            // C24: la sesión actual sigue abierta, pero el próximo acceso exige confirmar el correo nuevo.
+            notifications.notifyClient(client, Notification
+                .builder()
+                .type(NotificationType.EMAIL_CONFIRMATION_PENDING)
+                .detail(client.getEmail())
+                .build());
+        }
     }
 
     @Override

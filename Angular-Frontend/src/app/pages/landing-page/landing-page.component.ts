@@ -12,6 +12,8 @@ import { FooterComponent } from '../../components/footer/footer.component';
 import { HeaderComponent } from '../../components/header/header.component';
 import { HeroComponent } from './components/hero/hero.component';
 import { HotelVideoComponent } from './components/hotel-video/hotel-video.component';
+// Import propio: Angular solo carga aparte la sección si nada más comparte esta línea.
+import { GuestReviewsComponent } from './components/guest-reviews/guest-reviews.component';
 import { LandingServicesComponent } from './components/landing-services/landing-services.component';
 import { SuitesComponent } from './components/suites/suites.component';
 
@@ -24,6 +26,7 @@ import { SuitesComponent } from './components/suites/suites.component';
     HotelVideoComponent,
     SuitesComponent,
     LandingServicesComponent,
+    GuestReviewsComponent,
     TranslocoPipe,
   ],
   templateUrl: './landing-page.component.html',

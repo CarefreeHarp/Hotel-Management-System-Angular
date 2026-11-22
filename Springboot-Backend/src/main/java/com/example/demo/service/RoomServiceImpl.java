@@ -32,12 +32,16 @@ public class RoomServiceImpl implements RoomService {
 
     private final ReservationRepository reservationRepository;
 
+    // Avisa a recepción y a los trabajadores cuando cambia el estado físico de una habitación.
+    private final RoomNotificationService notifications;
+
     public RoomServiceImpl(TimeService timeService, RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
-            ReservationRepository reservationRepository) {
+            ReservationRepository reservationRepository, RoomNotificationService notifications) {
         this.timeService = timeService;
         this.roomRepository = roomRepository;
         this.roomTypeRepository = roomTypeRepository;
         this.reservationRepository = reservationRepository;
+        this.notifications = notifications;
     }
 
     @Override
@@ -86,9 +90,16 @@ public class RoomServiceImpl implements RoomService {
         checkNumberIsFree(room.getNumber(), registeredRoom.getRoomId());
         resolveRoomType(room);
 
+        // El estado anterior se guarda antes de save: la entidad administrada recibe los valores nuevos.
+        RoomStatus previousStatus = registeredRoom.getStatus();
         // Se conserva el id al cambiar el número físico.
         room.setRoomId(registeredRoom.getRoomId());
-        roomRepository.save(room);
+        Room saved = roomRepository.save(room);
+        if (saved.getStatus() != previousStatus && saved.getStatus() == RoomStatus.CLEANING) {
+            notifications.needsCleaning(saved);
+        } else if (saved.getStatus() != previousStatus && saved.getStatus() == RoomStatus.MAINTENANCE) {
+            notifications.needsMaintenance(saved);
+        }
     }
 
     @Override
@@ -142,6 +153,7 @@ public class RoomServiceImpl implements RoomService {
         boolean guestInside = reservationRepository.existsByRoom_RoomIdAndStatus(roomId, ReservationStatus.CHECKED_IN);
         registeredRoom.setStatus(guestInside ? RoomStatus.OCCUPIED : RoomStatus.AVAILABLE);
         roomRepository.save(registeredRoom);
+        notifications.ready(registeredRoom);
     }
 
     private void checkCanDeactivate(int roomId) {

@@ -1,5 +1,6 @@
 package com.example.demo.security;
 
+import com.example.demo.entities.enums.NotificationAudience;
 import com.example.demo.repository.ClientRepository;
 import com.example.demo.repository.OperatorRepository;
 import com.example.demo.repository.ReservationRepository;
@@ -63,6 +64,31 @@ public class ResourceAccessService {
 
     public void requireStaff() {
         if (!hasRole("ADMIN") && !hasRole("OPERATOR")) {
+            deny();
+        }
+    }
+
+    // Cuenta autenticada de la petición. Las notificaciones se leen siempre de esta cuenta.
+    public Integer currentUserId() {
+        return authenticatedUserId();
+    }
+
+    // Cuenta que ejecuta la operación, o null en los procesos de medianoche que no tienen sesión.
+    public Integer actingUserId() {
+        Authentication authentication = SecurityContextHolder
+            .getContext()
+            .getAuthentication();
+        return authentication != null && authentication.getPrincipal() instanceof Integer userId ? userId : null;
+    }
+
+    // Recepción y administración actúan en nombre del hotel. Distingue, por ejemplo, quién canceló una reserva.
+    public boolean isStaff() {
+        return hasRole("ADMIN") || hasRole("OPERATOR");
+    }
+
+    // Cada área de notificaciones coincide con un rol. Una cuenta solo lee las áreas de sus propios roles.
+    public void requireAudience(NotificationAudience audience) {
+        if (audience == null || !hasRole(audience.name())) {
             deny();
         }
     }

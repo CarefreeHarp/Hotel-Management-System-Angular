@@ -1,5 +1,6 @@
+import { ViewportScroller } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, Injector, OnInit, afterNextRender, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, translate } from '@jsverse/transloco';
@@ -12,11 +13,13 @@ import { ClientInfoComponent } from '../../components/client-info/client-info.co
 import { HeaderComponent } from '../../components/header/header.component';
 import { PageHeadingComponent } from '../../components/page-heading/page-heading.component';
 import { ReservationHistoryComponent } from '../../components/reservation-history/reservation-history.component';
+import { ReservationRated } from '../../components/reservation-card/reservation-card.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
 import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
 import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
 import { ClientService } from '../../services/client.service';
 import { AuthService } from '../../services/auth.service';
+import { NotificationService } from '../../services/notification.service';
 import { ReservationService } from '../../services/reservation.service';
 import { apiErrorMessage } from '../../utils/api-error';
 import { SessionService } from '../../services/session.service';
@@ -54,9 +57,12 @@ export class ClientProfileComponent implements OnInit {
   private readonly actionSubject = new Subject<void>();
   private readonly clients = inject(ClientService);
   private readonly reservationsService = inject(ReservationService);
+  private readonly notifications = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly scroller = inject(ViewportScroller);
+  private readonly injector = inject(Injector);
   client: ClientDetailDTO | undefined;
   reservations: ReservationDetailDTO[] = [];
   isLoading = true;
@@ -119,7 +125,52 @@ export class ClientProfileComponent implements OnInit {
         this.client = data?.client;
         this.reservations = data?.reservations ?? [];
         this.isLoading = false;
+        this.scrollToFragment();
       });
+
+    // Un aviso nuevo (check-out, pago, cambio del hotel) significa que alguna reserva cambió mientras la página
+    // estaba abierta. Se recargan las reservas sin vaciar la pantalla, como en Recepción y el panel de trabajadores.
+    // Así, al tocar "Calificar estancia" la tarjeta ya muestra las estrellas sin salir del perfil.
+    this
+      .notifications
+      .arrivals('CLIENT')
+      .pipe(
+      switchMap(() => {
+        const id = this.session.clientId();
+        return id === undefined || this.isLoading ? EMPTY : this
+          .reservationsService
+          .history(id)
+          // Un fallo de esta recarga conserva la lista actual; la siguiente notificación lo reintenta.
+          .pipe(catchError(() => EMPTY));
+      }),
+      takeUntilDestroyed(this.destroyRef),
+    )
+      .subscribe((reservations) => {
+        this.reservations = reservations;
+        this.scrollToFragment();
+      });
+  }
+
+  /** Actualiza la reserva calificada: la tarjeta muestra las estrellas y sale del filtro "pendiente de calificar". */
+  applyRating(event: ReservationRated): void {
+    this.reservations = this
+      .reservations
+      .map((detail) =>
+      detail
+        .reservation
+        .reservationId === event.reservationId ? { ...detail, rating: event.rating } : detail,
+    );
+  }
+
+  /**
+   * El aviso de check-out enlaza a la tarjeta de la estancia (#reservation-card-ID). El router intenta
+   * desplazarse al navegar, cuando las reservas aún no han cargado; aquí se repite tras dibujarlas.
+   */
+  private scrollToFragment(): void {
+    const fragment = this.route.snapshot.fragment;
+    if (fragment) {
+      afterNextRender(() => this.scroller.scrollToAnchor(fragment), { injector: this.injector });
+    }
   }
   get pendingCancellation(): ReservationDetailDTO | undefined {
     return this

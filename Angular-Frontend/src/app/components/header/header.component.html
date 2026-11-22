@@ -31,7 +31,20 @@
   /></a>
   @if (!compactHeader) {
     <div class="header-actions">
+      @if (hasClientArea) {
+        <!-- La campana se carga por separado para no aumentar el paquete inicial de toda la aplicación. -->
+        @defer (on immediate) {
+          <app-notification-bell [audience]="'CLIENT'" />
+        }
+      }
       <ng-container [ngTemplateOutlet]="accountActions" />
+    </div>
+  } @else if (hasClientArea) {
+    <!-- En pantallas angostas la cuenta va al menú lateral, pero la campana sigue visible en la barra. -->
+    <div class="header-actions">
+      @defer (on immediate) {
+        <app-notification-bell [audience]="'CLIENT'" />
+      }
     </div>
   }
   <app-header-menu #publicMenu [links]="menuLinks">
