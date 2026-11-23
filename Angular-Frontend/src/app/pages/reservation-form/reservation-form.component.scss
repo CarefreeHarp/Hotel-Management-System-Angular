@@ -105,3 +105,38 @@
   .editor-panel,
   .preview-panel { padding: 1.1rem; }
 }
+
+.client-editor {
+  display: grid;
+  gap: 1.25rem;
+
+  > a,
+  > button {
+    justify-self: start;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+  }
+}
+
+.edit-room-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0.6rem;
+  }
+}
+
+.client-editor .preview-panel dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+}

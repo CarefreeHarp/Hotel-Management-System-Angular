@@ -68,6 +68,9 @@
             .roomTypeName }}</p>
         </div>
       </section>
+      @if (guestBeforeEditor) {
+        <ng-container [ngTemplateOutlet]="guestInfo" />
+      }
       @if (editing) {
         <ng-content select="[reservationEditor]" />
       } @else {
@@ -157,14 +160,9 @@
           </div>
         </dl>
       </section>
-      <section aria-labelledby="guest-title">
-        <h2 id="guest-title">{{ 'reservationContent.guestInfo' | transloco }}</h2>
-        @if (client; as guest) {
-          <app-client-info [client]="guest" />
-        } @else {
-          <p>{{ 'reservationContent.guestUnavailable' | transloco }}</p>
-        }
-      </section>
+      @if (!guestBeforeEditor) {
+        <ng-container [ngTemplateOutlet]="guestInfo" />
+      }
     </div>
     <aside [attr.aria-label]="'reservationContent.pricingLabel' | transloco">
       <ng-content select="[reservationPreview]" />
@@ -172,3 +170,14 @@
     </aside>
   </div>
 }
+
+<ng-template #guestInfo>
+  <section aria-labelledby="guest-title">
+    <h2 id="guest-title">{{ 'reservationContent.guestInfo' | transloco }}</h2>
+    @if (client; as guest) {
+      <app-client-info [client]="guest" />
+    } @else {
+      <p>{{ 'reservationContent.guestUnavailable' | transloco }}</p>
+    }
+  </section>
+</ng-template>

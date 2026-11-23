@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
+import com.example.demo.dto.response.RoomTypeListDTO;
 import com.example.demo.entities.Operator;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Reservation;
@@ -127,7 +128,43 @@ public class ReservationServiceImpl implements ReservationService {
         notifications.hotelChanged(current, before, billingService.detail(current));
     }
 
-    /** El cliente edita estancias futuras. durante la estancia solo añade servicios. Conserva tipo y estado. */
+    // La consulta ignora la ocupación de la propia reserva. La disponibilidad se vuelve a validar al guardar.
+    @Override
+    public List<RoomTypeListDTO> listClientEditRoomTypes(
+        Integer reservationId,
+        Integer clientId,
+        LocalDate checkIn,
+        LocalDate checkOut,
+        Integer guests
+    ) {
+        Reservation current = clientReservation(
+            reservationId,
+            clientId
+        );
+        checkUpcomingClientEdit(current);
+        reservationRules.checkDates(
+            checkIn,
+            checkOut,
+            false
+        );
+        if (guests == null || guests < 1) {
+            throw invalid("guestCount", "Enter at least one guest.");
+        }
+        return roomRepository
+            .findAvailableForBooking(
+                checkIn,
+                checkOut,
+                guests,
+                reservationId
+            )
+            .stream()
+            .map(Room::getRoomType)
+            .distinct()
+            .map(RoomTypeListDTO::fromRoomType)
+            .toList();
+    }
+
+    /** El cliente cambia una estancia futura. Una vez alojado solo puede añadir servicios. */
     @Override
     public void updateClientReservation(Integer id, Integer clientId, Reservation input) {
         Reservation current = clientReservation(id, clientId);
@@ -153,20 +190,36 @@ public class ReservationServiceImpl implements ReservationService {
                     throw invalid("services", "Existing services cannot be removed during the stay. You can only add services.");
                 }
             }
-        } else if ((current.getStatus() != ReservationStatus.PENDING && current.getStatus() != ReservationStatus.CONFIRMED)
-                || current
-                    .getCheckInDate()
-                    .isBefore(timeService.getCurrentDate())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only upcoming pending or confirmed reservations can be modified.");
+            if (input.getRoom() != null && !reservationRules.roomTypeId(input)
+                .equals(reservationRules.roomTypeId(current))) {
+                throw invalid("roomType", "The room type cannot be changed during the stay.");
+            }
+        } else {
+            checkUpcomingClientEdit(current);
         }
         if (current.getRoom() == null) {
             throw invalid("roomType", "This reservation has no assigned room. Please contact the hotel.");
         }
-        input.setRoom(current.getRoom());
+        if (input.getRoom() == null || current.getStatus() == ReservationStatus.CHECKED_IN) {
+            input.setRoom(current.getRoom());
+        }
         input.setStatus(current.getStatus());
         ReservationDetailDTO before = billingService.detail(current);
         applyUpdate(current, input);
         notifications.clientChanged(current, before, billingService.detail(current));
+    }
+
+    private void checkUpcomingClientEdit(Reservation current) {
+        boolean editableStatus = current.getStatus() == ReservationStatus.PENDING
+            || current.getStatus() == ReservationStatus.CONFIRMED;
+        if (!editableStatus || current
+            .getCheckInDate()
+            .isBefore(timeService.getCurrentDate())) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Only upcoming pending or confirmed reservations can be modified."
+            );
+        }
     }
 
     /** Abono y cambios financieros comparten el bloqueo para no cobrar o devolver sobre un saldo desactualizado. */

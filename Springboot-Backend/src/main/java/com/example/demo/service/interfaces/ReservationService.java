@@ -2,6 +2,7 @@ package com.example.demo.service.interfaces;
 
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
+import com.example.demo.dto.response.RoomTypeListDTO;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Reservation;
 import java.time.LocalDate;
@@ -36,8 +37,17 @@ public interface ReservationService {
     /** Actualiza estancia, servicios y estado junto con el folio en una sola transacción. */
     void updateReservation(Integer reservationId, Reservation reservation);
 
-    /** Edición del cliente sin permitir cambios de dueño, tipo de habitación o estado enviados en el cuerpo. */
+    /** Edita la estancia del cliente sin aceptar cambios de dueño ni de estado desde el cuerpo. */
     void updateClientReservation(Integer reservationId, Integer clientId, Reservation reservation);
+
+    /** Lista tipos disponibles al cambiar una reserva propia. La consulta no aparta una habitación. */
+    List<RoomTypeListDTO> listClientEditRoomTypes(
+        Integer reservationId,
+        Integer clientId,
+        LocalDate checkIn,
+        LocalDate checkOut,
+        Integer guests
+    );
 
     /** Añade un pago CARD validado y devuelve el saldo actualizado. */
     ReservationDetailDTO addClientPayment(Integer reservationId, Integer clientId, Payment payment);

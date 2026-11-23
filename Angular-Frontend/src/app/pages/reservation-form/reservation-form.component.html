@@ -4,6 +4,98 @@
   <app-header [solid]="true" />
 }
 <main class="reservation-page">
+  @if (!staff) {
+    <div class="reservation-container client-editor">
+      <a appButton variant="secondary" [routerLink]="detail ? detailUrl : backUrl">
+        {{ 'common.actions.back' | transloco }}
+      </a>
+      <h1>{{ 'reservationContent.editEyebrow' | transloco }}</h1>
+      @if (loading || checkingAvailability) {
+        <app-skeleton variant="detail" [label]="'reservations.detail.loading' | transloco" />
+      }
+      @if (!checkingAvailability && detail; as item) {
+        @switch (editStep) {
+          @case ('dates') {
+            <app-booking-dates [stay]="editStay" (continueBooking)="checkEditAvailability($event)" />
+          }
+          @case ('room-types') {
+            <h2>{{ 'booking.roomTypes.title' | transloco }}</h2>
+            <div class="edit-room-options">
+              @for (type of availableTypes; track type.roomTypeId) {
+                <article class="editor-panel">
+                  <img [src]="type.mainPhoto" alt="" loading="lazy" />
+                  <h3>{{ type.name }}</h3>
+                  <p>{{ 'booking.roomTypes.upToGuests' | transloco: { count: type.maxCapacity } }}</p>
+                  <p>{{ (type.roomTypeId === item.reservation.roomTypeId ? item.nightlyPrice : type.nightlyPrice) | currency: 'COP' : 'symbol' : '1.0-2' }}</p>
+                  <button appButton type="button" (click)="chooseEditRoom(type.roomTypeId)">
+                    {{ 'booking.roomTypes.select' | transloco }}
+                  </button>
+                </article>
+              } @empty {
+                <p>{{ 'booking.roomTypes.empty' | transloco }}</p>
+              }
+            </div>
+            <button appButton variant="secondary" type="button" (click)="editStep = 'dates'">
+              {{ 'booking.changeDates' | transloco }}
+            </button>
+          }
+          @case ('services') {
+            <section class="editor-panel">
+              <app-reservation-fields
+                [form]="form"
+                [services]="services"
+                [originalServiceIds]="originalServiceIds"
+                [showStay]="false"
+                [servicesOnly]="servicesOnly"
+              />
+              <div class="form-actions">
+                @if (!servicesOnly) {
+                  <button appButton variant="secondary" type="button" (click)="editStep = 'room-types'">
+                    {{ 'booking.previousStep' | transloco }}
+                  </button>
+                }
+                <button appButton type="button" (click)="editStep = 'review'">
+                  {{ 'reservations.form.preview' | transloco }}
+                </button>
+              </div>
+            </section>
+          }
+          @case ('review') {
+            <section class="preview-panel">
+              <h2>{{ 'reservations.form.preview' | transloco }}</h2>
+              <dl>
+                <div><dt>{{ 'reservationContent.checkIn' | transloco }}</dt><dd>{{ editStay.checkIn }}</dd></div>
+                <div><dt>{{ 'reservationContent.checkOut' | transloco }}</dt><dd>{{ editStay.checkOut }}</dd></div>
+                <div><dt>{{ 'reservationContent.guests' | transloco }}</dt><dd>{{ editStay.guests }}</dd></div>
+                <div><dt>{{ 'rooms.fields.roomType' | transloco }}</dt><dd>{{ selectedRoomTypeName }}</dd></div>
+                <div><dt>{{ 'reservations.form.recalculatedTotal' | transloco }}</dt><dd>{{ previewTotal | currency: 'COP' : 'symbol' : '1.0-2' }}</dd></div>
+                <div><dt>{{ 'reservations.form.alreadyPaid' | transloco }}</dt><dd>{{ editPaidTotal | currency: 'COP' : 'symbol' : '1.0-2' }}</dd></div>
+                @if (refundPreview > 0) {
+                  <div><dt>{{ 'reservations.form.refundAfterSaving' | transloco }}</dt><dd>{{ refundPreview | currency: 'COP' : 'symbol' : '1.0-2' }}</dd></div>
+                } @else {
+                  <div><dt>{{ 'reservationContent.balance' | transloco }}</dt><dd>{{ editBalancePreview | currency: 'COP' : 'symbol' : '1.0-2' }}</dd></div>
+                }
+              </dl>
+              <p>{{ 'reservations.form.savedNote' | transloco }}</p>
+              <div class="form-actions">
+                <button appButton variant="secondary" type="button" [disabled]="saving" (click)="editStep = 'services'">
+                  {{ 'booking.previousStep' | transloco }}
+                </button>
+                <button id="reservation-save" appButton type="button" [disabled]="saving" (click)="save()">
+                  {{ (saving ? 'common.saving' : 'reservations.form.save') | transloco }}
+                </button>
+              </div>
+            </section>
+          }
+        }
+      }
+      @if (error) {
+        <p class="form-alert" role="alert">{{ error }}</p>
+      } @else if (submitted && form.invalid) {
+        <p class="form-alert" role="alert">{{ 'common.checkFields' | transloco }}</p>
+      }
+    </div>
+  } @else {
   <div class="reservation-container">
     <div class="cash-actions">
       <a appButton variant="secondary" [routerLink]="backUrl">{{
@@ -36,7 +128,13 @@
       }
       @if (cashSaved) { <p role="status">{{ 'reservations.detail.paymentSaved' | transloco }}</p> }
       <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <app-reservation-content [detail]="item" [client]="client" [staffViewTitleKey]="staffViewTitleKey" [editing]="true">
+        <app-reservation-content
+          [detail]="item"
+          [client]="client"
+          [staffViewTitleKey]="staffViewTitleKey"
+          [editing]="true"
+          [guestBeforeEditor]="base === '/operator'"
+        >
           <fieldset reservationEditor class="editor-panel" [disabled]="saving || payingCash">
             <legend class="eyebrow">{{ (staff ? 'reservations.form.legendStaff' : 'reservations.form.legend') | transloco }}</legend>
             <app-reservation-fields
@@ -84,4 +182,5 @@
       </form>
     }
   </div>
+  }
 </main>

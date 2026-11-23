@@ -18,6 +18,7 @@ import {
 } from '../models/dto/response/booking-response-dto';
 import { BookingDraft, BookingStay } from '../models/booking';
 import { ReservationDTO } from '../models/dto/response/reservation-dto';
+import { RoomTypeListDTO } from '../models/dto/response/room-type-list-dto';
 import { ReservationStatus } from '../models/enums/reservation-status';
 
 export interface ReservationUpdate extends BookingDraft {
@@ -139,13 +140,27 @@ export class ReservationService {
       body
     );
   }
-  /** La edición del cliente no envía estado, precios ni tipo de habitación. */
+  availableForEdit(
+    id: number,
+    clientId: number,
+    stay: BookingStay,
+  ): Observable<RoomTypeListDTO[]> {
+    return this
+      .http
+      .get<RoomTypeListDTO[]>(
+        `${this.apiUrl}/${id}/edit-room-types`,
+        { params: { ...stay, clientId } },
+      );
+  }
+
+  /** La edición del cliente envía el tipo elegido sin enviar estado ni precios. */
   updateForClient(
     id: number,
     clientId: number,
     draft: BookingDraft
   ): Observable<void> {
     const body: ReservationClientUpdateRequestDTO = {
+      room: { roomType: { roomTypeId: draft.roomTypeId } },
       checkInDate: draft.checkIn,
       checkOutDate: draft.checkOut,
       guestCount: draft.guests,

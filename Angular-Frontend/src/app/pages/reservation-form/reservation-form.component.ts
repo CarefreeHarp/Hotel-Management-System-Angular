@@ -1,3 +1,4 @@
+import { BookingDatesComponent } from '../book-now/components/booking-dates/booking-dates.component';
 import { AtlanBenefitComponent } from '../../components/atlan-benefit/atlan-benefit.component';
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -26,10 +27,11 @@ import { HeaderComponent } from '../../components/header/header.component';
 import { ReservationContentComponent } from '../../components/reservation-content/reservation-content.component';
 import { SkeletonComponent } from '../../components/skeleton/skeleton.component';
 import { ReservationDetailDTO } from '../../models/dto/response/booking-response-dto';
-import { canModifyReservation, canPayReservation, MAX_PAYMENT, MIN_PAYMENT, MILLISECONDS_PER_DAY } from '../../models/booking';
+import { BookingStay, canModifyReservation, canPayReservation, MAX_PAYMENT, MIN_PAYMENT, MILLISECONDS_PER_DAY } from '../../models/booking';
 import { ClientDetailDTO } from '../../models/dto/response/client-detail-dto';
 import { RoomTypeListDTO } from '../../models/dto/response/room-type-list-dto';
 import { ServiceListDTO } from '../../models/dto/response/service-list-dto';
+import { ActivationStatus } from '../../models/enums/activation-status';
 import { ClientService } from '../../services/client.service';
 import { ReservationService } from '../../services/reservation.service';
 import { RoomTypeService } from '../../services/room-type.service';
@@ -49,6 +51,7 @@ import {
   selector: 'app-reservation-form',
   imports: [AtlanBenefitComponent,
     SkeletonComponent,
+    BookingDatesComponent,
     CurrencyPipe,
     // FormsModule controla el formulario de cobro en efectivo, que no usa FormGroup, como en el detalle de la reserva.
     // Sin él, el navegador enviaba ese formulario por su cuenta, recargaba la página y el pago no se registraba.
@@ -100,6 +103,9 @@ export class ReservationFormComponent {
         .find((type) => type.roomTypeId === roomTypeId)
         ?.maxCapacity,
   });
+  editStep: 'dates' | 'room-types' | 'services' | 'review' = 'dates';
+  availableTypes: RoomTypeListDTO[] = [];
+  checkingAvailability = false;
   loading = true;
   saving = false;
   submitted = false;
@@ -212,11 +218,46 @@ export class ReservationFormComponent {
   get backUrl(): string {
     return this.staff ? `${this.base}/reservations` : '/profile';
   }
+  get editStay(): BookingStay {
+    const { checkIn, checkOut, guests } = this
+      .form
+      .getRawValue();
+    return {
+      checkIn,
+      checkOut,
+      guests,
+    };
+  }
+  get selectedRoomTypeName(): string | undefined {
+    const selectedId = this
+      .form
+      .controls.roomTypeId.value;
+    return this
+      .roomTypes
+      .find((type) => type.roomTypeId === selectedId)
+      ?.name ?? this.detail?.reservation.roomTypeName;
+  }
+  get editBalancePreview(): number {
+    return Math.max(0, this.previewTotal - this.editPaidTotal);
+  }
+  get editPaidTotal(): number {
+    const detail = this.detail;
+    if (!detail) {
+      return 0;
+    }
+    // El importe comprometido con Wompi ya no se puede usar para cubrir la estancia.
+    const pendingRefunds = detail.refunds
+      .filter((refund) => refund.refundMethod === 'WOMPI' && refund.status === 'PENDING')
+      .reduce(
+        (total, refund) => total + refund.amount,
+        0,
+      );
+    return Math.round((detail.paidTotal - pendingRefunds) * 100) / 100;
+  }
   get refundPreview(): number {
     // Redondear a centavos evita mostrar residuos de las operaciones decimales de JavaScript.
-    return Math.max(0, Math.round(((this
-      .detail
-      ?.paidTotal ?? 0) - this.previewTotal) * 100) / 100);
+    const paidTotal = this.staff ? this.detail?.paidTotal ?? 0 : this.editPaidTotal;
+    return Math.max(0, Math.round((paidTotal - this.previewTotal) * 100) / 100);
   }
   // La vista previa conserva cargos contratados y solo toma el precio actual de los servicios nuevos.
   get previewOriginalTotal(): number {
@@ -242,7 +283,7 @@ export class ReservationFormComponent {
     }
     let charges = 0;
     for (const charge of detail.charges) {
-      if (charge.serviceId === undefined || draft
+      if (typeof charge.serviceId !== 'number' || draft
         .serviceIds
         .includes(charge.serviceId)) {
         charges += charge.subtotal;
@@ -312,10 +353,33 @@ export class ReservationFormComponent {
             roomTypes: this
               .types
               .getAll(),
-            services: this
-              .hotelServices
-              .getAll(),
+            services: this.staff
+              ? this.hotelServices.getAll()
+              : this.hotelServices.getCatalog().pipe(
+                map((catalog) => catalog.map((service) => ({
+                  ...service,
+                  activationStatus: ActivationStatus.ACTIVE,
+                }))),
+              ),
           }).pipe(
+            // El catálogo público omite servicios inactivos. Se recuperan los ya contratados para conservarlos visibles.
+            switchMap((data) => {
+              if (this.staff) {
+                return of(data);
+              }
+              const missingIds = data.detail.charges
+                .map((charge) => charge.serviceId)
+                .filter((serviceId): serviceId is number => typeof serviceId === 'number')
+                .filter((serviceId) => !data.services.some((service) => service.serviceId === serviceId));
+              if (missingIds.length === 0) {
+                return of(data);
+              }
+              return forkJoin([...new Set(missingIds)].map((serviceId) => this.hotelServices.getById(serviceId)))
+                .pipe(map((contracted) => ({
+                  ...data,
+                  services: [...data.services, ...contracted],
+                })));
+            }),
             switchMap((data) => {
               const clientId = data
                 .detail
@@ -366,7 +430,7 @@ export class ReservationFormComponent {
         for (const charge of data
           .detail
           .charges) {
-          if (charge.serviceId !== undefined) {
+          if (typeof charge.serviceId === 'number') {
             this
               .originalServiceIds
               .push(charge.serviceId);
@@ -388,6 +452,7 @@ export class ReservationFormComponent {
           status: item.status,
           serviceIds: this.originalServiceIds,
         });
+        this.editStep = this.servicesOnly ? 'services' : 'dates';
         if (this.servicesOnly) {
           for (const name of ['checkIn', 'checkOut', 'guests', 'roomTypeId', 'status'] as const) {
             this
@@ -398,6 +463,48 @@ export class ReservationFormComponent {
         }
       });
   }
+  // El borrador se queda en pantalla. La consulta orienta al cliente sin apartar ni liberar habitaciones.
+  checkEditAvailability(stay: BookingStay): void {
+    const clientId = this.session.clientId();
+    const detail = this.detail;
+    if (!detail || clientId === undefined || this.checkingAvailability) {
+      return;
+    }
+    this.form.patchValue(stay);
+    this.availableTypes = [];
+    this.error = '';
+    this.checkingAvailability = true;
+    this.reservations
+      .availableForEdit(
+        detail.reservation.reservationId,
+        clientId,
+        stay,
+      )
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => { this.checkingAvailability = false; }),
+      )
+      .subscribe({
+        next: (types) => {
+          if (this.detail === detail && this.session.clientId() === clientId) {
+            this.availableTypes = types;
+            this.editStep = 'room-types';
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          if (this.detail === detail) {
+            this.error = apiErrorMessage(error);
+          }
+        },
+      });
+  }
+
+  chooseEditRoom(roomTypeId: number): void {
+    this.form.controls.roomTypeId.setValue(roomTypeId);
+    this.editStep = 'services';
+    this.error = '';
+  }
+
   save(): void {
     this
       .saveSubject
@@ -405,7 +512,7 @@ export class ReservationFormComponent {
   }
 
   private saveChanges(): Observable<unknown> {
-    if (this.saving || this.payingCash || this.loading || !this.detail) {
+    if (this.saving || this.payingCash || this.loading || !this.detail || (!this.staff && this.editStep !== 'review')) {
       return EMPTY;
     }
     const clientId = this.session.clientId();

@@ -8,6 +8,7 @@ import com.example.demo.dto.response.BookingFloorRoomDTO;
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
 import com.example.demo.dto.response.RoomTypeAvailabilityDTO;
+import com.example.demo.dto.response.RoomTypeListDTO;
 import com.example.demo.dto.request.ReservationCreateRequestDTO;
 import com.example.demo.dto.request.ReservationStaffUpdateRequestDTO;
 import com.example.demo.dto.request.ReservationClientUpdateRequestDTO;
@@ -169,7 +170,29 @@ public class ReservationController {
         );
     }
 
-    /** El cuerpo solo aporta fechas, huéspedes y servicios. La pertenencia se comprueba en el servicio. */
+    // El JWT debe corresponder al dueño antes de excluir la reserva de la búsqueda.
+    @GetMapping("/{id}/edit-room-types")
+    public List<RoomTypeListDTO> listClientEditRoomTypes(
+        @PathVariable Integer id,
+        @RequestParam Integer clientId,
+        @RequestParam LocalDate checkIn,
+        @RequestParam LocalDate checkOut,
+        @RequestParam Integer guests
+    ) {
+        access.requireOwnReservation(
+            id,
+            clientId
+        );
+        return reservationService.listClientEditRoomTypes(
+            id,
+            clientId,
+            checkIn,
+            checkOut,
+            guests
+        );
+    }
+
+    /** Cambia la estancia del cliente autenticado y ajusta el folio existente. */
     @PutMapping("/{id}/client")
     public void updateClientReservation(
         @PathVariable Integer id,

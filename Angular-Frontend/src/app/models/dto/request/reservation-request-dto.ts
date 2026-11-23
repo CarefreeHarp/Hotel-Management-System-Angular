@@ -5,6 +5,7 @@ export interface ReservationClientUpdateRequestDTO {
   checkInDate: string;
   checkOutDate: string;
   guestCount: number;
+  room?: { roomType: { roomTypeId: number } };
   services: { serviceId: number }[];
 }
 

@@ -215,6 +215,8 @@ public class DataLoader implements CommandLineRunner {
         Client emma = saveClient("Emma", "Thompson", "1001001001", "3001001001",
                 "emma.thompson@example.com", "Emma2026!",
                 "https://images.unsplash.com/photo-1494790108377-be9c29b29330", "GB");
+        emma.getUser()
+            .setPreferredLanguage("es");
         // El 25 de diciembre permite probar la prioridad del saludo de cumpleaños sobre el de Navidad.
         DecorationCalendar.applyBirthday(
             emma.getUser(),
@@ -637,13 +639,22 @@ public class DataLoader implements CommandLineRunner {
     private void seedStaffExamples() {
         List<Administrator> administrators = new ArrayList<>();
         for (int index = 0; index < 5; index++) {
+            String email = "admin" + (index + 1) + "@atlansuites.com";
             String encodedPassword = passwords.encode("Admin2026!");
+            User user = createDemoUser(
+                email,
+                encodedPassword,
+                "ADMIN"
+            );
+            if (index == 0) {
+                user.setPreferredLanguage("es");
+            }
             Administrator administrator = Administrator
                 .builder()
                     .name("Administrator " + (index + 1))
-                    .email("admin" + (index + 1) + "@atlansuites.com")
+                    .email(email)
                     .password(encodedPassword)
-                    .user(createDemoUser("admin" + (index + 1) + "@atlansuites.com", encodedPassword, "ADMIN"))
+                    .user(user)
                     .build();
             entityManager.persist(administrator);
             administrators.add(administrator);

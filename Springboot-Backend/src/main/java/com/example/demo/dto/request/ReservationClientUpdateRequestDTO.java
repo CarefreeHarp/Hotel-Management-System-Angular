@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Recibe los cambios que puede solicitar el cliente sobre su estancia y servicios.
- * El servicio conserva el tipo de habitación y el estado tras comprobar la pertenencia y las reglas de edición.
+ * El tipo es opcional para conservar la habitación contratada si el cliente no solicita otro tipo.
  */
 public record ReservationClientUpdateRequestDTO(
     @NotNull(message = "Choose a check-in date.")
@@ -21,7 +21,8 @@ public record ReservationClientUpdateRequestDTO(
         message = "Enter at least one guest."
     )
     Integer guestCount,
-    List<ServiceReferenceDTO> services
+    List<ServiceReferenceDTO> services,
+    BookingRoomReferenceDTO room
 ) {
     public Reservation toReservation() {
         Reservation reservation = new Reservation();
@@ -39,6 +40,9 @@ public record ReservationClientUpdateRequestDTO(
                     .map(service -> service == null ? null : service.toService())
                     .toList()
             );
+        }
+        if (room != null) {
+            reservation.setRoom(room.toRoom());
         }
         return reservation;
     }
