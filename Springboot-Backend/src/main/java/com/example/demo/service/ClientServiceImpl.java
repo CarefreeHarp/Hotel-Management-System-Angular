@@ -72,8 +72,8 @@ public class ClientServiceImpl implements ClientService {
         client.setGoogleSubject(null);
 
         checkUniqueFields(client, null);
-        // Solo el servidor decide si el correo está confirmado y guarda una contraseña derivada.
-        client.setEmailVerified(false);
+        // El alta admite el acceso inmediato. Solo un cambio posterior de correo puede dejarlo pendiente.
+        client.setEmailVerified(true);
         roles.checkEmailAvailable(
             client.getEmail(),
             null
@@ -89,7 +89,6 @@ public class ClientServiceImpl implements ClientService {
         // País de origen opcional: sin elegir queda «sin informar» (ZZ).
         client.setCountryCode(GuestOrigins.normalize(client.getCountryCode()));
         clientRepository.save(client);
-        accountEmail.confirmation(client);
     }
 
     @Override
@@ -133,7 +132,7 @@ public class ClientServiceImpl implements ClientService {
             reservationService.moveHolderCountry(clientId, previousCountry, client.getCountryCode());
         }
         if (emailChanged) {
-            accountEmail.confirmation(client);
+            accountEmail.sendEmailChangeConfirmation(client);
             // C24: la sesión actual sigue abierta, pero el próximo acceso exige confirmar el correo nuevo.
             notifications.notifyClient(client, Notification
                 .builder()

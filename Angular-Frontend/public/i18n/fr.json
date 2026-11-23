@@ -51,7 +51,7 @@
   },
   "emailAccount": {
     "here": "Ici",
-    "resendAccountEmail": "Renvoyer la confirmation du compte par e-mail",
+    "resendChangedEmail": "Renvoyer la confirmation de la nouvelle adresse e-mail",
     "forgotQuestion": "Mot de passe oublié ?",
     "forgot": "Récupérer le mot de passe",
     "resend": "Renvoyer la confirmation",
@@ -65,9 +65,9 @@
     "mismatch": "Les mots de passe ne correspondent pas.",
     "requested": "Si un compte admissible existe, vous recevrez un e-mail. Vérifiez aussi les courriers indésirables.",
     "completed": "Terminé. Vous pouvez vous connecter.",
-    "registered": "Compte créé. Confirmez votre e-mail avant de vous connecter. Si l’envoi n’est pas configuré, contactez l’hôtel.",
+    "registered": "Compte créé. Vous pouvez maintenant vous connecter.",
     "invalid": "Ce lien est invalide, expiré ou déjà utilisé. Demandez-en un nouveau.",
-    "unverified": "Confirmez votre e-mail avant de vous connecter. Vous pouvez demander une nouvelle confirmation ci-dessous."
+    "unverified": "Confirmez votre nouvelle adresse e-mail avant de vous connecter. Vous pouvez demander un autre lien ci-dessous."
   },
   "googleAuth": {
     "title": "Se connecter avec Google",

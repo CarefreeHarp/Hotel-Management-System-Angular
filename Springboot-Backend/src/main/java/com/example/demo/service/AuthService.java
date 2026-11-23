@@ -34,6 +34,7 @@ public class AuthService {
     private final OperatorRepository operators;
     private final WorkerRepository workers;
     private final JWTGenerator tokens;
+    private final AccountEmailService accountEmail;
 
     public AuthService(
         AuthenticationManager authenticationManager,
@@ -42,7 +43,8 @@ public class AuthService {
         AdministratorRepository administrators,
         OperatorRepository operators,
         WorkerRepository workers,
-        JWTGenerator tokens
+        JWTGenerator tokens,
+        AccountEmailService accountEmail
     ) {
         this.authenticationManager = authenticationManager;
         this.users = users;
@@ -51,11 +53,12 @@ public class AuthService {
         this.operators = operators;
         this.workers = workers;
         this.tokens = tokens;
+        this.accountEmail = accountEmail;
     }
 
     /**
      * Autentica el correo y la contraseña mediante Spring Security.
-     * Rechaza las credenciales incorrectas y exige correo confirmado a los perfiles de cliente.
+     * Rechaza las credenciales incorrectas y comprueba si un cliente tiene un cambio de correo pendiente.
      */
     @Transactional(readOnly = true)
     public LoginResponseDTO login(LoginRequestDTO credentials) {
@@ -86,8 +89,7 @@ public class AuthService {
                 HttpStatus.UNAUTHORIZED,
                 "Incorrect email or password."
             ));
-        // Solo después de comprobar la contraseña se revisa si el perfil de cliente confirmó su correo.
-        // Un correo sin confirmar recibe 403 y no obtiene un token de la aplicación.
+        // Solo después de comprobar la contraseña se revisa si el cliente cambió su correo y debe confirmarlo.
         boolean hasClientRole = account
             .getRoles()
             .stream()
@@ -96,7 +98,7 @@ public class AuthService {
             Client client = clients
                 .findByEmailIgnoreCase(account.getEmail())
                 .orElseThrow();
-            if (!client.isEmailVerified()) {
+            if (accountEmail.isEmailChangePending(client)) {
                 throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Confirm your email before signing in."

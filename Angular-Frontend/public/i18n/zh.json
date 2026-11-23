@@ -51,7 +51,7 @@
   },
   "emailAccount": {
     "here": "点击此处",
-    "resendAccountEmail": "重新发送账户确认邮件",
+    "resendChangedEmail": "重新发送更改邮箱的确认链接",
     "forgotQuestion": "忘记密码？",
     "forgot": "找回密码",
     "resend": "重新发送确认邮件",
@@ -65,9 +65,9 @@
     "mismatch": "两次密码不一致。",
     "requested": "如果存在符合条件的账户，您将收到邮件。请同时检查垃圾邮件。",
     "completed": "完成，现在可以登录。",
-    "registered": "账户已创建，请确认邮箱后登录。若未配置邮件发送，请联系酒店。",
+    "registered": "账户已创建。现在可以登录了。",
     "invalid": "链接无效、已过期或已使用，请重新申请。",
-    "unverified": "请先确认邮箱，可以在下方重新申请确认邮件。"
+    "unverified": "请先确认新邮箱再登录。你可以在下方申请新链接。"
   },
   "googleAuth": {
     "title": "使用 Google 登录",

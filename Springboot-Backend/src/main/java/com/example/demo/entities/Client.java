@@ -51,10 +51,10 @@ public class Client {
     @JsonIgnore
     @Column(name = "google_subject", unique = true)
     private String googleSubject;
-    // Los registros anteriores se conservan verificados; el registro nuevo lo fija explícitamente en false.
     @JsonIgnore
     @Builder.Default
     @Column(name = "email_verified", nullable = false, columnDefinition = "boolean default true")
+    // El alta permite iniciar sesión. Cambiar el correo deja el nuevo buzón pendiente de confirmación.
     private boolean emailVerified = true;
     @Column(nullable = false, length = 60)
     @NotBlank(message = "Enter the first name.")

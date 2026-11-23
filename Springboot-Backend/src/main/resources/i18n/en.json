@@ -221,7 +221,7 @@
   },
   "emailAccount": {
     "here": "Here",
-    "resendAccountEmail": "Resend account confirmation email",
+    "resendChangedEmail": "Resend confirmation for a changed email address",
     "forgotQuestion": "Forgot your password?",
     "forgot": "Recover password",
     "resend": "Resend confirmation",
@@ -235,9 +235,9 @@
     "mismatch": "Passwords do not match.",
     "requested": "If an eligible account exists, you will receive an email. Check your inbox and spam folder.",
     "completed": "Done. You can now sign in.",
-    "registered": "Account created. Confirm your email before signing in. If delivery is not configured, contact the hotel.",
+    "registered": "Account created. You can now sign in.",
     "invalid": "This link is invalid, expired or already used. Request a new one.",
-    "unverified": "Confirm your email before signing in. You can request another confirmation below."
+    "unverified": "Confirm your new email address before signing in. You can request another link below."
   },
   "reservationFinance": {
     "priceDetails": "Price details",

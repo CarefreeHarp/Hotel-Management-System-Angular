@@ -16,6 +16,7 @@ import { nationalId, phoneNumber, requiredText } from '../../utils/form-validato
 import { birthdayPayload } from '../../utils/birthday';
 import { UNKNOWN_COUNTRY } from '../../utils/countries';
 import { BirthdayFieldsComponent } from '../birthday-fields/birthday-fields.component';
+import { ButtonComponent } from '../button/button.component';
 import { CountryFieldComponent } from '../country-field/country-field.component';
 
 // Contrato mínimo de la biblioteca oficial: el callback recibe un token firmado, no una contraseña.
@@ -69,7 +70,13 @@ function loadGoogle(): Promise<void> {
 /** Acceso de clientes con Google y formulario para los datos que Google no entrega. */
 @Component({
   selector: 'app-google-sign-in',
-  imports: [ReactiveFormsModule, TranslocoPipe, BirthdayFieldsComponent, CountryFieldComponent],
+  imports: [
+    ReactiveFormsModule,
+    TranslocoPipe,
+    BirthdayFieldsComponent,
+    ButtonComponent,
+    CountryFieldComponent,
+  ],
   templateUrl: './google-sign-in.component.html',
   styleUrl: './google-sign-in.component.scss',
 })

@@ -45,8 +45,19 @@ public class AccountEmailService {
         this.frontend = frontend.replaceAll("/+$", "");
     }
 
-    public void confirmation(Client client) {
-        issue(client, "VERIFY", 86400);
+    /** Encola el enlace para confirmar un correo cambiado en el perfil. */
+    public void sendEmailChangeConfirmation(Client client) {
+        issue(
+            client,
+            "VERIFY",
+            86400
+        );
+    }
+
+    /** Las altas antiguas que esperaban confirmación no habían generado un aviso de cambio. */
+    @Transactional(readOnly = true)
+    public boolean isEmailChangePending(Client client) {
+        return !client.isEmailVerified() && notifications.hasEmailChangeNotice(client.getUser());
     }
 
     public void request(String email, boolean recovery) {
@@ -60,8 +71,8 @@ public class AccountEmailService {
             .orElseThrow();
         if (recovery) {
             issue(client, "RESET", 1800);
-        } else if (!client.isEmailVerified()) {
-            confirmation(client);
+        } else if (isEmailChangePending(client)) {
+            sendEmailChangeConfirmation(client);
         }
     }
 

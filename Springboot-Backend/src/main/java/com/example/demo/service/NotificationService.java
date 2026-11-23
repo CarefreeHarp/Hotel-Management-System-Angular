@@ -107,6 +107,15 @@ public class NotificationService {
         return feed(userId, audience);
     }
 
+    /** Identifica un cambio al correo actual aunque el cliente ya haya leído el aviso. */
+    public boolean hasEmailChangeNotice(User user) {
+        return notifications.existsByUser_IdAndTypeAndDetailIgnoreCase(
+            user.getId(),
+            NotificationType.EMAIL_CONFIRMATION_PENDING,
+            user.getEmail()
+        );
+    }
+
     /** Retira los avisos de un tipo que ya no requieren acción, por ejemplo al confirmar el correo nuevo. */
     public void markTypeRead(User user, NotificationType type) {
         if (user != null) {

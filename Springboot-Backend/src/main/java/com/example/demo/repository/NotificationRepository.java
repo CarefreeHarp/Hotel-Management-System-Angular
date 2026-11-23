@@ -21,6 +21,13 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
 
     long countByUser_IdAndAudienceAndReadAtIsNull(Integer userId, NotificationAudience audience);
 
+    // Leer el aviso no confirma el cambio. La búsqueda también incluye los avisos ya leídos.
+    boolean existsByUser_IdAndTypeAndDetailIgnoreCase(
+        Integer userId,
+        NotificationType type,
+        String detail
+    );
+
     // Una cuenta solo puede leer o marcar sus propias notificaciones.
     Optional<Notification> findByNotificationIdAndUser_Id(Integer notificationId, Integer userId);
 

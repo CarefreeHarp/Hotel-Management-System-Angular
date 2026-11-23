@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * Recibe los datos necesarios para registrar un cliente y su contraseña inicial.
- * El servicio comprueba los datos únicos y gestiona la contraseña y la verificación del correo.
+ * El servicio comprueba los datos únicos y guarda la contraseña derivada para el acceso inmediato.
  */
 public record ClientCreateRequestDTO(
     @NotBlank(message = "Enter the first name.")

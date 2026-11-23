@@ -51,7 +51,7 @@
   },
   "emailAccount": {
     "here": "Aqui",
-    "resendAccountEmail": "Reenviar confirmação de conta por e-mail",
+    "resendChangedEmail": "Reenviar confirmação de alteração de e-mail",
     "forgotQuestion": "Esqueceu sua senha?",
     "forgot": "Recuperar senha",
     "resend": "Reenviar confirmação",
@@ -65,9 +65,9 @@
     "mismatch": "As senhas não coincidem.",
     "requested": "Se existir uma conta válida, você receberá um e-mail. Confira também o spam.",
     "completed": "Pronto. Você já pode entrar.",
-    "registered": "Conta criada. Confirme seu e-mail antes de entrar. Se o envio não estiver configurado, entre em contato com o hotel.",
+    "registered": "Conta criada. Você já pode entrar.",
     "invalid": "O link é inválido, expirou ou já foi usado. Solicite outro.",
-    "unverified": "Confirme seu e-mail antes de entrar. Você pode solicitar outra confirmação abaixo."
+    "unverified": "Confirme seu novo e-mail antes de entrar. Você pode solicitar outro link abaixo."
   },
   "googleAuth": {
     "title": "Entrar com o Google",

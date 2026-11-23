@@ -47,6 +47,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -131,6 +132,7 @@ public class DataLoader implements CommandLineRunner {
         seedDecemberFloorExamples();
         // Se agregan al final para conservar los identificadores de los ejemplos anteriores.
         seedGuestOriginExamples();
+        seedDanielSubscriptionExample();
     }
 
     private void seedRoomInventory() {
@@ -959,6 +961,40 @@ public class DataLoader implements CommandLineRunner {
                 .services(new ArrayList<>(List.of(breakfast)))
                 .build());
         saveReservationFolio(reservation, new BigDecimal[0]);
+    }
+
+    /** Crea al cliente de demostración con un vencimiento fijo y el folio de su primer periodo. */
+    private void seedDanielSubscriptionExample() {
+        String email = "daniramirezva@gmail.com";
+        // La cuenta usa un correo real. La clave aleatoria permite el acceso con Google sin publicar una contraseña.
+        String password = UUID
+            .randomUUID()
+            .toString();
+        saveClient(
+            "Daniel",
+            "Ramirez",
+            "1001001011",
+            "3001001011",
+            email,
+            password,
+            null,
+            "CO"
+        );
+
+        LocalDate renewalDate = LocalDate.of(
+            2027,
+            1,
+            1
+        );
+        // El inicio se calcula hacia atrás para conservar el ciclo de 30 días con esa fecha de renovación.
+        LocalDateTime periodStart = renewalDate
+            .minusDays(30)
+            .atStartOfDay();
+        saveSubscriptionExample(
+            email,
+            periodStart,
+            SubscriptionStatus.UP_TO_DATE
+        );
     }
 
     /** El primer pago precede a la afiliación. Un caso atrasado añade un intento rechazado en su vencimiento. */

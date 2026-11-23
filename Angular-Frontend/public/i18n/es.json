@@ -51,7 +51,7 @@
   },
   "emailAccount": {
     "here": "Aquí",
-    "resendAccountEmail": "Reenviar confirmación de cuenta al correo electrónico",
+    "resendChangedEmail": "Reenviar confirmación de cambio de correo",
     "forgotQuestion": "¿Olvidaste tu contraseña?",
     "forgot": "Recuperar contraseña",
     "resend": "Reenviar confirmación",
@@ -65,9 +65,9 @@
     "mismatch": "Las contraseñas no coinciden.",
     "requested": "Si existe una cuenta válida, recibirás un correo. Revisa tu bandeja y la carpeta de spam.",
     "completed": "Listo. Ya puedes iniciar sesión.",
-    "registered": "Cuenta creada. Confirma tu correo antes de entrar. Si el envío no está configurado, contacta al hotel.",
+    "registered": "Cuenta creada. Ya puedes iniciar sesión.",
     "invalid": "El enlace es inválido, caducó o ya fue utilizado. Solicita uno nuevo.",
-    "unverified": "Confirma tu correo antes de entrar. Puedes solicitar otra confirmación abajo."
+    "unverified": "Confirma tu nuevo correo antes de iniciar sesión. Puedes solicitar otro enlace abajo."
   },
   "googleAuth": {
     "title": "Iniciar sesión con Google",

@@ -212,7 +212,7 @@
           "response": []
         },
         {
-          "name": "Reenviar confirmación",
+          "name": "Reenviar confirmación de cambio de correo",
           "request": {
             "method": "POST",
             "header": [

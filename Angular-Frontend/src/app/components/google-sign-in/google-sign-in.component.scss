@@ -23,8 +23,6 @@ input:focus {
   outline-offset: 2px;
   background: var(--surface-inset-focus);
 }
-button { font: inherit; padding: .75rem; border: 1px solid #aaa; border-radius: .5rem; }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: .6; }
+.profile-action { padding: .9rem 1.5rem; }
 // Impide iniciar otra solicitud mientras se procesa el token recibido.
 .blocked { pointer-events: none; opacity: .6; }
