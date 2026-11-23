@@ -218,6 +218,8 @@ When a client without a subscription opens Book now, a dismissible dialog introd
 
 `SubscriptionService` owns these transactions. Client and subscription locks serialize competing charges, cancellations and manual payments. Subscription payments contribute to approved collections, with separate reservation and subscription figures. Rejected attempts remain in the client's subscription history but are excluded from accounting totals and displays. A rejected renewal queues an email with a PDF explaining the 72-hour grace period. If the deadline expires without payment, the automatic cancellation queues a separate email explaining the loss of benefits and inviting the client to subscribe again.
 
+On a fresh demonstration database, `daniramirezva@gmail.com` and `proyectodevicers@gmail.com` can sign in with Google. Both accounts start with an up-to-date AtlanPlus+ subscription, a paid first period and a renewal date of January 1, 2027. Both start without a Wompi payment source.
+
 ## Wompi configuration
 
 Spring Boot reads `wompi_public_key`, `wompi_private_key`, `wompi_event_secret` and `wompi_integrity_secret` from `Springboot-Backend/.env` or the process environment. `WOMPI_ENVIRONMENT` defaults to `sandbox` and requires the matching test credentials. Set `FRONTEND_URL` to the frontend origin for checkout returns. The temporary `WOMPI_EVENTS_URL` value is `https://backend.example.invalid/wompi/events`. When the backend is deployed, set the public URL ending in `/wompi/events` and register it in the Wompi Sandbox dashboard. Setting the environment variable alone does not register the webhook.
