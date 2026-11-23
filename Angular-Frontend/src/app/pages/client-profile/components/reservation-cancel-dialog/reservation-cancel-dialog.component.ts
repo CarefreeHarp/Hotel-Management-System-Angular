@@ -1,8 +1,13 @@
 import { AfterViewInit, Component, ElementRef, Input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
-import { Subject } from 'rxjs';
+import { exhaustMap, Subject, timer } from 'rxjs';
 import { ButtonComponent } from '../../../../components/button/button.component';
+import { prefersReducedMotion } from '../../../../utils/motion';
+
+// Duración del fundido de cierre definido en el SCSS del diálogo.
+const CLOSE_DURATION = 90;
 
 /** Confirma la cancelación con texto exacto. El diálogo nativo limita el foco y permite salir con Escape. */
 @Component({
@@ -23,6 +28,7 @@ export class ReservationCancelDialogComponent implements AfterViewInit, OnDestro
   @ViewChild('dialog') private dialog?: ElementRef<HTMLDialogElement>;
   private readonly confirmedSubject = new Subject<void>();
   private readonly dismissedSubject = new Subject<void>();
+  private readonly closeSubject = new Subject<void>();
   @Output() readonly confirmed = this
     .confirmedSubject
     .asObservable();
@@ -32,6 +38,26 @@ export class ReservationCancelDialogComponent implements AfterViewInit, OnDestro
   // La frase cambia con el idioma. se traduce al crear el diálogo.
   readonly confirmationPhrase = translate('profile.cancel.phrase');
   confirmationText = '';
+
+  constructor() {
+    // El perfil retira el diálogo al recibir dismissed: se avisa cuando termina el fundido de cierre.
+    // exhaustMap ignora un segundo Escape o clic mientras el diálogo se desvanece.
+    this
+      .closeSubject
+      .pipe(
+      exhaustMap(() => {
+        this
+          .dialog
+          ?.nativeElement
+          .close();
+        return timer(prefersReducedMotion() ? 0 : CLOSE_DURATION);
+      }),
+      takeUntilDestroyed(),
+    )
+      .subscribe(() => this
+        .dismissedSubject
+        .next());
+  }
 
   ngAfterViewInit(): void {
     this
@@ -56,11 +82,7 @@ export class ReservationCancelDialogComponent implements AfterViewInit, OnDestro
       return;
     }
     this
-      .dialog
-      ?.nativeElement
-      .close();
-    this
-      .dismissedSubject
+      .closeSubject
       .next();
   }
 

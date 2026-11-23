@@ -186,6 +186,7 @@ export class ReservationFieldsComponent {
   @Input() originalServiceIds: number[] = [];
   @Input() submitted = false;
   @Input() clientMode = false;
+  @Input() showStay = true;
   @Input() servicesOnly = false;
   // La inasistencia la determina el coordinador al vencer la estancia, no el selector de edición.
   readonly statuses = Object

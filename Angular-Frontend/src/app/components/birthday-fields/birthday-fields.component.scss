@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+// Mismo aspecto que los demás campos: sin el borde del fieldset y con la leyenda como etiqueta.
+.birthday-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  margin-bottom: 0.45rem;
+  padding: 0;
+  color: var(--text);
+  font-size: var(--text-s);
+  font-weight: 700;
+}
+
+// El mes ocupa más que el día. En pantallas estrechas siguen en la misma fila.
+.birthday-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.birthday-hint {
+  margin: 0.2rem 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}

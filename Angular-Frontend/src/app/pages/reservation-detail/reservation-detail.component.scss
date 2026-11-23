@@ -23,6 +23,15 @@
   }
 }
 
+// Reseña del huésped en el detalle del personal, con el mismo marco que el panel de efectivo.
+.reservation-review {
+  margin: 1rem 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line-accent);
+  border-radius: 1rem;
+  background: var(--surface-2);
+}
+
 .cash-payment-panel {
   display: grid;
   gap: 0.75rem;

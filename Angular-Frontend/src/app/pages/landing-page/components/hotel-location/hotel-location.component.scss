@@ -1,0 +1,304 @@
+// Sin encapsulado: MapLibre crea controles, marcador y ventanas fuera de la plantilla.
+// Todas las reglas quedan dentro de app-hotel-location para no afectar al resto de la aplicación.
+app-hotel-location {
+  display: block;
+  // Colores del mapa con la paleta Tinta del hotel. hotel-map.ts los lee para pintar las capas.
+  --map-land: #182027;
+  --map-land-alt: #1c262e;
+  --map-building: #222d36;
+  --map-water: #0e151b;
+  --map-water-label: #6b8aa1;
+  --map-road: #2a3640;
+  --map-road-casing: #212b33;
+  --map-boundary: rgba(211, 174, 123, 0.5);
+  --map-label: #8d9ba6;
+  --map-label-strong: #dfe5ea;
+  --map-label-halo: #11171c;
+  --map-point: #d3ae7b;
+  --map-point-stroke: #0c1218;
+
+  p,
+  h3,
+  ul {
+    margin: 0;
+    padding: 0;
+  }
+
+  .location-section {
+    position: relative;
+    overflow: hidden;
+    padding: var(--gap-section) var(--pad-inline);
+    background: var(--page-gradient);
+    color: var(--text);
+  }
+  .location-watermark {
+    position: absolute;
+    top: clamp(1rem, 4vw, 3rem);
+    inset-inline-end: clamp(1.5rem, 5vw, 4rem);
+    font: 500 var(--text-decorative) / 0.75 var(--font-display);
+    letter-spacing: -0.06em;
+    text-transform: uppercase;
+    color: var(--watermark);
+    pointer-events: none;
+    user-select: none;
+  }
+  .location-heading,
+  .location-views,
+  .location-map-frame,
+  .location-countries {
+    position: relative;
+  }
+  // Presentación a la izquierda y dirección del hotel a la derecha; en pantallas estrechas, una debajo de la otra.
+  .location-heading {
+    display: grid;
+    gap: 1.5rem 4rem;
+    align-items: end;
+    margin-bottom: 2rem;
+    font-size: var(--text-m);
+
+    .eyebrow {
+      font-size: var(--text-s);
+    }
+
+    .section-title {
+      font-size: var(--text-display);
+    }
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+  }
+  .location-intro,
+  .address-text,
+  .countries-text {
+    max-width: 62ch;
+    color: var(--text-muted);
+  }
+  .location-address {
+    display: grid;
+    gap: 0.45rem;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 2px solid var(--line-accent);
+    font-style: normal;
+  }
+  .address-place,
+  .countries-count {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .address-link {
+    justify-self: start;
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .location-views {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 1.25rem;
+    padding: 0.3rem;
+    border: 1px solid var(--line-accent);
+    border-radius: 1.5rem;
+    background: var(--surface-inset);
+
+    button {
+      padding: 0.65rem 1.25rem;
+      border: 0;
+      border-radius: 1.25rem;
+      background: transparent;
+      color: var(--text);
+      font: 600 var(--text-xs) / 1.2 var(--font-body);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  // El mapa ocupa todo el ancho de la sección.
+  .location-map-frame {
+    min-height: clamp(22rem, 62vh, 36rem);
+    overflow: hidden;
+    border: 1px solid var(--line-accent);
+    border-radius: 1rem;
+    background: var(--map-land);
+    box-shadow: var(--shadow-card);
+
+    // Mercator llena siempre el alto: en un teléfono un mapa más alto que ancho recortaría la vista mundial.
+    @media (max-width: 599px) {
+      min-height: 22rem;
+    }
+  }
+  .location-map {
+    position: absolute;
+    inset: 0;
+  }
+  .map-status {
+    position: absolute;
+    inset: 50% 1.5rem auto;
+    transform: translateY(-50%);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: var(--text-s);
+  }
+  .map-status--error {
+    color: var(--warn-fg);
+  }
+  // Vista de clientes: los países van bajo el mapa, también como respaldo si el mapa no carga.
+  .location-countries {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+  }
+  .countries-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+
+    h3 {
+      font: 500 var(--text-l) / 1.2 var(--font-display);
+    }
+  }
+  .country-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+
+    button,
+    .country-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 1rem;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: var(--text-xs);
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+  }
+  .country-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--map-point);
+  }
+
+  // Marcador del hotel: alfiler dorado con el nombre al lado. MapLibre lo coloca con transform y
+  // ancla el borde inferior: el alfiler de 28 px girado 45° termina en punta a 14 + 14√2 ≈ 34 px.
+  .hotel-marker {
+    width: 28px;
+    height: 34px;
+  }
+  .hotel-marker__pin {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--map-point-stroke);
+    border-radius: 50% 50% 50% 0;
+    background: linear-gradient(135deg, #e7c896, var(--accent-strong));
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    transform: rotate(-45deg);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      background: var(--map-point-stroke);
+    }
+  }
+  .hotel-marker__name {
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 34px;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line-accent);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--accent-text);
+    font: 600 var(--text-xs) / 1.3 var(--font-body);
+    white-space: nowrap;
+  }
+
+  // Controles de MapLibre con la paleta del hotel. Sus iconos son oscuros: --icon-filter los aclara en Tinta.
+  .maplibregl-ctrl-group {
+    border: 1px solid var(--line-accent);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+
+    button + button {
+      border-top-color: var(--line);
+    }
+  }
+  .maplibregl-ctrl-icon,
+  .maplibregl-ctrl-attrib-button {
+    filter: var(--icon-filter);
+  }
+  .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    background: var(--surface);
+    color: var(--text-muted);
+
+    a {
+      color: var(--text);
+    }
+  }
+  .maplibregl-popup-content {
+    padding: 0.55rem 2rem 0.55rem 0.9rem;
+    border: 1px solid var(--line-accent);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    color: var(--text);
+    font: 600 var(--text-s) / 1.3 var(--font-body);
+  }
+  .maplibregl-popup-close-button {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+  }
+  .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+    border-top-color: var(--surface);
+  }
+  .maplibregl-popup-anchor-top .maplibregl-popup-tip {
+    border-bottom-color: var(--surface);
+  }
+}
+
+// Bruma: el mapa claro sigue al tema de la página; los puntos usan el dorado más oscuro para contrastar.
+html[data-theme="light"] app-hotel-location {
+  --map-land: #eef1f4;
+  --map-land-alt: #e3e9ee;
+  --map-building: #dbe2e8;
+  --map-water: #c3d3df;
+  --map-water-label: #4d6b82;
+  --map-road: #ffffff;
+  --map-road-casing: #d3dbe2;
+  --map-boundary: rgba(184, 140, 90, 0.65);
+  --map-label: #59616b;
+  --map-label-strong: #27323d;
+  --map-label-halo: #f7f9fb;
+  --map-point: #b88c5a;
+  --map-point-stroke: #ffffff;
+}

@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.entities.AccountToken;
 import com.example.demo.entities.Client;
+import com.example.demo.entities.enums.NotificationType;
 import com.example.demo.repository.AccountTokenRepository;
 import com.example.demo.repository.ClientRepository;
 import java.nio.charset.StandardCharsets;
@@ -28,21 +29,35 @@ public class AccountEmailService {
     private final ClientMailService mail;
     private final PasswordEncoder passwords;
     private final DocumentLanguageService languages;
+    private final NotificationService notifications;
     private final String frontend;
 
     public AccountEmailService(AccountTokenRepository tokens, ClientRepository clients, ClientMailService mail,
-            PasswordEncoder passwords, DocumentLanguageService languages, @Value("${app.frontend-url:http://localhost:4200}") String frontend) {
+            PasswordEncoder passwords, DocumentLanguageService languages, NotificationService notifications,
+            @Value("${app.frontend-url:http://localhost:4200}") String frontend) {
         this.tokens = tokens;
         this.clients = clients;
         this.mail = mail;
         this.passwords = passwords;
         this.languages = languages;
+        this.notifications = notifications;
         // La URL se configura en el servidor; nunca se construye desde el encabezado Host del solicitante.
         this.frontend = frontend.replaceAll("/+$", "");
     }
 
-    public void confirmation(Client client) {
-        issue(client, "VERIFY", 86400);
+    /** Encola el enlace para confirmar un correo cambiado en el perfil. */
+    public void sendEmailChangeConfirmation(Client client) {
+        issue(
+            client,
+            "VERIFY",
+            86400
+        );
+    }
+
+    /** Las altas antiguas que esperaban confirmación no habían generado un aviso de cambio. */
+    @Transactional(readOnly = true)
+    public boolean isEmailChangePending(Client client) {
+        return !client.isEmailVerified() && notifications.hasEmailChangeNotice(client.getUser());
     }
 
     public void request(String email, boolean recovery) {
@@ -56,8 +71,8 @@ public class AccountEmailService {
             .orElseThrow();
         if (recovery) {
             issue(client, "RESET", 1800);
-        } else if (!client.isEmailVerified()) {
-            confirmation(client);
+        } else if (isEmailChangePending(client)) {
+            sendEmailChangeConfirmation(client);
         }
     }
 
@@ -125,6 +140,8 @@ public class AccountEmailService {
         // Usar un enlace enviado al correo también demuestra acceso a ese buzón.
         client.setEmailVerified(true);
         token.setConsumedAt(Instant.now());
+        // El aviso de correo por confirmar (C24) ya no requiere acción.
+        notifications.markTypeRead(client.getUser(), NotificationType.EMAIL_CONFIRMATION_PENDING);
     }
 
     private String digest(String value) {

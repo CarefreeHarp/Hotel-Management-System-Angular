@@ -2,6 +2,7 @@ package com.example.demo.service.interfaces;
 
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
+import com.example.demo.dto.response.RoomTypeListDTO;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Reservation;
 import java.time.LocalDate;
@@ -23,6 +24,12 @@ public interface ReservationService {
 
     int clearClient(Integer clientId);
 
+    /**
+     * El titular corrigió su país de origen: en sus estancias sin terminar, los huéspedes contados con
+     * el país anterior pasan al nuevo. Las estancias terminadas o canceladas conservan su dato.
+     */
+    void moveHolderCountry(Integer clientId, String previousCountry, String currentCountry);
+
     long countByRoom(Integer roomId);
 
     long countByService(Integer serviceId);
@@ -30,8 +37,17 @@ public interface ReservationService {
     /** Actualiza estancia, servicios y estado junto con el folio en una sola transacción. */
     void updateReservation(Integer reservationId, Reservation reservation);
 
-    /** Edición del cliente sin permitir cambios de dueño, tipo de habitación o estado enviados en el cuerpo. */
+    /** Edita la estancia del cliente sin aceptar cambios de dueño ni de estado desde el cuerpo. */
     void updateClientReservation(Integer reservationId, Integer clientId, Reservation reservation);
+
+    /** Lista tipos disponibles al cambiar una reserva propia. La consulta no aparta una habitación. */
+    List<RoomTypeListDTO> listClientEditRoomTypes(
+        Integer reservationId,
+        Integer clientId,
+        LocalDate checkIn,
+        LocalDate checkOut,
+        Integer guests
+    );
 
     /** Añade un pago CARD validado y devuelve el saldo actualizado. */
     ReservationDetailDTO addClientPayment(Integer reservationId, Integer clientId, Payment payment);
@@ -39,8 +55,11 @@ public interface ReservationService {
     /** Registra efectivo recibido por un operario existente y devuelve el saldo actualizado. */
     ReservationDetailDTO addOperatorCashPayment(Integer reservationId, Integer operatorId, Payment payment);
 
-    /** Cancela reserva y folio, reembolsa el pagado neto y conserva estancia, cargos y pagos. */
-    void cancelReservation(Integer reservationId);
+    /**
+     * Cancela reserva y folio, reembolsa el pagado neto y conserva estancia, cargos y pagos.
+     * byHotel indica si canceló el personal: el aviso al cliente y a recepción depende de ello.
+     */
+    void cancelReservation(Integer reservationId, boolean byHotel);
 
     /** Check-in del tablero: la reserva confirmada queda CHECKED_IN y su habitación OCCUPIED. */
     void checkIn(Integer reservationId);

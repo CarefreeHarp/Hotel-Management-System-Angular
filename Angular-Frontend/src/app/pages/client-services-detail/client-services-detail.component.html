@@ -1,6 +1,6 @@
 <app-header [solid]="true" />
 
-<main class="client-detail-page">
+<main class="client-detail-page view-enter-detail">
   @if (state$ | async; as state) {
     @if (state.isLoading) {
       <app-skeleton variant="detail" [label]="'catalog.detail.loading' | transloco" />

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none" stroke="#dfbd8c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Navidad: ramita de pino en diagonal, con agujas que se acortan hacia la punta, y una estrella. -->
+  <!-- Original de la web y de los PDF: Springboot-Backend/src/main/resources/pdf/ornaments/christmas.png se exporta desde aquí. -->
+  <path d="M20 82L64 38"/>
+  <path d="M25.3 76.7l10.3-.5M25.3 76.7l.5-10.3M30.6 71.4l9.5-.5M30.6 71.4l.5-9.5M35.8 66.2l8.8-.5M35.8 66.2l.5-8.8M41.1 60.9l8.1-.4M41.1 60.9l.4-8.1M46.4 55.6l7.4-.4M46.4 55.6l.4-7.4M51.7 50.3l6.7-.3M51.7 50.3l.3-6.7M57 45l6-.3M57 45l.3-6"/>
+  <path d="M75 12.5L77.1 18.1L83.1 18.4L78.4 22.1L80 27.9L75 24.6L70 27.9L71.6 22.1L66.9 18.4L72.9 18.1Z"/>
+</svg>

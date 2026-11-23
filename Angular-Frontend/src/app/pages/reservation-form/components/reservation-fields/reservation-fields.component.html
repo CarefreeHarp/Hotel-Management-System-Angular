@@ -1,3 +1,4 @@
+@if (showStay) {
 <section [formGroup]="form" aria-labelledby="stay-title">
   <h2 id="stay-title">{{ (clientMode ? 'reservationContent.stay' : 'reservations.form.stayAndStatus') | transloco }}</h2>
   <p class="section-description">
@@ -102,6 +103,7 @@
     }
   </div>
 </section>
+}
 <section aria-labelledby="services-title">
   <h2 id="services-title">{{ 'adminHeader.sections.services' | transloco }}</h2>
   <p class="section-description">

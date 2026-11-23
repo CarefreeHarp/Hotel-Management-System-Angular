@@ -1,0 +1,46 @@
+name: Backend checks
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-check:
+    name: Spring Boot make check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect backend changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.before }}
+        run: |
+          # Si Git no puede comparar la base, se ejecuta la suite completa.
+          if git diff --quiet "$BASE_SHA" HEAD -- Springboot-Backend .github/workflows/backend-check.yml; then
+            echo 'backend=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'backend=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Java
+        if: steps.changes.outputs.backend == 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: Springboot-Backend/pom.xml
+
+      - name: Run backend unit and integration tests
+        if: steps.changes.outputs.backend == 'true'
+        working-directory: Springboot-Backend
+        run: make check MAVEN_ARGS='--batch-mode --no-transfer-progress'

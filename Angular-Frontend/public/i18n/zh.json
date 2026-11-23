@@ -51,7 +51,7 @@
   },
   "emailAccount": {
     "here": "点击此处",
-    "resendAccountEmail": "重新发送账户确认邮件",
+    "resendChangedEmail": "重新发送更改邮箱的确认链接",
     "forgotQuestion": "忘记密码？",
     "forgot": "找回密码",
     "resend": "重新发送确认邮件",
@@ -65,9 +65,9 @@
     "mismatch": "两次密码不一致。",
     "requested": "如果存在符合条件的账户，您将收到邮件。请同时检查垃圾邮件。",
     "completed": "完成，现在可以登录。",
-    "registered": "账户已创建，请确认邮箱后登录。若未配置邮件发送，请联系酒店。",
+    "registered": "账户已创建。现在可以登录了。",
     "invalid": "链接无效、已过期或已使用，请重新申请。",
-    "unverified": "请先确认邮箱，可以在下方重新申请确认邮件。"
+    "unverified": "请先确认新邮箱再登录。你可以在下方申请新链接。"
   },
   "googleAuth": {
     "title": "使用 Google 登录",
@@ -190,6 +190,47 @@
     "refundReason": {
       "CANCELLATION": "取消",
       "MODIFICATION": "修改"
+    },
+    "notificationType": {
+      "CHAT_MESSAGE": "新消息",
+      "CHAT_PHOTO": "新照片",
+      "CHAT_REACTION": "新回应",
+      "RESERVATION_PENDING":"已收到预订",
+      "RESERVATION_CONFIRMED": "预订已确认",
+      "PAYMENT_RECEIVED": "已收到付款",
+      "PAYMENT_REMINDER": "待付款",
+      "ARRIVAL_REMINDER": "您的入住明天开始",
+      "RESERVATION_CHANGED_BY_HOTEL": "酒店已修改预订",
+      "NEW_BALANCE_DUE": "新的待付余额",
+      "REFUND_ISSUED": "已退款",
+      "RESERVATION_CANCELLED_BY_HOTEL": "酒店已取消预订",
+      "RESERVATION_DELETED_BY_HOTEL": "酒店已删除预订",
+      "CHECK_IN_COMPLETED": "欢迎入住 Atlan Suites",
+      "DEPARTURE_TODAY": "今天退房",
+      "CHECK_OUT_COMPLETED": "感谢您的入住",
+      "RESERVATION_NO_SHOW": "预订因未入住而关闭",
+      "SUBSCRIPTION_STARTED": "欢迎加入 AtlanPlus+",
+      "SUBSCRIPTION_RENEWAL_SOON": "AtlanPlus+ 即将续费",
+      "SUBSCRIPTION_RENEWED": "AtlanPlus+ 已续费",
+      "SUBSCRIPTION_PAYMENT_REJECTED": "AtlanPlus+ 付款被拒",
+      "SUBSCRIPTION_LAST_DAY": "保留 AtlanPlus+ 的最后一天",
+      "SUBSCRIPTION_EXPIRED": "AtlanPlus+ 已结束",
+      "SUBSCRIPTION_CANCELLED": "AtlanPlus+ 已取消",
+      "EMAIL_CONFIRMATION_PENDING": "请确认您的新邮箱",
+      "ROOM_READY_FOR_ARRIVAL": "房间可办理入住",
+      "ARRIVAL_ROOM_IN_MAINTENANCE": "到店客人的房间正在维修",
+      "CASH_REFUND_TO_DELIVER": "待退还现金",
+      "NEW_ARRIVAL_BOOKED": "新的即将到店预订",
+      "ARRIVAL_CANCELLED": "到店预订已取消",
+      "IN_HOUSE_SERVICES_ADDED": "住客申请了服务",
+      "ARRIVAL_PENDING_PAYMENT": "到店客人仍有待付款",
+      "ROOM_TO_CLEAN": "新的待清洁房间",
+      "URGENT_CLEANING": "紧急清洁",
+      "ROOM_TO_REPAIR": "新的待维修房间",
+      "URGENT_MAINTENANCE": "紧急维修",
+      "CASH_PAYMENT_RECORDED": "已登记现金付款",
+      "REFUND_RECORDED": "已登记退款",
+      "OPERATOR_ASSIGNED": "新操作员归您管理"
     }
   },
   "header": {
@@ -216,6 +257,79 @@
     "theme": {
       "light": "浅色模式",
       "dark": "深色模式"
+    }
+  },
+  "birthdayField": {
+    "legend": "生日（可选）",
+    "month": "月份",
+    "day": "日期",
+    "hint": "只需日期和月份。在您生日当天，酒店首页和您的文件会与您一同庆祝。",
+    "incomplete": "请同时选择月份和日期，或两者都留空。"
+  },
+  "countryField": {
+    "label": "原籍国家/地区",
+    "unknown": "未填写",
+    "hint": "选填。您的预订会将所有住客计入此国家/地区；首页地图只显示国家/地区，从不显示姓名。"
+  },
+  "assistant": {
+    "open": "打开预订助手",
+    "fab": "规划您的住宿",
+    "title": "预订助手",
+    "subtitle": "按酒店规则查询空房和价格",
+    "close": "关闭预订助手",
+    "log": "与预订助手的对话",
+    "intro": "您好！告诉我您的日期、入住人数和需求，我会为您查询空房和价格。",
+    "suggestionsLabel": "建议",
+    "suggestions": {
+      "weekend": "下个周末两人入住一间客房",
+      "family": "一月份四口之家入住一间套房",
+      "services": "你们提供哪些服务？"
+    },
+    "typing": "助手正在输入…",
+    "inputLabel": "发给助手的消息",
+    "placeholder": "输入您的消息…",
+    "send": "发送",
+    "emptyReply": "我无法回答这个问题。您能换一种说法吗？",
+    "errors": {
+      "unavailable": "助手暂时无法使用。您仍可通过“立即预订”进行预订。",
+      "tooMany": "您发送的消息过多，请稍等几分钟。",
+      "generic": "消息发送失败，请重试。"
+    },
+    "quote": {
+      "title": "您的选择",
+      "guests": "住客：{{ count }}",
+      "nights": "晚数：{{ count }}",
+      "noServices": "无附加服务",
+      "total": "总计",
+      "discount": "已包含您的 AtlanPlus+ 优惠（20%）",
+      "continue": "继续预订",
+      "payNote": "您将在下一页查看、确认并付款。",
+      "loginNote": "您将先登录，然后回到此选择以确认并付款。"
+    }
+  },
+  "greetings": {
+    "eyebrow": "给您的贺卡",
+    "signature": "Atlan Suites 团队敬上",
+    "close": "谢谢",
+    "BIRTHDAY": {
+      "title": "生日快乐！",
+      "titleNamed": "{{name}}，生日快乐！",
+      "message": "Atlan Suites 全体员工祝您度过美好的一天。感谢您让我们参与您的庆祝。"
+    },
+    "HALLOWEEN": {
+      "title": "万圣节快乐！",
+      "titleNamed": "{{name}}，万圣节快乐！",
+      "message": "一个充满神秘、烛光与良伴的夜晚。祝您度过一个愉快又带点惊悚的夜晚。"
+    },
+    "CHRISTMAS": {
+      "title": "圣诞快乐！",
+      "titleNamed": "{{name}}，圣诞快乐！",
+      "message": "愿这些日子为您带来温暖、休憩，以及与所爱之人的相伴。"
+    },
+    "NEW_YEAR": {
+      "title": "新年快乐！",
+      "titleNamed": "{{name}}，新年快乐！",
+      "message": "感谢您与我们共度这一年。祝您新的一年旅途丰富，休息充分。"
     }
   },
   "footer": {
@@ -306,6 +420,64 @@
       "controls": "服务轮播控制",
       "previous": "上一个服务",
       "next": "下一个服务"
+    },
+    "reviews": {
+      "eyebrow": "住客怎么说",
+      "title": "住客评价",
+      "averageLabel": "平均评分：{{ average }} 星（满分 5 星）",
+      "countOne": "基于 1 条评分",
+      "countMany": "基于 {{ count }} 条评分",
+      "scoreLabel": "{{ count }} 星（满分 5 星）",
+      "anonymous": "住客",
+      "loading": "正在加载评价…",
+      "loadError": "无法加载评价。",
+      "empty": "暂无评价。住客可在退房后为入住打分。"
+    },
+    "location": {
+      "eyebrow": "位置",
+      "title": "如何找到我们",
+      "intro": "Atlan Suites 坐落于新加坡滨海湾畔。探索周边环境，或了解我们的住客来自哪些国家/地区。",
+      "views": {
+        "label": "地图视图",
+        "hotel": "查看酒店",
+        "guests": "我们客户的所在地"
+      },
+      "map": {
+        "loading": "正在加载地图…",
+        "error": "交互式地图暂时无法使用。酒店信息和国家/地区列表仍可在此查看。"
+      },
+      "hotel": {
+        "eyebrow": "我们的地址",
+        "area": "滨海湾",
+        "text": "位于海滨步道旁，距商业区、海湾花园和河畔码头仅几分钟路程。",
+        "directions": "在 OpenStreetMap 中打开",
+        "markerLabel": "Atlan Suites，新加坡滨海湾"
+      },
+      "guests": {
+        "title": "住客来源国家/地区",
+        "countOne": "住客来自 {{ count }} 个国家/地区",
+        "countMany": "住客来自 {{ count }} 个国家/地区",
+        "hint": "选择一个国家/地区，在地图上放大查看。",
+        "listOnly": "这些是我们的住客来自的国家/地区。",
+        "empty": "这里很快会显示住客的来源国家/地区。",
+        "loading": "正在加载国家/地区…",
+        "loadError": "无法加载国家/地区。"
+      },
+      "controls": {
+        "zoomIn": "放大",
+        "zoomOut": "缩小",
+        "resetBearing": "将地图朝向正北",
+        "fullscreenEnter": "全屏",
+        "fullscreenExit": "退出全屏",
+        "toggleAttribution": "显示或隐藏地图来源",
+        "mapFeedback": "报告地图问题",
+        "mapTitle": "Atlan Suites 及住客来源国家/地区地图",
+        "markerTitle": "地图标记",
+        "popupClose": "关闭",
+        "windowsHelp": "按住 Ctrl 并滚动以缩放地图",
+        "macHelp": "按住 ⌘ 并滚动以缩放地图",
+        "mobileHelp": "用两根手指移动地图"
+      }
     }
   },
   "clientInfo": {
@@ -376,6 +548,13 @@
     "rateLabel": "评价您的体验",
     "rateOne": "评 1 星",
     "rateMany": "评 {{ count }} 星",
+    "ratingComment": "评论（可选）",
+    "ratingSubmit": "提交评分",
+    "ratingSaving": "提交中…",
+    "ratingYours": "您的评分",
+    "ratingGuest": "住客评分",
+    "ratingScore": "{{ count }} 星（满分 5 星）",
+    "ratingError": "无法保存您的评分，请重试。",
     "details": "详情",
     "modify": "修改",
     "cancel": "取消",
@@ -473,7 +652,8 @@
     "logout": "退出登录",
     "goToHotel": "前往酒店主页",
     "sections": {
-      "clients": "客户",
+      "messages": "消息",
+      "clients":"客户",
       "reservations": "预订",
       "accounting": "财务",
       "roomTypes": "房型",
@@ -1299,6 +1479,13 @@
     }
   },
   "adminPanel": {
+    "resetTitle": "重置数据",
+    "resetDescription": "删除所有应用数据并重新加载示例。仅适用于 PostgreSQL。",
+    "resetButton": "重置数据库",
+    "resetting": "正在重置…",
+    "resetError": "无法重置数据库。",
+    "resetConfirm": "所有数据都将被删除并重新加载示例，所有会话将结束。继续吗？",
+    "resetSuccess": "数据库已重置。请重新登录。",
     "eyebrow": "Atlan Suites · 管理",
     "greeting": "欢迎，",
     "intro": "在一个地方创建、编辑和管理 Atlan Suites 展示的所有信息。",
@@ -1694,6 +1881,113 @@
       "contactTitle": "联系方式与职责",
       "selectType": "请选择工作人员类型",
       "typeHint": "保洁员查看待清洁的房间；维修工查看维修中的房间。"
+    }
+  },
+  "staffChat": {
+    "eyebrow": "员工",
+    "title": "消息",
+    "adminDescription": "与你负责的操作员实时聊天。",
+    "operatorDescription": "与你的管理员实时聊天。",
+    "sendMessage": "发送消息",
+    "listLabel": "会话",
+    "loadingList": "正在加载会话…",
+    "noOperators": "你目前还没有负责的操作员。",
+    "noMessages": "暂无消息",
+    "selectConversation": "选择一位操作员以打开会话。",
+    "previewMine": "你：{{ text }}",
+    "photo": "照片",
+    "previewMinePhoto": "你发送了一张照片",
+    "unreadCount": "{{ count }} 条未读",
+    "back": "返回会话列表",
+    "roleAdmin": "负责的管理员",
+    "roleOperator": "你负责的操作员",
+    "logLabel": "与 {{ name }} 的会话",
+    "loading": "正在加载会话…",
+    "unavailable": "此会话已不可用。该操作员可能已归属其他管理员。",
+    "empty": "还没有消息。来写第一条吧！",
+    "loadOlder": "更早的消息",
+    "loadingOlder": "加载中…",
+    "seen": "已读",
+    "sent": "已发送",
+    "heart": "用爱心回应",
+    "hearted": "已用爱心回应",
+    "photoAlt": "{{ name }} 发送的照片",
+    "openPhoto": "放大照片",
+    "photoViewer": "放大的照片",
+    "closePhoto": "关闭照片",
+    "pendingAlt": "待发送的照片",
+    "removePhoto": "移除照片",
+    "messageLabel": "消息",
+    "placeholder": "输入消息…",
+    "attach": "附加照片",
+    "send": "发送",
+    "errors": {
+      "send": "消息发送失败，请重试。",
+      "load": "聊天加载失败，请重试。",
+      "photoRead": "无法读取此图片。请选择 JPEG、PNG 或 WebP 照片。",
+      "photoTooLarge": "照片仍然太大，请选择其他照片。",
+      "photoInvalid": "服务器未接受该照片。请选择 JPEG 或 PNG 图片。"
+    }
+  },
+  "notifications": {
+    "title": "通知",
+    "open": "通知，{{ count }} 条未读",
+    "markAll": "全部标为已读",
+    "empty": "您还没有通知。",
+    "unread": "未读",
+    "dismiss": "关闭通知",
+    "toastRegion": "新通知",
+    "actions": {
+      "chat": "打开聊天",
+      "reservation":"查看预订",
+      "rate": "评价此次入住",
+      "profile": "前往我的资料",
+      "atlanPlus": "查看 AtlanPlus+",
+      "frontDesk": "前往前台",
+      "rooms": "查看客房",
+      "operator": "查看操作员",
+      "panel": "前往控制面板"
+    },
+    "messages": {
+      "CHAT_MESSAGE": "{{ name }}：{{ detail }}",
+      "CHAT_PHOTO": "{{ name }} 给你发了一张照片。",
+      "CHAT_REACTION": "{{ name }} 用爱心回应了你的消息。",
+      "RESERVATION_PENDING":"{{ code }} 已保存。请在 {{ date }} 到店前支付剩余的 {{ balance }} 以确认预订。",
+      "RESERVATION_CONFIRMED": "{{ code }} 已确认。期待 {{ date }} 与您相见。",
+      "PAYMENT_RECEIVED": "我们已收到 {{ code }} 的 {{ amount }}。待付余额：{{ balance }}。",
+      "PAYMENT_REMINDER": "{{ code }} 将于 {{ date }} 开始，仍需支付 {{ balance }}。付清后方可办理入住。",
+      "ARRIVAL_REMINDER": "{{ code }} 将于 {{ date }} 开始。我们将在前台恭候您。",
+      "RESERVATION_CHANGED_BY_HOTEL": "酒店修改了 {{ code }}。新的总额：{{ amount }}。请查看日期和服务。",
+      "NEW_BALANCE_DUE": "{{ code }} 现有待付余额 {{ balance }}。请付清以保持预订确认。",
+      "REFUND_ISSUED": "我们已退还 {{ code }} 的 {{ amount }}（{{ detail }}）。",
+      "RESERVATION_CANCELLED_BY_HOTEL": "酒店已取消 {{ code }}。如有退款，会显示在您的付款记录中。",
+      "RESERVATION_DELETED_BY_HOTEL": "酒店已从您的记录中删除 {{ code }}。如有疑问，请联系我们。",
+      "CHECK_IN_COMPLETED": "您的住宿 {{ code }} 已开始。您的房间是 {{ room }} 号房。",
+      "DEPARTURE_TODAY": "今天是 {{ code }} 的退房日。待付余额：{{ balance }}。",
+      "CHECK_OUT_COMPLETED": "您的住宿 {{ code }} 已结束。欢迎通过评分告诉我们您的体验。",
+      "RESERVATION_NO_SHOW": "{{ code }} 已关闭，因为在 {{ date }} 前无人办理入住。",
+      "SUBSCRIPTION_STARTED": "您的 20% 优惠已生效。首次续费：{{ date }}。",
+      "SUBSCRIPTION_RENEWAL_SOON": "我们将于 {{ date }} 扣款 {{ amount }} 以续订您的计划。",
+      "SUBSCRIPTION_RENEWED": "我们已扣款 {{ amount }}。您的计划有效期至 {{ date }}。",
+      "SUBSCRIPTION_PAYMENT_REJECTED": "{{ amount }} 的续费扣款被拒。请在 {{ date }} 前付款以保留优惠。",
+      "SUBSCRIPTION_LAST_DAY": "若未支付待续费用，您的计划将于 {{ date }} 结束。",
+      "SUBSCRIPTION_EXPIRED": "由于续费未支付，您的计划已结束。您可以随时重新订阅。",
+      "SUBSCRIPTION_CANCELLED": "您的计划已取消。之前的预订仍保留折扣。",
+      "EMAIL_CONFIRMATION_PENDING": "我们已向 {{ detail }} 发送确认链接。请在下次登录前完成确认。",
+      "ROOM_READY_FOR_ARRIVAL": "{{ room }} 号房已准备好。{{ name }}（{{ code }}）可以办理入住。",
+      "ARRIVAL_ROOM_IN_MAINTENANCE": "{{ room }} 号房正在维修，而 {{ name }}（{{ code }}）今天到店。请更换预订房间或完成维修。",
+      "CASH_REFUND_TO_DELIVER": "请将 {{ amount }} 现金退还给 {{ name }}（{{ code }}）。",
+      "NEW_ARRIVAL_BOOKED": "{{ name }} 预订了 {{ code }}，将于 {{ date }} 入住 {{ room }} 号房。",
+      "ARRIVAL_CANCELLED": "{{ name }} 取消了 {{ code }}（到店日期 {{ date }}，{{ room }} 号房）。",
+      "IN_HOUSE_SERVICES_ADDED": "{{ room }} 号房的 {{ name }} 添加了：{{ detail }}。",
+      "ARRIVAL_PENDING_PAYMENT": "{{ name }} 今天到店（{{ code }}），仍欠 {{ balance }}。",
+      "ROOM_TO_CLEAN": "{{ room }} 号房等待清洁。",
+      "URGENT_CLEANING": "请优先清洁 {{ room }} 号房：今天有客人到店。",
+      "ROOM_TO_REPAIR": "{{ room }} 号房需要维修。",
+      "URGENT_MAINTENANCE": "{{ room }} 号房急需维修：房内有客人或今天有客人到店。",
+      "CASH_PAYMENT_RECORDED": "{{ name }} 收取了 {{ code }} 的 {{ amount }} 现金。",
+      "REFUND_RECORDED": "已退还 {{ code }} 的 {{ amount }}（{{ detail }}）。",
+      "OPERATOR_ASSIGNED": "{{ name }} 现在由您负责管理。"
     }
   },
   "language": {

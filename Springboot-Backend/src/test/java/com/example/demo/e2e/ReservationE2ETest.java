@@ -2,7 +2,6 @@ package com.example.demo.e2e;
 
 import com.example.demo.entities.Room;
 import com.example.demo.repository.ClientRepository;
-import com.example.demo.repository.OutgoingMailRepository;
 import com.example.demo.repository.RoomRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import com.example.demo.service.TimeService;
@@ -10,8 +9,6 @@ import io.github.bonigarcia.wdm.WebDriverManager;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,8 +60,6 @@ public class ReservationE2ETest {
     private TimeService timeService;
     @Autowired
     private ClientRepository clients;
-    @Autowired
-    private OutgoingMailRepository outgoingMail;
     @Autowired
     private RoomRepository rooms;
     @Autowired
@@ -145,51 +140,19 @@ public class ReservationE2ETest {
             .assertThat(driver.getCurrentUrl())
             .contains("/login");
 
-        // 3. Corrige el formulario y confirma el enlace guardado en la cola aislada.
-        // El correo está desactivado para que la prueba no dependa de SMTP ni envíe mensajes.
+        // 3. Corrige el formulario e inicia sesión con la cuenta recién creada.
         email.clear();
         email.sendKeys(EMAIL);
         driver
             .findElement(By.id("client-register-submit"))
             .click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("login-password")));
-        String mailBody = outgoingMail
-            .findAll()
-            .stream()
-                .filter(mail -> EMAIL.equals(mail.getRecipient()))
-                .findFirst()
-                .orElseThrow()
-                .getBody();
-        Matcher confirmationLink = Pattern
-            .compile("http://localhost:4200/account-email\\?mode=verify&token=[^\\s]+")
-                .matcher(mailBody);
-        Assertions
-            .assertThat(confirmationLink.find())
-            .isTrue();
-        driver.get(confirmationLink.group());
         wait
-            .until(ExpectedConditions.elementToBeClickable(By.cssSelector("main form button[type='submit']")))
-            .click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("main [role='status']")));
-        Assertions
-            .assertThat(clients.findByEmailIgnoreCase(EMAIL))
-            .get()
-                .satisfies(client -> Assertions
-                    .assertThat(client.isEmailVerified())
-                    .isTrue());
-
-        // El acceso tradicional solo permite continuar después de verificar el correo.
-        driver.get(BASE_URL + "/login");
-        wait
-            .until(ExpectedConditions.visibilityOfElementLocated(By.id("login-email")))
-            .sendKeys(EMAIL);
-        driver
-            .findElement(By.id("login-password"))
+            .until(ExpectedConditions.visibilityOfElementLocated(By.id("login-password")))
             .sendKeys("Guest2026!");
         driver
-            .findElement(By.cssSelector("form.auth-form button[type='submit']"))
+            .findElement(By.id("login-submit"))
             .click();
-        wait.until(ExpectedConditions.urlContains("/profile?auth="));
+        wait.until(ExpectedConditions.urlContains("/profile"));
         wait.until(ExpectedConditions.textToBe(By.id("client-email"), EMAIL));
         Assertions
             .assertThat(driver

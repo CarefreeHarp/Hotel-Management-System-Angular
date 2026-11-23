@@ -22,11 +22,25 @@
       }}</strong>
     </article>
     <article>
-      <p>{{ 'accounting.overview.reservationPayments' | transloco }}</p>
+      <p>
+        <img
+          src="/icons/reservation_accounting.png"
+          alt=""
+          width="28"
+          height="28"
+        />{{ 'accounting.overview.reservationPayments' | transloco }}
+      </p>
       <strong>{{ summary.reservationPayments | currency: 'COP' : 'symbol' : '1.0-2' }}</strong>
     </article>
     <article>
-      <p>{{ 'accounting.overview.subscriptionPayments' | transloco }}</p>
+      <p>
+        <img
+          src="/icons/subscription_accounting.png"
+          alt=""
+          width="28"
+          height="28"
+        />{{ 'accounting.overview.subscriptionPayments' | transloco }}
+      </p>
       <strong>{{ summary.subscriptionPayments | currency: 'COP' : 'symbol' : '1.0-2' }}</strong>
     </article>
     <article class="net">

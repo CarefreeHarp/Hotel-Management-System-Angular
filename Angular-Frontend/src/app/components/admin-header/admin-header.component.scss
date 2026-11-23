@@ -60,6 +60,11 @@ $sidebar-header-scale: 0.8;
     }
   }
 
+  .staff-notifications {
+    grid-column: 3;
+    justify-self: end;
+  }
+
   .drawer-actions {
     flex: 0 0 auto;
     gap: 0.25rem;

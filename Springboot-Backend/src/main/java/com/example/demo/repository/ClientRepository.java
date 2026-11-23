@@ -17,6 +17,9 @@ public interface ClientRepository extends JpaRepository<Client, Integer> {
     // La cuenta asociada al recurso permite comprobar su propiedad sin cargar todos sus datos.
     boolean existsByClientIdAndUser_Id(Integer clientId, Integer userId);
 
+    // Perfil de cliente de la cuenta autenticada. El asistente lo usa para aplicar beneficios sin recibir un clientId.
+    Optional<Client> findByUser_Id(Integer userId);
+
     // Busca por la identidad firmada por Google, sin depender de cambios de correo.
     Optional<Client> findByGoogleSubject(String googleSubject);
 

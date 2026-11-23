@@ -81,14 +81,14 @@
           <!-- Google mantiene su flujo de acceso y registro para clientes. -->
           <!-- Se carga por separado para no aumentar el paquete inicial de toda la aplicación. -->
           @defer (on immediate) {
-            <app-google-sign-in (googleActive)="onGoogleActive($event)" />
+            <app-google-sign-in [returnUrl]="returnUrl" (googleActive)="onGoogleActive($event)" />
           }
           <!-- Con Google no se solicita otra contraseña ni se permite enviar un acceso tradicional. -->
           @if (authMode === "login" && !googleActive) {
             <form
               [formGroup]="loginForm"
               (ngSubmit)="submitLogin()"
-              class="auth-form"
+              class="auth-form view-enter"
               novalidate
             >
               <app-form-field
@@ -133,8 +133,8 @@
 
               <div class="auth-switch-prompt login-options">
                 <div class="resend-prompt">
-                  <span>{{ 'emailAccount.resendAccountEmail' | transloco }}</span>
-                  <a class="link-btn" routerLink="/account-email" [queryParams]="{ mode: 'resend' }" [attr.aria-label]="'emailAccount.resendAccountEmail' | transloco">{{ 'emailAccount.here' | transloco }}</a>
+                  <span>{{ 'emailAccount.resendChangedEmail' | transloco }}</span>
+                  <a class="link-btn" routerLink="/account-email" [queryParams]="{ mode: 'resend' }" [attr.aria-label]="'emailAccount.resendChangedEmail' | transloco">{{ 'emailAccount.here' | transloco }}</a>
                 </div>
                 <div class="register-prompt">
                   <span>{{ 'auth.noAccount' | transloco }}</span>
@@ -177,7 +177,7 @@
             <form
               [formGroup]="clientRegisterForm"
               (ngSubmit)="submitClientRegister()"
-              class="auth-form"
+              class="auth-form view-enter"
               novalidate
             >
               <div class="form-row">
@@ -239,6 +239,19 @@
                 [submitted]="clientRegisterSubmitted"
                 [maxlength]="100"
                 [messages]="clientMessages.email"
+              />
+
+              <app-birthday-fields
+                idPrefix="client-reg-birthday"
+                [month]="clientRegisterForm.controls.birthdayMonth"
+                [day]="clientRegisterForm.controls.birthdayDay"
+                [submitted]="clientRegisterSubmitted"
+              />
+
+              <app-country-field
+                fieldId="client-reg-country"
+                [control]="clientRegisterForm.controls.countryCode"
+                [submitted]="clientRegisterSubmitted"
               />
 
               <app-form-field

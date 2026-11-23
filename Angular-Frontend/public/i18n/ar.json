@@ -51,7 +51,7 @@
   },
   "emailAccount": {
     "here": "هنا",
-    "resendAccountEmail": "إعادة إرسال تأكيد الحساب إلى البريد الإلكتروني",
+    "resendChangedEmail": "إعادة إرسال رابط تأكيد البريد الإلكتروني الجديد",
     "forgotQuestion": "هل نسيت كلمة المرور؟",
     "forgot": "استعادة كلمة المرور",
     "resend": "إعادة إرسال التأكيد",
@@ -65,9 +65,9 @@
     "mismatch": "كلمتا المرور غير متطابقتين.",
     "requested": "إذا وُجد حساب مؤهل فستصلك رسالة. تحقق أيضًا من البريد غير المرغوب فيه.",
     "completed": "تم. يمكنك تسجيل الدخول الآن.",
-    "registered": "تم إنشاء الحساب. أكد بريدك قبل الدخول. إذا لم يُهيأ الإرسال فتواصل مع الفندق.",
+    "registered": "تم إنشاء الحساب. يمكنك الآن تسجيل الدخول.",
     "invalid": "الرابط غير صالح أو انتهى أو استُخدم بالفعل. اطلب رابطًا جديدًا.",
-    "unverified": "أكد بريدك قبل الدخول. يمكنك طلب تأكيد جديد أدناه."
+    "unverified": "أكّد بريدك الإلكتروني الجديد قبل تسجيل الدخول. يمكنك طلب رابط آخر أدناه."
   },
   "googleAuth": {
     "title": "تسجيل الدخول باستخدام Google",
@@ -190,6 +190,47 @@
     "refundReason": {
       "CANCELLATION": "إلغاء",
       "MODIFICATION": "تعديل"
+    },
+    "notificationType": {
+      "CHAT_MESSAGE": "رسالة جديدة",
+      "CHAT_PHOTO": "صورة جديدة",
+      "CHAT_REACTION": "تفاعل جديد",
+      "RESERVATION_PENDING":"تم استلام الحجز",
+      "RESERVATION_CONFIRMED": "تم تأكيد الحجز",
+      "PAYMENT_RECEIVED": "تم استلام الدفعة",
+      "PAYMENT_REMINDER": "دفعة مستحقة",
+      "ARRIVAL_REMINDER": "تبدأ إقامتك غدًا",
+      "RESERVATION_CHANGED_BY_HOTEL": "عدّل الفندق حجزك",
+      "NEW_BALANCE_DUE": "رصيد مستحق جديد",
+      "REFUND_ISSUED": "تم الاسترداد",
+      "RESERVATION_CANCELLED_BY_HOTEL": "ألغى الفندق حجزك",
+      "RESERVATION_DELETED_BY_HOTEL": "حذف الفندق حجزك",
+      "CHECK_IN_COMPLETED": "مرحبًا بك في Atlan Suites",
+      "DEPARTURE_TODAY": "المغادرة اليوم",
+      "CHECK_OUT_COMPLETED": "شكرًا لإقامتك معنا",
+      "RESERVATION_NO_SHOW": "أُغلق الحجز لعدم الحضور",
+      "SUBSCRIPTION_STARTED": "مرحبًا بك في AtlanPlus+",
+      "SUBSCRIPTION_RENEWAL_SOON": "يتجدد AtlanPlus+ قريبًا",
+      "SUBSCRIPTION_RENEWED": "تم تجديد AtlanPlus+",
+      "SUBSCRIPTION_PAYMENT_REJECTED": "رُفضت دفعة AtlanPlus+",
+      "SUBSCRIPTION_LAST_DAY": "آخر يوم للاحتفاظ بـ AtlanPlus+",
+      "SUBSCRIPTION_EXPIRED": "انتهى AtlanPlus+",
+      "SUBSCRIPTION_CANCELLED": "تم إلغاء AtlanPlus+",
+      "EMAIL_CONFIRMATION_PENDING": "أكّد بريدك الإلكتروني الجديد",
+      "ROOM_READY_FOR_ARRIVAL": "الغرفة جاهزة لتسجيل الوصول",
+      "ARRIVAL_ROOM_IN_MAINTENANCE": "غرفة النزيل القادم قيد الصيانة",
+      "CASH_REFUND_TO_DELIVER": "استرداد نقدي يجب تسليمه",
+      "NEW_ARRIVAL_BOOKED": "وصول قريب جديد",
+      "ARRIVAL_CANCELLED": "تم إلغاء وصول",
+      "IN_HOUSE_SERVICES_ADDED": "طلب نزيل خدمات",
+      "ARRIVAL_PENDING_PAYMENT": "وصول مع دفعة مستحقة",
+      "ROOM_TO_CLEAN": "غرفة جديدة للتنظيف",
+      "URGENT_CLEANING": "تنظيف عاجل",
+      "ROOM_TO_REPAIR": "غرفة جديدة للإصلاح",
+      "URGENT_MAINTENANCE": "صيانة عاجلة",
+      "CASH_PAYMENT_RECORDED": "تم تسجيل دفعة نقدية",
+      "REFUND_RECORDED": "تم تسجيل استرداد",
+      "OPERATOR_ASSIGNED": "أُسند إليك مشغّل"
     }
   },
   "header": {
@@ -216,6 +257,79 @@
     "theme": {
       "light": "الوضع الفاتح",
       "dark": "الوضع الداكن"
+    }
+  },
+  "birthdayField": {
+    "legend": "عيد الميلاد (اختياري)",
+    "month": "الشهر",
+    "day": "اليوم",
+    "hint": "اليوم والشهر فقط. في يوم ميلادك، تحتفل معك الصفحة الرئيسية للفندق ومستنداتك.",
+    "incomplete": "اختر الشهر واليوم معًا، أو اترك الحقلين فارغين."
+  },
+  "countryField": {
+    "label": "بلد المنشأ",
+    "unknown": "غير محدد",
+    "hint": "اختياري. تحتسب حجوزاتك جميع النزلاء ضمن هذا البلد، ولا تعرض خريطة الصفحة الرئيسية إلا البلدان، دون أي أسماء."
+  },
+  "assistant": {
+    "open": "فتح مساعد الحجز",
+    "fab": "خطط لإقامتك",
+    "title": "مساعد الحجز",
+    "subtitle": "التوفر والأسعار وفق قواعد الفندق",
+    "close": "إغلاق مساعد الحجز",
+    "log": "المحادثة مع مساعد الحجز",
+    "intro": "مرحبًا! أخبرني بالتواريخ وعدد النزلاء وما تبحث عنه، وسأتحقق لك من التوفر والأسعار.",
+    "suggestionsLabel": "اقتراحات",
+    "suggestions": {
+      "weekend": "غرفة لشخصين في عطلة نهاية الأسبوع القادمة",
+      "family": "جناح لعائلة من أربعة أفراد في يناير",
+      "services": "ما الخدمات التي تقدمونها؟"
+    },
+    "typing": "المساعد يكتب…",
+    "inputLabel": "رسالة إلى المساعد",
+    "placeholder": "اكتب رسالتك…",
+    "send": "إرسال",
+    "emptyReply": "لم أتمكن من الإجابة. هل يمكنك إعادة الصياغة؟",
+    "errors": {
+      "unavailable": "المساعد غير متاح حاليًا. لا يزال بإمكانك الحجز من «احجز الآن».",
+      "tooMany": "لقد أرسلت رسائل كثيرة. يرجى الانتظار بضع دقائق.",
+      "generic": "تعذر إرسال رسالتك. حاول مرة أخرى."
+    },
+    "quote": {
+      "title": "اختيارك",
+      "guests": "النزلاء: {{ count }}",
+      "nights": "الليالي: {{ count }}",
+      "noServices": "بدون خدمات إضافية",
+      "total": "الإجمالي",
+      "discount": "يشمل ميزة AtlanPlus+ الخاصة بك (20%)",
+      "continue": "متابعة الحجز",
+      "payNote": "ستراجع الحجز وتؤكده وتدفع في الصفحة التالية.",
+      "loginNote": "ستسجل الدخول ثم تعود إلى هذا الاختيار لتأكيده والدفع."
+    }
+  },
+  "greetings": {
+    "eyebrow": "بطاقة لك",
+    "signature": "مع أطيب التمنيات، فريق Atlan Suites",
+    "close": "شكرًا",
+    "BIRTHDAY": {
+      "title": "عيد ميلاد سعيد!",
+      "titleNamed": "عيد ميلاد سعيد يا {{name}}!",
+      "message": "يتمنى لك فريق Atlan Suites بأكمله يومًا رائعًا. شكرًا لأنك تسمح لنا بأن نكون جزءًا من احتفالاتك."
+    },
+    "HALLOWEEN": {
+      "title": "هالوين سعيد!",
+      "titleNamed": "هالوين سعيد يا {{name}}!",
+      "message": "ليلة من الغموض وضوء الشموع والصحبة الطيبة. نتمنى لك أمسية مخيفة على نحو ممتع."
+    },
+    "CHRISTMAS": {
+      "title": "عيد ميلاد مجيد!",
+      "titleNamed": "عيد ميلاد مجيد يا {{name}}!",
+      "message": "لتحمل لك هذه الأيام الدفء والراحة وصحبة من تحب."
+    },
+    "NEW_YEAR": {
+      "title": "سنة جديدة سعيدة!",
+      "titleNamed": "سنة جديدة سعيدة يا {{name}}!",
+      "message": "شكرًا لمشاركتنا هذا العام. نتمنى لك عامًا جديدًا مليئًا بالرحلات والراحة المستحقة."
     }
   },
   "footer": {
@@ -306,6 +420,64 @@
       "controls": "عناصر التحكم في عرض الخدمات",
       "previous": "الخدمة السابقة",
       "next": "الخدمة التالية"
+    },
+    "reviews": {
+      "eyebrow": "ماذا يقول نزلاؤنا",
+      "title": "التقييمات",
+      "averageLabel": "متوسط التقييم: {{ average }} من 5 نجوم",
+      "countOne": "استنادًا إلى تقييم واحد",
+      "countMany": "استنادًا إلى {{ count }} تقييمات",
+      "scoreLabel": "{{ count }} من 5 نجوم",
+      "anonymous": "نزيل",
+      "loading": "جارٍ تحميل التقييمات…",
+      "loadError": "تعذّر تحميل التقييمات.",
+      "empty": "لا توجد تقييمات بعد. يمكن للنزلاء تقييم إقامتهم بعد المغادرة."
+    },
+    "location": {
+      "eyebrow": "الموقع",
+      "title": "أين تجدنا",
+      "intro": "يقع Atlan Suites على واجهة مارينا باي البحرية في سنغافورة. استكشف المنطقة أو اكتشف البلدان التي يأتي منها نزلاؤنا.",
+      "views": {
+        "label": "عرض الخريطة",
+        "hotel": "عرض الفندق",
+        "guests": "مواقع عملائنا"
+      },
+      "map": {
+        "loading": "جارٍ تحميل الخريطة…",
+        "error": "الخريطة التفاعلية غير متاحة حاليًا. ما زالت بيانات الفندق وقائمة البلدان متاحة هنا."
+      },
+      "hotel": {
+        "eyebrow": "عنواننا",
+        "area": "مارينا باي",
+        "text": "على الممشى المطل على الماء، على بعد دقائق من الحي التجاري وحدائق الخليج وأرصفة النهر.",
+        "directions": "فتح في OpenStreetMap",
+        "markerLabel": "Atlan Suites، مارينا باي، سنغافورة"
+      },
+      "guests": {
+        "title": "البلدان الممثلة",
+        "countOne": "بلد واحد بين نزلائنا",
+        "countMany": "عدد البلدان بين نزلائنا: {{ count }}",
+        "hint": "اختر بلدًا لتكبيره على الخريطة.",
+        "listOnly": "هذه هي البلدان التي قدم منها نزلاؤنا.",
+        "empty": "قريبًا سترى هنا البلدان التي يأتي منها نزلاؤنا.",
+        "loading": "جارٍ تحميل البلدان…",
+        "loadError": "تعذر تحميل البلدان."
+      },
+      "controls": {
+        "zoomIn": "تكبير",
+        "zoomOut": "تصغير",
+        "resetBearing": "توجيه الخريطة نحو الشمال",
+        "fullscreenEnter": "ملء الشاشة",
+        "fullscreenExit": "الخروج من ملء الشاشة",
+        "toggleAttribution": "إظهار أو إخفاء مصادر الخريطة",
+        "mapFeedback": "الإبلاغ عن مشكلة في الخريطة",
+        "mapTitle": "خريطة Atlan Suites وبلدان نزلائنا",
+        "markerTitle": "علامة على الخريطة",
+        "popupClose": "إغلاق",
+        "windowsHelp": "استخدم Ctrl مع التمرير لتكبير الخريطة",
+        "macHelp": "استخدم ⌘ مع التمرير لتكبير الخريطة",
+        "mobileHelp": "استخدم إصبعين لتحريك الخريطة"
+      }
     }
   },
   "clientInfo": {
@@ -376,6 +548,13 @@
     "rateLabel": "قيّم تجربتك",
     "rateOne": "تقييم بنجمة واحدة",
     "rateMany": "تقييم بـ {{ count }} نجوم",
+    "ratingComment": "تعليق (اختياري)",
+    "ratingSubmit": "إرسال التقييم",
+    "ratingSaving": "جارٍ الإرسال…",
+    "ratingYours": "تقييمك",
+    "ratingGuest": "تقييم النزيل",
+    "ratingScore": "{{ count }} من 5 نجوم",
+    "ratingError": "تعذّر حفظ تقييمك. حاول مرة أخرى.",
     "details": "التفاصيل",
     "modify": "تعديل",
     "cancel": "إلغاء",
@@ -473,7 +652,8 @@
     "logout": "تسجيل الخروج",
     "goToHotel": "الذهاب إلى الفندق",
     "sections": {
-      "clients": "العملاء",
+      "messages": "الرسائل",
+      "clients":"العملاء",
       "reservations": "الحجوزات",
       "accounting": "المحاسبة",
       "roomTypes": "أنواع الغرف",
@@ -1299,6 +1479,13 @@
     }
   },
   "adminPanel": {
+    "resetTitle": "إعادة تعيين البيانات",
+    "resetDescription": "حذف بيانات التطبيق وإعادة تحميل الأمثلة الأولية. متاح فقط مع PostgreSQL.",
+    "resetButton": "إعادة تعيين قاعدة البيانات",
+    "resetting": "جارٍ إعادة التعيين…",
+    "resetError": "تعذرت إعادة تعيين قاعدة البيانات.",
+    "resetConfirm": "ستُحذف البيانات وتُحمّل الأمثلة من جديد وستنتهي الجلسات. هل تريد المتابعة؟",
+    "resetSuccess": "تمت إعادة تعيين قاعدة البيانات. يرجى تسجيل الدخول مجددًا.",
     "eyebrow": "Atlan Suites · الإدارة",
     "greeting": "مرحبًا،",
     "intro": "أنشئ وعدّل وأدِر المعلومات المعروضة في Atlan Suites من مكان واحد.",
@@ -1694,6 +1881,113 @@
       "contactTitle": "التواصل والدور",
       "selectType": "اختر نوع العامل",
       "typeHint": "يرى عمال النظافة الغرف قيد التنظيف، ويرى فنيو الصيانة الغرف قيد الصيانة."
+    }
+  },
+  "staffChat": {
+    "eyebrow": "الموظفون",
+    "title": "الرسائل",
+    "adminDescription": "تحدّث مباشرةً مع المشغّلين التابعين لك.",
+    "operatorDescription": "تحدّث مباشرةً مع المسؤول عنك.",
+    "sendMessage": "إرسال رسالة",
+    "listLabel": "المحادثات",
+    "loadingList": "جارٍ تحميل المحادثات…",
+    "noOperators": "لا يوجد مشغّلون تابعون لك بعد.",
+    "noMessages": "لا توجد رسائل بعد",
+    "selectConversation": "اختر مشغّلًا لفتح المحادثة.",
+    "previewMine": "أنت: {{ text }}",
+    "photo": "صورة",
+    "previewMinePhoto": "أرسلت صورة",
+    "unreadCount": "{{ count }} غير مقروءة",
+    "back": "العودة إلى المحادثات",
+    "roleAdmin": "المسؤول المباشر",
+    "roleOperator": "مشغّل تابع لك",
+    "logLabel": "محادثة مع {{ name }}",
+    "loading": "جارٍ تحميل المحادثة…",
+    "unavailable": "هذه المحادثة لم تعد متاحة. ربما أصبح المشغّل تابعًا لمسؤول آخر.",
+    "empty": "لا توجد رسائل بعد. اكتب الرسالة الأولى!",
+    "loadOlder": "رسائل أقدم",
+    "loadingOlder": "جارٍ التحميل…",
+    "seen": "تمت المشاهدة",
+    "sent": "تم الإرسال",
+    "heart": "التفاعل بقلب",
+    "hearted": "تفاعل بقلب",
+    "photoAlt": "صورة أرسلها {{ name }}",
+    "openPhoto": "تكبير الصورة",
+    "photoViewer": "صورة مكبّرة",
+    "closePhoto": "إغلاق الصورة",
+    "pendingAlt": "صورة جاهزة للإرسال",
+    "removePhoto": "إزالة الصورة",
+    "messageLabel": "الرسالة",
+    "placeholder": "اكتب رسالة…",
+    "attach": "إرفاق صورة",
+    "send": "إرسال",
+    "errors": {
+      "send": "تعذّر إرسال الرسالة. حاول مرة أخرى.",
+      "load": "تعذّر تحميل المحادثة. حاول مرة أخرى.",
+      "photoRead": "تعذّرت قراءة هذه الصورة. اختر صورة JPEG أو PNG أو WebP.",
+      "photoTooLarge": "لا تزال الصورة كبيرة جدًا. اختر صورة أخرى.",
+      "photoInvalid": "لم يقبل الخادم الصورة. اختر صورة JPEG أو PNG."
+    }
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "open": "الإشعارات، {{ count }} غير مقروءة",
+    "markAll": "تعليم الكل كمقروء",
+    "empty": "لا توجد لديك إشعارات بعد.",
+    "unread": "غير مقروء",
+    "dismiss": "إغلاق الإشعار",
+    "toastRegion": "إشعارات جديدة",
+    "actions": {
+      "chat": "فتح المحادثة",
+      "reservation":"عرض الحجز",
+      "rate": "قيّم إقامتك",
+      "profile": "الانتقال إلى ملفي الشخصي",
+      "atlanPlus": "عرض AtlanPlus+",
+      "frontDesk": "الانتقال إلى الاستقبال",
+      "rooms": "عرض الغرف",
+      "operator": "عرض المشغّل",
+      "panel": "الانتقال إلى لوحة التحكم"
+    },
+    "messages": {
+      "CHAT_MESSAGE": "{{ name }}: {{ detail }}",
+      "CHAT_PHOTO": "أرسل إليك {{ name }} صورة.",
+      "CHAT_REACTION": "تفاعل {{ name }} بقلب مع رسالتك.",
+      "RESERVATION_PENDING":"تم حفظ {{ code }}. ادفع المبلغ المتبقي {{ balance }} قبل وصولك في {{ date }} لتأكيده.",
+      "RESERVATION_CONFIRMED": "تم تأكيد {{ code }}. نتطلع إلى استقبالك في {{ date }}.",
+      "PAYMENT_RECEIVED": "استلمنا {{ amount }} للحجز {{ code }}. الرصيد المتبقي: {{ balance }}.",
+      "PAYMENT_REMINDER": "يبدأ {{ code }} في {{ date }} ولا يزال عليه {{ balance }}. ادفعه لتتمكن من تسجيل الوصول.",
+      "ARRIVAL_REMINDER": "يبدأ {{ code }} في {{ date }}. سننتظرك في الاستقبال.",
+      "RESERVATION_CHANGED_BY_HOTEL": "عدّل الفندق {{ code }}. الإجمالي الجديد: {{ amount }}. راجع التواريخ والخدمات.",
+      "NEW_BALANCE_DUE": "أصبح على {{ code }} رصيد مستحق قدره {{ balance }}. ادفعه ليبقى الحجز مؤكدًا.",
+      "REFUND_ISSUED": "رددنا إليك {{ amount }} من {{ code }} ({{ detail }}).",
+      "RESERVATION_CANCELLED_BY_HOTEL": "ألغى الفندق {{ code }}. يظهر أي استرداد في مدفوعاتك.",
+      "RESERVATION_DELETED_BY_HOTEL": "حذف الفندق {{ code }} من سجلك. تواصل معنا إذا كانت لديك أسئلة.",
+      "CHECK_IN_COMPLETED": "بدأت إقامتك {{ code }}. غرفتك رقم {{ room }}.",
+      "DEPARTURE_TODAY": "اليوم هو يوم مغادرة {{ code }}. الرصيد المتبقي: {{ balance }}.",
+      "CHECK_OUT_COMPLETED": "انتهت إقامتك {{ code }}. أخبرنا عن تجربتك بتقييمها.",
+      "RESERVATION_NO_SHOW": "أُغلق {{ code }} لأن أحدًا لم يسجّل الوصول قبل {{ date }}.",
+      "SUBSCRIPTION_STARTED": "خصم 20% الخاص بك مفعّل. أول تجديد: {{ date }}.",
+      "SUBSCRIPTION_RENEWAL_SOON": "سنخصم {{ amount }} في {{ date }} لتجديد خطتك.",
+      "SUBSCRIPTION_RENEWED": "خصمنا {{ amount }}. خطتك سارية حتى {{ date }}.",
+      "SUBSCRIPTION_PAYMENT_REJECTED": "رُفض خصم التجديد البالغ {{ amount }}. ادفع قبل {{ date }} للاحتفاظ بالخصم.",
+      "SUBSCRIPTION_LAST_DAY": "تنتهي خطتك في {{ date }} ما لم تدفع التجديد المستحق.",
+      "SUBSCRIPTION_EXPIRED": "انتهت خطتك لأن التجديد لم يُدفع. يمكنك الاشتراك مجددًا في أي وقت.",
+      "SUBSCRIPTION_CANCELLED": "أُلغيت خطتك. تحتفظ الحجوزات السابقة بخصمها.",
+      "EMAIL_CONFIRMATION_PENDING": "أرسلنا رابط تأكيد إلى {{ detail }}. أكّده قبل تسجيل الدخول مرة أخرى.",
+      "ROOM_READY_FOR_ARRIVAL": "الغرفة {{ room }} جاهزة. يمكن لـ {{ name }} ({{ code }}) تسجيل الوصول.",
+      "ARRIVAL_ROOM_IN_MAINTENANCE": "الغرفة {{ room }} قيد الصيانة ويصل {{ name }} ({{ code }}) اليوم. انقل الحجز إلى غرفة أخرى أو أنهِ الإصلاح.",
+      "CASH_REFUND_TO_DELIVER": "سلّم {{ amount }} نقدًا إلى {{ name }} عن {{ code }}.",
+      "NEW_ARRIVAL_BOOKED": "حجز {{ name }} {{ code }}، الوصول في {{ date }} إلى الغرفة {{ room }}.",
+      "ARRIVAL_CANCELLED": "ألغى {{ name }} {{ code }} (الوصول {{ date }}، الغرفة {{ room }}).",
+      "IN_HOUSE_SERVICES_ADDED": "أضاف {{ name }} من الغرفة {{ room }}: {{ detail }}.",
+      "ARRIVAL_PENDING_PAYMENT": "يصل {{ name }} اليوم بالحجز {{ code }} ولا يزال عليه {{ balance }}.",
+      "ROOM_TO_CLEAN": "الغرفة {{ room }} بانتظار التنظيف.",
+      "URGENT_CLEANING": "نظّف الغرفة {{ room }} أولًا: يصل نزيل اليوم.",
+      "ROOM_TO_REPAIR": "الغرفة {{ room }} تحتاج إلى صيانة.",
+      "URGENT_MAINTENANCE": "الغرفة {{ room }} تحتاج إلى صيانة عاجلة: بداخلها نزيل أو يصل نزيل اليوم.",
+      "CASH_PAYMENT_RECORDED": "استلم {{ name }} مبلغ {{ amount }} نقدًا عن {{ code }}.",
+      "REFUND_RECORDED": "تم رد {{ amount }} من {{ code }} ({{ detail }}).",
+      "OPERATOR_ASSIGNED": "أصبح {{ name }} تحت إشرافك."
     }
   },
   "language": {

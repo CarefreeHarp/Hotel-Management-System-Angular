@@ -42,11 +42,15 @@ public class SubscriptionService {
     private final TimeService time;
     private final SubscriptionPaymentNoticeService paymentNotice;
     private final WompiPaymentRepository wompiPayments;
+    // Los avisos dentro de la web se confirman junto con el cambio del plan, igual que el correo.
+    private final SubscriptionNotificationService notifications;
 
     public SubscriptionService(SubscriptionRepository subscriptions, ClientRepository clients,
             FolioRepository folios, PaymentRepository payments, TimeService time,
             SubscriptionPaymentNoticeService paymentNotice,
-            WompiPaymentRepository wompiPayments) {
+            WompiPaymentRepository wompiPayments,
+            SubscriptionNotificationService notifications
+    ) {
         this.subscriptions = subscriptions;
         this.clients = clients;
         this.folios = folios;
@@ -54,6 +58,7 @@ public class SubscriptionService {
         this.time = time;
         this.paymentNotice = paymentNotice;
         this.wompiPayments = wompiPayments;
+        this.notifications = notifications;
     }
 
     /** Distingue un cliente inexistente de uno válido sin plan, cuyo resultado es null. */
@@ -100,6 +105,7 @@ public class SubscriptionService {
                 .wompiPaymentSourceId(sourceId)
                 .build());
         folio.setSubscription(subscription);
+        notifications.started(client, subscription);
         return SubscriptionDetailDTO.fromSubscription(
             subscription,
             PRICE
@@ -108,16 +114,18 @@ public class SubscriptionService {
 
     /** Solo se permite la cancelación voluntaria al día. Los movimientos históricos se conservan. */
     public void cancelSubscription(Integer clientId) {
-        lockClient(clientId);
+        Client client = lockClient(clientId);
         Subscription subscription = lockSubscription(clientId);
         if (subscription.getStatus() != SubscriptionStatus.UP_TO_DATE) {
             throw conflict("A delayed subscription can be paid or will expire automatically after 72 hours.");
         }
         removeSubscription(subscription);
+        notifications.cancelled(client);
     }
 
     // La regularización conserva el vencimiento original para calcular el ciclo siguiente.
     private SubscriptionDetailDTO settlePaidSubscription(
+        Client client,
         Subscription subscription,
         Long sourceId
     ) {
@@ -141,6 +149,7 @@ public class SubscriptionService {
         subscription.setRenewalDate(subscription
             .getRenewalDate()
             .plusDays(30));
+        notifications.renewed(client, subscription);
         return SubscriptionDetailDTO.fromSubscription(
             subscription,
             PRICE
@@ -172,6 +181,7 @@ public class SubscriptionService {
                 removeSubscription(subscription);
                 // La baja y el aviso se confirman juntos. Un reintento no encuentra el plan eliminado.
                 paymentNotice.enqueueExpiredSubscription(client);
+                notifications.expired(client);
             }
             return;
         }
@@ -260,6 +270,7 @@ public class SubscriptionService {
                 return false;
             }
             settlePaidSubscription(
+                client,
                 subscription,
                 payment.getPaymentSourceId()
             );
@@ -297,6 +308,7 @@ public class SubscriptionService {
         folio.setStatus(approved ? FolioStatus.PAID : FolioStatus.PENDING);
         if (approved) {
             subscription.setRenewalDate(due.plusDays(30));
+            notifications.renewed(client, subscription);
         } else {
             subscription.setStatus(SubscriptionStatus.DELAYED);
             paymentNotice.enqueueRejectedPayment(
@@ -304,6 +316,7 @@ public class SubscriptionService {
                 due,
                 PRICE
             );
+            notifications.paymentRejected(client, due);
         }
     }
 

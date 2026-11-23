@@ -3,7 +3,7 @@ import { syncAccountLanguage } from '../../utils/language';
 import { GoogleLoginRequestDTO, GoogleProfileRequestDTO } from '../../models/dto/request/account-request-dto';
 import { GoogleConfigDTO, GoogleProfileDTO } from '../../models/dto/response/account-response-dto';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { AfterViewInit, Component, DestroyRef, ElementRef, NgZone, Output, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, Input, NgZone, Output, ViewChild, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -13,6 +13,11 @@ import { LoginResponseDTO } from '../../models/dto/response/login-response-dto';
 import { AuthService } from '../../services/auth.service';
 import { savedLanguage } from '../../utils/language';
 import { nationalId, phoneNumber, requiredText } from '../../utils/form-validators';
+import { birthdayPayload } from '../../utils/birthday';
+import { UNKNOWN_COUNTRY } from '../../utils/countries';
+import { BirthdayFieldsComponent } from '../birthday-fields/birthday-fields.component';
+import { ButtonComponent } from '../button/button.component';
+import { CountryFieldComponent } from '../country-field/country-field.component';
 
 // Contrato mínimo de la biblioteca oficial: el callback recibe un token firmado, no una contraseña.
 interface GoogleIdentity {
@@ -65,7 +70,13 @@ function loadGoogle(): Promise<void> {
 /** Acceso de clientes con Google y formulario para los datos que Google no entrega. */
 @Component({
   selector: 'app-google-sign-in',
-  imports: [ReactiveFormsModule, TranslocoPipe],
+  imports: [
+    ReactiveFormsModule,
+    TranslocoPipe,
+    BirthdayFieldsComponent,
+    ButtonComponent,
+    CountryFieldComponent,
+  ],
   templateUrl: './google-sign-in.component.html',
   styleUrl: './google-sign-in.component.scss',
 })
@@ -76,6 +87,8 @@ export class GoogleSignInComponent implements AfterViewInit {
     .activeSubject
     .asObservable();
   @ViewChild('googleButton', { static: true }) private button!: ElementRef<HTMLElement>;
+  // Ruta interna validada por la página de acceso. Sin ella, la cuenta nueva o vinculada va a su perfil.
+  @Input() returnUrl: string | undefined;
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -97,6 +110,11 @@ export class GoogleSignInComponent implements AfterViewInit {
     lastName: ['', [requiredText, Validators.maxLength(60)]],
     nationalId: ['', [requiredText, nationalId]],
     phone: ['', [requiredText, phoneNumber]],
+    // Cumpleaños opcional de la cuenta nueva, igual que en el registro con correo.
+    birthdayMonth: [''],
+    birthdayDay: [''],
+    // País de origen opcional: viaja con los demás datos del perfil.
+    countryCode: [UNKNOWN_COUNTRY],
   });
 
   constructor() {
@@ -206,11 +224,12 @@ export class GoogleSignInComponent implements AfterViewInit {
     this.busy = true;
     this.message = '';
     // La credencial de Google se envía al backend para verificarla. Los datos de perfil solo se agregan si hacen falta.
+    const { birthdayMonth, birthdayDay, ...profile } = this
+      .profile
+      .getRawValue();
     const payload: GoogleLoginRequestDTO = {
       credential: this.credential,
-      ...(complete ? this
-        .profile
-        .getRawValue() : {})
+      ...(complete ? { ...profile, ...birthdayPayload(birthdayMonth, birthdayDay) } : {})
     };
     this
       .http
@@ -227,10 +246,12 @@ export class GoogleSignInComponent implements AfterViewInit {
             .auth
             .storeToken(session);
           // El interceptor enviará el JWT propio al backend en las peticiones posteriores.
+          // Si venía de una página protegida (por ejemplo, su selección en /book-now), vuelve a ella.
+          const destination = this.returnUrl ?? '/profile';
           if (syncAccountLanguage(session.preferredLanguage)) {
-            window.location.assign('/profile');
+            window.location.assign(destination);
           } else {
-            void this.router.navigate(['/profile']);
+            void this.router.navigateByUrl(destination);
           }
         },
         error: (error: HttpErrorResponse) => {

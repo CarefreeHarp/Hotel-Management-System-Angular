@@ -1,6 +1,7 @@
 import { Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { OptimizedImageDirective } from '../../../../directives/optimized-image.directive';
+import { fadeIn } from '../../../../utils/motion';
 @Component({
   selector: 'app-service-gallery',
   imports: [OptimizedImageDirective, TranslocoPipe],
@@ -12,6 +13,7 @@ export class ServiceGalleryComponent {
   @Input({ required: true }) mainPhoto = '';
   @Input() photos: string[] = [];
   @ViewChild('lightbox') lightbox?: ElementRef<HTMLDialogElement>;
+  @ViewChild('lightboxImage') private lightboxImage?: ElementRef<HTMLImageElement>;
   selectedIndex = 0;
   get images(): string[] {
     return [this.mainPhoto, ...this.photos].filter(Boolean);
@@ -28,6 +30,9 @@ export class ServiceGalleryComponent {
     const count = this.images.length;
     if (count < 2) return;
     this.selectedIndex = (this.selectedIndex + direction + count) % count;
+    // Al pasar de foto solo la imagen se funde. Flechas y botón de cerrar se quedan quietos.
+    // El elemento img se reutiliza y solo cambia su src, por eso se anima desde aquí y no con CSS.
+    fadeIn(this.lightboxImage?.nativeElement, 120);
   }
 
   onKeydown(event: KeyboardEvent): void {

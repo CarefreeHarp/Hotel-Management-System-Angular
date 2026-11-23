@@ -29,6 +29,8 @@ export class FrontDeskStaysComponent {
   @Input({ required: true }) today = '';
   @Input({ required: true }) base = '';
   @Input() busy = false;
+  // Filas que cambiaron con el último aviso (clave kind-reservationId). Se resaltan un instante.
+  @Input() updated: ReadonlySet<string> | undefined;
   protected readonly checkInSubject = new Subject<StayDTO>();
   protected readonly checkOutSubject = new Subject<StayDTO>();
   @Output('checkIn') readonly checkIn$ = this

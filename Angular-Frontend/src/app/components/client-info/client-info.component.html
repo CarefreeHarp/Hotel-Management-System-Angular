@@ -34,6 +34,10 @@
         <dt>{{ 'common.fields.nationalId' | transloco }}</dt>
         <dd>{{ item.nationalId }}</dd>
       </div>
+      <div>
+        <dt>{{ 'countryField.label' | transloco }}</dt>
+        <dd>{{ country(item.countryCode) }}</dd>
+      </div>
     </dl>
   </article>
 }

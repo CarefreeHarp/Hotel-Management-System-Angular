@@ -1,11 +1,24 @@
 import { BACKEND_ORIGIN } from '../config/backend-origin';
-import { ReservationCreateRequestDTO, ReservationStaffUpdateRequestDTO, ReservationClientUpdateRequestDTO, CashPaymentRequestDTO } from '../models/dto/request/reservation-request-dto';
+import {
+  CashPaymentRequestDTO,
+  RatingRequestDTO,
+  ReservationClientUpdateRequestDTO,
+  ReservationCreateRequestDTO,
+  ReservationStaffUpdateRequestDTO,
+} from '../models/dto/request/reservation-request-dto';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BookingFloorRoomDTO, BookingQuoteDTO, ReservationDetailDTO, RoomTypeAvailabilityDTO } from '../models/dto/response/booking-response-dto';
+import {
+  BookingFloorRoomDTO,
+  BookingQuoteDTO,
+  RatingDTO,
+  ReservationDetailDTO,
+  RoomTypeAvailabilityDTO,
+} from '../models/dto/response/booking-response-dto';
 import { BookingDraft, BookingStay } from '../models/booking';
 import { ReservationDTO } from '../models/dto/response/reservation-dto';
+import { RoomTypeListDTO } from '../models/dto/response/room-type-list-dto';
 import { ReservationStatus } from '../models/enums/reservation-status';
 
 export interface ReservationUpdate extends BookingDraft {
@@ -127,13 +140,27 @@ export class ReservationService {
       body
     );
   }
-  /** La edición del cliente no envía estado, precios ni tipo de habitación. */
+  availableForEdit(
+    id: number,
+    clientId: number,
+    stay: BookingStay,
+  ): Observable<RoomTypeListDTO[]> {
+    return this
+      .http
+      .get<RoomTypeListDTO[]>(
+        `${this.apiUrl}/${id}/edit-room-types`,
+        { params: { ...stay, clientId } },
+      );
+  }
+
+  /** La edición del cliente envía el tipo elegido sin enviar estado ni precios. */
   updateForClient(
     id: number,
     clientId: number,
     draft: BookingDraft
   ): Observable<void> {
     const body: ReservationClientUpdateRequestDTO = {
+      room: { roomType: { roomTypeId: draft.roomTypeId } },
       checkInDate: draft.checkIn,
       checkOutDate: draft.checkOut,
       guestCount: draft.guests,
@@ -165,6 +192,20 @@ export class ReservationService {
         params: { operatorId },
       }
     );
+  }
+  /** Califica una estancia terminada. El servidor comprueba el dueño y admite una sola calificación. */
+  rate(
+    id: number,
+    clientId: number,
+    rating: RatingRequestDTO
+  ): Observable<RatingDTO> {
+    return this
+      .http
+      .post<RatingDTO>(
+        `${this.apiUrl}/${id}/rating`,
+        rating,
+        { params: { clientId } },
+      );
   }
   /** Cancela sin reenviar la estancia ni recalcular sus precios históricos. */
   cancel(id: number): Observable<void> {

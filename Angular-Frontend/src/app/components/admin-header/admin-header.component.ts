@@ -11,9 +11,11 @@ import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { fromEvent } from 'rxjs';
 import { OptimizedImageDirective } from '../../directives/optimized-image.directive';
 import { AuthService } from '../../services/auth.service';
+import { NotificationAudience } from '../../models/dto/response/notification-response-dto';
 import { SessionService } from '../../services/session.service';
 import { basePath } from '../../utils/base-path';
 import { HeaderMenuComponent, MenuLink } from '../header/components/header-menu/header-menu.component';
+import { NotificationBellComponent } from '../notification-bell/notification-bell.component';
 
 export interface AdminSection {
   // Clave de traducción del enlace.
@@ -21,7 +23,7 @@ export interface AdminSection {
   path: string;
 }
 
-// Secciones administrativas. El operador tiene su tablero como inicio y conserva solo clientes y reservas.
+// Secciones administrativas. El operador tiene su tablero como inicio y conserva clientes, reservas y mensajes.
 export const ADMIN_SECTIONS: AdminSection[] = [
   {
     labelKey: 'adminHeader.sections.controlTime',
@@ -38,6 +40,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { labelKey: 'adminHeader.sections.services', path: 'services' },
   { labelKey: 'adminHeader.sections.administrators', path: 'administrators' },
   { labelKey: 'adminHeader.sections.operators', path: 'operators' },
+  // Chat con los operarios a cargo; en recepción, con el administrador.
+  { labelKey: 'adminHeader.sections.messages', path: 'messages' },
   { labelKey: 'adminHeader.sections.workers', path: 'workers' },
 ];
 
@@ -58,6 +62,7 @@ const WORKER_ACTIONS_MIN_WIDTH = 1100;
     RouterLinkActive,
     TranslocoPipe,
     HeaderMenuComponent,
+    NotificationBellComponent,
   ],
   templateUrl: './admin-header.component.html',
   styleUrl: './admin-header.component.scss',
@@ -91,7 +96,7 @@ export class AdminHeaderComponent {
     : this.isOperator
       ? ADMIN_SECTIONS.filter(
         (section) =>
-          section.path === 'clients' || section.path === 'reservations',
+          section.path === 'clients' || section.path === 'reservations' || section.path === 'messages',
       )
       : ADMIN_SECTIONS;
   // Nombre del inicio del área: panel, tablero o habitaciones del trabajador.
@@ -165,6 +170,24 @@ export class AdminHeaderComponent {
         'collapsed',
       );
     }
+  }
+
+  /**
+   * Área de la campana según la página: administración, recepción o el oficio del trabajador.
+   * Sin el rol correspondiente no se muestra; el servidor también rechaza un área ajena.
+   */
+  get notificationAudience(): NotificationAudience | undefined {
+    const roles = this
+      .session
+      .profile()
+      ?.roles ?? [];
+    if (this.isWorker) {
+      return roles.includes('JANITOR') ? 'JANITOR' : roles.includes('LABORER') ? 'LABORER' : undefined;
+    }
+    if (this.isOperator) {
+      return roles.includes('OPERATOR') ? 'OPERATOR' : undefined;
+    }
+    return roles.includes('ADMIN') ? 'ADMIN' : undefined;
   }
 
   async logout(): Promise<void> {

@@ -24,11 +24,13 @@
         </p>
         <hr />
         <p class="eyebrow">{{ 'footer.location' | transloco }}</p>
-        <p>{{ 'app.city' | transloco }}</p>
+        <!-- Lleva a «Dónde encontrarnos» en la portada; /hotel la muestra también con sesión iniciada. -->
+        <p><a routerLink="/hotel" fragment="location-section">{{ 'app.city' | transloco }}</a></p>
       </address>
     </section>
 
-    <figure class="footer-brand">
+    <!-- logo-reveal solo se anima en la portada: allí un observador le agrega is-visible al verse. -->
+    <figure class="footer-brand logo-reveal">
       <img
         appImage
         imageWidth="320"
@@ -45,10 +47,11 @@
           {{ 'footer.discover.title' | transloco }}
         </h2>
         <ul class="footer-links">
-          <li><a routerLink="/">{{ 'footer.discover.about' | transloco }}</a></li>
+          <!-- /hotel muestra la portada también con sesión; / redirige cada rol a su área. -->
+          <li><a routerLink="/hotel" fragment="video-section">{{ 'footer.discover.about' | transloco }}</a></li>
           <li>
             <a
-              routerLink="/"
+              routerLink="/hotel"
               fragment="rooms-section"
               >{{ 'footer.discover.rooms' | transloco }}</a
             >
@@ -58,7 +61,7 @@
               'footer.discover.services' | transloco
             }}</a>
           </li>
-          <li><a routerLink="/">{{ 'footer.discover.contact' | transloco }}</a></li>
+          <li><a routerLink="/hotel">{{ 'footer.discover.contact' | transloco }}</a></li>
         </ul>
       </section>
 
@@ -67,10 +70,10 @@
           {{ 'footer.information.title' | transloco }}
         </h2>
         <ul class="footer-links">
-          <li><a routerLink="/">{{ 'footer.information.reservations' | transloco }}</a></li>
-          <li><a routerLink="/">{{ 'footer.information.travelGuide' | transloco }}</a></li>
-          <li><a routerLink="/">{{ 'footer.information.amenities' | transloco }}</a></li>
-          <li><a routerLink="/">{{ 'footer.information.faq' | transloco }}</a></li>
+          <li><a routerLink="/hotel">{{ 'footer.information.reservations' | transloco }}</a></li>
+          <li><a routerLink="/hotel">{{ 'footer.information.travelGuide' | transloco }}</a></li>
+          <li><a routerLink="/hotel" fragment="services-section">{{ 'footer.information.amenities' | transloco }}</a></li>
+          <li><a routerLink="/hotel">{{ 'footer.information.faq' | transloco }}</a></li>
         </ul>
       </section>
 
@@ -144,8 +147,8 @@
 
     <div class="footer-bottom">
       <div class="footer-legal">
-        <a routerLink="/">{{ 'footer.legal.terms' | transloco }}</a>
-        <a routerLink="/">{{ 'footer.legal.privacy' | transloco }}</a>
+        <a routerLink="/hotel">{{ 'footer.legal.terms' | transloco }}</a>
+        <a routerLink="/hotel">{{ 'footer.legal.privacy' | transloco }}</a>
       </div>
       <span>{{ 'footer.copyright' | transloco }}</span>
     </div>

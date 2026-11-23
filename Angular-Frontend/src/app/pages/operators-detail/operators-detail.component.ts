@@ -38,6 +38,11 @@ export class OperatorsDetailComponent implements OnInit {
     return basePath(this.route);
   }
   readonly isOperatorProfile = basePath(this.route) === '/operator';
+  // Administrador de la sesión: «Enviar mensaje» solo aparece en los operarios a su cargo.
+  readonly sessionAdminId = this
+    .session
+    .profile()
+    ?.adminId;
   item: OperatorDTO | undefined;
   isLoading = true;
   saved = false;

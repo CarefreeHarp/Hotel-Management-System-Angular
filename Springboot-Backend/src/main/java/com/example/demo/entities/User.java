@@ -45,6 +45,14 @@ public class User {
     // Idioma de la cuenta para documentos y notificaciones. Las cuentas nuevas empiezan en inglés.
     private String preferredLanguage = "en";
 
+    // Cumpleaños opcional: solo día y mes, sin año. Ambos se guardan o se borran juntos.
+    // Decide el ornamento de la portada y de los documentos personales de la cuenta.
+    @Column(name = "birthday_month")
+    private Integer birthdayMonth;
+
+    @Column(name = "birthday_day")
+    private Integer birthdayDay;
+
     @JsonIgnore
     @ManyToMany
     @JoinTable(

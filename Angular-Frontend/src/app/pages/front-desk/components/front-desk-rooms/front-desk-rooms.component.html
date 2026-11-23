@@ -14,7 +14,7 @@
       </thead>
       <tbody>
         @for (room of rooms; track room.roomId) {
-          <tr>
+          <tr [class.is-updated]="updated?.has('room-' + room.roomId)">
             <th scope="row" class="staff-person">
               <span class="room-number">{{ 'rooms.roomNumber' | transloco: { number: room.number } }}</span
               ><small>{{ 'frontDesk.rooms.floor' | transloco: { floor: room.floor } }}</small>

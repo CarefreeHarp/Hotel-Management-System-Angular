@@ -13,6 +13,10 @@ graph.graphml
 
 target/
 
+# Local H2 database files.
+*.mv.db
+*.trace.db
+
 # Local environment files may contain credentials.
 .env
 .env.*

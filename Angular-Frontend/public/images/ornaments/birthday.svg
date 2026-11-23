@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none" stroke="#dfbd8c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Cumpleaños: lazo de regalo. La cinta larga dibuja una S abierta, como la S del monograma de Atlan. -->
+  <!-- Original de la web y de los PDF: Springboot-Backend/src/main/resources/pdf/ornaments/birthday.png se exporta desde aquí. -->
+  <ellipse cx="48" cy="42" rx="3.4" ry="4.2"/>
+  <path d="M45 40C37 27 21 24 19 34C17 44 33 47 44.6 43.6"/>
+  <path d="M51 40C59 27 75 24 77 34C79 44 63 47 51.4 43.6"/>
+  <path d="M46.2 46C41 56 25 56 25.5 66C26 76 50 70 62 78C69 83 67 90 60 89"/>
+  <path d="M50 46.4C53 54 59 58 67 58.5"/>
+</svg>

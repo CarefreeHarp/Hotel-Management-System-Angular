@@ -1,0 +1,78 @@
+@if (detail; as detail) {
+  @if (rating; as saved) {
+    <!-- La calificación guardada se muestra en solo lectura, también al personal. -->
+    <div
+      class="review-prompt"
+      [class.is-just-saved]="savedRating"
+      [id]="'reservation-rating-' + detail.reservation.reservationId"
+    >
+      <p>{{ (staff ? 'reservationCard.ratingGuest' : 'reservationCard.ratingYours') | transloco }}</p>
+      <div
+        class="review-stars"
+        role="img"
+        [attr.aria-label]="'reservationCard.ratingScore' | transloco: { count: saved.score }"
+      >
+        @for (star of stars; track star) {
+          <span class="star-button is-static" [class.is-selected]="star <= saved.score" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <path
+                d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"
+              />
+            </svg>
+          </span>
+        }
+      </div>
+      @if (saved.comment) {
+        <q class="review-comment">{{ saved.comment }}</q>
+      }
+    </div>
+  } @else if (!staff && detail
+    .reservation
+    .status === "CHECKED_OUT") {
+    <form class="review-prompt" [formGroup]="form" (ngSubmit)="submit()">
+      <p>{{ 'reservationCard.rateTitle' | transloco }}</p>
+      <div
+        class="review-stars"
+        role="group"
+        [attr.aria-label]="'reservationCard.rateLabel' | transloco"
+      >
+        @for (star of stars; track star) {
+          <button
+            class="star-button"
+            type="button"
+            [class.is-selected]="star <= selectedRating"
+            [attr.aria-label]="
+              (star === 1 ? 'reservationCard.rateOne' : 'reservationCard.rateMany')
+                | transloco: { count: star }
+            "
+            [attr.aria-pressed]="star === selectedRating"
+            (click)="selectedRating = star"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="25"
+              height="25"
+            >
+              <path
+                d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"
+              />
+            </svg>
+          </button>
+        }
+      </div>
+      @if (selectedRating > 0) {
+        <label class="review-comment-field">
+          <span>{{ 'reservationCard.ratingComment' | transloco }}</span>
+          <textarea formControlName="comment" rows="4" maxlength="500"></textarea>
+        </label>
+        <button appButton type="submit" [disabled]="busy || comment.invalid">
+          {{ (busy ? 'reservationCard.ratingSaving' : 'reservationCard.ratingSubmit') | transloco }}
+        </button>
+      }
+      @if (error) {
+        <p class="review-error" role="alert">{{ error }}</p>
+      }
+    </form>
+  }
+}

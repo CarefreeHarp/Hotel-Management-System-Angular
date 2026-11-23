@@ -5,6 +5,7 @@ export interface ReservationClientUpdateRequestDTO {
   checkInDate: string;
   checkOutDate: string;
   guestCount: number;
+  room?: { roomType: { roomTypeId: number } };
   services: { serviceId: number }[];
 }
 
@@ -25,4 +26,10 @@ export interface ReservationCreateRequestDTO extends ReservationClientUpdateRequ
 
 export interface CashPaymentRequestDTO {
   amount: number;
+}
+
+// La reserva y la fecha las fija el servidor. El comentario es opcional.
+export interface RatingRequestDTO {
+  score: number;
+  comment?: string;
 }

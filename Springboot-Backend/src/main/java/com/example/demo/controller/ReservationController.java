@@ -8,11 +8,15 @@ import com.example.demo.dto.response.BookingFloorRoomDTO;
 import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
 import com.example.demo.dto.response.RoomTypeAvailabilityDTO;
+import com.example.demo.dto.response.RoomTypeListDTO;
 import com.example.demo.dto.request.ReservationCreateRequestDTO;
 import com.example.demo.dto.request.ReservationStaffUpdateRequestDTO;
 import com.example.demo.dto.request.ReservationClientUpdateRequestDTO;
 import com.example.demo.dto.request.CashPaymentRequestDTO;
+import com.example.demo.dto.request.RatingRequestDTO;
+import com.example.demo.dto.response.RatingDTO;
 import com.example.demo.service.BookingService;
+import com.example.demo.service.RatingService;
 import com.example.demo.service.ReservationPdfService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -43,17 +47,20 @@ public class ReservationController {
     private final ReservationService reservationService;
     private final BookingService bookingService;
     private final ReservationPdfService pdfService;
+    private final RatingService ratingService;
 
     public ReservationController(
         ReservationService reservationService,
         BookingService bookingService,
         ResourceAccessService access,
-        ReservationPdfService pdfService
+        ReservationPdfService pdfService,
+        RatingService ratingService
     ) {
         this.access = access;
         this.reservationService = reservationService;
         this.bookingService = bookingService;
         this.pdfService = pdfService;
+        this.ratingService = ratingService;
     }
 
     @GetMapping
@@ -163,7 +170,29 @@ public class ReservationController {
         );
     }
 
-    /** El cuerpo solo aporta fechas, huéspedes y servicios. La pertenencia se comprueba en el servicio. */
+    // El JWT debe corresponder al dueño antes de excluir la reserva de la búsqueda.
+    @GetMapping("/{id}/edit-room-types")
+    public List<RoomTypeListDTO> listClientEditRoomTypes(
+        @PathVariable Integer id,
+        @RequestParam Integer clientId,
+        @RequestParam LocalDate checkIn,
+        @RequestParam LocalDate checkOut,
+        @RequestParam Integer guests
+    ) {
+        access.requireOwnReservation(
+            id,
+            clientId
+        );
+        return reservationService.listClientEditRoomTypes(
+            id,
+            clientId,
+            checkIn,
+            checkOut,
+            guests
+        );
+    }
+
+    /** Cambia la estancia del cliente autenticado y ajusta el folio existente. */
     @PutMapping("/{id}/client")
     public void updateClientReservation(
         @PathVariable Integer id,
@@ -197,7 +226,23 @@ public class ReservationController {
     @PutMapping("/{id}/cancel")
     public void cancelReservation(@PathVariable Integer id) {
         access.requireReservationOrStaff(id);
-        reservationService.cancelReservation(id);
+        reservationService.cancelReservation(id, access.isStaff());
+    }
+
+    /** Califica una estancia terminada del cliente autenticado. Cada estancia admite una sola calificación. */
+    @PostMapping("/{id}/rating")
+    @Operation(summary = "Calificar una estancia", description = "Guarda de 1 a 5 estrellas y un comentario opcional para una reserva con check-out.")
+    public RatingDTO rateReservation(
+        @PathVariable Integer id,
+        @RequestParam Integer clientId,
+        @Valid @RequestBody RatingRequestDTO rating
+    ) {
+        access.requireOwnReservation(id, clientId);
+        return ratingService.rate(
+            id,
+            clientId,
+            rating.toRating()
+        );
     }
 
     /** Check-in del tablero del operario: también marca la habitación como ocupada. */

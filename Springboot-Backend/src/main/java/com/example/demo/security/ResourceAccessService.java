@@ -1,5 +1,7 @@
 package com.example.demo.security;
 
+import com.example.demo.entities.enums.ChatSender;
+import com.example.demo.entities.enums.NotificationAudience;
 import com.example.demo.repository.ClientRepository;
 import com.example.demo.repository.OperatorRepository;
 import com.example.demo.repository.ReservationRepository;
@@ -67,6 +69,31 @@ public class ResourceAccessService {
         }
     }
 
+    // Cuenta autenticada de la petición. Las notificaciones se leen siempre de esta cuenta.
+    public Integer currentUserId() {
+        return authenticatedUserId();
+    }
+
+    // Cuenta que ejecuta la operación, o null en los procesos de medianoche que no tienen sesión.
+    public Integer actingUserId() {
+        Authentication authentication = SecurityContextHolder
+            .getContext()
+            .getAuthentication();
+        return authentication != null && authentication.getPrincipal() instanceof Integer userId ? userId : null;
+    }
+
+    // Recepción y administración actúan en nombre del hotel. Distingue, por ejemplo, quién canceló una reserva.
+    public boolean isStaff() {
+        return hasRole("ADMIN") || hasRole("OPERATOR");
+    }
+
+    // Cada área de notificaciones coincide con un rol. Una cuenta solo lee las áreas de sus propios roles.
+    public void requireAudience(NotificationAudience audience) {
+        if (audience == null || !hasRole(audience.name())) {
+            deny();
+        }
+    }
+
     // Administración y recepción pueden consultar o editar clientes. El cliente solo su propio perfil.
     public void requireClientOrStaff(Integer clientId) {
         if (hasRole("ADMIN") || hasRole("OPERATOR")) {
@@ -115,6 +142,35 @@ public class ResourceAccessService {
         )) {
             deny();
         }
+    }
+
+    // Lado del chat de la cuenta. Un correo no puede ser a la vez de administrador y de operario.
+    public ChatSender requireChatSide() {
+        authenticatedUserId();
+        if (hasRole("ADMIN")) {
+            return ChatSender.ADMIN;
+        }
+        if (!hasRole("OPERATOR")) {
+            deny();
+        }
+        return ChatSender.OPERATOR;
+    }
+
+    // El chat de un operario lo abren él mismo y el administrador que lo tiene a cargo ahora.
+    // Un administrador anterior pierde el acceso al reasignarlo; el nuevo ve todo el historial.
+    public ChatSender requireChatParticipant(Integer operatorId) {
+        Integer userId = authenticatedUserId();
+        boolean admin = hasRole("ADMIN") && operators.existsByOperatorIdAndAdmin_User_Id(
+            operatorId,
+            userId
+        );
+        if (!admin && !(hasRole("OPERATOR") && operators.existsByOperatorIdAndUser_Id(
+            operatorId,
+            userId
+        ))) {
+            deny();
+        }
+        return admin ? ChatSender.ADMIN : ChatSender.OPERATOR;
     }
 
     // Las consultas y cancelaciones permiten al personal autorizado. Para un cliente se compara el dueño de la reserva.

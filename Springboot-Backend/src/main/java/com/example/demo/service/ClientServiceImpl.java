@@ -4,6 +4,8 @@ package com.example.demo.service;
 import com.example.demo.dto.response.ClientDetailDTO;
 import com.example.demo.dto.response.ClientListDTO;
 import com.example.demo.entities.Client;
+import com.example.demo.entities.Notification;
+import com.example.demo.entities.enums.NotificationType;
 import com.example.demo.exception.FieldException;
 import com.example.demo.repository.ClientRepository;
 import com.example.demo.service.interfaces.ClientService;
@@ -30,15 +32,18 @@ public class ClientServiceImpl implements ClientService {
     private final AccountEmailService accountEmail;
     private final PasswordEncoder passwords;
     private final RoleService roles;
+    private final NotificationService notifications;
 
     public ClientServiceImpl(ClientRepository clientRepository, ReservationService reservationService, SubscriptionService subscriptionService,
-            AccountEmailService accountEmail, PasswordEncoder passwords, RoleService roles) {
+            AccountEmailService accountEmail, PasswordEncoder passwords, RoleService roles,
+            NotificationService notifications) {
         this.clientRepository = clientRepository;
         this.reservationService = reservationService;
         this.subscriptionService = subscriptionService;
         this.accountEmail = accountEmail;
         this.passwords = passwords;
         this.roles = roles;
+        this.notifications = notifications;
     }
 
     @Override
@@ -67,8 +72,8 @@ public class ClientServiceImpl implements ClientService {
         client.setGoogleSubject(null);
 
         checkUniqueFields(client, null);
-        // Solo el servidor decide si el correo está confirmado y guarda una contraseña derivada.
-        client.setEmailVerified(false);
+        // El alta admite el acceso inmediato. Solo un cambio posterior de correo puede dejarlo pendiente.
+        client.setEmailVerified(true);
         roles.checkEmailAvailable(
             client.getEmail(),
             null
@@ -79,8 +84,11 @@ public class ClientServiceImpl implements ClientService {
             client.getPassword(),
             "CLIENT"
         ));
+        // El cumpleaños opcional se guarda en la cuenta, igual que el correo.
+        DecorationCalendar.applyBirthday(client.getUser(), client.getBirthdayMonth(), client.getBirthdayDay());
+        // País de origen opcional: sin elegir queda «sin informar» (ZZ).
+        client.setCountryCode(GuestOrigins.normalize(client.getCountryCode()));
         clientRepository.save(client);
-        accountEmail.confirmation(client);
     }
 
     @Override
@@ -103,6 +111,11 @@ public class ClientServiceImpl implements ClientService {
         client
             .getUser()
             .setEmail(client.getEmail());
+        // Editar el perfil reemplaza el cumpleaños como los demás campos: sin día ni mes se borra.
+        DecorationCalendar.applyBirthday(client.getUser(), client.getBirthdayMonth(), client.getBirthdayDay());
+        // El país también se reemplaza. Se lee el anterior antes de guardar: save() copia el nuevo en la entidad administrada.
+        String previousCountry = registeredClient.getCountryCode();
+        client.setCountryCode(GuestOrigins.normalize(client.getCountryCode()));
         // Editar el perfil conserva la vinculación verificada previamente con Google.
         client.setGoogleSubject(registeredClient.getGoogleSubject());
         // Cambiar el correo exige confirmar el nuevo buzón; no hereda la verificación anterior.
@@ -112,7 +125,21 @@ public class ClientServiceImpl implements ClientService {
         client.setEmailVerified(!emailChanged && registeredClient.isEmailVerified());
 
         clientRepository.save(client);
-        if (emailChanged) accountEmail.confirmation(client);
+        // Corregir el país actualiza las estancias que no han terminado; las terminadas conservan su dato.
+        if (!client
+            .getCountryCode()
+            .equals(previousCountry)) {
+            reservationService.moveHolderCountry(clientId, previousCountry, client.getCountryCode());
+        }
+        if (emailChanged) {
+            accountEmail.sendEmailChangeConfirmation(client);
+            // C24: la sesión actual sigue abierta, pero el próximo acceso exige confirmar el correo nuevo.
+            notifications.notifyClient(client, Notification
+                .builder()
+                .type(NotificationType.EMAIL_CONFIRMATION_PENDING)
+                .detail(client.getEmail())
+                .build());
+        }
     }
 
     @Override

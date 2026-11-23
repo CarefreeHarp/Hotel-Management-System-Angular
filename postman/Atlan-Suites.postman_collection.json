@@ -101,6 +101,24 @@
       "description": ""
     },
     {
+      "key": "notificationId",
+      "value": "1",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "key": "chatMessageId",
+      "value": "1",
+      "type": "string",
+      "description": "Mensaje del chat del personal. La conversación se identifica con operatorId."
+    },
+    {
+      "key": "audience",
+      "value": "CLIENT",
+      "type": "string",
+      "description": "CLIENT, OPERATOR, JANITOR, LABORER o ADMIN. Debe ser un rol de la cuenta autenticada."
+    },
+    {
       "key": "urlName",
       "value": "spa-ritual",
       "type": "string",
@@ -200,7 +218,7 @@
           "response": []
         },
         {
-          "name": "Reenviar confirmación",
+          "name": "Reenviar confirmación de cambio de correo",
           "request": {
             "method": "POST",
             "header": [
@@ -699,7 +717,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\",\n  \"email\": \"cliente.postman@example.com\",\n  \"profilePhoto\": \"https://example.com/cliente.jpg\",\n  \"password\": \"{{password}}\"\n}",
+              "raw": "{\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\",\n  \"email\": \"cliente.postman@example.com\",\n  \"profilePhoto\": \"https://example.com/cliente.jpg\",\n  \"password\": \"{{password}}\",\n  \"birthdayMonth\": 12,\n  \"birthdayDay\": 25,\n  \"countryCode\": \"CO\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -732,7 +750,7 @@
             "description": "ADMIN u OPERATOR. El cliente autenticado puede acceder a su propio perfil por ID.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\",\n  \"email\": \"cliente.postman@example.com\",\n  \"profilePhoto\": \"https://example.com/cliente.jpg\"\n}",
+              "raw": "{\n  \"name\": \"Cliente\",\n  \"lastName\": \"Ejemplo\",\n  \"nationalId\": \"1234567890\",\n  \"phone\": \"3001234567\",\n  \"email\": \"cliente.postman@example.com\",\n  \"profilePhoto\": \"https://example.com/cliente.jpg\",\n  \"birthdayMonth\": 12,\n  \"birthdayDay\": 25,\n  \"countryCode\": \"CO\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -906,6 +924,267 @@
       ]
     },
     {
+      "name": "Notificaciones",
+      "item": [
+        {
+          "name": "Consultar notificaciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications?audience={{audience}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "audience",
+                  "value": "{{audience}}"
+                }
+              ]
+            },
+            "description": "CLIENT, ADMIN, OPERATOR, JANITOR o LABORER. Devuelve cuántos avisos siguen sin leer y los 30 más recientes de la cuenta autenticada en esa área. Un área ajena a los roles de la cuenta responde 403."
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar notificación como leída",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            },
+            "description": "Cuenta autenticada propietaria del aviso. Devuelve los avisos actualizados de su área. Un aviso de otra cuenta responde 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar todas como leídas",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/read-all?audience={{audience}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "read-all"
+              ],
+              "query": [
+                {
+                  "key": "audience",
+                  "value": "{{audience}}"
+                }
+              ]
+            },
+            "description": "CLIENT, ADMIN, OPERATOR, JANITOR o LABORER. Marca como leídos los avisos pendientes de esa área y devuelve la lista actualizada."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Chat del personal",
+      "description": "Chat entre un administrador y los operarios a su cargo. La conversación se identifica con operatorId y solo la abren ese operario y su administrador actual; cualquier otra cuenta recibe 403. Inicia sesión como admin1@atlansuites.com (Admin2026!) u operator1@atlansuites.com (Operator2026!) para ver la conversación de ejemplo.",
+      "item": [
+        {
+          "name": "Listar conversaciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats"
+              ]
+            },
+            "description": "ADMIN u OPERATOR. Un administrador recibe una fila por operario a su cargo, con el último mensaje y los pendientes, primero la actividad más reciente. Un operario recibe solo su conversación con el administrador."
+          },
+          "response": []
+        },
+        {
+          "name": "Leer mensajes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chats/{{operatorId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats",
+                "{{operatorId}}",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "after",
+                  "value": "{{chatMessageId}}",
+                  "description": "Solo los mensajes posteriores a este id: la consulta que Angular repite cada 2 segundos.",
+                  "disabled": true
+                },
+                {
+                  "key": "before",
+                  "value": "{{chatMessageId}}",
+                  "description": "Los 50 mensajes anteriores a este id.",
+                  "disabled": true
+                },
+                {
+                  "key": "since",
+                  "value": "1",
+                  "description": "Mensaje más antiguo en pantalla: desde él se informan los corazones (heartedIds).",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Sin parámetros devuelve los 50 últimos mensajes y hasOlder. seenUpTo es el último mensaje propio que el otro lado ya vio."
+          },
+          "response": []
+        },
+        {
+          "name": "Enviar mensaje",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "body",
+                  "value": "All rooms for today's arrivals are ready.",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": [],
+                  "description": "Opcional. JPEG o PNG de hasta 2 MB. El servidor revisa el contenido real del archivo.",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chats/{{operatorId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats",
+                "{{operatorId}}",
+                "messages"
+              ]
+            },
+            "description": "Formulario multipart con body (hasta 1000 caracteres), photo o ambos. El lado y el nombre de quien escribe salen del JWT. Deja un aviso CHAT_MESSAGE o CHAT_PHOTO en la campanita del otro lado."
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar conversación como vista",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chats/{{operatorId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats",
+                "{{operatorId}}",
+                "read"
+              ]
+            },
+            "description": "Marca como vistos los mensajes del otro lado y retira de la campanita de la cuenta los avisos de esta conversación."
+          },
+          "response": []
+        },
+        {
+          "name": "Reaccionar con corazón",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chats/{{operatorId}}/messages/{{chatMessageId}}/heart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats",
+                "{{operatorId}}",
+                "messages",
+                "{{chatMessageId}}",
+                "heart"
+              ]
+            },
+            "description": "Solo quien recibió el mensaje; reaccionar a uno propio responde 409. Avisa a quien lo escribió con CHAT_REACTION. Repetir la petición no cambia nada ni avisa otra vez."
+          },
+          "response": []
+        },
+        {
+          "name": "Quitar corazón",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chats/{{operatorId}}/messages/{{chatMessageId}}/heart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats",
+                "{{operatorId}}",
+                "messages",
+                "{{chatMessageId}}",
+                "heart"
+              ]
+            },
+            "description": "Solo quien recibió el mensaje. No genera aviso."
+          },
+          "response": []
+        },
+        {
+          "name": "Descargar foto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chats/{{operatorId}}/messages/{{chatMessageId}}/photo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats",
+                "{{operatorId}}",
+                "messages",
+                "{{chatMessageId}}",
+                "photo"
+              ]
+            },
+            "description": "Devuelve la imagen con su tipo (image/jpeg o image/png). Un mensaje sin foto responde 404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Operadores",
       "item": [
         {
@@ -1058,6 +1337,122 @@
               ]
             },
             "description": "ADMIN"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reseñas",
+      "item": [
+        {
+          "name": "Consultar reseñas públicas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ratings/public",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ratings",
+                "public"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección. Devuelve el promedio y el total de todas las calificaciones y las seis más recientes con comentario, con el nombre del huésped abreviado.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Mapa de huéspedes",
+      "item": [
+        {
+          "name": "Consultar países de los huéspedes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/guest-countries/public",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guest-countries",
+                "public"
+              ]
+            },
+            "description": "Pública. No envía el JWT de la colección. Devuelve solo los códigos ISO 3166-1 alfa-2 de los países con huéspedes en estancias CHECKED_IN o CHECKED_OUT, en orden alfabético. Sin cantidades, nombres ni datos de reservas; «sin informar» (ZZ) no se publica.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Asistente de reservas",
+      "item": [
+        {
+          "name": "Conversar con el asistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/assistant/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assistant",
+                "chat"
+              ]
+            },
+            "description": "Pública. Hereda el JWT de la colección: con sesión de cliente la cotización aplica sus beneficios (AtlanPlus+); sin sesión, el precio público. Usa Gemini (requiere GEMINI_API_KEY en Springboot-Backend/.env; sin clave responde 503). Envía los últimos mensajes (user/assistant), el idioma y, opcionalmente, la selección mostrada. selection en la respuesta es la cotización real para continuar en /book-now. Límite: 20 mensajes cada 10 minutos por visitante.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messages\": [\n    { \"role\": \"user\", \"text\": \"Quiero la Deluxe para 2 personas el próximo fin de semana con desayuno buffet. ¿Cuánto cuesta?\" }\n  ],\n  \"language\": \"es\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Decoraciones",
+      "item": [
+        {
+          "name": "Consultar ornamento de la cuenta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/account/decoration",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "decoration"
+              ]
+            },
+            "description": "Fecha hotelera y motivo de la portada con sesión: BIRTHDAY tiene prioridad sobre HALLOWEEN (31/10), CHRISTMAS (24-25/12) y NEW_YEAR (31/12-01/01). Sin motivo, el día es ordinario. La portada anónima recibe solo la festividad pública en el campo holiday de GET /time."
           },
           "response": []
         }
@@ -1457,6 +1852,46 @@
               ]
             },
             "description": "OPERATOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Calificar estancia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/rating?clientId={{clientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "rating"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}"
+                }
+              ]
+            },
+            "description": "CLIENT propietario. Solo estancias con check-out y una calificación por reserva; repetirla responde 409. score va de 1 a 5 y comment es opcional, con hasta 500 caracteres.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 5,\n  \"comment\": \"Excelente atención y habitación impecable.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "response": []
         },

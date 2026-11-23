@@ -1,0 +1,34 @@
+<app-admin-header />
+<main class="catalog-page staff-chat-page">
+  <div class="catalog-page__container" [class.is-chatting]="selectedId !== undefined">
+    <app-page-heading
+      [eyebrow]="'staffChat.eyebrow' | transloco"
+      [title]="'staffChat.title' | transloco"
+      [description]="(side === 'ADMIN' ? 'staffChat.adminDescription' : 'staffChat.operatorDescription') | transloco"
+    />
+    <div class="chat-layout" [class.is-single]="side === 'OPERATOR'" [class.has-selection]="selectedId !== undefined">
+      @if (side === 'ADMIN') {
+        <div class="chat-layout__list">
+          @if (conversations; as list) {
+            <app-chat-conversation-list [conversations]="list" [selectedId]="selectedId" [base]="base" />
+          } @else {
+            <p class="chat-layout__notice">
+              {{ (listFailed ? 'staffChat.errors.load' : 'staffChat.loadingList') | transloco }}
+            </p>
+          }
+        </div>
+      }
+      <div class="chat-layout__thread">
+        @if (selectedId !== undefined) {
+          <app-chat-thread
+            [operatorId]="selectedId"
+            [side]="side"
+            [backLink]="side === 'ADMIN' ? [base, 'messages'] : undefined"
+          />
+        } @else {
+          <p class="chat-layout__notice">{{ 'staffChat.selectConversation' | transloco }}</p>
+        }
+      </div>
+    </div>
+  </div>
+</main>

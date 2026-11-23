@@ -32,12 +32,15 @@ import { ReservationDetailComponent } from './pages/reservation-detail/reservati
 import { ErrorPageComponent } from './pages/error-page/error-page.component';
 import { ReservationFormComponent } from './pages/reservation-form/reservation-form.component';
 import { ReservationsListComponent } from './pages/reservations-list/reservations-list.component';
+import { staffChatMatcher } from './utils/staff-chat-matcher';
 
 export const routes: Routes = [
   // Los enlaces de correo se cargan en una pantalla propia bajo demanda.
   { path: 'account-email', loadComponent: () => import('./pages/account-email/account-email.component').then(m => m.AccountEmailComponent) },
   // Una sesión válida se dirige a su área salvo cuando el enlace solicita la landing pública.
   { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], component: LandingPageComponent },
+  // La misma portada sin redirección: cualquier rol puede visitarla con su sesión y su ornamento.
+  { path: 'hotel', component: LandingPageComponent },
   // El acceso y su integración Google se descargan al visitar /login, reduciendo el paquete inicial.
   { path: 'login', loadComponent: () => import('./pages/auth-page/auth-page.component').then(m => m.AuthPageComponent) },
   { path: 'services-catalog', component: ClientServicesListComponent },
@@ -121,6 +124,11 @@ export const routes: Routes = [
       { path: 'clients/new', component: ClientsFormComponent },
       { path: 'clients/:id/edit', component: ClientsFormComponent },
       { path: 'clients/:id', component: ClientsDetailComponent },
+      // Chat con los operarios a cargo: lista y conversación en una sola ruta. Se carga aparte.
+      {
+        matcher: staffChatMatcher,
+        loadComponent: () => import('./pages/staff-chat/staff-chat.component').then(module => module.StaffChatComponent),
+      },
       // Dentro del área, las pantallas de error conservan la barra de administración.
       { path: 'error/:code', component: ErrorPageComponent },
       { path: '**', component: ErrorPageComponent, data: { code: 404 } },
@@ -146,6 +154,8 @@ export const routes: Routes = [
       { path: 'clients/new', component: ClientsFormComponent },
       { path: 'clients/:id/edit', component: ClientsFormComponent },
       { path: 'clients/:id', component: ClientsDetailComponent },
+      // Chat con el administrador a cargo. El operario tiene una sola conversación: la suya.
+      { path: 'messages', loadComponent: () => import('./pages/staff-chat/staff-chat.component').then(module => module.StaffChatComponent) },
       { path: 'error/:code', component: ErrorPageComponent },
       { path: '**', component: ErrorPageComponent, data: { code: 404 } },
     ],

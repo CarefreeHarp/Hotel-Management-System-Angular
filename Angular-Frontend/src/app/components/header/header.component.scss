@@ -213,7 +213,6 @@
 
 // Solo cambia la opacidad para conservar la geometría y los estados de desplazamiento del encabezado.
 @media (prefers-reduced-motion: no-preference) {
-  .intro-animation .brand-mark { animation: header-appear 1s ease-out both; }
   .intro-animation .nav-toggle,
   .intro-animation .header-actions { animation: header-appear .9s .25s ease-out both; }
 }

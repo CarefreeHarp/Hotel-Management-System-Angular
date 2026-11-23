@@ -1,11 +1,12 @@
 import { AtlanBenefitComponent } from '../../../../components/atlan-benefit/atlan-benefit.component';
 import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, Input, Output } from '@angular/core';
+import { Component, ElementRef, Input, Output, ViewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BehaviorSubject, combineLatest, map, Subject } from 'rxjs';
 import { OptimizedImageDirective } from '../../../../directives/optimized-image.directive';
 import { BookingQuoteDTO } from '../../../../models/dto/response/booking-response-dto';
 import { ServiceCatalogDTO } from '../../../../models/dto/response/service-catalog-dto';
+import { fadeIn } from '../../../../utils/motion';
 /** Mantiene la selección local y emite sus identificadores al paso padre, sin guardar la reserva. */
 @Component({
   selector: 'app-booking-services',
@@ -32,6 +33,7 @@ export class BookingServicesComponent {
       .idsSubject
       .next([...value]);
   }
+  @ViewChild('cartTotal') private cartTotal?: ElementRef<HTMLElement>;
   protected readonly selectedSubject = new Subject<number[]>();
   @Output('selected') readonly selected$ = this
     .selectedSubject
@@ -89,9 +91,16 @@ export class BookingServicesComponent {
       .next(value);
   }
   clear(): void {
+    if (!this
+      .idsSubject
+      .value
+      .length) {
+      return;
+    }
     this
       .idsSubject
       .next([]);
+    this.highlightTotal();
   }
   add(id: number): void {
     const ids = this
@@ -101,14 +110,23 @@ export class BookingServicesComponent {
       this
         .idsSubject
         .next([...ids, id]);
+      this.highlightTotal();
     }
   }
   remove(id: number): void {
-    this
+    const ids = this
       .idsSubject
-      .next(this
-      .idsSubject
-      .value
-      .filter((value) => value !== id));
+      .value;
+    if (ids.includes(id)) {
+      this
+        .idsSubject
+        .next(ids.filter((value) => value !== id));
+      this.highlightTotal();
+    }
+  }
+
+  // El total cambia en el mismo elemento: el fundido llama la atención sobre el nuevo precio.
+  private highlightTotal(): void {
+    fadeIn(this.cartTotal?.nativeElement, 120);
   }
 }

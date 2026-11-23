@@ -56,6 +56,7 @@ public class WompiPaymentService {
     private final RefundRepository refunds;
     private final BookingService booking;
     private final ReservationServiceImpl reservations;
+    private final ReservationNotificationService reservationNotifications;
     private final SubscriptionService subscriptions;
     private final BookingPaymentValidator validator;
     private final WompiGateway gateway;
@@ -68,6 +69,7 @@ public class WompiPaymentService {
         RefundRepository refunds,
         BookingService booking,
         ReservationServiceImpl reservations,
+        ReservationNotificationService reservationNotifications,
         SubscriptionService subscriptions,
         BookingPaymentValidator validator,
         WompiGateway gateway,
@@ -79,6 +81,7 @@ public class WompiPaymentService {
         this.refunds = refunds;
         this.booking = booking;
         this.reservations = reservations;
+        this.reservationNotifications = reservationNotifications;
         this.subscriptions = subscriptions;
         this.validator = validator;
         this.gateway = gateway;
@@ -293,7 +296,11 @@ public class WompiPaymentService {
             Refund current = refunds.lockRefund(refundId).orElseThrow();
             current.setWompiRefundId(result.id());
             switch (result.status()) {
-                case "APPROVED" -> current.setStatus(PaymentStatus.APPROVED);
+                case "APPROVED" -> {
+                    current.setStatus(PaymentStatus.APPROVED);
+                    // El aviso queda en la misma transacción que el resultado aprobado del proveedor.
+                    reservationNotifications.wompiRefundApproved(current);
+                }
                 case "DECLINED", "ERROR", "CANCELLED" -> current.setStatus(PaymentStatus.REJECTED);
                 default -> {
                     // Wompi aún no ha confirmado una devolución. Se conserva el identificador para conciliar.

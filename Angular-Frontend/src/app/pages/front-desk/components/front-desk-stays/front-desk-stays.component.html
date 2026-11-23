@@ -19,7 +19,10 @@
       <tbody>
         @for (stay of stays; track stay.reservationId) {
           <!-- El tipo de tabla evita repetir IDs cuando una estancia aparece también en salidas. -->
-          <tr [id]="'desk-' + kind + '-' + stay.reservationId">
+          <tr
+            [id]="'desk-' + kind + '-' + stay.reservationId"
+            [class.is-updated]="updated?.has(kind + '-' + stay.reservationId)"
+          >
             <th scope="row" class="staff-person">
               <a
                 class="booking-code"

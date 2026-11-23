@@ -10,6 +10,9 @@ export interface GoogleLoginRequestDTO extends GoogleProfileRequestDTO {
   lastName?: string;
   nationalId?: string;
   phone?: string;
+  birthdayMonth?: number;
+  birthdayDay?: number;
+  countryCode?: string;
 }
 export interface AdvanceTimeRequestDTO { destination: string }
 // Las credenciales viajan en el cuerpo de POST y no en la URL.

@@ -2,9 +2,11 @@ package com.example.demo;
 
 import com.example.demo.entities.User;
 import com.example.demo.entities.Administrator;
+import com.example.demo.entities.ChatMessage;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.Folio;
 import com.example.demo.entities.FolioItem;
+import com.example.demo.entities.Notification;
 import com.example.demo.entities.Operator;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Rating;
@@ -16,8 +18,11 @@ import com.example.demo.entities.Service;
 import com.example.demo.entities.Subscription;
 import com.example.demo.entities.Worker;
 import com.example.demo.entities.enums.ActivationStatus;
+import com.example.demo.entities.enums.ChatSender;
 import com.example.demo.entities.enums.FolioStatus;
 import com.example.demo.entities.enums.FolioConcept;
+import com.example.demo.entities.enums.NotificationAudience;
+import com.example.demo.entities.enums.NotificationType;
 import com.example.demo.entities.enums.PaymentStatus;
 import com.example.demo.entities.enums.RefundReason;
 import com.example.demo.entities.enums.ReservationStatus;
@@ -30,6 +35,8 @@ import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.RoomRepository;
 import com.example.demo.repository.RoomTypeRepository;
 import com.example.demo.repository.ServiceRepository;
+import com.example.demo.service.DecorationCalendar;
+import com.example.demo.service.GuestOrigins;
 import com.example.demo.service.SubscriptionService;
 import com.example.demo.service.TimeService;
 import jakarta.persistence.EntityManager;
@@ -45,6 +52,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -103,9 +111,8 @@ public class DataLoader implements CommandLineRunner {
     public void run(String... args) {
         roles.ensureRoles();
 
-        // Con ddl-auto=update los datos sobreviven al reinicio. No se vuelven a
-        // insertar los ejemplos iniciales si hay registros. Las ampliaciones
-        // explícitas se aplican por separado y conservan los datos existentes.
+        // PostgreSQL conserva datos entre reinicios. Si hay registros, solo se aplican
+        // las ampliaciones previstas. El perfil local recrea las tablas antes de esta carga.
         if (roomTypeRepository.count() > 0 || clientRepository.count() > 0
                 || roomRepository.count() > 0 || serviceRepository.count() > 0
                 || reservationRepository.count() > 0 || folioRepository.count() > 0
@@ -128,6 +135,10 @@ public class DataLoader implements CommandLineRunner {
         seedFrontDeskExamples();
         seedSubscriptionExamples();
         seedDecemberFloorExamples();
+        // Se agregan al final para conservar los identificadores de los ejemplos anteriores.
+        seedGuestOriginExamples();
+        seedDanielSubscriptionExample();
+        seedChatExamples();
     }
 
     private void seedRoomInventory() {
@@ -208,36 +219,45 @@ public class DataLoader implements CommandLineRunner {
 
     /** Los ejemplos se guardan en orden estable para conservar sus identificadores de demostración. */
     private void seedClientExamples() {
-        saveClient("Emma", "Thompson", "1001001001", "3001001001",
+        // Países ficticios de los titulares. Mia y James no lo informaron (ZZ).
+        Client emma = saveClient("Emma", "Thompson", "1001001001", "3001001001",
                 "emma.thompson@example.com", "Emma2026!",
-                "https://images.unsplash.com/photo-1494790108377-be9c29b29330");
+                "https://images.unsplash.com/photo-1494790108377-be9c29b29330", "GB");
+        emma.getUser()
+            .setPreferredLanguage("es");
+        // El 25 de diciembre permite probar la prioridad del saludo de cumpleaños sobre el de Navidad.
+        DecorationCalendar.applyBirthday(
+            emma.getUser(),
+            12,
+            25
+        );
         saveClient("Liam", "Anderson", "1001001002", "3001001002",
                 "liam.anderson@example.com", "Liam2026!",
-                "https://images.unsplash.com/photo-1500648767791-00dcc994a43e");
+                "https://images.unsplash.com/photo-1500648767791-00dcc994a43e", "US");
         saveClient("Olivia", "Martinez", "1001001003", "3001001003",
                 "olivia.martinez@example.com", "Olivia2026!",
-                "https://images.unsplash.com/photo-1534528741775-53994a69daeb");
+                "https://images.unsplash.com/photo-1534528741775-53994a69daeb", "CO");
         saveClient("Noah", "Williams", "1001001004", "3001001004",
                 "noah.williams@example.com", "Noah2026!",
-                "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d");
+                "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d", "AU");
         saveClient("Ava", "Robinson", "1001001005", "3001001005",
                 "ava.robinson@example.com", "Ava2026!",
-                "https://images.unsplash.com/photo-1517841905240-472988babdf9");
+                "https://images.unsplash.com/photo-1517841905240-472988babdf9", "CA");
         saveClient("Ethan", "Walker", "1001001006", "3001001006",
                 "ethan.walker@example.com", "Ethan2026!",
-                "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7");
+                "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7", "DE");
         saveClient("Sophia", "Harris", "1001001007", "3001001007",
                 "sophia.harris@example.com", "Sophia2026!",
-                "https://images.unsplash.com/photo-1531123897727-8f129e1688ce");
+                "https://images.unsplash.com/photo-1531123897727-8f129e1688ce", "JP");
         saveClient("Lucas", "Clark", "1001001008", "3001001008",
                 "lucas.clark@example.com", "Lucas2026!",
-                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d");
+                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d", "BR");
         saveClient("Mia", "Lewis", "1001001009", "3001001009",
                 "mia.lewis@example.com", "Mia2026!",
-                "https://images.unsplash.com/photo-1524504388940-b1c1722653e1");
+                "https://images.unsplash.com/photo-1524504388940-b1c1722653e1", Client.UNKNOWN_COUNTRY);
         saveClient("James", "Young", "1001001010", "3001001010",
                 "james.young@example.com", "James2026!",
-                "https://images.unsplash.com/photo-1507591064344-4c6ce005b128");
+                "https://images.unsplash.com/photo-1507591064344-4c6ce005b128", Client.UNKNOWN_COUNTRY);
     }
 
     /** Carga las habitaciones base del plano. El número combina el piso y la posición de la unidad. */
@@ -627,13 +647,22 @@ public class DataLoader implements CommandLineRunner {
     private void seedStaffExamples() {
         List<Administrator> administrators = new ArrayList<>();
         for (int index = 0; index < 5; index++) {
+            String email = "admin" + (index + 1) + "@atlansuites.com";
             String encodedPassword = passwords.encode("Admin2026!");
+            User user = createDemoUser(
+                email,
+                encodedPassword,
+                "ADMIN"
+            );
+            if (index == 0) {
+                user.setPreferredLanguage("es");
+            }
             Administrator administrator = Administrator
                 .builder()
                     .name("Administrator " + (index + 1))
-                    .email("admin" + (index + 1) + "@atlansuites.com")
+                    .email(email)
                     .password(encodedPassword)
-                    .user(createDemoUser("admin" + (index + 1) + "@atlansuites.com", encodedPassword, "ADMIN"))
+                    .user(user)
                     .build();
             entityManager.persist(administrator);
             administrators.add(administrator);
@@ -680,6 +709,88 @@ public class DataLoader implements CommandLineRunner {
                     .type(WorkerType.LABORER)
                     .build());
         }
+    }
+
+    /**
+     * Chat del personal: el administrador 1 con dos de sus operarios (1 y 6). Cada uno tiene un
+     * mensaje sin leer y su aviso en la campanita, para probar el chat nada más iniciar sesión.
+     */
+    private void seedChatExamples() {
+        Administrator admin = entityManager
+            .createQuery("SELECT admin FROM Administrator admin WHERE admin.user.email = :email", Administrator.class)
+            .setParameter("email", "admin1@atlansuites.com")
+            .getSingleResult();
+        Operator frontDesk = findDemoOperator("operator1@atlansuites.com");
+        Operator nightShift = findDemoOperator("operator6@atlansuites.com");
+        LocalDateTime now = timeService.getCurrentDateTime();
+        // Se guardan en orden cronológico: el id ordena las conversaciones de la lista.
+        saveChatMessage(frontDesk, admin, ChatSender.ADMIN,
+                "Good morning! Three groups arrive before noon today. Please check that their rooms are ready.",
+                now.minusMinutes(55), now.minusMinutes(52), false);
+        saveChatMessage(frontDesk, admin, ChatSender.OPERATOR,
+                "Good morning. The Williams group is already in 4702; the other rooms are being cleaned. I'll let you know when they're ready.",
+                now.minusMinutes(50), now.minusMinutes(49), true);
+        saveChatMessage(frontDesk, admin, ChatSender.ADMIN,
+                "Perfect, thank you.",
+                now.minusMinutes(48), now.minusMinutes(47), false);
+        ChatMessage reminder = saveChatMessage(nightShift, admin, ChatSender.ADMIN,
+                "Remember to send the cash report at the end of your shift.",
+                now.minusMinutes(20), null, false);
+        saveChatNotification(nightShift.getUser(), NotificationAudience.OPERATOR, nightShift, reminder);
+        ChatMessage question = saveChatMessage(frontDesk, admin, ChatSender.OPERATOR,
+                "All rooms for today's arrivals are ready. Should I start the early check-ins?",
+                now.minusMinutes(4), null, false);
+        saveChatNotification(admin.getUser(), NotificationAudience.ADMIN, frontDesk, question);
+    }
+
+    private Operator findDemoOperator(String email) {
+        return entityManager
+            .createQuery("SELECT operator FROM Operator operator WHERE operator.user.email = :email", Operator.class)
+            .setParameter("email", email)
+            .getSingleResult();
+    }
+
+    private ChatMessage saveChatMessage(
+        Operator operator,
+        Administrator admin,
+        ChatSender sender,
+        String body,
+        LocalDateTime sentAt,
+        LocalDateTime readAt,
+        boolean hearted
+    ) {
+        boolean fromAdmin = sender == ChatSender.ADMIN;
+        ChatMessage message = ChatMessage
+            .builder()
+                .operator(operator)
+                .sender(sender)
+                .senderUserId(fromAdmin ? admin
+                    .getUser()
+                    .getId() : operator
+                    .getUser()
+                    .getId())
+                .senderName(fromAdmin ? admin.getName() : operator.getName() + " " + operator.getLastName())
+                .body(body)
+                .sentAt(sentAt)
+                .readAt(readAt)
+                .hearted(hearted)
+                .build();
+        entityManager.persist(message);
+        return message;
+    }
+
+    // Mismo aviso que crea ChatService al enviar un mensaje.
+    private void saveChatNotification(User user, NotificationAudience audience, Operator operator, ChatMessage message) {
+        entityManager.persist(Notification
+            .builder()
+                .user(user)
+                .audience(audience)
+                .type(NotificationType.CHAT_MESSAGE)
+                .operatorId(operator.getOperatorId())
+                .personName(message.getSenderName())
+                .detail(message.getBody())
+                .createdAt(message.getSentAt())
+                .build());
     }
 
     // Distribuye idiomas entre las cuentas de demostración sin afectar las creadas por usuarios.
@@ -866,6 +977,38 @@ public class DataLoader implements CommandLineRunner {
         jamesStay.setStatus(ReservationStatus.CHECKED_IN);
     }
 
+    /**
+     * Grupos ficticios con huéspedes de varios países para el mapa «Dónde encontrarnos». Las reservas
+     * anteriores no tienen este dato y cuentan como «sin informar» (ZZ). El mapa solo muestra las
+     * estancias iniciadas o terminadas: el grupo confirmado de Ethan aparecerá cuando haga el check-in.
+     */
+    private void seedGuestOriginExamples() {
+        LocalDate today = timeService.getCurrentDate();
+        saveGroupReservation("ATL-2026-0021", "olivia.martinez@example.com", 4701,
+                LocalDate.of(2026, 9, 14), LocalDate.of(2026, 9, 18), ReservationStatus.CHECKED_OUT,
+                List.of("breakfast-buffet"), Map.of("CO", 2, "MX", 1, "PE", 1));
+        // Noah no tiene otra estancia activa. Su habitación debe aparecer ocupada en Recepción.
+        roomRepository
+            .findByNumber(4702)
+            .orElseThrow()
+            .setStatus(RoomStatus.OCCUPIED);
+        saveGroupReservation("ATL-2026-0022", "noah.williams@example.com", 4702,
+                today.minusDays(1), today.plusDays(3), ReservationStatus.CHECKED_IN,
+                List.of("guided-city-tour"), Map.of("AU", 2, "NZ", 1));
+        saveGroupReservation("ATL-2026-0023", "ava.robinson@example.com", 4802,
+                LocalDate.of(2026, 5, 8), LocalDate.of(2026, 5, 12), ReservationStatus.CHECKED_OUT,
+                List.of("airport-transfer"), Map.of("CA", 2, "US", 2, "FR", 1));
+        saveGroupReservation("ATL-2026-0024", "sophia.harris@example.com", 4901,
+                LocalDate.of(2026, 8, 22), LocalDate.of(2026, 8, 25), ReservationStatus.CHECKED_OUT,
+                List.of("signature-spa"), Map.of("JP", 2, "KR", 1, "IN", 1));
+        saveGroupReservation("ATL-2026-0025", "lucas.clark@example.com", 4901,
+                LocalDate.of(2026, 6, 10), LocalDate.of(2026, 6, 14), ReservationStatus.CHECKED_OUT,
+                List.of("breakfast-buffet"), Map.of("BR", 3, "AR", 1, "ES", 1));
+        saveGroupReservation("ATL-2026-0026", "ethan.walker@example.com", 5001,
+                LocalDate.of(2027, 2, 12), LocalDate.of(2027, 2, 15), ReservationStatus.CONFIRMED,
+                List.of(), Map.of("DE", 2, "IT", 2, "AT", 1));
+    }
+
     /** Prepara planes al día y atrasados, sus recibos y una reserva que conserva su descuento histórico. */
     private void seedSubscriptionExamples() {
         LocalDateTime now = timeService.getCurrentDateTime();
@@ -906,6 +1049,40 @@ public class DataLoader implements CommandLineRunner {
                 .services(new ArrayList<>(List.of(breakfast)))
                 .build());
         saveReservationFolio(reservation, new BigDecimal[0]);
+    }
+
+    /** Crea al cliente de demostración con un vencimiento fijo y el folio de su primer periodo. */
+    private void seedDanielSubscriptionExample() {
+        String email = "daniramirezva@gmail.com";
+        // La cuenta usa un correo real. La clave aleatoria permite el acceso con Google sin publicar una contraseña.
+        String password = UUID
+            .randomUUID()
+            .toString();
+        saveClient(
+            "Daniel",
+            "Ramirez",
+            "1001001011",
+            "3001001011",
+            email,
+            password,
+            null,
+            "CO"
+        );
+
+        LocalDate renewalDate = LocalDate.of(
+            2027,
+            1,
+            1
+        );
+        // El inicio se calcula hacia atrás para conservar el ciclo de 30 días con esa fecha de renovación.
+        LocalDateTime periodStart = renewalDate
+            .minusDays(30)
+            .atStartOfDay();
+        saveSubscriptionExample(
+            email,
+            periodStart,
+            SubscriptionStatus.UP_TO_DATE
+        );
     }
 
     /** El primer pago precede a la afiliación. Un caso atrasado añade un intento rechazado en su vencimiento. */
@@ -1008,11 +1185,19 @@ public class DataLoader implements CommandLineRunner {
                 .build());
     }
 
-    /** Guarda un cliente creado mediante su builder. */
-    private void saveClient(String name, String lastName, String nationalId, String phone,
-            String email, String password, String profilePhoto) {
+    /** Guarda y devuelve el cliente para que la carga pueda completar sus datos de demostración. */
+    private Client saveClient(
+        String name,
+        String lastName,
+        String nationalId,
+        String phone,
+        String email,
+        String password,
+        String profilePhoto,
+        String countryCode
+    ) {
         String encodedPassword = passwords.encode(password);
-        clientRepository.save(Client
+        return clientRepository.save(Client
             .builder()
                 .name(name)
                 .lastName(lastName)
@@ -1022,6 +1207,7 @@ public class DataLoader implements CommandLineRunner {
                 .password(encodedPassword)
                 .user(createDemoUser(email, encodedPassword, "CLIENT"))
                 .profilePhoto(profilePhoto)
+                .countryCode(countryCode)
                 .build());
     }
 
@@ -1037,10 +1223,28 @@ public class DataLoader implements CommandLineRunner {
                 .build());
     }
 
-    /** Guarda una reserva con la tarifa vigente del tipo de habitación y sus servicios. */
+    /**
+     * Guarda una reserva con la tarifa vigente del tipo de habitación y sus servicios. Sin desglose de
+     * países: Reservation cuenta a sus huéspedes como «sin informar» (ZZ) antes del INSERT.
+     */
     private Reservation saveReservation(String code, String clientEmail, Integer roomNumber, LocalDate checkIn,
             LocalDate checkOut, Integer guestCount, ReservationStatus status, List<String> serviceUrlNames,
             BigDecimal... paymentAmounts) {
+        return persistReservation(code, clientEmail, roomNumber, checkIn, checkOut, guestCount, Map.of(),
+                status, serviceUrlNames, paymentAmounts);
+    }
+
+    /** Guarda un grupo con huéspedes de varios países. guestCount es la suma del desglose. */
+    private Reservation saveGroupReservation(String code, String clientEmail, Integer roomNumber, LocalDate checkIn,
+            LocalDate checkOut, ReservationStatus status, List<String> serviceUrlNames,
+            Map<String, Integer> guestOrigins) {
+        return persistReservation(code, clientEmail, roomNumber, checkIn, checkOut,
+                GuestOrigins.total(guestOrigins), guestOrigins, status, serviceUrlNames);
+    }
+
+    private Reservation persistReservation(String code, String clientEmail, Integer roomNumber, LocalDate checkIn,
+            LocalDate checkOut, Integer guestCount, Map<String, Integer> guestOrigins, ReservationStatus status,
+            List<String> serviceUrlNames, BigDecimal... paymentAmounts) {
         Room room = roomRepository
             .findByNumber(roomNumber)
             .get();
@@ -1066,6 +1270,8 @@ public class DataLoader implements CommandLineRunner {
                     .get())
                 .room(room)
                 .services(services)
+                // Copia modificable: Hibernate envuelve el mapa y las correcciones posteriores lo editan.
+                .guestOrigins(new HashMap<>(guestOrigins))
                 .build());
         saveReservationFolio(reservation, paymentAmounts);
         return reservation;
