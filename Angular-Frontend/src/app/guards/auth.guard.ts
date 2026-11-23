@@ -10,12 +10,13 @@ import { SessionProfile, SessionService } from '../services/session.service';
 function requireRole(
   roles: string[],
 ): CanActivateFn {
-  return () => {
+  return (_route, state) => {
     const session = inject(SessionService);
     const router = inject(Router);
     const profile: SessionProfile | undefined = session.profile();
     if (!profile) {
-      return router.parseUrl('/login');
+      // Tras iniciar sesión se vuelve a la página pedida, con su selección en la URL.
+      return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
     }
     if (!roles.some((role) => profile.roles.includes(role))) {
       return router.parseUrl('/');

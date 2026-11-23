@@ -1204,6 +1204,44 @@
       ]
     },
     {
+      "name": "Asistente de reservas",
+      "item": [
+        {
+          "name": "Conversar con el asistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/assistant/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assistant",
+                "chat"
+              ]
+            },
+            "description": "Pública. Hereda el JWT de la colección: con sesión de cliente la cotización aplica sus beneficios (AtlanPlus+); sin sesión, el precio público. Usa Gemini (requiere GEMINI_API_KEY en Springboot-Backend/.env; sin clave responde 503). Envía los últimos mensajes (user/assistant), el idioma y, opcionalmente, la selección mostrada. selection en la respuesta es la cotización real para continuar en /book-now. Límite: 20 mensajes cada 10 minutos por visitante.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messages\": [\n    { \"role\": \"user\", \"text\": \"Quiero la Deluxe para 2 personas el próximo fin de semana con desayuno buffet. ¿Cuánto cuesta?\" }\n  ],\n  \"language\": \"es\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Decoraciones",
       "item": [
         {

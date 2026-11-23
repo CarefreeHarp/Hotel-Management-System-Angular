@@ -13,6 +13,7 @@ Hotel management application built with Angular and Spring Boot. It supports pub
 | Translations | Transloco 8.4 with JSON dictionaries per language; Angular locale data formats dates, numbers and currency. |
 | Charts | Apache ECharts 6.1.0, imported directly without an Angular wrapper. |
 | Maps | MapLibre GL JS 6.19 with OpenFreeMap vector tiles (no API key), downloaded only when the landing map section approaches the viewport. |
+| Booking assistant | Gemini API free tier (`gemini-3.5-flash-lite`, `generateContent` with function calling), called only from Spring through `RestClient`. |
 | Backend | Spring Boot 4.1.0, Java 17+, Spring MVC and constructor-based dependency injection. |
 | Persistence | Spring Data JPA, Hibernate and H2. Lombok generates entity accessors. |
 | Validation | Bean Validation and service-level business rules, with structured API errors. |
@@ -348,11 +349,24 @@ A reservation stores how many of its guests come from each country in `RESERVATI
 
 `HotelLocationComponent` is loaded with `@defer (on immediate)`, and an `IntersectionObserver` with a 600 px margin downloads MapLibre (`import('maplibre-gl')`), its stylesheet and the OpenFreeMap Positron style only when the section approaches the viewport. `angular.json` emits `maplibre-gl.css` without injecting it and copies MapLibre's worker to `/maplibre/`. The map is created outside Angular's zone, recolored with the hotel palette from CSS variables (dark "Tinta" or light "Bruma", repainted when the theme changes without a reload) and shows place names in the page language. Its controls, cooperative-gesture hints and marker labels come from Transloco through MapLibre's `locale` option, and the OpenFreeMap / OpenMapTiles / OpenStreetMap attribution stays visible. The country list is plain HTML: it works with the keyboard and screen readers and remains available, as text, when WebGL, the style or the library cannot load.
 
-## Booking assistant API
+## Booking assistant
 
-`POST /assistant/chat` accepts the conversation, site language and optional booking selection. Spring Boot sends the conversation to Gemini and uses the existing booking services to check dates, inventory, prices and optional services. A signed-in client receives their applicable subscription benefits. The response provides a reply and, when available, a quote for continuing the booking. The endpoint creates no reservations or payments. This integration exposes the backend API. The Angular booking flow has no chat interface.
+The landing page has a gold **Plan your stay** button in the lower corner (lower left in Arabic and Hebrew). It appears only after the visitor scrolls past the hero and the hotel video, so those sections keep their look. It opens a chat panel (full screen on phones) where guests describe their stay in their own words. The assistant checks the hotel clock, searches availability, lists services and quotes with the existing booking rules; it never creates, confirms or pays reservations.
 
-Set `GEMINI_API_KEY` in the backend environment to enable it. `GEMINI_MODEL` and `GEMINI_BASE_URL` override the server defaults. Without a key or when the provider is unavailable, the endpoint responds with HTTP 503.
+`POST /assistant/chat` is public and follows `AssistantController → BookingAssistantService → GeminiClient`. The server keeps no conversation: Angular sends the last messages, the page language and the selection it is showing. Gemini decides which tool to call, and Spring runs it:
+
+| Tool | Runs |
+| --- | --- |
+| `get_hotel_time` | `TimeService`, the same clock Control time advances. The hotel date is also in the instructions, so "next weekend" is read from it. |
+| `search_availability` | `BookingService.listAvailableRoomTypes`, with the same date, capacity and room rules as `/book-now`. |
+| `list_services` | The active service catalog. |
+| `quote_stay` | `BookingService.quoteReservation`. |
+
+`quote_stay` uses the client of the current session, read from the JWT by `ResourceAccessService.actingUserId()`; a `clientId` sent by the model is ignored. A signed-in AtlanPlus+ client therefore gets the 20% benefit, and an anonymous visitor gets the public price. Business errors such as "at most 6 guests" go back to the model as tool results so it can explain them. The response separates the model's `reply` from `selection`, the last real quote of that turn. Angular draws the price card and **Continue booking** only from `selection`, so the model never decides an amount. The button opens `/book-now?step=checkout&…` with the selection in the URL, where the existing flow quotes again, confirms and takes payment. Without a session, the client guard sends the visitor to `/login?returnUrl=…` (internal paths only), and email or Google sign-in returns to the selection.
+
+Each message allows at most five tool rounds; the last round forbids tools so the model must answer. The model's turns go back unchanged, including Gemini 3's `thoughtSignature`. `AssistantRateLimiter` allows 20 messages per visitor (account or IP) every 10 minutes, because the free-tier quota is shared by the whole project. If Gemini is unreachable, out of quota or has no key, the endpoint returns 503 and the panel says the assistant is unavailable; the rest of the site keeps working. Free-tier content may be used by Google to improve its products, so the assistant never asks for names, documents or card data.
+
+Configuration: locally, put the key in `Springboot-Backend/.env` as `GEMINI_API_KEY=…` (ignored by Git); in a deployed backend, set `GEMINI_API_KEY` in its environment. `GEMINI_MODEL` and `GEMINI_BASE_URL` override the server defaults. The test profile leaves the key empty, and `BookingAssistantServiceTestMock` simulates Gemini, so tests never call Google.
 
 ## Reporting and Apache ECharts
 

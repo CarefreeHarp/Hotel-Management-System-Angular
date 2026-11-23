@@ -268,6 +268,42 @@
     "unknown": "Não informado",
     "hint": "Opcional. Suas reservas contam todos os hóspedes com este país; o mapa da página inicial mostra apenas países, nunca nomes."
   },
+  "assistant": {
+    "open": "Abrir o assistente de reservas",
+    "fab": "Planeje sua estadia",
+    "title": "Assistente de reservas",
+    "subtitle": "Disponibilidade e preços com as regras do hotel",
+    "close": "Fechar o assistente de reservas",
+    "log": "Conversa com o assistente de reservas",
+    "intro": "Olá! Diga-me suas datas, quantos hóspedes são e o que procura, e eu verifico a disponibilidade e os preços para você.",
+    "suggestionsLabel": "Sugestões",
+    "suggestions": {
+      "weekend": "Um quarto para dois no próximo fim de semana",
+      "family": "Uma suíte para uma família de quatro em janeiro",
+      "services": "Quais serviços vocês oferecem?"
+    },
+    "typing": "O assistente está escrevendo…",
+    "inputLabel": "Mensagem para o assistente",
+    "placeholder": "Escreva sua mensagem…",
+    "send": "Enviar",
+    "emptyReply": "Não consegui responder. Pode dizer de outra forma?",
+    "errors": {
+      "unavailable": "O assistente não está disponível no momento. Você ainda pode reservar em “Reservar agora”.",
+      "tooMany": "Você enviou muitas mensagens. Aguarde alguns minutos.",
+      "generic": "Não foi possível enviar sua mensagem. Tente novamente."
+    },
+    "quote": {
+      "title": "Sua seleção",
+      "guests": "Hóspedes: {{ count }}",
+      "nights": "Noites: {{ count }}",
+      "noServices": "Sem serviços adicionais",
+      "total": "Total",
+      "discount": "Inclui seu benefício AtlanPlus+ (20%)",
+      "continue": "Continuar reserva",
+      "payNote": "Na próxima página você vai revisar, confirmar e pagar.",
+      "loginNote": "Você vai entrar na sua conta e voltar a esta seleção para confirmar e pagar."
+    }
+  },
   "greetings": {
     "eyebrow": "Um cartão para você",
     "signature": "Com carinho, a equipe do Atlan Suites",

@@ -28,6 +28,10 @@
     <div id="location-section" class="location-placeholder" aria-hidden="true"></div>
   }
 </main>
+<!-- Asistente de reservas: se descarga aparte y su botón solo aparece después de la portada y del video. -->
+@defer (on immediate) {
+  <app-booking-assistant />
+}
 <!-- Tarjeta de felicitación de la celebración del día. Se descarga aparte, fuera del paquete inicial. -->
 @defer (on immediate) {
   <app-greeting-card />

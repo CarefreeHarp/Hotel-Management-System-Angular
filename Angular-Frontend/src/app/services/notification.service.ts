@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
@@ -18,7 +19,7 @@ const POLL_INTERVAL = 3000;
 export class NotificationService {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
-  private readonly api = 'http://localhost:8080/notifications';
+  private readonly api = `${BACKEND_ORIGIN}/notifications`;
   /**
    * Turnos de consulta: uno inmediato y luego cada 3 s mientras la pestaña está visible. Oculta
    * (minimizada o detrás de otra pestaña) no consulta; al volver consulta en el acto.

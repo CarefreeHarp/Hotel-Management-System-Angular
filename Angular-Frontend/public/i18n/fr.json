@@ -268,6 +268,42 @@
     "unknown": "Non renseigné",
     "hint": "Facultatif. Vos réservations comptent tous les voyageurs sous ce pays ; la carte de la page d'accueil n'affiche que des pays, jamais de noms."
   },
+  "assistant": {
+    "open": "Ouvrir l'assistant de réservation",
+    "fab": "Planifiez votre séjour",
+    "title": "Assistant de réservation",
+    "subtitle": "Disponibilités et prix selon les règles de l'hôtel",
+    "close": "Fermer l'assistant de réservation",
+    "log": "Conversation avec l'assistant de réservation",
+    "intro": "Bonjour ! Indiquez-moi vos dates, le nombre de voyageurs et ce que vous cherchez, et je vérifierai les disponibilités et les prix pour vous.",
+    "suggestionsLabel": "Suggestions",
+    "suggestions": {
+      "weekend": "Une chambre pour deux le week-end prochain",
+      "family": "Une suite pour une famille de quatre en janvier",
+      "services": "Quels services proposez-vous ?"
+    },
+    "typing": "L'assistant écrit…",
+    "inputLabel": "Message à l'assistant",
+    "placeholder": "Écrivez votre message…",
+    "send": "Envoyer",
+    "emptyReply": "Je n'ai pas pu répondre. Pouvez-vous reformuler ?",
+    "errors": {
+      "unavailable": "L'assistant n'est pas disponible pour le moment. Vous pouvez toujours réserver depuis « Réserver ».",
+      "tooMany": "Vous avez envoyé beaucoup de messages. Veuillez patienter quelques minutes.",
+      "generic": "Votre message n'a pas pu être envoyé. Veuillez réessayer."
+    },
+    "quote": {
+      "title": "Votre sélection",
+      "guests": "Voyageurs : {{ count }}",
+      "nights": "Nuits : {{ count }}",
+      "noServices": "Aucun service supplémentaire",
+      "total": "Total",
+      "discount": "Inclut votre avantage AtlanPlus+ (20 %)",
+      "continue": "Continuer la réservation",
+      "payNote": "Vous vérifierez, confirmerez et paierez à la page suivante.",
+      "loginNote": "Vous vous connecterez puis reviendrez à cette sélection pour confirmer et payer."
+    }
+  },
   "greetings": {
     "eyebrow": "Une carte pour vous",
     "signature": "Avec nos meilleurs vœux, l'équipe d'Atlan Suites",

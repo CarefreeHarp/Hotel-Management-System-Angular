@@ -268,6 +268,42 @@
     "unknown": "Not specified",
     "hint": "Optional. Your bookings count every guest under this country; the map on our home page only shows countries, never names."
   },
+  "assistant": {
+    "open": "Open the booking assistant",
+    "fab": "Plan your stay",
+    "title": "Booking assistant",
+    "subtitle": "Availability and prices with the hotel's rules",
+    "close": "Close the booking assistant",
+    "log": "Conversation with the booking assistant",
+    "intro": "Hi! Tell me your dates, how many guests you are and what you are looking for, and I will check availability and prices for you.",
+    "suggestionsLabel": "Suggestions",
+    "suggestions": {
+      "weekend": "A room for two next weekend",
+      "family": "A suite for a family of four in January",
+      "services": "Which services do you offer?"
+    },
+    "typing": "The assistant is writing…",
+    "inputLabel": "Message to the assistant",
+    "placeholder": "Write your message…",
+    "send": "Send",
+    "emptyReply": "I could not answer that. Could you rephrase it?",
+    "errors": {
+      "unavailable": "The assistant is not available right now. You can still book from “Book now”.",
+      "tooMany": "You have sent many messages. Please wait a few minutes.",
+      "generic": "Your message could not be sent. Please try again."
+    },
+    "quote": {
+      "title": "Your selection",
+      "guests": "Guests: {{ count }}",
+      "nights": "Nights: {{ count }}",
+      "noServices": "No additional services",
+      "total": "Total",
+      "discount": "Includes your AtlanPlus+ benefit (20%)",
+      "continue": "Continue booking",
+      "payNote": "You will review, confirm and pay on the next page.",
+      "loginNote": "You will sign in and come back to this selection to confirm and pay."
+    }
+  },
   "greetings": {
     "eyebrow": "A card for you",
     "signature": "With warm wishes, the Atlan Suites team",

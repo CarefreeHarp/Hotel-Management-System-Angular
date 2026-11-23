@@ -81,7 +81,7 @@
           <!-- Google mantiene su flujo de acceso y registro para clientes. -->
           <!-- Se carga por separado para no aumentar el paquete inicial de toda la aplicación. -->
           @defer (on immediate) {
-            <app-google-sign-in (googleActive)="onGoogleActive($event)" />
+            <app-google-sign-in [returnUrl]="returnUrl" (googleActive)="onGoogleActive($event)" />
           }
           <!-- Con Google no se solicita otra contraseña ni se permite enviar un acceso tradicional. -->
           @if (authMode === "login" && !googleActive) {

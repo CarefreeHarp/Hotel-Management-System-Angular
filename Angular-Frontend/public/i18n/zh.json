@@ -268,6 +268,42 @@
     "unknown": "未填写",
     "hint": "选填。您的预订会将所有住客计入此国家/地区；首页地图只显示国家/地区，从不显示姓名。"
   },
+  "assistant": {
+    "open": "打开预订助手",
+    "fab": "规划您的住宿",
+    "title": "预订助手",
+    "subtitle": "按酒店规则查询空房和价格",
+    "close": "关闭预订助手",
+    "log": "与预订助手的对话",
+    "intro": "您好！告诉我您的日期、入住人数和需求，我会为您查询空房和价格。",
+    "suggestionsLabel": "建议",
+    "suggestions": {
+      "weekend": "下个周末两人入住一间客房",
+      "family": "一月份四口之家入住一间套房",
+      "services": "你们提供哪些服务？"
+    },
+    "typing": "助手正在输入…",
+    "inputLabel": "发给助手的消息",
+    "placeholder": "输入您的消息…",
+    "send": "发送",
+    "emptyReply": "我无法回答这个问题。您能换一种说法吗？",
+    "errors": {
+      "unavailable": "助手暂时无法使用。您仍可通过“立即预订”进行预订。",
+      "tooMany": "您发送的消息过多，请稍等几分钟。",
+      "generic": "消息发送失败，请重试。"
+    },
+    "quote": {
+      "title": "您的选择",
+      "guests": "住客：{{ count }}",
+      "nights": "晚数：{{ count }}",
+      "noServices": "无附加服务",
+      "total": "总计",
+      "discount": "已包含您的 AtlanPlus+ 优惠（20%）",
+      "continue": "继续预订",
+      "payNote": "您将在下一页查看、确认并付款。",
+      "loginNote": "您将先登录，然后回到此选择以确认并付款。"
+    }
+  },
   "greetings": {
     "eyebrow": "给您的贺卡",
     "signature": "Atlan Suites 团队敬上",

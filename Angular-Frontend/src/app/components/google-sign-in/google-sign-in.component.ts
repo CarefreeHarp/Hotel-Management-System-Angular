@@ -3,7 +3,7 @@ import { syncAccountLanguage } from '../../utils/language';
 import { GoogleLoginRequestDTO, GoogleProfileRequestDTO } from '../../models/dto/request/account-request-dto';
 import { GoogleConfigDTO, GoogleProfileDTO } from '../../models/dto/response/account-response-dto';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { AfterViewInit, Component, DestroyRef, ElementRef, NgZone, Output, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, Input, NgZone, Output, ViewChild, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -80,6 +80,8 @@ export class GoogleSignInComponent implements AfterViewInit {
     .activeSubject
     .asObservable();
   @ViewChild('googleButton', { static: true }) private button!: ElementRef<HTMLElement>;
+  // Ruta interna validada por la página de acceso. Sin ella, la cuenta nueva o vinculada va a su perfil.
+  @Input() returnUrl: string | undefined;
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -237,10 +239,12 @@ export class GoogleSignInComponent implements AfterViewInit {
             .auth
             .storeToken(session);
           // El interceptor enviará el JWT propio al backend en las peticiones posteriores.
+          // Si venía de una página protegida (por ejemplo, su selección en /book-now), vuelve a ella.
+          const destination = this.returnUrl ?? '/profile';
           if (syncAccountLanguage(session.preferredLanguage)) {
-            window.location.assign('/profile');
+            window.location.assign(destination);
           } else {
-            void this.router.navigate(['/profile']);
+            void this.router.navigateByUrl(destination);
           }
         },
         error: (error: HttpErrorResponse) => {
