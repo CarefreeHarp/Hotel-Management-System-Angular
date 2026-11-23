@@ -97,3 +97,8 @@ h2 {
     width: 100%;
   }
 }
+
+@media (max-width: 479px) {
+  .operator-link { align-items: flex-start; flex-direction: column; }
+  .operator-text { max-width: 100%; }
+}

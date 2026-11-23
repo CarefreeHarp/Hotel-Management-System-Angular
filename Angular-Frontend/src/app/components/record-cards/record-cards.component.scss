@@ -7,6 +7,7 @@
   gap: 1.5rem;
 }
 article {
+  container-type: inline-size;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
@@ -115,4 +116,10 @@ footer button.toggle-action {
 }
 footer button.toggle-action.activate {
   color: var(--ok-fg);
+}
+
+@container (max-width: 24rem) {
+  // La ficha también puede ser estrecha cuando forma parte de una cuadrícula de escritorio.
+  dl > div { flex-wrap: wrap; gap: .15rem .75rem; }
+  dd { flex: 1 0 auto; max-width: 100%; text-align: end; }
 }

@@ -91,3 +91,12 @@ input:focus-visible {
     flex-wrap: wrap;
   }
 }
+
+@media (max-width: 479px) {
+  .service-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .25rem .65rem;
+  }
+  .service-option strong { grid-column: 2; }
+}

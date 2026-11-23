@@ -128,7 +128,7 @@
   margin-top: 2rem;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 900px) {
   .detail-grid {
     grid-template-columns: 1fr;
   }
@@ -147,6 +147,7 @@
 }
 
 @media (max-width: 575px) {
+  .detail-list > div { min-width: 0; }
   .detail-actions [appButton] {
     width: 100%;
   }

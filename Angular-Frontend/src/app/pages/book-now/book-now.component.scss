@@ -188,3 +188,22 @@
     transform: translateX(var(--step-shift));
   }
 }
+
+@media (max-width: 999px) {
+  // Cada paso ocupa el ancho que necesita su etiqueta traducida y puede pasar a otra fila.
+  .booking-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding: 0;
+  }
+  .booking-steps li {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: .45rem .65rem;
+    border-radius: .5rem;
+    background: var(--step-background);
+  }
+  .booking-steps li::before { content: none; }
+  .booking-step-label { overflow-wrap: normal; }
+}
