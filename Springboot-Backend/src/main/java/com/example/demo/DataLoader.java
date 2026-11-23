@@ -52,7 +52,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -137,27 +136,8 @@ public class DataLoader implements CommandLineRunner {
         seedDecemberFloorExamples();
         // Se agregan al final para conservar los identificadores de los ejemplos anteriores.
         seedGuestOriginExamples();
-        // La clave aleatoria permite conservar el acceso de Daniel por Google sin publicar una clave local.
-        String danielPassword = UUID
-            .randomUUID()
-            .toString();
-        seedFixedRenewalSubscriptionExample(
-            "Daniel",
-            "Ramirez",
-            "1001001011",
-            "3001001011",
-            "daniramirezva@gmail.com",
-            danielPassword
-        );
         seedChatExamples();
-        seedFixedRenewalSubscriptionExample(
-            "Proyecto",
-            "Devicers",
-            "1001001012",
-            "3001001012",
-            "proyectodevicers@gmail.com",
-            "12345678"
-        );
+        seedDevicersSubscriptionExample();
     }
 
     private void seedRoomInventory() {
@@ -1071,21 +1051,15 @@ public class DataLoader implements CommandLineRunner {
     }
 
     /** Crea un cliente de demostración con un vencimiento fijo y el folio pagado de su primer periodo. */
-    private void seedFixedRenewalSubscriptionExample(
-        String name,
-        String lastName,
-        String nationalId,
-        String phone,
-        String email,
-        String password
-    ) {
+    private void seedDevicersSubscriptionExample() {
+        String email = "proyectodevicers@gmail.com";
         saveClient(
-            name,
-            lastName,
-            nationalId,
-            phone,
+            "Proyecto",
+            "Devicers",
+            "1001001012",
+            "3001001012",
             email,
-            password,
+            "12345678",
             null,
             "CO"
         );
