@@ -72,3 +72,8 @@ h1 {
     flex-direction: column;
   }
 }
+
+@media (max-width: 479px) {
+  .catalog-heading > div { max-width: 100%; }
+  .catalog-heading h1 { font-size: var(--text-heading); }
+}

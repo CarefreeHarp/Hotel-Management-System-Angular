@@ -108,7 +108,7 @@ dd {
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .contact-details {
     grid-template-columns: 1fr;
   }
@@ -126,4 +126,8 @@ dd {
       grid-template-columns: 1fr;
     }
   }
+}
+
+@media (max-width: 479px) {
+  .staff-card { padding-inline: 1rem; }
 }

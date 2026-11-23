@@ -231,6 +231,11 @@
 .footer-contact-card a {
   overflow-wrap: anywhere;
 }
+@media (max-width: 479px) {
+  .footer-contact-card { padding: 1rem; }
+  .footer-contact-card > p:not(.eyebrow) { font-size: var(--text-s); }
+}
+
 @media (min-width: 640px) {
   .footer-content {
     grid-template-columns: repeat(2, minmax(0, 1fr));
