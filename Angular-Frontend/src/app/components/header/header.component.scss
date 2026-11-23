@@ -202,6 +202,15 @@
     transform: translateY(0);
   }
 }
+@media (max-width: 639px) {
+  .site-header { min-height: 4.5rem; padding-inline: 1rem; }
+  .brand-mark { width: 8rem; height: 5.5rem; top: .3rem; }
+  .is-scrolled .brand-mark { transform: translateX(-50%) scale(.72); }
+  .nav-toggle, .header-actions { transform: none; }
+  .nav-toggle { justify-content: center; }
+  .nav-toggle .menu-bars { width: 1.6rem; gap: .32rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-header,
   .brand-mark,

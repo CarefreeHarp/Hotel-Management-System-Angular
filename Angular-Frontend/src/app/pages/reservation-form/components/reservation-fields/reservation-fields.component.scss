@@ -80,8 +80,12 @@ input:focus-visible {
   color: var(--accent-text);
 }
 @media (max-width: 600px) {
-  .form-grid {
-    grid-template-columns: 1fr;
+  :host, .form-grid, .select-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  select {
+    width: 100%;
+    min-width: 0;
   }
   .service-option {
     flex-wrap: wrap;

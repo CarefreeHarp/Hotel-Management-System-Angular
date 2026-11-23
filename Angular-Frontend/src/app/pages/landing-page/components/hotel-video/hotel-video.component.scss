@@ -3,3 +3,13 @@
 .scroll-video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .video-brand { position: absolute; right: 0; bottom: 0; z-index: 10; display: grid; place-items: center; width: min(100%, clamp(15rem, 19vw, 23rem)); height: clamp(6rem, 8vw, 8.5rem); padding: .75rem 1.25rem; background: var(--color-gold); border: 4px solid #253644; pointer-events: none; }
 .video-brand img { display: block; max-width: 100%; width: 11rem; max-height: 100%; object-fit: contain; filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, .3)); }
+
+@media (max-width: 639px) {
+  .video-brand {
+    width: 36%;
+    height: auto;
+    aspect-ratio: 2.4;
+    padding: .4rem .75rem;
+    border-width: 2px;
+  }
+}

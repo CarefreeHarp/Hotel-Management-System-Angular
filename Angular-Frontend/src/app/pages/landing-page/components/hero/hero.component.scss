@@ -86,3 +86,10 @@
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+@media (max-width: 639px) {
+  // La barra del navegador puede cambiar de altura mientras se recorre la portada.
+  .hero { min-height: 100svh; }
+  .hero-title { max-inline-size: 100%; text-wrap: balance; }
+  .hero-tagline { max-inline-size: 20ch; }
+}
