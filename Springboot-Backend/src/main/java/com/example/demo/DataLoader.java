@@ -2,9 +2,11 @@ package com.example.demo;
 
 import com.example.demo.entities.User;
 import com.example.demo.entities.Administrator;
+import com.example.demo.entities.ChatMessage;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.Folio;
 import com.example.demo.entities.FolioItem;
+import com.example.demo.entities.Notification;
 import com.example.demo.entities.Operator;
 import com.example.demo.entities.Payment;
 import com.example.demo.entities.Rating;
@@ -16,8 +18,11 @@ import com.example.demo.entities.Service;
 import com.example.demo.entities.Subscription;
 import com.example.demo.entities.Worker;
 import com.example.demo.entities.enums.ActivationStatus;
+import com.example.demo.entities.enums.ChatSender;
 import com.example.demo.entities.enums.FolioStatus;
 import com.example.demo.entities.enums.FolioConcept;
+import com.example.demo.entities.enums.NotificationAudience;
+import com.example.demo.entities.enums.NotificationType;
 import com.example.demo.entities.enums.PaymentStatus;
 import com.example.demo.entities.enums.RefundReason;
 import com.example.demo.entities.enums.ReservationStatus;
@@ -133,6 +138,7 @@ public class DataLoader implements CommandLineRunner {
         // Se agregan al final para conservar los identificadores de los ejemplos anteriores.
         seedGuestOriginExamples();
         seedDanielSubscriptionExample();
+        seedChatExamples();
     }
 
     private void seedRoomInventory() {
@@ -703,6 +709,88 @@ public class DataLoader implements CommandLineRunner {
                     .type(WorkerType.LABORER)
                     .build());
         }
+    }
+
+    /**
+     * Chat del personal: el administrador 1 con dos de sus operarios (1 y 6). Cada uno tiene un
+     * mensaje sin leer y su aviso en la campanita, para probar el chat nada más iniciar sesión.
+     */
+    private void seedChatExamples() {
+        Administrator admin = entityManager
+            .createQuery("SELECT admin FROM Administrator admin WHERE admin.user.email = :email", Administrator.class)
+            .setParameter("email", "admin1@atlansuites.com")
+            .getSingleResult();
+        Operator frontDesk = findDemoOperator("operator1@atlansuites.com");
+        Operator nightShift = findDemoOperator("operator6@atlansuites.com");
+        LocalDateTime now = timeService.getCurrentDateTime();
+        // Se guardan en orden cronológico: el id ordena las conversaciones de la lista.
+        saveChatMessage(frontDesk, admin, ChatSender.ADMIN,
+                "Good morning! Three groups arrive before noon today. Please check that their rooms are ready.",
+                now.minusMinutes(55), now.minusMinutes(52), false);
+        saveChatMessage(frontDesk, admin, ChatSender.OPERATOR,
+                "Good morning. The Williams group is already in 4702; the other rooms are being cleaned. I'll let you know when they're ready.",
+                now.minusMinutes(50), now.minusMinutes(49), true);
+        saveChatMessage(frontDesk, admin, ChatSender.ADMIN,
+                "Perfect, thank you.",
+                now.minusMinutes(48), now.minusMinutes(47), false);
+        ChatMessage reminder = saveChatMessage(nightShift, admin, ChatSender.ADMIN,
+                "Remember to send the cash report at the end of your shift.",
+                now.minusMinutes(20), null, false);
+        saveChatNotification(nightShift.getUser(), NotificationAudience.OPERATOR, nightShift, reminder);
+        ChatMessage question = saveChatMessage(frontDesk, admin, ChatSender.OPERATOR,
+                "All rooms for today's arrivals are ready. Should I start the early check-ins?",
+                now.minusMinutes(4), null, false);
+        saveChatNotification(admin.getUser(), NotificationAudience.ADMIN, frontDesk, question);
+    }
+
+    private Operator findDemoOperator(String email) {
+        return entityManager
+            .createQuery("SELECT operator FROM Operator operator WHERE operator.user.email = :email", Operator.class)
+            .setParameter("email", email)
+            .getSingleResult();
+    }
+
+    private ChatMessage saveChatMessage(
+        Operator operator,
+        Administrator admin,
+        ChatSender sender,
+        String body,
+        LocalDateTime sentAt,
+        LocalDateTime readAt,
+        boolean hearted
+    ) {
+        boolean fromAdmin = sender == ChatSender.ADMIN;
+        ChatMessage message = ChatMessage
+            .builder()
+                .operator(operator)
+                .sender(sender)
+                .senderUserId(fromAdmin ? admin
+                    .getUser()
+                    .getId() : operator
+                    .getUser()
+                    .getId())
+                .senderName(fromAdmin ? admin.getName() : operator.getName() + " " + operator.getLastName())
+                .body(body)
+                .sentAt(sentAt)
+                .readAt(readAt)
+                .hearted(hearted)
+                .build();
+        entityManager.persist(message);
+        return message;
+    }
+
+    // Mismo aviso que crea ChatService al enviar un mensaje.
+    private void saveChatNotification(User user, NotificationAudience audience, Operator operator, ChatMessage message) {
+        entityManager.persist(Notification
+            .builder()
+                .user(user)
+                .audience(audience)
+                .type(NotificationType.CHAT_MESSAGE)
+                .operatorId(operator.getOperatorId())
+                .personName(message.getSenderName())
+                .detail(message.getBody())
+                .createdAt(message.getSentAt())
+                .build());
     }
 
     // Distribuye idiomas entre las cuentas de demostración sin afectar las creadas por usuarios.

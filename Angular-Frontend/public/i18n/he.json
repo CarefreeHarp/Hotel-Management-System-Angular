@@ -192,7 +192,10 @@
       "MODIFICATION": "שינוי"
     },
     "notificationType": {
-      "RESERVATION_PENDING": "ההזמנה התקבלה",
+      "CHAT_MESSAGE": "הודעה חדשה",
+      "CHAT_PHOTO": "תמונה חדשה",
+      "CHAT_REACTION": "תגובה חדשה",
+      "RESERVATION_PENDING":"ההזמנה התקבלה",
       "RESERVATION_CONFIRMED": "ההזמנה אושרה",
       "PAYMENT_RECEIVED": "התשלום התקבל",
       "PAYMENT_REMINDER": "תשלום ממתין",
@@ -267,6 +270,42 @@
     "label": "ארץ מוצא",
     "unknown": "לא צוין",
     "hint": "אופציונלי. בהזמנות שלך כל האורחים נספרים תחת מדינה זו; המפה בדף הבית מציגה מדינות בלבד, לעולם לא שמות."
+  },
+  "assistant": {
+    "open": "פתיחת עוזר ההזמנות",
+    "fab": "תכננו את השהות",
+    "title": "עוזר ההזמנות",
+    "subtitle": "זמינות ומחירים לפי כללי המלון",
+    "close": "סגירת עוזר ההזמנות",
+    "log": "שיחה עם עוזר ההזמנות",
+    "intro": "שלום! ספרו לי את התאריכים, כמה אורחים אתם ומה אתם מחפשים, ואבדוק בשבילכם זמינות ומחירים.",
+    "suggestionsLabel": "הצעות",
+    "suggestions": {
+      "weekend": "חדר לשניים בסוף השבוע הבא",
+      "family": "סוויטה למשפחה של ארבעה בינואר",
+      "services": "אילו שירותים אתם מציעים?"
+    },
+    "typing": "העוזר מקליד…",
+    "inputLabel": "הודעה לעוזר",
+    "placeholder": "כתבו את ההודעה שלכם…",
+    "send": "שליחה",
+    "emptyReply": "לא הצלחתי לענות. אפשר לנסח זאת אחרת?",
+    "errors": {
+      "unavailable": "העוזר אינו זמין כרגע. עדיין אפשר להזמין דרך „להזמנה”.",
+      "tooMany": "שלחתם הרבה הודעות. המתינו כמה דקות.",
+      "generic": "לא ניתן היה לשלוח את ההודעה. נסו שוב."
+    },
+    "quote": {
+      "title": "הבחירה שלכם",
+      "guests": "אורחים: {{ count }}",
+      "nights": "לילות: {{ count }}",
+      "noServices": "ללא שירותים נוספים",
+      "total": "סה״כ",
+      "discount": "כולל את הטבת AtlanPlus+ שלכם (20%)",
+      "continue": "המשך הזמנה",
+      "payNote": "בעמוד הבא תבדקו, תאשרו ותשלמו.",
+      "loginNote": "תתחברו לחשבון ותחזרו לבחירה הזו כדי לאשר ולשלם."
+    }
   },
   "greetings": {
     "eyebrow": "כרטיס בשבילך",
@@ -613,7 +652,8 @@
     "logout": "יציאה",
     "goToHotel": "מעבר לאתר המלון",
     "sections": {
-      "clients": "לקוחות",
+      "messages": "הודעות",
+      "clients":"לקוחות",
       "reservations": "הזמנות",
       "accounting": "הנהלת חשבונות",
       "roomTypes": "סוגי חדרים",
@@ -1843,6 +1883,52 @@
       "typeHint": "עובדי ניקיון רואים חדרים בניקוי; אנשי תחזוקה רואים חדרים בתחזוקה."
     }
   },
+  "staffChat": {
+    "eyebrow": "צוות",
+    "title": "הודעות",
+    "adminDescription": "שוחחו בזמן אמת עם המפעילים שבאחריותכם.",
+    "operatorDescription": "שוחחו בזמן אמת עם המנהל/ת שלכם.",
+    "sendMessage": "שליחת הודעה",
+    "listLabel": "שיחות",
+    "loadingList": "טוען שיחות…",
+    "noOperators": "עדיין אין מפעילים באחריותך.",
+    "noMessages": "אין הודעות עדיין",
+    "selectConversation": "בחרו מפעיל כדי לפתוח את השיחה.",
+    "previewMine": "את/ה: {{ text }}",
+    "photo": "תמונה",
+    "previewMinePhoto": "שלחת תמונה",
+    "unreadCount": "{{ count }} שלא נקראו",
+    "back": "חזרה לשיחות",
+    "roleAdmin": "המנהל/ת האחראי/ת",
+    "roleOperator": "מפעיל/ה באחריותך",
+    "logLabel": "שיחה עם {{ name }}",
+    "loading": "טוען את השיחה…",
+    "unavailable": "השיחה הזו כבר לא זמינה. ייתכן שהמפעיל משויך כעת למנהל אחר.",
+    "empty": "אין הודעות עדיין. כתבו את הראשונה!",
+    "loadOlder": "הודעות קודמות",
+    "loadingOlder": "טוען…",
+    "seen": "נצפתה",
+    "sent": "נשלחה",
+    "heart": "תגובה בלב",
+    "hearted": "הגיב/ה בלב",
+    "photoAlt": "תמונה שנשלחה על ידי {{ name }}",
+    "openPhoto": "הגדלת התמונה",
+    "photoViewer": "תמונה מוגדלת",
+    "closePhoto": "סגירת התמונה",
+    "pendingAlt": "תמונה מוכנה לשליחה",
+    "removePhoto": "הסרת התמונה",
+    "messageLabel": "הודעה",
+    "placeholder": "כתבו הודעה…",
+    "attach": "צירוף תמונה",
+    "send": "שליחה",
+    "errors": {
+      "send": "לא ניתן היה לשלוח את ההודעה. נסו שוב.",
+      "load": "לא ניתן היה לטעון את הצ'אט. נסו שוב.",
+      "photoRead": "לא ניתן לקרוא את התמונה. בחרו תמונת JPEG, PNG או WebP.",
+      "photoTooLarge": "התמונה עדיין גדולה מדי. בחרו תמונה אחרת.",
+      "photoInvalid": "השרת לא קיבל את התמונה. בחרו תמונת JPEG או PNG."
+    }
+  },
   "notifications": {
     "title": "התראות",
     "open": "התראות, {{ count }} שלא נקראו",
@@ -1852,7 +1938,8 @@
     "dismiss": "סגירת ההתראה",
     "toastRegion": "התראות חדשות",
     "actions": {
-      "reservation": "צפייה בהזמנה",
+      "chat": "פתיחת הצ'אט",
+      "reservation":"צפייה בהזמנה",
       "rate": "דירוג השהות",
       "profile": "מעבר לפרופיל שלי",
       "atlanPlus": "צפייה ב-AtlanPlus+",
@@ -1862,7 +1949,10 @@
       "panel": "מעבר ללוח הבקרה"
     },
     "messages": {
-      "RESERVATION_PENDING": "{{ code }} נשמרה. יש לשלם את היתרה של {{ balance }} לפני ההגעה ב-{{ date }} כדי לאשר אותה.",
+      "CHAT_MESSAGE": "{{ name }}: {{ detail }}",
+      "CHAT_PHOTO": "{{ name }} שלח/ה לך תמונה.",
+      "CHAT_REACTION": "{{ name }} הגיב/ה בלב להודעה שלך.",
+      "RESERVATION_PENDING":"{{ code }} נשמרה. יש לשלם את היתרה של {{ balance }} לפני ההגעה ב-{{ date }} כדי לאשר אותה.",
       "RESERVATION_CONFIRMED": "{{ code }} אושרה. נשמח לקבל אתכם ב-{{ date }}.",
       "PAYMENT_RECEIVED": "קיבלנו {{ amount }} עבור {{ code }}. יתרה לתשלום: {{ balance }}.",
       "PAYMENT_REMINDER": "{{ code }} מתחילה ב-{{ date }} ונותרו {{ balance }} לתשלום. יש לשלם כדי לבצע כניסה.",

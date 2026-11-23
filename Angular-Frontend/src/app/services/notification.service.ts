@@ -1,11 +1,12 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
-  catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, fromEvent, map, merge, Observable, pairwise,
-  ReplaySubject, share, startWith, Subject, switchMap, tap, timer,
+  catchError, EMPTY, exhaustMap, filter, map, merge, Observable, pairwise, ReplaySubject, share, Subject, tap,
 } from 'rxjs';
 import { NotificationAudience, NotificationDTO, NotificationFeedDTO } from '../models/dto/response/notification-response-dto';
+import { visibleTicks } from '../utils/visible-ticks';
 
 // Cada 3 s con la pestaña visible: los avisos emergentes llegan casi al momento. La consulta es liviana.
 const POLL_INTERVAL = 3000;
@@ -18,17 +19,9 @@ const POLL_INTERVAL = 3000;
 export class NotificationService {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
-  private readonly api = 'http://localhost:8080/notifications';
-  /**
-   * Turnos de consulta: uno inmediato y luego cada 3 s mientras la pestaña está visible. Oculta
-   * (minimizada o detrás de otra pestaña) no consulta; al volver consulta en el acto.
-   */
-  private readonly ticks = fromEvent(this.document, 'visibilitychange').pipe(
-    map(() => this.document.visibilityState === 'visible'),
-    startWith(this.document.visibilityState === 'visible'),
-    distinctUntilChanged(),
-    switchMap((visible) => visible ? timer(0, POLL_INTERVAL) : EMPTY),
-  );
+  private readonly api = `${BACKEND_ORIGIN}/notifications`;
+  // Turnos de consulta: uno inmediato y luego cada 3 s mientras la pestaña está visible.
+  private readonly ticks = visibleTicks(this.document, POLL_INTERVAL);
   // Las respuestas de marcar como leídas actualizan el área sin esperar la siguiente consulta.
   private readonly updates = new Subject<{ audience: NotificationAudience; feed: NotificationFeedDTO }>();
   private readonly feeds = new Map<NotificationAudience, Observable<NotificationFeedDTO>>();

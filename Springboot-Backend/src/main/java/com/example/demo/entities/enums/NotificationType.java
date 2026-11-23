@@ -46,5 +46,9 @@ public enum NotificationType {
     // Administración.
     CASH_PAYMENT_RECORDED, // A4
     REFUND_RECORDED, // A5
-    OPERATOR_ASSIGNED // A7
+    OPERATOR_ASSIGNED, // A7
+    // Chat entre administración y recepción. Lo recibe el otro lado de la conversación.
+    CHAT_MESSAGE, // Mensaje de texto.
+    CHAT_PHOTO, // Foto, con o sin pie.
+    CHAT_REACTION // Corazón en un mensaje propio.
 }

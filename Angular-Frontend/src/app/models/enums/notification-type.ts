@@ -43,4 +43,8 @@ export enum NotificationType {
   CASH_PAYMENT_RECORDED = 'CASH_PAYMENT_RECORDED',
   REFUND_RECORDED = 'REFUND_RECORDED',
   OPERATOR_ASSIGNED = 'OPERATOR_ASSIGNED',
+  // Chat entre administración y recepción. Lo recibe el otro lado de la conversación.
+  CHAT_MESSAGE = 'CHAT_MESSAGE',
+  CHAT_PHOTO = 'CHAT_PHOTO',
+  CHAT_REACTION = 'CHAT_REACTION',
 }

@@ -1,0 +1,119 @@
+@if (open) {
+  <section
+    id="booking-assistant-panel"
+    class="assistant-panel"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="assistant-title"
+  >
+    <header class="assistant-header">
+      <div>
+        <h2 id="assistant-title">{{ 'assistant.title' | transloco }}</h2>
+        <p>{{ 'assistant.subtitle' | transloco }}</p>
+      </div>
+      <button type="button" class="assistant-close" [attr.aria-label]="'assistant.close' | transloco" (click)="close()">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </header>
+
+    <!-- Las respuestas se anuncian al lector de pantalla a medida que llegan. -->
+    <div #log class="assistant-log" role="log" aria-live="polite" [attr.aria-label]="'assistant.log' | transloco">
+      @if (!messages.length) {
+        <p class="assistant-bubble">{{ 'assistant.intro' | transloco }}</p>
+        <div class="assistant-suggestions" role="group" [attr.aria-label]="'assistant.suggestionsLabel' | transloco">
+          @for (suggestion of suggestions; track suggestion) {
+            <button type="button" (click)="sendSuggestion(suggestion)" [disabled]="busy">{{ suggestion | transloco }}</button>
+          }
+        </div>
+      }
+      @for (message of messages; track $index) {
+        <p class="assistant-bubble" [class.is-user]="message.role === 'user'">{{ message.text }}</p>
+      }
+      @if (busy) {
+        <p class="assistant-bubble assistant-typing" role="status" [attr.aria-label]="'assistant.typing' | transloco">
+          <span></span><span></span><span></span>
+        </p>
+      }
+    </div>
+
+    <!-- Cotización real del servidor: el modelo no decide el precio ni el botón. -->
+    @if (selection; as quote) {
+      <article class="assistant-quote" aria-labelledby="assistant-quote-title">
+        <p class="assistant-quote__eyebrow" id="assistant-quote-title">{{ 'assistant.quote.title' | transloco }}</p>
+        <h3>{{ quote.roomTypeName }}</h3>
+        <p class="assistant-quote__stay">
+          {{ quote.checkIn | date: 'mediumDate' }} – {{ quote.checkOut | date: 'mediumDate' }}
+          · {{ 'assistant.quote.guests' | transloco: { count: quote.guests } }}
+          · {{ 'assistant.quote.nights' | transloco: { count: quote.nights } }}
+        </p>
+        <p class="assistant-quote__services">
+          @if (quote.services.length) {
+            @for (service of quote.services; track service.serviceId) {
+              <span>{{ service.name }}</span>
+            }
+          } @else {
+            {{ 'assistant.quote.noServices' | transloco }}
+          }
+        </p>
+        @if (quote.discountApplied) {
+          <p class="assistant-quote__discount">
+            {{ 'assistant.quote.discount' | transloco }}
+            <s>{{ quote.subtotal | currency: 'COP' : 'symbol' : '1.0-0' }}</s>
+          </p>
+        }
+        <div class="assistant-quote__actions">
+          <p class="assistant-quote__total">
+            <span>{{ 'assistant.quote.total' | transloco }}</span>
+            <strong>{{ quote.total | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+          </p>
+          <button type="button" class="assistant-continue" (click)="continueBooking()">
+            {{ 'assistant.quote.continue' | transloco }}
+          </button>
+        </div>
+        <p class="assistant-quote__note">
+          {{ (signedInClient ? 'assistant.quote.payNote' : 'assistant.quote.loginNote') | transloco }}
+        </p>
+      </article>
+    }
+
+    @if (error) {
+      <p class="assistant-error" role="alert">{{ error }}</p>
+    }
+    <!-- (submit) con preventDefault: sin FormsModule, ngSubmit no existe y el navegador recargaría la página. -->
+    <form class="assistant-form" (submit)="$event.preventDefault(); send()">
+      <label class="sr-only" for="assistant-input">{{ 'assistant.inputLabel' | transloco }}</label>
+      <textarea
+        #input
+        id="assistant-input"
+        rows="1"
+        maxlength="500"
+        [formControl]="draft"
+        [attr.placeholder]="'assistant.placeholder' | transloco"
+        (keydown)="onKeydown($event)"
+      ></textarea>
+      <button type="submit" [disabled]="busy || !draft.value.trim()" [attr.aria-label]="'assistant.send' | transloco">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" /></svg>
+      </button>
+    </form>
+  </section>
+}
+
+<!-- El botón solo aparece después de la portada y del video, o mientras el panel está abierto. -->
+@if (visible || open) {
+  <button
+    #fab
+    type="button"
+    class="assistant-fab"
+    [class.is-open]="open"
+    aria-controls="booking-assistant-panel"
+    [attr.aria-expanded]="open"
+    [attr.aria-label]="(open ? 'assistant.close' : 'assistant.open') | transloco"
+    (click)="toggle()"
+  >
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" />
+      <path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
+    </svg>
+    <span class="assistant-fab__label">{{ 'assistant.fab' | transloco }}</span>
+  </button>
+}

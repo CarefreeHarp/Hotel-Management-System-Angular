@@ -64,7 +64,7 @@
       @if (selectedRating > 0) {
         <label class="review-comment-field">
           <span>{{ 'reservationCard.ratingComment' | transloco }}</span>
-          <textarea formControlName="comment" rows="2" maxlength="500"></textarea>
+          <textarea formControlName="comment" rows="4" maxlength="500"></textarea>
         </label>
         <button appButton type="submit" [disabled]="busy || comment.invalid">
           {{ (busy ? 'reservationCard.ratingSaving' : 'reservationCard.ratingSubmit') | transloco }}

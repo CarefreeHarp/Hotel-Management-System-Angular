@@ -1,0 +1,153 @@
+@let name = counterpartName;
+<header class="chat-header">
+  @if (backLink) {
+    <a class="chat-back" [routerLink]="backLink" [attr.aria-label]="'staffChat.back' | transloco">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M15 5 8 12l7 7" /></svg>
+    </a>
+  }
+  @if (name) {
+    <app-staff-avatar [name]="name" [tone]="side === 'ADMIN' ? 'sky' : 'gold'" />
+    <div class="chat-header__text">
+      <h2>{{ name }}</h2>
+      <p>{{ (side === 'ADMIN' ? 'staffChat.roleOperator' : 'staffChat.roleAdmin') | transloco }}</p>
+    </div>
+  }
+</header>
+
+<!-- role="log" anuncia a los lectores de pantalla cada mensaje que llega, sin repetir los anteriores. -->
+<div #log class="chat-log" role="log" [attr.aria-label]="'staffChat.logLabel' | transloco: { name }">
+  @if (loading) {
+    <p class="chat-notice">{{ 'staffChat.loading' | transloco }}</p>
+  } @else if (unavailable) {
+    <p class="chat-notice">{{ 'staffChat.unavailable' | transloco }}</p>
+  } @else {
+    @if (hasOlder) {
+      <button class="chat-older" type="button" [disabled]="loadingOlder" (click)="loadOlder()">
+        {{ (loadingOlder ? 'staffChat.loadingOlder' : 'staffChat.loadOlder') | transloco }}
+      </button>
+    }
+    @for (row of rows; track row.message.messageId) {
+      @let message = row.message;
+      @if (row.day) {
+        <p class="chat-day"><time [attr.datetime]="message.sentAt">{{ message.sentAt | date: 'fullDate' }}</time></p>
+      }
+      <article class="chat-message" [class.is-own]="row.own" [class.is-group-start]="row.groupStart">
+        @if (row.showName) {
+          <p class="chat-sender">{{ message.senderName }}</p>
+        }
+        <div class="chat-row">
+          <div class="chat-bubble" [class.has-photo]="message.photo" (dblclick)="row.own || heartByDoubleClick(message)">
+            @if (message.photo) {
+              @let url = photoUrls[message.messageId];
+              <button
+                class="chat-photo"
+                type="button"
+                [style.aspect-ratio]="photoRatio(message)"
+                [disabled]="!url"
+                [attr.aria-label]="'staffChat.openPhoto' | transloco"
+                (click)="viewPhoto(message)"
+              >
+                @if (url) {
+                  <img
+                    [src]="url"
+                    [alt]="'staffChat.photoAlt' | transloco: { name: message.senderName }"
+                    [attr.width]="message.photoWidth"
+                    [attr.height]="message.photoHeight"
+                  />
+                }
+              </button>
+            }
+            @if (message.body) {
+              <p class="chat-text">{{ message.body }}</p>
+            }
+            <time class="chat-time" [attr.datetime]="message.sentAt">{{ message.sentAt | date: 'shortTime' }}</time>
+            <!-- Corazón que el otro lado puso a un mensaje propio. En los recibidos lo muestra el botón activo. -->
+            @if (row.own && message.hearted) {
+              <span class="chat-heart-badge" role="img" [attr.aria-label]="'staffChat.hearted' | transloco">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14">
+                  <path d="M12 20.5s-7.5-4.6-9.6-9C.9 8.2 3 4.5 6.7 4.5c2.2 0 3.8 1.2 5.3 3.1 1.5-1.9 3.1-3.1 5.3-3.1 3.7 0 5.8 3.7 4.3 7-2.1 4.4-9.6 9-9.6 9Z" />
+                </svg>
+              </span>
+            }
+          </div>
+          <!-- Solo en los mensajes recibidos: quien escribió no reacciona a lo suyo. -->
+          @if (!row.own) {
+            <button
+              class="chat-heart-toggle"
+              type="button"
+              [class.is-active]="message.hearted"
+              [attr.aria-pressed]="message.hearted"
+              [attr.aria-label]="'staffChat.heart' | transloco"
+              (click)="toggleHeart(message)"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+                <path d="M12 20.5s-7.5-4.6-9.6-9C.9 8.2 3 4.5 6.7 4.5c2.2 0 3.8 1.2 5.3 3.1 1.5-1.9 3.1-3.1 5.3-3.1 3.7 0 5.8 3.7 4.3 7-2.1 4.4-9.6 9-9.6 9Z" />
+              </svg>
+            </button>
+          }
+        </div>
+        @if (row.statusKey) {
+          <p class="chat-status">{{ row.statusKey | transloco }}</p>
+        }
+      </article>
+    } @empty {
+      <p class="chat-notice">{{ 'staffChat.empty' | transloco }}</p>
+    }
+  }
+</div>
+
+@if (error) {
+  <p class="chat-error" role="alert">{{ error }}</p>
+}
+@if (pending) {
+  <div class="chat-pending">
+    <img [src]="pending.url" [alt]="'staffChat.pendingAlt' | transloco" [attr.width]="pending.width" [attr.height]="pending.height" />
+    <button class="chat-pending__remove" type="button" [attr.aria-label]="'staffChat.removePhoto' | transloco" (click)="removePending()">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+}
+<!-- Sin FormsModule el formulario no se intercepta: preventDefault evita recargar la página. -->
+<form class="chat-composer" (submit)="$event.preventDefault(); send()">
+  <input #photoInput class="chat-file" type="file" accept="image/*" tabindex="-1" (change)="pickPhoto(photoInput)" />
+  <button
+    class="chat-attach"
+    type="button"
+    [disabled]="loading || unavailable || sending"
+    [attr.aria-label]="'staffChat.attach' | transloco"
+    (click)="photoInput.click()"
+  >
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="9" cy="10" r="1.8" />
+      <path d="m21 16-5-5-8 8" />
+    </svg>
+  </button>
+  <textarea
+    #input
+    rows="1"
+    [formControl]="draft"
+    [attr.maxlength]="1000"
+    [attr.aria-label]="'staffChat.messageLabel' | transloco"
+    [placeholder]="'staffChat.placeholder' | transloco"
+    [readOnly]="loading || unavailable"
+    (keydown)="onKeydown($event)"
+  ></textarea>
+  <button
+    class="chat-send"
+    type="submit"
+    [disabled]="loading || unavailable || sending || (!draft.value.trim() && !pending)"
+    [attr.aria-label]="'staffChat.send' | transloco"
+  >
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+  </button>
+</form>
+
+@if (viewerUrl) {
+  <div class="chat-viewer" role="dialog" aria-modal="true" [attr.aria-label]="'staffChat.photoViewer' | transloco" (click)="closeViewer()">
+    <img [src]="viewerUrl" [alt]="'staffChat.photoViewer' | transloco" />
+    <button class="chat-viewer__close" type="button" [attr.aria-label]="'staffChat.closePhoto' | transloco" (click)="closeViewer()">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+}

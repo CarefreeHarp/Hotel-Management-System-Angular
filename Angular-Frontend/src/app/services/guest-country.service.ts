@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN } from '../config/backend-origin';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -7,7 +8,7 @@ import { GuestCountriesDTO } from '../models/dto/response/guest-countries-dto';
 @Injectable({ providedIn: 'root' })
 export class GuestCountryService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/guest-countries';
+  private readonly apiUrl = `${BACKEND_ORIGIN}/guest-countries`;
 
   // Ruta pública: la agrega Spring con las estancias CHECKED_IN y CHECKED_OUT.
   publicCountries(): Observable<GuestCountriesDTO> {

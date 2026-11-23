@@ -17,6 +17,8 @@ import { GuestReviewsComponent } from './components/guest-reviews/guest-reviews.
 import { GreetingCardComponent } from './components/greeting-card/greeting-card.component';
 // Import propio, igual que las reseñas: así la sección del mapa queda en su propio paquete diferido.
 import { HotelLocationComponent } from './components/hotel-location/hotel-location.component';
+// Import propio: el asistente de reservas también queda en su propio paquete diferido.
+import { BookingAssistantComponent } from './components/booking-assistant/booking-assistant.component';
 import { LandingServicesComponent } from './components/landing-services/landing-services.component';
 import { SuitesComponent } from './components/suites/suites.component';
 
@@ -34,6 +36,7 @@ const HERO_FADE_VIEWPORT_FRACTION = 0.45;
     GuestReviewsComponent,
     GreetingCardComponent,
     HotelLocationComponent,
+    BookingAssistantComponent,
     TranslocoPipe,
   ],
   templateUrl: './landing-page.component.html',

@@ -22,6 +22,8 @@ import { SessionService } from '../../services/session.service';
 import { catchErrorPage, showErrorPage } from '../../utils/error-page';
 import { hasMaxDecimals } from '../../utils/form-validators';
 import { BookingPaymentComponent } from '../book-now/components/booking-payment/booking-payment.component';
+// Import propio: con @defer, la reseña queda en su propio paquete y no pesa en la carga inicial.
+import { ReservationRatingComponent } from '../../components/reservation-card/components/reservation-rating/reservation-rating.component';
 
 /** Carga reserva y huésped. El componente de finanzas presenta los cargos y pagos recibidos. */
 @Component({
@@ -33,6 +35,7 @@ import { BookingPaymentComponent } from '../book-now/components/booking-payment/
     AdminHeaderComponent,
     ButtonComponent,
     ReservationContentComponent,
+    ReservationRatingComponent,
     BookingPaymentComponent,
     CurrencyPipe,
     FormsModule,

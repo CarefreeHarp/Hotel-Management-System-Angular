@@ -192,7 +192,10 @@
       "MODIFICATION": "Alteração"
     },
     "notificationType": {
-      "RESERVATION_PENDING": "Reserva recebida",
+      "CHAT_MESSAGE": "Nova mensagem",
+      "CHAT_PHOTO": "Nova foto",
+      "CHAT_REACTION": "Nova reação",
+      "RESERVATION_PENDING":"Reserva recebida",
       "RESERVATION_CONFIRMED": "Reserva confirmada",
       "PAYMENT_RECEIVED": "Pagamento recebido",
       "PAYMENT_REMINDER": "Pagamento pendente",
@@ -267,6 +270,42 @@
     "label": "País de origem",
     "unknown": "Não informado",
     "hint": "Opcional. Suas reservas contam todos os hóspedes com este país; o mapa da página inicial mostra apenas países, nunca nomes."
+  },
+  "assistant": {
+    "open": "Abrir o assistente de reservas",
+    "fab": "Planeje sua estadia",
+    "title": "Assistente de reservas",
+    "subtitle": "Disponibilidade e preços com as regras do hotel",
+    "close": "Fechar o assistente de reservas",
+    "log": "Conversa com o assistente de reservas",
+    "intro": "Olá! Diga-me suas datas, quantos hóspedes são e o que procura, e eu verifico a disponibilidade e os preços para você.",
+    "suggestionsLabel": "Sugestões",
+    "suggestions": {
+      "weekend": "Um quarto para dois no próximo fim de semana",
+      "family": "Uma suíte para uma família de quatro em janeiro",
+      "services": "Quais serviços vocês oferecem?"
+    },
+    "typing": "O assistente está escrevendo…",
+    "inputLabel": "Mensagem para o assistente",
+    "placeholder": "Escreva sua mensagem…",
+    "send": "Enviar",
+    "emptyReply": "Não consegui responder. Pode dizer de outra forma?",
+    "errors": {
+      "unavailable": "O assistente não está disponível no momento. Você ainda pode reservar em “Reservar agora”.",
+      "tooMany": "Você enviou muitas mensagens. Aguarde alguns minutos.",
+      "generic": "Não foi possível enviar sua mensagem. Tente novamente."
+    },
+    "quote": {
+      "title": "Sua seleção",
+      "guests": "Hóspedes: {{ count }}",
+      "nights": "Noites: {{ count }}",
+      "noServices": "Sem serviços adicionais",
+      "total": "Total",
+      "discount": "Inclui seu benefício AtlanPlus+ (20%)",
+      "continue": "Continuar reserva",
+      "payNote": "Na próxima página você vai revisar, confirmar e pagar.",
+      "loginNote": "Você vai entrar na sua conta e voltar a esta seleção para confirmar e pagar."
+    }
   },
   "greetings": {
     "eyebrow": "Um cartão para você",
@@ -613,7 +652,8 @@
     "logout": "Sair",
     "goToHotel": "Ir para o hotel",
     "sections": {
-      "clients": "Clientes",
+      "messages": "Mensagens",
+      "clients":"Clientes",
       "reservations": "Reservas",
       "accounting": "Contabilidade",
       "roomTypes": "Tipos de quarto",
@@ -1843,6 +1883,52 @@
       "typeHint": "Auxiliares de limpeza veem os quartos em limpeza; técnicos de manutenção, os quartos em manutenção."
     }
   },
+  "staffChat": {
+    "eyebrow": "Equipe",
+    "title": "Mensagens",
+    "adminDescription": "Converse em tempo real com os operadores sob sua responsabilidade.",
+    "operatorDescription": "Converse em tempo real com o seu administrador.",
+    "sendMessage": "Enviar mensagem",
+    "listLabel": "Conversas",
+    "loadingList": "Carregando conversas…",
+    "noOperators": "Você ainda não tem operadores sob sua responsabilidade.",
+    "noMessages": "Nenhuma mensagem ainda",
+    "selectConversation": "Escolha um operador para abrir a conversa.",
+    "previewMine": "Você: {{ text }}",
+    "photo": "Foto",
+    "previewMinePhoto": "Você enviou uma foto",
+    "unreadCount": "{{ count }} não lidas",
+    "back": "Voltar às conversas",
+    "roleAdmin": "Administrador responsável",
+    "roleOperator": "Operador sob sua responsabilidade",
+    "logLabel": "Conversa com {{ name }}",
+    "loading": "Carregando conversa…",
+    "unavailable": "Esta conversa não está mais disponível. O operador pode ter outro administrador.",
+    "empty": "Ainda não há mensagens. Escreva a primeira!",
+    "loadOlder": "Mensagens anteriores",
+    "loadingOlder": "Carregando…",
+    "seen": "Visto",
+    "sent": "Enviado",
+    "heart": "Reagir com um coração",
+    "hearted": "Reagiu com um coração",
+    "photoAlt": "Foto enviada por {{ name }}",
+    "openPhoto": "Ampliar foto",
+    "photoViewer": "Foto ampliada",
+    "closePhoto": "Fechar foto",
+    "pendingAlt": "Foto pronta para enviar",
+    "removePhoto": "Remover foto",
+    "messageLabel": "Mensagem",
+    "placeholder": "Escreva uma mensagem…",
+    "attach": "Anexar uma foto",
+    "send": "Enviar",
+    "errors": {
+      "send": "Não foi possível enviar a mensagem. Tente novamente.",
+      "load": "Não foi possível carregar o chat. Tente novamente.",
+      "photoRead": "Não foi possível ler esta imagem. Escolha uma foto JPEG, PNG ou WebP.",
+      "photoTooLarge": "A foto continua grande demais. Escolha outra.",
+      "photoInvalid": "O servidor não aceitou a foto. Escolha uma imagem JPEG ou PNG."
+    }
+  },
   "notifications": {
     "title": "Notificações",
     "open": "Notificações, {{ count }} não lidas",
@@ -1852,7 +1938,8 @@
     "dismiss": "Fechar aviso",
     "toastRegion": "Novos avisos",
     "actions": {
-      "reservation": "Ver reserva",
+      "chat": "Abrir conversa",
+      "reservation":"Ver reserva",
       "rate": "Avaliar estadia",
       "profile": "Ir para meu perfil",
       "atlanPlus": "Ver AtlanPlus+",
@@ -1862,7 +1949,10 @@
       "panel": "Ir para o painel"
     },
     "messages": {
-      "RESERVATION_PENDING": "{{ code }} foi salva. Pague os {{ balance }} restantes antes da sua chegada em {{ date }} para confirmá-la.",
+      "CHAT_MESSAGE": "{{ name }}: {{ detail }}",
+      "CHAT_PHOTO": "{{ name }} enviou uma foto para você.",
+      "CHAT_REACTION": "{{ name }} reagiu com um coração à sua mensagem.",
+      "RESERVATION_PENDING":"{{ code }} foi salva. Pague os {{ balance }} restantes antes da sua chegada em {{ date }} para confirmá-la.",
       "RESERVATION_CONFIRMED": "{{ code }} está confirmada. Esperamos você em {{ date }}.",
       "PAYMENT_RECEIVED": "Recebemos {{ amount }} para {{ code }}. Saldo pendente: {{ balance }}.",
       "PAYMENT_REMINDER": "{{ code }} começa em {{ date }} e ainda falta pagar {{ balance }}. Pague para poder fazer o check-in.",

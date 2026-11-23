@@ -54,7 +54,7 @@ public class DatabaseResetService {
         entityManager
             .createNativeQuery("""
             TRUNCATE TABLE
-                account_token, administrator, client, folio, folio_item, notification,
+                account_token, administrator, chat_message, chat_photo, client, folio, folio_item, notification,
                 operator, outgoing_mail, payment, rating, refund, reservation,
                 reservation_guest_origin, reservation_service, revoked_jwt, roles,
                 room, room_holds, room_type, room_type_secondary_photo, service,

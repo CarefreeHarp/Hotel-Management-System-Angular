@@ -99,6 +99,14 @@
         }
       }
       <app-reservation-content [detail]="item" [client]="client" [staffViewTitleKey]="staffViewTitleKey" />
+      <!-- Reseña del huésped en solo lectura para administración y recepción. Se carga aparte, como en la tarjeta. -->
+      @if (staff && item.rating) {
+        @defer (on immediate) {
+          <section class="reservation-review">
+            <app-reservation-rating [detail]="item" [staff]="true" />
+          </section>
+        }
+      }
     }
   </div>
 </main>

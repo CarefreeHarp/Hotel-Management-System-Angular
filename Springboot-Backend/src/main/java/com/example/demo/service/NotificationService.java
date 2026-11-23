@@ -5,6 +5,7 @@ import com.example.demo.dto.response.NotificationFeedDTO;
 import com.example.demo.entities.Administrator;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.Notification;
+import com.example.demo.entities.Operator;
 import com.example.demo.entities.Reservation;
 import com.example.demo.entities.User;
 import com.example.demo.entities.enums.NotificationAudience;
@@ -27,6 +28,12 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @Transactional
 public class NotificationService {
+    // Avisos que genera el chat del personal. Se acumulan: uno por mensaje o corazón.
+    private static final List<NotificationType> CHAT_TYPES = List.of(
+        NotificationType.CHAT_MESSAGE,
+        NotificationType.CHAT_PHOTO,
+        NotificationType.CHAT_REACTION
+    );
     private final NotificationRepository notifications;
     private final UserRepository users;
     private final TimeService time;
@@ -72,6 +79,22 @@ public class NotificationService {
             return;
         }
         save(admin.getUser(), NotificationAudience.ADMIN, draft);
+    }
+
+    /** Aviso para un operario en el área de recepción, salvo que él mismo haya hecho el cambio. */
+    public void notifyOperator(Operator operator, Notification draft) {
+        if (operator == null || operator.getUser() == null || operator
+            .getUser()
+            .getId()
+            .equals(access.actingUserId())) {
+            return;
+        }
+        save(operator.getUser(), NotificationAudience.OPERATOR, draft);
+    }
+
+    /** Retira los avisos de una conversación del chat al abrirla: los mensajes ya están en pantalla. */
+    public void markConversationRead(Integer userId, Integer operatorId) {
+        notifications.markConversationRead(userId, operatorId, CHAT_TYPES, time.getCurrentDateTime());
     }
 
     /** Contador de pendientes y los 30 avisos más recientes del área. */

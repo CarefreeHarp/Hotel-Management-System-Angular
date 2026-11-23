@@ -192,7 +192,10 @@
       "MODIFICATION": "修改"
     },
     "notificationType": {
-      "RESERVATION_PENDING": "已收到预订",
+      "CHAT_MESSAGE": "新消息",
+      "CHAT_PHOTO": "新照片",
+      "CHAT_REACTION": "新回应",
+      "RESERVATION_PENDING":"已收到预订",
       "RESERVATION_CONFIRMED": "预订已确认",
       "PAYMENT_RECEIVED": "已收到付款",
       "PAYMENT_REMINDER": "待付款",
@@ -267,6 +270,42 @@
     "label": "原籍国家/地区",
     "unknown": "未填写",
     "hint": "选填。您的预订会将所有住客计入此国家/地区；首页地图只显示国家/地区，从不显示姓名。"
+  },
+  "assistant": {
+    "open": "打开预订助手",
+    "fab": "规划您的住宿",
+    "title": "预订助手",
+    "subtitle": "按酒店规则查询空房和价格",
+    "close": "关闭预订助手",
+    "log": "与预订助手的对话",
+    "intro": "您好！告诉我您的日期、入住人数和需求，我会为您查询空房和价格。",
+    "suggestionsLabel": "建议",
+    "suggestions": {
+      "weekend": "下个周末两人入住一间客房",
+      "family": "一月份四口之家入住一间套房",
+      "services": "你们提供哪些服务？"
+    },
+    "typing": "助手正在输入…",
+    "inputLabel": "发给助手的消息",
+    "placeholder": "输入您的消息…",
+    "send": "发送",
+    "emptyReply": "我无法回答这个问题。您能换一种说法吗？",
+    "errors": {
+      "unavailable": "助手暂时无法使用。您仍可通过“立即预订”进行预订。",
+      "tooMany": "您发送的消息过多，请稍等几分钟。",
+      "generic": "消息发送失败，请重试。"
+    },
+    "quote": {
+      "title": "您的选择",
+      "guests": "住客：{{ count }}",
+      "nights": "晚数：{{ count }}",
+      "noServices": "无附加服务",
+      "total": "总计",
+      "discount": "已包含您的 AtlanPlus+ 优惠（20%）",
+      "continue": "继续预订",
+      "payNote": "您将在下一页查看、确认并付款。",
+      "loginNote": "您将先登录，然后回到此选择以确认并付款。"
+    }
   },
   "greetings": {
     "eyebrow": "给您的贺卡",
@@ -613,7 +652,8 @@
     "logout": "退出登录",
     "goToHotel": "前往酒店主页",
     "sections": {
-      "clients": "客户",
+      "messages": "消息",
+      "clients":"客户",
       "reservations": "预订",
       "accounting": "财务",
       "roomTypes": "房型",
@@ -1843,6 +1883,52 @@
       "typeHint": "保洁员查看待清洁的房间；维修工查看维修中的房间。"
     }
   },
+  "staffChat": {
+    "eyebrow": "员工",
+    "title": "消息",
+    "adminDescription": "与你负责的操作员实时聊天。",
+    "operatorDescription": "与你的管理员实时聊天。",
+    "sendMessage": "发送消息",
+    "listLabel": "会话",
+    "loadingList": "正在加载会话…",
+    "noOperators": "你目前还没有负责的操作员。",
+    "noMessages": "暂无消息",
+    "selectConversation": "选择一位操作员以打开会话。",
+    "previewMine": "你：{{ text }}",
+    "photo": "照片",
+    "previewMinePhoto": "你发送了一张照片",
+    "unreadCount": "{{ count }} 条未读",
+    "back": "返回会话列表",
+    "roleAdmin": "负责的管理员",
+    "roleOperator": "你负责的操作员",
+    "logLabel": "与 {{ name }} 的会话",
+    "loading": "正在加载会话…",
+    "unavailable": "此会话已不可用。该操作员可能已归属其他管理员。",
+    "empty": "还没有消息。来写第一条吧！",
+    "loadOlder": "更早的消息",
+    "loadingOlder": "加载中…",
+    "seen": "已读",
+    "sent": "已发送",
+    "heart": "用爱心回应",
+    "hearted": "已用爱心回应",
+    "photoAlt": "{{ name }} 发送的照片",
+    "openPhoto": "放大照片",
+    "photoViewer": "放大的照片",
+    "closePhoto": "关闭照片",
+    "pendingAlt": "待发送的照片",
+    "removePhoto": "移除照片",
+    "messageLabel": "消息",
+    "placeholder": "输入消息…",
+    "attach": "附加照片",
+    "send": "发送",
+    "errors": {
+      "send": "消息发送失败，请重试。",
+      "load": "聊天加载失败，请重试。",
+      "photoRead": "无法读取此图片。请选择 JPEG、PNG 或 WebP 照片。",
+      "photoTooLarge": "照片仍然太大，请选择其他照片。",
+      "photoInvalid": "服务器未接受该照片。请选择 JPEG 或 PNG 图片。"
+    }
+  },
   "notifications": {
     "title": "通知",
     "open": "通知，{{ count }} 条未读",
@@ -1852,7 +1938,8 @@
     "dismiss": "关闭通知",
     "toastRegion": "新通知",
     "actions": {
-      "reservation": "查看预订",
+      "chat": "打开聊天",
+      "reservation":"查看预订",
       "rate": "评价此次入住",
       "profile": "前往我的资料",
       "atlanPlus": "查看 AtlanPlus+",
@@ -1862,7 +1949,10 @@
       "panel": "前往控制面板"
     },
     "messages": {
-      "RESERVATION_PENDING": "{{ code }} 已保存。请在 {{ date }} 到店前支付剩余的 {{ balance }} 以确认预订。",
+      "CHAT_MESSAGE": "{{ name }}：{{ detail }}",
+      "CHAT_PHOTO": "{{ name }} 给你发了一张照片。",
+      "CHAT_REACTION": "{{ name }} 用爱心回应了你的消息。",
+      "RESERVATION_PENDING":"{{ code }} 已保存。请在 {{ date }} 到店前支付剩余的 {{ balance }} 以确认预订。",
       "RESERVATION_CONFIRMED": "{{ code }} 已确认。期待 {{ date }} 与您相见。",
       "PAYMENT_RECEIVED": "我们已收到 {{ code }} 的 {{ amount }}。待付余额：{{ balance }}。",
       "PAYMENT_REMINDER": "{{ code }} 将于 {{ date }} 开始，仍需支付 {{ balance }}。付清后方可办理入住。",

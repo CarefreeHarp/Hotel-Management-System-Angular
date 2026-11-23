@@ -13,6 +13,8 @@ import org.springframework.stereotype.Repository;
 /** Consultas y proyecciones de lectura de Administrator. */
 @Repository
 public interface AdministratorRepository extends JpaRepository<Administrator, Integer> {
+    // Perfil de administrador de la cuenta autenticada: sus operarios forman la lista de chats.
+    Optional<Administrator> findByUser_Id(Integer userId);
 
     /* Busca un administrador por correo electrónico sin distinguir mayúsculas de minúsculas. */
     @Query("""
