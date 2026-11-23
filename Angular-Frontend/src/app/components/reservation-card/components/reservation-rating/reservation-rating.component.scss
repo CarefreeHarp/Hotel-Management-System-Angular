@@ -1,7 +1,9 @@
 // Ocupa el inicio del pie de la tarjeta y deja los botones de la reserva al final.
+// Ocupa toda la fila del pie: el comentario llega al borde derecho y los botones de la reserva pasan debajo.
 :host {
   display: block;
-  margin-inline-end: auto;
+  flex: 1 1 100%;
+  min-width: 0;
 }
 p {
   margin: 0;
@@ -76,14 +78,15 @@ p {
 }
 .review-comment-field {
   display: grid;
-  gap: 0.3rem;
-  font-size: var(--text-xs);
+  gap: 0.4rem;
+  font-size: var(--text-s);
   font-weight: 600;
 
+  // Cuadro amplio para escribir con comodidad, sin pasar del ancho de la tarjeta.
   textarea {
     width: 100%;
-    min-width: min(100%, 22rem);
-    padding: 0.6rem 0.75rem;
+    min-height: 7rem;
+    padding: 0.75rem 0.9rem;
     border: 1px solid var(--line);
     border-radius: 0.6rem;
     color: var(--text);
@@ -99,8 +102,13 @@ p {
     }
   }
 }
+// Mismo tamaño que «Detalles» y los demás botones de la tarjeta (.booking-actions en reservation-card).
 .review-prompt > button {
   justify-self: start;
+  // Separado del cuadro de comentario.
+  margin-top: 0.75rem;
+  min-width: 110px;
+  font-size: var(--text-s);
 }
 .review-comment {
   max-width: 40rem;
