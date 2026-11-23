@@ -225,12 +225,35 @@ ul {
   }
 }
 @media (max-width: 639px) {
+  .rooms-heading-row { min-height: auto; gap: 1rem; }
+  .rooms-title { margin-block: .4rem; }
+  .rooms-description { padding-block: 0; }
+  .rooms-description p { font-size: var(--text-m); line-height: 1.45; }
   .room-carousel {
-    padding-inline: 2.25rem;
+    margin-top: 2rem;
+    padding: 0 0 3.75rem;
   }
   .suite-carousel-track .room-card {
     flex-basis: 100%;
   }
+  // En el teléfono los detalles y el enlace se leen sin girar la tarjeta ni depender del puntero.
+  .room-card-inner,
+  .room-card:is(:hover, :focus-within) .room-card-inner {
+    aspect-ratio: auto;
+    overflow: hidden;
+    transform: none;
+    transform-style: flat;
+  }
+  .room-card-face { position: relative; border-radius: 0; }
+  .room-card-front { aspect-ratio: 4 / 3; }
+  .room-card-back {
+    transform: none;
+    align-items: flex-start;
+    text-align: start;
+    font-size: var(--text-s);
+  }
+  .room-card-link { gap: .5rem; }
+
 }
 
 .room-card-link {

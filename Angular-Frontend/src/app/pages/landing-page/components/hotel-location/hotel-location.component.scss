@@ -118,6 +118,12 @@ app-hotel-location {
       color: var(--on-accent);
     }
   }
+  @media (max-width: 479px) {
+    .location-views {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   button:focus-visible,
   a:focus-visible {
     outline: 2px solid var(--accent);

@@ -39,4 +39,18 @@
     cursor: default;
     opacity: 0.3;
   }
+  @media (max-width: 639px) {
+    // Al pie del carrusel, los controles dejan todo el ancho disponible para la tarjeta.
+    .carousel-control-prev,
+    .carousel-control-next {
+      top: auto;
+      bottom: 0;
+      transform: none;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      color: var(--carousel-arrow-color, var(--color-text-light));
+    }
+    .carousel-control-prev { left: calc(50% - 3.25rem); }
+    .carousel-control-next { right: calc(50% - 3.25rem); }
+  }
 }

@@ -184,9 +184,9 @@
   background: var(--accent-hover);
   color: var(--on-accent);
 }
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .booking-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .guests-panel {
     min-height: 18rem;
@@ -201,12 +201,13 @@
     width: 100%;
   }
   .calendar-months {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 479px) {
   .dates-summary__values {
-    gap: 0.6rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+    gap: .75rem;
   }
   .dates-summary dd {
     font-size: var(--text-xs);
