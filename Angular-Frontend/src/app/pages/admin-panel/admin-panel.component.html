@@ -43,5 +43,15 @@
         </article>
       }
     </section>
+    <section>
+      <h2>{{ 'adminPanel.resetTitle' | transloco }}</h2>
+      <p>{{ 'adminPanel.resetDescription' | transloco }}</p>
+      <button type="button" appButton [disabled]="resettingDatabase" (click)="resetDatabase()">
+        {{ (resettingDatabase ? 'adminPanel.resetting' : 'adminPanel.resetButton') | transloco }}
+      </button>
+      @if (resetDatabaseError) {
+        <p class="notice" role="alert">{{ 'adminPanel.resetError' | transloco }}</p>
+      }
+    </section>
   </div>
 </main>

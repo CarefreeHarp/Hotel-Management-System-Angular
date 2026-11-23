@@ -105,9 +105,8 @@ public class DataLoader implements CommandLineRunner {
     public void run(String... args) {
         roles.ensureRoles();
 
-        // Con ddl-auto=update los datos sobreviven al reinicio. No se vuelven a
-        // insertar los ejemplos iniciales si hay registros. Las ampliaciones
-        // explícitas se aplican por separado y conservan los datos existentes.
+        // PostgreSQL conserva datos entre reinicios. Si hay registros, solo se aplican
+        // las ampliaciones previstas. El perfil local recrea las tablas antes de esta carga.
         if (roomTypeRepository.count() > 0 || clientRepository.count() > 0
                 || roomRepository.count() > 0 || serviceRepository.count() > 0
                 || reservationRepository.count() > 0 || folioRepository.count() > 0

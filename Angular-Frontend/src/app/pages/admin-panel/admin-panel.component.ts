@@ -2,7 +2,7 @@ import { SessionService } from '../../services/session.service';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { EMPTY, catchError, forkJoin, of, switchMap } from 'rxjs';
 import { AdminHeaderComponent } from '../../components/admin-header/admin-header.component';
 import { ButtonComponent } from '../../components/button/button.component';
@@ -37,6 +37,31 @@ export class AdminPanelComponent implements OnInit {
   private readonly router = inject(Router);
   administratorName = '';
   private readonly panelService = inject(PanelService);
+  private readonly translations = inject(TranslocoService);
+  resettingDatabase = false;
+  resetDatabaseError = false;
+
+  // El borrado es irreversible y solo se envía después de confirmar sus consecuencias.
+  resetDatabase(): void {
+    if (this.resettingDatabase || !confirm(this.translations.translate('adminPanel.resetConfirm'))) {
+      return;
+    }
+    this.resettingDatabase = true;
+    this.resetDatabaseError = false;
+    this.panelService.resetDatabase().pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: () => {
+        this.session.clear();
+        alert(this.translations.translate('adminPanel.resetSuccess'));
+        void this.router.navigate(['/login']);
+      },
+      error: () => {
+        this.resettingDatabase = false;
+        this.resetDatabaseError = true;
+      },
+    });
+  }
   // /admin: las tarjetas enlazan a las secciones de este administrador.
   get base(): string {
     return basePath(this.route);

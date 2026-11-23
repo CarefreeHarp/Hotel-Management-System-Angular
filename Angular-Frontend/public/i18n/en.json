@@ -1439,6 +1439,13 @@
     }
   },
   "adminPanel": {
+    "resetTitle": "Reset data",
+    "resetDescription": "Delete all application data and reload the initial examples. Available only with PostgreSQL.",
+    "resetButton": "Reset database",
+    "resetting": "Resetting…",
+    "resetError": "Could not reset the database.",
+    "resetConfirm": "All Atlan Suites data will be deleted and the examples reloaded. Sessions will end. Continue?",
+    "resetSuccess": "The database was reset. Please sign in again.",
     "eyebrow": "Atlan Suites · Administration",
     "greeting": "Welcome,",
     "intro": "Create, edit and manage the information shown across Atlan Suites from one place.",

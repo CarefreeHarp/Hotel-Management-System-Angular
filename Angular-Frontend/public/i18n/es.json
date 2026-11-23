@@ -1439,6 +1439,13 @@
     }
   },
   "adminPanel": {
+    "resetTitle": "Restablecer datos",
+    "resetDescription": "Borra todos los datos de la aplicación y carga los ejemplos iniciales. Solo disponible con PostgreSQL.",
+    "resetButton": "Restablecer base de datos",
+    "resetting": "Restableciendo…",
+    "resetError": "No se pudo restablecer la base de datos.",
+    "resetConfirm": "Se borrarán todos los datos de Atlan Suites y se cargarán los ejemplos. Las sesiones se cerrarán. ¿Deseas continuar?",
+    "resetSuccess": "La base de datos se restableció. Inicia sesión nuevamente.",
     "eyebrow": "Atlan Suites · Administración",
     "greeting": "Te damos la bienvenida,",
     "intro": "Crea, edita y gestiona desde un solo lugar la información que se muestra en Atlan Suites.",

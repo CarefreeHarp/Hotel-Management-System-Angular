@@ -1439,6 +1439,13 @@
     }
   },
   "adminPanel": {
+    "resetTitle": "Réinitialiser les données",
+    "resetDescription": "Supprime toutes les données et recharge les exemples initiaux. Disponible uniquement avec PostgreSQL.",
+    "resetButton": "Réinitialiser la base",
+    "resetting": "Réinitialisation…",
+    "resetError": "Impossible de réinitialiser la base.",
+    "resetConfirm": "Toutes les données seront supprimées et les exemples rechargés. Les sessions seront fermées. Continuer ?",
+    "resetSuccess": "La base de données a été réinitialisée. Reconnectez-vous.",
     "eyebrow": "Atlan Suites · Administration",
     "greeting": "Bienvenue,",
     "intro": "Créez, modifiez et gérez depuis un seul endroit les informations affichées dans Atlan Suites.",

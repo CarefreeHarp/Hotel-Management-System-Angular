@@ -1439,6 +1439,13 @@
     }
   },
   "adminPanel": {
+    "resetTitle": "重置数据",
+    "resetDescription": "删除所有应用数据并重新加载示例。仅适用于 PostgreSQL。",
+    "resetButton": "重置数据库",
+    "resetting": "正在重置…",
+    "resetError": "无法重置数据库。",
+    "resetConfirm": "所有数据都将被删除并重新加载示例，所有会话将结束。继续吗？",
+    "resetSuccess": "数据库已重置。请重新登录。",
     "eyebrow": "Atlan Suites · 管理",
     "greeting": "欢迎，",
     "intro": "在一个地方创建、编辑和管理 Atlan Suites 展示的所有信息。",

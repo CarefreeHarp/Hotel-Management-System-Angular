@@ -15,4 +15,12 @@ export class PanelService {
       .http
       .get<PanelCountsDTO>(`${this.apiUrl}/counts`);
   }
+
+  // El servidor restablece la base PostgreSQL y vuelve a cargar los datos iniciales.
+  resetDatabase(): Observable<void> {
+    return this.http.post<void>(
+      `${this.apiUrl}/reset-database`,
+      null
+    );
+  }
 }

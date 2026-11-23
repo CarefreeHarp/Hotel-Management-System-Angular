@@ -1439,6 +1439,13 @@
     }
   },
   "adminPanel": {
+    "resetTitle": "Redefinir dados",
+    "resetDescription": "Exclui todos os dados e carrega os exemplos iniciais. Disponível apenas com PostgreSQL.",
+    "resetButton": "Redefinir banco de dados",
+    "resetting": "Redefinindo…",
+    "resetError": "Não foi possível redefinir o banco.",
+    "resetConfirm": "Todos os dados serão excluídos e os exemplos carregados. As sessões serão encerradas. Continuar?",
+    "resetSuccess": "O banco de dados foi redefinido. Entre novamente.",
     "eyebrow": "Atlan Suites · Administração",
     "greeting": "Bem-vindo,",
     "intro": "Crie, edite e gerencie em um só lugar as informações exibidas no Atlan Suites.",

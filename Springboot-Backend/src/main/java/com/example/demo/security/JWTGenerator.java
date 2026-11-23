@@ -22,9 +22,13 @@ import org.springframework.stereotype.Service;
 public class JWTGenerator {
     private static final long TOKEN_LIFETIME_SECONDS = 1200;
     private final SecretKey signingKey;
-    // create-drop borra las revocaciones al reiniciar. Esta marca invalida JWT de
-    // instancias anteriores.
-    private final String applicationInstance = UUID.randomUUID().toString();
+    // La marca invalida los JWT de instancias anteriores y cambia al restablecer las cuentas.
+    private volatile String applicationInstance = UUID.randomUUID().toString();
+
+    /** Invalida los tokens de esta instancia cuando se restablecen las cuentas. */
+    public void invalidateSessions() {
+        applicationInstance = UUID.randomUUID().toString();
+    }
 
     /**
      * Rechaza al iniciar una clave ausente, inválida o demasiado corta para firmar
