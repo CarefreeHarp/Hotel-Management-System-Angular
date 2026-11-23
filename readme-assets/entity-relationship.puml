@@ -1,7 +1,8 @@
 @startuml entity-relationship
 ' Modelo de la base de datos de Atlan Suites, igual a las entidades JPA del backend.
-' Para regenerar el PNG (no requiere Graphviz, usa el motor de PlantUML):
-'   java -jar plantuml.jar -tpng readme-assets/entity-relationship.puml
+' Para regenerar el PNG (no requiere Graphviz, usa el motor de PlantUML). El diagrama mide más
+' de 4096 px de ancho, el límite por defecto de PlantUML, así que se amplía para no recortarlo:
+'   java -DPLANTUML_LIMIT_SIZE=8192 -jar plantuml.jar -tpng readme-assets/entity-relationship.puml
 !pragma layout smetana
 skinparam shadowing false
 skinparam defaultFontName "DejaVu Sans"
@@ -102,6 +103,30 @@ entity "NOTIFICATION" as notification {
   detail : VARCHAR(500) [NULLABLE]
   * created_at : DATETIME [NOT NULL]
   read_at : DATETIME [NULLABLE]
+}
+
+' ───────────── Chat del personal ─────────────
+' La conversación pertenece al operario: si cambia de administrador, el nuevo ve todo el historial.
+entity "CHAT_MESSAGE" as chat_message {
+  * chat_message_id : INT <<PK, auto_increment>>
+  --
+  * operator_id : INT <<FK>> [NOT NULL] -- [ON DELETE CASCADE]
+  * sender : VARCHAR(10) [NOT NULL] -- ADMIN, OPERATOR
+  sender_user_id : INT [NULLABLE] -- referencia sin FK
+  * sender_name : VARCHAR(125) [NOT NULL] -- copia al enviar
+  body : VARCHAR(1000) [NULLABLE]
+  photo_type : VARCHAR(20) [NULLABLE] -- image/jpeg, image/png
+  photo_width : INT [NULLABLE]
+  photo_height : INT [NULLABLE]
+  * sent_at : DATETIME [NOT NULL]
+  read_at : DATETIME [NULLABLE] -- visto
+  * hearted : BOOLEAN [NOT NULL] -- del destinatario
+}
+
+entity "CHAT_PHOTO" as chat_photo {
+  * chat_message_id : INT <<PK, FK>> -- [ON DELETE CASCADE]
+  --
+  * data : VARBINARY [NOT NULL] -- bytea en PostgreSQL, máximo 2 MB
 }
 
 ' ───────────── Alojamiento ─────────────
@@ -291,6 +316,8 @@ users ||--o{ notification : "receives [ON DELETE CASCADE]"
 room_type ||-right-o{ room_type_photo : "has [ON DELETE CASCADE]"
 room_type ||--o{ room : "classifies [ON DELETE RESTRICT]"
 administrator ||--o{ operator : "creates [ON DELETE RESTRICT]"
+operator ||--o{ chat_message : "chats [ON DELETE CASCADE]"
+chat_message ||--o| chat_photo : "attaches [ON DELETE CASCADE]"
 client |o--o{ reservation : "places [ON DELETE SET NULL]"
 room |o--o{ reservation : "assigned to [ON DELETE RESTRICT]"
 reservation ||-right-o| rating : "rated with [ON DELETE CASCADE]"

@@ -1,5 +1,6 @@
 package com.example.demo.security;
 
+import com.example.demo.entities.enums.ChatSender;
 import com.example.demo.entities.enums.NotificationAudience;
 import com.example.demo.repository.ClientRepository;
 import com.example.demo.repository.OperatorRepository;
@@ -141,6 +142,35 @@ public class ResourceAccessService {
         )) {
             deny();
         }
+    }
+
+    // Lado del chat de la cuenta. Un correo no puede ser a la vez de administrador y de operario.
+    public ChatSender requireChatSide() {
+        authenticatedUserId();
+        if (hasRole("ADMIN")) {
+            return ChatSender.ADMIN;
+        }
+        if (!hasRole("OPERATOR")) {
+            deny();
+        }
+        return ChatSender.OPERATOR;
+    }
+
+    // El chat de un operario lo abren él mismo y el administrador que lo tiene a cargo ahora.
+    // Un administrador anterior pierde el acceso al reasignarlo; el nuevo ve todo el historial.
+    public ChatSender requireChatParticipant(Integer operatorId) {
+        Integer userId = authenticatedUserId();
+        boolean admin = hasRole("ADMIN") && operators.existsByOperatorIdAndAdmin_User_Id(
+            operatorId,
+            userId
+        );
+        if (!admin && !(hasRole("OPERATOR") && operators.existsByOperatorIdAndUser_Id(
+            operatorId,
+            userId
+        ))) {
+            deny();
+        }
+        return admin ? ChatSender.ADMIN : ChatSender.OPERATOR;
     }
 
     // Las consultas y cancelaciones permiten al personal autorizado. Para un cliente se compara el dueño de la reserva.

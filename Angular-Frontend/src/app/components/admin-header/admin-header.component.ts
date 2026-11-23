@@ -23,7 +23,7 @@ export interface AdminSection {
   path: string;
 }
 
-// Secciones administrativas. El operador tiene su tablero como inicio y conserva solo clientes y reservas.
+// Secciones administrativas. El operador tiene su tablero como inicio y conserva clientes, reservas y mensajes.
 export const ADMIN_SECTIONS: AdminSection[] = [
   {
     labelKey: 'adminHeader.sections.controlTime',
@@ -40,6 +40,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { labelKey: 'adminHeader.sections.services', path: 'services' },
   { labelKey: 'adminHeader.sections.administrators', path: 'administrators' },
   { labelKey: 'adminHeader.sections.operators', path: 'operators' },
+  // Chat con los operarios a cargo; en recepción, con el administrador.
+  { labelKey: 'adminHeader.sections.messages', path: 'messages' },
   { labelKey: 'adminHeader.sections.workers', path: 'workers' },
 ];
 
@@ -94,7 +96,7 @@ export class AdminHeaderComponent {
     : this.isOperator
       ? ADMIN_SECTIONS.filter(
         (section) =>
-          section.path === 'clients' || section.path === 'reservations',
+          section.path === 'clients' || section.path === 'reservations' || section.path === 'messages',
       )
       : ADMIN_SECTIONS;
   // Nombre del inicio del área: panel, tablero o habitaciones del trabajador.

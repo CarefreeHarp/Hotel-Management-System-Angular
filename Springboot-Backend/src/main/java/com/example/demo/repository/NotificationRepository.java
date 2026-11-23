@@ -4,6 +4,7 @@ import com.example.demo.entities.Notification;
 import com.example.demo.entities.enums.NotificationAudience;
 import com.example.demo.entities.enums.NotificationType;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -51,6 +52,23 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
     int markTypeRead(
         @Param("userId") Integer userId,
         @Param("type") NotificationType type,
+        @Param("readAt") LocalDateTime readAt
+    );
+
+    // Al abrir una conversación del chat se retiran sus avisos: los mensajes ya están en pantalla.
+    @Modifying
+    @Query("""
+            UPDATE Notification notification
+            SET notification.readAt = :readAt
+            WHERE notification.user.id = :userId
+              AND notification.operatorId = :operatorId
+              AND notification.type IN :types
+              AND notification.readAt IS NULL
+            """)
+    int markConversationRead(
+        @Param("userId") Integer userId,
+        @Param("operatorId") Integer operatorId,
+        @Param("types") Collection<NotificationType> types,
         @Param("readAt") LocalDateTime readAt
     );
 }

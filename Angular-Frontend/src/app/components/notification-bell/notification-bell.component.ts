@@ -9,6 +9,7 @@ import {
 } from 'rxjs';
 import { NotificationAudience, NotificationDTO } from '../../models/dto/response/notification-response-dto';
 import { NotificationType } from '../../models/enums/notification-type';
+import { ChatService } from '../../services/chat.service';
 import { NotificationService } from '../../services/notification.service';
 import { prefersReducedMotion } from '../../utils/motion';
 import { NotificationLink, notificationLink } from '../../utils/notification-link';
@@ -44,6 +45,7 @@ const PANEL_CLOSE_DURATION = 90;
 })
 export class NotificationBellComponent {
   private readonly notifications = inject(NotificationService);
+  private readonly chat = inject(ChatService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   // Los pipes formatean importes y fechas con el idioma elegido, igual que las plantillas.
   private readonly currency = new CurrencyPipe(inject(LOCALE_ID));
@@ -171,7 +173,8 @@ export class NotificationBellComponent {
    * Con la pausa activa el plazo se reinicia al soltarla, para dar tiempo a terminar de leer.
    */
   private showToast(notification: NotificationDTO): Observable<unknown> {
-    if (this.open) {
+    // Un mensaje de la conversación abierta ya se ve en el chat, que además retira su aviso.
+    if (this.open || this.chat.isOnScreen(notification)) {
       return EMPTY;
     }
     this.toasts = [notification, ...this

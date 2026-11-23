@@ -290,6 +290,13 @@ public class SecurityConfig {
                     "JANITOR",
                     "LABORER"
                 )
+                // Chat entre un administrador y sus operarios. El controlador comprueba que la cuenta
+                // sea el operario de la conversación o el administrador que lo tiene a cargo.
+                .requestMatchers("/chats/**")
+                .hasAnyAuthority(
+                    "ADMIN",
+                    "OPERATOR"
+                )
                 // Los controladores comparan las reservas solicitadas con la identidad autenticada.
                 // Se exige autenticación para toda ruta que no coincida con una excepción anterior.
                 .anyRequest()

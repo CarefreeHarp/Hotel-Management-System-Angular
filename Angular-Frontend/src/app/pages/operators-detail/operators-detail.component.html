@@ -11,6 +11,15 @@
           [description]="'operators.detail.description' | transloco"
         >
           @if (!isOperatorProfile) {
+            <!-- El chat es solo entre el operario y su administrador actual; el servidor también lo comprueba. -->
+            @if (operator.adminId === sessionAdminId) {
+              <a
+                appButton
+                variant="secondary"
+                [routerLink]="[base, 'messages', operator.operatorId]"
+                >{{ 'staffChat.sendMessage' | transloco }}</a
+              >
+            }
             <a
               appButton
               [routerLink]="[base, 'operators', operator.operatorId, 'edit']"

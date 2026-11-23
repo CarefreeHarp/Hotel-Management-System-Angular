@@ -1,0 +1,45 @@
+<nav class="chat-list" [attr.aria-label]="'staffChat.listLabel' | transloco">
+  <h2 class="chat-list__title">{{ 'staffChat.listLabel' | transloco }}</h2>
+  <ul>
+    @for (conversation of conversations; track conversation.operatorId) {
+      @let selected = conversation.operatorId === selectedId;
+      <li>
+        <a
+          class="chat-list__item"
+          [class.is-selected]="selected"
+          [class.has-unread]="conversation.unread > 0"
+          [attr.aria-current]="selected ? 'page' : null"
+          [routerLink]="[base, 'messages', conversation.operatorId]"
+        >
+          <app-staff-avatar [name]="conversation.name" />
+          <span class="chat-list__text">
+            <span class="chat-list__top">
+              <strong>{{ conversation.name }}</strong>
+              @if (conversation.lastSentAt; as sentAt) {
+                <time [attr.datetime]="sentAt">{{ sentAt | date: dateFormat(sentAt) }}</time>
+              }
+            </span>
+            <span class="chat-list__preview">
+              @if (!conversation.lastSentAt) {
+                {{ 'staffChat.noMessages' | transloco }}
+              } @else if (conversation.lastBody) {
+                @let body = conversation.lastBody;
+                {{ conversation.lastMine ? ('staffChat.previewMine' | transloco: { text: body }) : body }}
+              } @else {
+                {{ (conversation.lastMine ? 'staffChat.previewMinePhoto' : 'staffChat.photo') | transloco }}
+              }
+            </span>
+          </span>
+          @if (conversation.unread > 0) {
+            <span class="chat-list__badge">
+              <span aria-hidden="true">{{ conversation.unread > 99 ? '99+' : conversation.unread }}</span>
+              <span class="sr-only">{{ 'staffChat.unreadCount' | transloco: { count: conversation.unread } }}</span>
+            </span>
+          }
+        </a>
+      </li>
+    } @empty {
+      <li class="chat-list__empty">{{ 'staffChat.noOperators' | transloco }}</li>
+    }
+  </ul>
+</nav>

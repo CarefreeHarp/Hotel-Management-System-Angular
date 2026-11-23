@@ -1,0 +1,68 @@
+@use "../../../styles/staff-detail";
+
+// Marco de la página con el mismo borde dorado de los paneles del personal. La conversación se desplaza
+// por dentro, así el campo de texto queda siempre a la vista.
+.chat-layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
+  // Cabe bajo el encabezado de la página sin desplazarla: el campo de texto queda a la vista.
+  height: clamp(26rem, calc(100dvh - 22rem), 48rem);
+  margin-top: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--line-accent);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+
+  &.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.chat-layout__list {
+  min-height: 0;
+  border-inline-end: 1px solid var(--line);
+  background: var(--surface-gradient);
+}
+.chat-layout__thread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+
+  app-chat-thread {
+    flex: 1;
+  }
+}
+.chat-layout__notice {
+  margin: auto;
+  padding: 2rem 1.5rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+// En pantallas estrechas se ve una columna a la vez: la lista o la conversación elegida.
+@media (max-width: 47.99rem) {
+  .chat-layout {
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100dvh - 22rem);
+    min-height: 24rem;
+  }
+  // Con una conversación abierta, su cabecera ya dice con quién se habla: el título grande se oculta y
+  // el chat ocupa la pantalla bajo la barra superior.
+  .is-chatting {
+    app-page-heading {
+      display: none;
+    }
+    .chat-layout {
+      height: calc(100dvh - 8.5rem);
+      margin-top: 0;
+    }
+  }
+  .chat-layout.has-selection .chat-layout__list,
+  .chat-layout:not(.has-selection):not(.is-single) .chat-layout__thread {
+    display: none;
+  }
+  .chat-layout__list {
+    border-inline-end: 0;
+  }
+}

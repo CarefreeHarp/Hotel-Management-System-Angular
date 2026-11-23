@@ -15,6 +15,11 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
     // La cuenta asociada al recurso permite comprobar su propiedad sin cargar todos sus datos.
     boolean existsByOperatorIdAndUser_Id(Integer operatorId, Integer userId);
 
+    // El chat de un operario solo lo abre el administrador que lo tiene a cargo en este momento.
+    boolean existsByOperatorIdAndAdmin_User_Id(Integer operatorId, Integer adminUserId);
+
+    // Perfil de operario de la cuenta autenticada: su conversación con el administrador.
+    Optional<Operator> findByUser_Id(Integer userId);
 
     /* Total de operarios de un administrador: un administrador con operarios no se borra. */
     long countByAdmin_AdminId(Integer adminId);

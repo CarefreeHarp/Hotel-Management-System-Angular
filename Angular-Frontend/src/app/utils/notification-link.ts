@@ -18,6 +18,12 @@ const SUBSCRIPTION_TYPES = new Set<NotificationType>([
   NotificationType.SUBSCRIPTION_EXPIRED,
   NotificationType.SUBSCRIPTION_CANCELLED,
 ]);
+// Mensajes, fotos y corazones del chat del personal abren la conversación.
+export const CHAT_NOTIFICATION_TYPES = new Set<NotificationType>([
+  NotificationType.CHAT_MESSAGE,
+  NotificationType.CHAT_PHOTO,
+  NotificationType.CHAT_REACTION,
+]);
 
 /** Pantalla que abre cada aviso. El área decide si la reserva se ve como cliente, recepción o administración. */
 export function notificationLink(notification: NotificationDTO): NotificationLink {
@@ -54,6 +60,10 @@ function clientLink(notification: NotificationDTO): NotificationLink {
 }
 
 function operatorLink(notification: NotificationDTO): NotificationLink {
+  // El operario tiene una sola conversación: la de su administrador.
+  if (CHAT_NOTIFICATION_TYPES.has(notification.type)) {
+    return { path: ['/operator', 'messages'], actionKey: 'notifications.actions.chat' };
+  }
   if (notification.type === NotificationType.ROOM_READY_FOR_ARRIVAL) {
     return { path: ['/operator'], fragment: 'arrivals', actionKey: 'notifications.actions.frontDesk' };
   }
@@ -66,6 +76,10 @@ function operatorLink(notification: NotificationDTO): NotificationLink {
 }
 
 function adminLink(notification: NotificationDTO): NotificationLink {
+  // El administrador abre la conversación con el operario que escribió o reaccionó.
+  if (CHAT_NOTIFICATION_TYPES.has(notification.type) && notification.operatorId !== undefined) {
+    return { path: ['/admin', 'messages', notification.operatorId], actionKey: 'notifications.actions.chat' };
+  }
   if (notification.type === NotificationType.OPERATOR_ASSIGNED && notification.operatorId !== undefined) {
     return { path: ['/admin', 'operators', notification.operatorId], actionKey: 'notifications.actions.operator' };
   }
