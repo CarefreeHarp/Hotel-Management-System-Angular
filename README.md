@@ -218,7 +218,7 @@ When a client without a subscription opens Book now, a dismissible dialog introd
 
 `SubscriptionService` owns these transactions. Client and subscription locks serialize competing charges, cancellations and manual payments. Subscription payments contribute to approved collections, with separate reservation and subscription figures. Rejected attempts remain in the client's subscription history but are excluded from accounting totals and displays. A rejected renewal queues an email with a PDF explaining the 72-hour grace period. If the deadline expires without payment, the automatic cancellation queues a separate email explaining the loss of benefits and inviting the client to subscribe again.
 
-On a fresh demonstration database, `daniramirezva@gmail.com` and `proyectodevicers@gmail.com` can sign in with Google. Both accounts start with an up-to-date AtlanPlus+ subscription, a paid first period and a renewal date of January 1, 2027. Both start without a Wompi payment source.
+On a fresh demonstration database, `daniramirezva@gmail.com` and `proyectodevicers@gmail.com` can sign in with Google. The Devicers account also supports email and password sign-in. Both accounts start with an up-to-date AtlanPlus+ subscription, a paid first period and a renewal date of January 1, 2027. Both start without a Wompi payment source.
 
 ## Wompi configuration
 

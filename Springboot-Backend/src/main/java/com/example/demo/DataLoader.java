@@ -137,20 +137,26 @@ public class DataLoader implements CommandLineRunner {
         seedDecemberFloorExamples();
         // Se agregan al final para conservar los identificadores de los ejemplos anteriores.
         seedGuestOriginExamples();
-        seedGoogleSubscriptionExample(
+        // La clave aleatoria permite conservar el acceso de Daniel por Google sin publicar una clave local.
+        String danielPassword = UUID
+            .randomUUID()
+            .toString();
+        seedFixedRenewalSubscriptionExample(
             "Daniel",
             "Ramirez",
             "1001001011",
             "3001001011",
-            "daniramirezva@gmail.com"
+            "daniramirezva@gmail.com",
+            danielPassword
         );
         seedChatExamples();
-        seedGoogleSubscriptionExample(
+        seedFixedRenewalSubscriptionExample(
             "Proyecto",
             "Devicers",
             "1001001012",
             "3001001012",
-            "proyectodevicers@gmail.com"
+            "proyectodevicers@gmail.com",
+            "12345678"
         );
     }
 
@@ -1065,17 +1071,14 @@ public class DataLoader implements CommandLineRunner {
     }
 
     /** Crea un cliente de demostración con un vencimiento fijo y el folio pagado de su primer periodo. */
-    private void seedGoogleSubscriptionExample(
+    private void seedFixedRenewalSubscriptionExample(
         String name,
         String lastName,
         String nationalId,
         String phone,
-        String email
+        String email,
+        String password
     ) {
-        // Estas cuentas se acceden con Google. La clave aleatoria evita publicar una credencial local.
-        String password = UUID
-            .randomUUID()
-            .toString();
         saveClient(
             name,
             lastName,
