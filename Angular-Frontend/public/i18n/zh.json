@@ -202,7 +202,7 @@
       "ARRIVAL_REMINDER": "您的入住明天开始",
       "RESERVATION_CHANGED_BY_HOTEL": "酒店已修改预订",
       "NEW_BALANCE_DUE": "新的待付余额",
-      "REFUND_ISSUED": "已退款",
+      "REFUND_ISSUED": "退款已登记",
       "RESERVATION_CANCELLED_BY_HOTEL": "酒店已取消预订",
       "RESERVATION_DELETED_BY_HOTEL": "酒店已删除预订",
       "CHECK_IN_COMPLETED": "欢迎入住 Atlan Suites",
@@ -229,7 +229,7 @@
       "ROOM_TO_REPAIR": "新的待维修房间",
       "URGENT_MAINTENANCE": "紧急维修",
       "CASH_PAYMENT_RECORDED": "已登记现金付款",
-      "REFUND_RECORDED": "已登记退款",
+      "REFUND_RECORDED": "退款已登记",
       "OPERATOR_ASSIGNED": "新操作员归您管理"
     }
   },
@@ -1959,7 +1959,7 @@
       "ARRIVAL_REMINDER": "{{ code }} 将于 {{ date }} 开始。我们将在前台恭候您。",
       "RESERVATION_CHANGED_BY_HOTEL": "酒店修改了 {{ code }}。新的总额：{{ amount }}。请查看日期和服务。",
       "NEW_BALANCE_DUE": "{{ code }} 现有待付余额 {{ balance }}。请付清以保持预订确认。",
-      "REFUND_ISSUED": "我们已退还 {{ code }} 的 {{ amount }}（{{ detail }}）。",
+      "REFUND_ISSUED": "已登记 {{ code }} 的退款，金额为 {{ amount }}（{{ detail }}）。",
       "RESERVATION_CANCELLED_BY_HOTEL": "酒店已取消 {{ code }}。如有退款，会显示在您的付款记录中。",
       "RESERVATION_DELETED_BY_HOTEL": "酒店已从您的记录中删除 {{ code }}。如有疑问，请联系我们。",
       "CHECK_IN_COMPLETED": "您的住宿 {{ code }} 已开始。您的房间是 {{ room }} 号房。",
@@ -1986,7 +1986,7 @@
       "ROOM_TO_REPAIR": "{{ room }} 号房需要维修。",
       "URGENT_MAINTENANCE": "{{ room }} 号房急需维修：房内有客人或今天有客人到店。",
       "CASH_PAYMENT_RECORDED": "{{ name }} 收取了 {{ code }} 的 {{ amount }} 现金。",
-      "REFUND_RECORDED": "已退还 {{ code }} 的 {{ amount }}（{{ detail }}）。",
+      "REFUND_RECORDED": "已登记 {{ code }} 的退款，金额为 {{ amount }}（{{ detail }}）。",
       "OPERATOR_ASSIGNED": "{{ name }} 现在由您负责管理。"
     }
   },

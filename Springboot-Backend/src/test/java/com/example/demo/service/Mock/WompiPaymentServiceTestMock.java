@@ -6,11 +6,9 @@ import com.example.demo.entities.WompiPayment;
 import com.example.demo.entities.WompiPayment.Kind;
 import com.example.demo.entities.WompiPayment.Status;
 import com.example.demo.repository.ClientRepository;
-import com.example.demo.repository.RefundRepository;
 import com.example.demo.repository.WompiPaymentRepository;
 import com.example.demo.service.BookingPaymentValidator;
 import com.example.demo.service.BookingService;
-import com.example.demo.service.ReservationNotificationService;
 import com.example.demo.service.ReservationServiceImpl;
 import com.example.demo.service.SubscriptionService;
 import com.example.demo.service.WompiGateway;
@@ -57,16 +55,10 @@ public class WompiPaymentServiceTestMock {
     private ClientRepository clients;
 
     @Mock
-    private RefundRepository refunds;
-
-    @Mock
     private BookingService booking;
 
     @Mock
     private ReservationServiceImpl reservations;
-
-    @Mock
-    private ReservationNotificationService reservationNotifications;
 
     @Mock
     private SubscriptionService subscriptions;
@@ -87,8 +79,17 @@ public class WompiPaymentServiceTestMock {
 
     @BeforeEach
     public void setUp() {
-        service = new WompiPaymentService(payments, clients, refunds, booking, reservations, reservationNotifications,
-                subscriptions, validator, gateway, json, transactionManager);
+        service = new WompiPaymentService(
+            payments,
+            clients,
+            booking,
+            reservations,
+            subscriptions,
+            validator,
+            gateway,
+            json,
+            transactionManager
+        );
     }
 
     @Test

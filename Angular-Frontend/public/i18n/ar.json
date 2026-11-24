@@ -202,7 +202,7 @@
       "ARRIVAL_REMINDER": "تبدأ إقامتك غدًا",
       "RESERVATION_CHANGED_BY_HOTEL": "عدّل الفندق حجزك",
       "NEW_BALANCE_DUE": "رصيد مستحق جديد",
-      "REFUND_ISSUED": "تم الاسترداد",
+      "REFUND_ISSUED": "تم تسجيل الاسترداد",
       "RESERVATION_CANCELLED_BY_HOTEL": "ألغى الفندق حجزك",
       "RESERVATION_DELETED_BY_HOTEL": "حذف الفندق حجزك",
       "CHECK_IN_COMPLETED": "مرحبًا بك في Atlan Suites",
@@ -229,7 +229,7 @@
       "ROOM_TO_REPAIR": "غرفة جديدة للإصلاح",
       "URGENT_MAINTENANCE": "صيانة عاجلة",
       "CASH_PAYMENT_RECORDED": "تم تسجيل دفعة نقدية",
-      "REFUND_RECORDED": "تم تسجيل استرداد",
+      "REFUND_RECORDED": "تم تسجيل الاسترداد",
       "OPERATOR_ASSIGNED": "أُسند إليك مشغّل"
     }
   },
@@ -1959,7 +1959,7 @@
       "ARRIVAL_REMINDER": "يبدأ {{ code }} في {{ date }}. سننتظرك في الاستقبال.",
       "RESERVATION_CHANGED_BY_HOTEL": "عدّل الفندق {{ code }}. الإجمالي الجديد: {{ amount }}. راجع التواريخ والخدمات.",
       "NEW_BALANCE_DUE": "أصبح على {{ code }} رصيد مستحق قدره {{ balance }}. ادفعه ليبقى الحجز مؤكدًا.",
-      "REFUND_ISSUED": "رددنا إليك {{ amount }} من {{ code }} ({{ detail }}).",
+      "REFUND_ISSUED": "تم تسجيل استرداد بقيمة {{ amount }} للحجز {{ code }} ({{ detail }}).",
       "RESERVATION_CANCELLED_BY_HOTEL": "ألغى الفندق {{ code }}. يظهر أي استرداد في مدفوعاتك.",
       "RESERVATION_DELETED_BY_HOTEL": "حذف الفندق {{ code }} من سجلك. تواصل معنا إذا كانت لديك أسئلة.",
       "CHECK_IN_COMPLETED": "بدأت إقامتك {{ code }}. غرفتك رقم {{ room }}.",
@@ -1986,7 +1986,7 @@
       "ROOM_TO_REPAIR": "الغرفة {{ room }} تحتاج إلى صيانة.",
       "URGENT_MAINTENANCE": "الغرفة {{ room }} تحتاج إلى صيانة عاجلة: بداخلها نزيل أو يصل نزيل اليوم.",
       "CASH_PAYMENT_RECORDED": "استلم {{ name }} مبلغ {{ amount }} نقدًا عن {{ code }}.",
-      "REFUND_RECORDED": "تم رد {{ amount }} من {{ code }} ({{ detail }}).",
+      "REFUND_RECORDED": "تم تسجيل استرداد بقيمة {{ amount }} للحجز {{ code }} ({{ detail }}).",
       "OPERATOR_ASSIGNED": "أصبح {{ name }} تحت إشرافك."
     }
   },

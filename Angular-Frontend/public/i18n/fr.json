@@ -202,7 +202,7 @@
       "ARRIVAL_REMINDER": "Votre séjour commence demain",
       "RESERVATION_CHANGED_BY_HOTEL": "Réservation modifiée par l'hôtel",
       "NEW_BALANCE_DUE": "Nouveau solde à régler",
-      "REFUND_ISSUED": "Remboursement effectué",
+      "REFUND_ISSUED": "Remboursement enregistré",
       "RESERVATION_CANCELLED_BY_HOTEL": "Réservation annulée par l'hôtel",
       "RESERVATION_DELETED_BY_HOTEL": "Réservation supprimée par l'hôtel",
       "CHECK_IN_COMPLETED": "Bienvenue chez Atlan Suites",
@@ -1959,7 +1959,7 @@
       "ARRIVAL_REMINDER": "{{ code }} commence le {{ date }}. Nous vous attendons à la réception.",
       "RESERVATION_CHANGED_BY_HOTEL": "L'hôtel a modifié {{ code }}. Nouveau total : {{ amount }}. Vérifiez les dates et les services.",
       "NEW_BALANCE_DUE": "{{ code }} présente désormais un solde de {{ balance }}. Réglez-le pour garder la réservation confirmée.",
-      "REFUND_ISSUED": "Nous vous avons remboursé {{ amount }} pour {{ code }} ({{ detail }}).",
+      "REFUND_ISSUED": "Un remboursement de {{ amount }} a été enregistré pour {{ code }} ({{ detail }}).",
       "RESERVATION_CANCELLED_BY_HOTEL": "L'hôtel a annulé {{ code }}. Un éventuel remboursement apparaît dans vos paiements.",
       "RESERVATION_DELETED_BY_HOTEL": "L'hôtel a supprimé {{ code }} de votre historique. Contactez-nous pour toute question.",
       "CHECK_IN_COMPLETED": "Votre séjour {{ code }} a commencé. Votre chambre est la {{ room }}.",
@@ -1986,7 +1986,7 @@
       "ROOM_TO_REPAIR": "La chambre {{ room }} a besoin d'une maintenance.",
       "URGENT_MAINTENANCE": "La chambre {{ room }} a besoin d'une maintenance urgente : un client y séjourne ou arrive aujourd'hui.",
       "CASH_PAYMENT_RECORDED": "{{ name }} a reçu {{ amount }} en espèces pour {{ code }}.",
-      "REFUND_RECORDED": "{{ amount }} ont été remboursés pour {{ code }} ({{ detail }}).",
+      "REFUND_RECORDED": "Un remboursement de {{ amount }} a été enregistré pour {{ code }} ({{ detail }}).",
       "OPERATOR_ASSIGNED": "{{ name }} est désormais sous votre responsabilité."
     }
   },

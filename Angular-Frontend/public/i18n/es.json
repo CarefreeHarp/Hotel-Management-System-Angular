@@ -202,7 +202,7 @@
       "ARRIVAL_REMINDER": "Tu estancia empieza mañana",
       "RESERVATION_CHANGED_BY_HOTEL": "El hotel modificó tu reserva",
       "NEW_BALANCE_DUE": "Nuevo saldo pendiente",
-      "REFUND_ISSUED": "Reembolso realizado",
+      "REFUND_ISSUED": "Reembolso registrado",
       "RESERVATION_CANCELLED_BY_HOTEL": "El hotel canceló tu reserva",
       "RESERVATION_DELETED_BY_HOTEL": "El hotel eliminó tu reserva",
       "CHECK_IN_COMPLETED": "Te damos la bienvenida a Atlan Suites",
@@ -1959,7 +1959,7 @@
       "ARRIVAL_REMINDER": "{{ code }} empieza el {{ date }}. Te esperamos en recepción.",
       "RESERVATION_CHANGED_BY_HOTEL": "El hotel modificó {{ code }}. Nuevo total: {{ amount }}. Revisa las fechas y los servicios.",
       "NEW_BALANCE_DUE": "{{ code }} ahora tiene un saldo pendiente de {{ balance }}. Págalo para mantener la reserva confirmada.",
-      "REFUND_ISSUED": "Te reembolsamos {{ amount }} de {{ code }} ({{ detail }}).",
+      "REFUND_ISSUED": "Registramos un reembolso de {{ amount }} para {{ code }} ({{ detail }}).",
       "RESERVATION_CANCELLED_BY_HOTEL": "El hotel canceló {{ code }}. Si hubo reembolso, aparece en tus pagos.",
       "RESERVATION_DELETED_BY_HOTEL": "El hotel eliminó {{ code }} de tu historial. Contáctanos si tienes dudas.",
       "CHECK_IN_COMPLETED": "Tu estancia {{ code }} comenzó. Tu habitación es la {{ room }}.",
@@ -1986,7 +1986,7 @@
       "ROOM_TO_REPAIR": "La habitación {{ room }} necesita mantenimiento.",
       "URGENT_MAINTENANCE": "La habitación {{ room }} necesita mantenimiento urgente: hay un huésped dentro o uno llega hoy.",
       "CASH_PAYMENT_RECORDED": "{{ name }} recibió {{ amount }} en efectivo por {{ code }}.",
-      "REFUND_RECORDED": "Se reembolsaron {{ amount }} de {{ code }} ({{ detail }}).",
+      "REFUND_RECORDED": "Registramos un reembolso de {{ amount }} para {{ code }} ({{ detail }}).",
       "OPERATOR_ASSIGNED": "{{ name }} ahora está a tu cargo."
     }
   },

@@ -13,6 +13,7 @@ import com.example.demo.entities.Service;
 import com.example.demo.entities.enums.PaymentStatus;
 import com.example.demo.entities.enums.ReservationStatus;
 import com.example.demo.entities.enums.RoomStatus;
+import com.example.demo.repository.AccountingRepository;
 import com.example.demo.repository.ReservationRepository;
 import com.example.demo.service.BookingService;
 import com.example.demo.service.ReservationBillingService;
@@ -55,6 +56,9 @@ public class ReservationBillingTest {
 
     @Autowired
     private ReservationRepository reservationRepository;
+
+    @Autowired
+    private AccountingRepository accountingRepository;
 
     @Autowired
     private TimeService timeService;
@@ -267,7 +271,7 @@ public class ReservationBillingTest {
     // ---------- I07. Devoluciones mixtas ----------
 
     @Test
-    public void ReservationBilling_mixedPayments_RefundCashFirstThenEachWompiChargeAndNeverTwice() {
+    public void ReservationBilling_mixedPayments_RecordsApprovedRefundsForAccountingWithoutDuplicates() {
         // arrange
         // 500.000 pagados: 200.000 en efectivo en recepción y 300.000 con Wompi.
         Integer id = book(client, checkIn, 2);
@@ -280,6 +284,7 @@ public class ReservationBillingTest {
         // act
         // El total baja a una noche (250.000) y después el cliente cancela. La cancelación se repite.
         staffEdit(id, checkIn, 1, ReservationStatus.CONFIRMED);
+        flushAndClear();
         ReservationDetailDTO modified = details(id);
         reservationService.cancelReservation(id, false);
         flushAndClear();
@@ -288,13 +293,13 @@ public class ReservationBillingTest {
         ReservationDetailDTO cancelled = details(id);
 
         // assert
-        // Modificación: primero los 200.000 en efectivo y luego 50.000 del cobro de Wompi, pendientes de Wompi.
+        // La rebaja registra 200.000 de efectivo y 50.000 del cobro de Wompi como ajustes aprobados.
         Assertions
             .assertThat(modified.refunds())
             .extracting(RefundViewDTO::refundMethod, RefundViewDTO::status, RefundViewDTO::reason)
             .containsExactlyInAnyOrder(
                 Assertions.tuple("CASH", "APPROVED", "MODIFICATION"),
-                Assertions.tuple("WOMPI", "PENDING", "MODIFICATION")
+                Assertions.tuple("WOMPI", "APPROVED", "MODIFICATION")
             );
         Assertions
             .assertThat(modified.balance())
@@ -312,6 +317,9 @@ public class ReservationBillingTest {
                 Assertions
                     .assertThat(refund.refundMethod())
                     .isEqualTo("WOMPI");
+                Assertions
+                    .assertThat(refund.status())
+                    .isEqualTo("APPROVED");
             });
         BigDecimal refunded = cancelled
             .refunds()
@@ -320,6 +328,17 @@ public class ReservationBillingTest {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         Assertions
             .assertThat(refunded)
+            .isEqualByComparingTo("500000");
+        // Contabilidad incluye ambos ajustes en el día en que se registraron, aunque la estancia sea futura.
+        LocalDate refundDate = timeService.getCurrentDate();
+        BigDecimal accountingRefunds = accountingRepository.sumApprovedRefunds(
+            refundDate.atStartOfDay(),
+            refundDate
+                .plusDays(1)
+                .atStartOfDay()
+        );
+        Assertions
+            .assertThat(accountingRefunds)
             .isEqualByComparingTo("500000");
         // Los cobros originales se conservan intactos y la reserva no pide más dinero.
         Assertions

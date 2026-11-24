@@ -7,14 +7,11 @@ import com.example.demo.dto.response.WompiCheckoutDTO;
 import com.example.demo.dto.response.WompiPaymentResultDTO;
 import com.example.demo.entities.Client;
 import com.example.demo.entities.RoomHold;
-import com.example.demo.entities.Refund;
 import com.example.demo.entities.Subscription;
 import com.example.demo.entities.WompiPayment;
 import com.example.demo.entities.WompiPayment.Kind;
 import com.example.demo.entities.WompiPayment.Status;
-import com.example.demo.entities.enums.PaymentStatus;
 import com.example.demo.repository.ClientRepository;
-import com.example.demo.repository.RefundRepository;
 import com.example.demo.repository.WompiPaymentRepository;
 import com.example.demo.service.WompiGateway.RefundResult;
 import com.example.demo.service.WompiGateway.Transaction;
@@ -53,10 +50,8 @@ public class WompiPaymentService {
 
     private final WompiPaymentRepository payments;
     private final ClientRepository clients;
-    private final RefundRepository refunds;
     private final BookingService booking;
     private final ReservationServiceImpl reservations;
-    private final ReservationNotificationService reservationNotifications;
     private final SubscriptionService subscriptions;
     private final BookingPaymentValidator validator;
     private final WompiGateway gateway;
@@ -66,10 +61,8 @@ public class WompiPaymentService {
     public WompiPaymentService(
         WompiPaymentRepository payments,
         ClientRepository clients,
-        RefundRepository refunds,
         BookingService booking,
         ReservationServiceImpl reservations,
-        ReservationNotificationService reservationNotifications,
         SubscriptionService subscriptions,
         BookingPaymentValidator validator,
         WompiGateway gateway,
@@ -78,10 +71,8 @@ public class WompiPaymentService {
     ) {
         this.payments = payments;
         this.clients = clients;
-        this.refunds = refunds;
         this.booking = booking;
         this.reservations = reservations;
-        this.reservationNotifications = reservationNotifications;
         this.subscriptions = subscriptions;
         this.validator = validator;
         this.gateway = gateway;
@@ -260,53 +251,6 @@ public class WompiPaymentService {
         )) {
             processSafely(reference);
         }
-    }
-
-    // Los reembolsos de reservas ya formalizadas actualizan la fila visible en el folio.
-    @Scheduled(fixedDelay = 5000)
-    public void processReservationRefunds() {
-        for (Integer id : refunds.findUnsubmittedWompiRefundIds(PaymentStatus.PENDING, PageRequest.of(0, 10))) {
-            try {
-                submitReservationRefund(id);
-            } catch (RuntimeException error) {
-                LOGGER.warn("Wompi reservation refund {} needs reconciliation ({})", id, error.getClass().getSimpleName());
-            }
-        }
-    }
-
-    private void submitReservationRefund(Integer refundId) {
-        Refund refund = transactions.execute(transaction -> {
-            Refund current = refunds.lockRefund(refundId).orElse(null);
-            if (current == null || current.getWompiSubmittedAt() != null
-                    || current.getStatus() != PaymentStatus.PENDING) {
-                return null;
-            }
-            current.setWompiSubmittedAt(Instant.now());
-            return current;
-        });
-        if (refund == null) {
-            return;
-        }
-        RefundResult result = gateway.refund(
-            refund.getWompiTransactionId(),
-            WompiGateway.cents(refund.getAmount()),
-            "ATL-refund-" + refundId
-        );
-        transactions.executeWithoutResult(transaction -> {
-            Refund current = refunds.lockRefund(refundId).orElseThrow();
-            current.setWompiRefundId(result.id());
-            switch (result.status()) {
-                case "APPROVED" -> {
-                    current.setStatus(PaymentStatus.APPROVED);
-                    // El aviso queda en la misma transacción que el resultado aprobado del proveedor.
-                    reservationNotifications.wompiRefundApproved(current);
-                }
-                case "DECLINED", "ERROR", "CANCELLED" -> current.setStatus(PaymentStatus.REJECTED);
-                default -> {
-                    // Wompi aún no ha confirmado una devolución. Se conserva el identificador para conciliar.
-                }
-            }
-        });
     }
 
     private void processSafely(String reference) {
