@@ -92,16 +92,16 @@ public class Refund {
     // Fecha del reembolso obligatoria, asignada al registrarlo.
     private LocalDateTime refundedAt;
 
-    // Se conserva el ID del cobro externo a devolver. Es nulo en movimientos históricos o en efectivo.
+    // Vincula el ajuste con el cobro de Wompi para descontar reembolsos previos del mismo pago.
     @JsonIgnore
     @Column(length = 100)
     private String wompiTransactionId;
 
-    // Fecha real del envío. Si se pierde la respuesta, evita devolver el mismo importe dos veces.
+    // Conserva la fecha de envío de los reembolsos tramitados con el flujo anterior.
     @JsonIgnore
     private Instant wompiSubmittedAt;
 
-    // Identificador devuelto por Wompi. Sirve para conciliar un reembolso pendiente.
+    // Conserva el identificador que Wompi devolvió con el flujo anterior.
     @JsonIgnore
     @Column(length = 100)
     private String wompiRefundId;

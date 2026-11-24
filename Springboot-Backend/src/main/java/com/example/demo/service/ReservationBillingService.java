@@ -317,7 +317,7 @@ public class ReservationBillingService {
         }
     }
 
-    /** Devuelve efectivo primero y reparte el resto entre los cobros originales del folio. */
+    /** Registra primero la devolución en efectivo y distribuye el resto entre los cobros del folio. */
     private void saveRefund(
         Folio folio,
         BigDecimal amount,
@@ -345,7 +345,7 @@ public class ReservationBillingService {
             saveRefundRow(folio, historicalCard, "CARD", reason, null);
             amount = amount.subtract(historicalCard);
         }
-        // Las devoluciones de Wompi deben referenciar cada cobro, incluso cuando solo se devuelve una parte.
+        // La referencia del cobro permite descontar los importes ya asignados a esa transacción.
         for (Payment payment : paid) {
             String transactionId = payment.getWompiTransactionId();
             if (amount.signum() == 0) {
@@ -388,7 +388,7 @@ public class ReservationBillingService {
         return available.max(BigDecimal.ZERO);
     }
 
-    /** Un reembolso externo permanece pendiente hasta que Wompi confirme su resultado. */
+    /** Registra el ajuste aprobado para Contabilidad. Este registro no mueve dinero en Wompi. */
     private void saveRefundRow(
         Folio folio,
         BigDecimal amount,
@@ -402,7 +402,7 @@ public class ReservationBillingService {
             .amount(amount)
             .refundMethod(method)
             .reason(reason)
-            .status(transactionId == null ? PaymentStatus.APPROVED : PaymentStatus.PENDING)
+            .status(PaymentStatus.APPROVED)
             .wompiTransactionId(transactionId)
             .notes("")
             .refundedAt(timeService.getCurrentDateTime())

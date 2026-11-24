@@ -4,7 +4,6 @@ import com.example.demo.dto.response.ReservationDTO;
 import com.example.demo.dto.response.ReservationDetailDTO;
 import com.example.demo.entities.Notification;
 import com.example.demo.entities.Operator;
-import com.example.demo.entities.Refund;
 import com.example.demo.entities.Reservation;
 import com.example.demo.entities.enums.NotificationAudience;
 import com.example.demo.entities.enums.NotificationType;
@@ -214,21 +213,6 @@ public class ReservationNotificationService {
             cash,
             reason
         );
-    }
-
-    /** Avisa cuando Wompi confirma la devolución. El saldo en efectivo se notificó al registrarse. */
-    public void wompiRefundApproved(Refund refund) {
-        Reservation reservation = refund
-            .getFolio()
-            .getReservation();
-        if (reservation != null) {
-            notifyRefundIssued(
-                reservation,
-                refund.getAmount(),
-                BigDecimal.ZERO,
-                refund.getReason()
-            );
-        }
     }
 
     private void notifyRefundIssued(

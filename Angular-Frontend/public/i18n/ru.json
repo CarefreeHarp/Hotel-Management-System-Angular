@@ -202,7 +202,7 @@
       "ARRIVAL_REMINDER": "Ваше проживание начинается завтра",
       "RESERVATION_CHANGED_BY_HOTEL": "Отель изменил бронирование",
       "NEW_BALANCE_DUE": "Новая сумма к оплате",
-      "REFUND_ISSUED": "Возврат выполнен",
+      "REFUND_ISSUED": "Возврат зарегистрирован",
       "RESERVATION_CANCELLED_BY_HOTEL": "Отель отменил бронирование",
       "RESERVATION_DELETED_BY_HOTEL": "Отель удалил бронирование",
       "CHECK_IN_COMPLETED": "Добро пожаловать в Atlan Suites",
@@ -1959,7 +1959,7 @@
       "ARRIVAL_REMINDER": "{{ code }} начинается {{ date }}. Ждём вас на стойке регистрации.",
       "RESERVATION_CHANGED_BY_HOTEL": "Отель изменил {{ code }}. Новая сумма: {{ amount }}. Проверьте даты и услуги.",
       "NEW_BALANCE_DUE": "По {{ code }} появился остаток к оплате {{ balance }}. Оплатите его, чтобы бронирование оставалось подтверждённым.",
-      "REFUND_ISSUED": "Мы вернули {{ amount }} по {{ code }} ({{ detail }}).",
+      "REFUND_ISSUED": "Для {{ code }} зарегистрирован возврат на сумму {{ amount }} ({{ detail }}).",
       "RESERVATION_CANCELLED_BY_HOTEL": "Отель отменил {{ code }}. Возврат, если он есть, отображается в ваших платежах.",
       "RESERVATION_DELETED_BY_HOTEL": "Отель удалил {{ code }} из вашей истории. Свяжитесь с нами, если у вас есть вопросы.",
       "CHECK_IN_COMPLETED": "Ваше проживание {{ code }} началось. Ваш номер — {{ room }}.",
@@ -1986,7 +1986,7 @@
       "ROOM_TO_REPAIR": "Номеру {{ room }} требуется ремонт.",
       "URGENT_MAINTENANCE": "Номеру {{ room }} срочно требуется ремонт: в нём проживает гость или гость прибывает сегодня.",
       "CASH_PAYMENT_RECORDED": "Оператор {{ name }} принял {{ amount }} наличными по {{ code }}.",
-      "REFUND_RECORDED": "Возвращено {{ amount }} по {{ code }} ({{ detail }}).",
+      "REFUND_RECORDED": "Для {{ code }} зарегистрирован возврат на сумму {{ amount }} ({{ detail }}).",
       "OPERATOR_ASSIGNED": "Оператор {{ name }} теперь в вашем подчинении."
     }
   },

@@ -202,7 +202,7 @@
       "ARRIVAL_REMINDER": "השהות שלכם מתחילה מחר",
       "RESERVATION_CHANGED_BY_HOTEL": "המלון עדכן את ההזמנה",
       "NEW_BALANCE_DUE": "יתרה חדשה לתשלום",
-      "REFUND_ISSUED": "בוצע החזר",
+      "REFUND_ISSUED": "נרשם החזר",
       "RESERVATION_CANCELLED_BY_HOTEL": "המלון ביטל את ההזמנה",
       "RESERVATION_DELETED_BY_HOTEL": "המלון מחק את ההזמנה",
       "CHECK_IN_COMPLETED": "ברוכים הבאים ל-Atlan Suites",
@@ -1959,7 +1959,7 @@
       "ARRIVAL_REMINDER": "{{ code }} מתחילה ב-{{ date }}. נחכה לכם בקבלה.",
       "RESERVATION_CHANGED_BY_HOTEL": "המלון עדכן את {{ code }}. סכום חדש: {{ amount }}. כדאי לבדוק את התאריכים והשירותים.",
       "NEW_BALANCE_DUE": "ל-{{ code }} יש כעת יתרה של {{ balance }}. יש לשלם אותה כדי שההזמנה תישאר מאושרת.",
-      "REFUND_ISSUED": "החזרנו {{ amount }} עבור {{ code }} ({{ detail }}).",
+      "REFUND_ISSUED": "נרשם החזר בסך {{ amount }} עבור {{ code }} ({{ detail }}).",
       "RESERVATION_CANCELLED_BY_HOTEL": "המלון ביטל את {{ code }}. החזר, אם יש, מופיע בתשלומים שלכם.",
       "RESERVATION_DELETED_BY_HOTEL": "המלון מחק את {{ code }} מההיסטוריה שלכם. לשאלות אפשר לפנות אלינו.",
       "CHECK_IN_COMPLETED": "השהות {{ code }} התחילה. החדר שלכם הוא {{ room }}.",
@@ -1986,7 +1986,7 @@
       "ROOM_TO_REPAIR": "חדר {{ room }} זקוק לתחזוקה.",
       "URGENT_MAINTENANCE": "חדר {{ room }} זקוק לתחזוקה דחופה: יש בו אורח או שאורח מגיע היום.",
       "CASH_PAYMENT_RECORDED": "נרשם תשלום במזומן של {{ amount }} עבור {{ code }} על ידי {{ name }}.",
-      "REFUND_RECORDED": "הוחזרו {{ amount }} עבור {{ code }} ({{ detail }}).",
+      "REFUND_RECORDED": "נרשם החזר בסך {{ amount }} עבור {{ code }} ({{ detail }}).",
       "OPERATOR_ASSIGNED": "שיבוץ חדש: {{ name }} תחת אחריותכם."
     }
   },
