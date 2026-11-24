@@ -181,6 +181,7 @@
     },
     "paymentMethod": {
       "CARD": "Карта",
+      "WOMPI": "Карта",
       "CASH": "Наличные"
     },
     "workerType": {
