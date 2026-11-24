@@ -181,6 +181,7 @@
     },
     "paymentMethod": {
       "CARD": "بطاقة",
+      "WOMPI": "بطاقة",
       "CASH": "نقدًا"
     },
     "workerType": {

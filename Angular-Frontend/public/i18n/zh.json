@@ -181,6 +181,7 @@
     },
     "paymentMethod": {
       "CARD": "银行卡",
+      "WOMPI": "银行卡",
       "CASH": "现金"
     },
     "workerType": {

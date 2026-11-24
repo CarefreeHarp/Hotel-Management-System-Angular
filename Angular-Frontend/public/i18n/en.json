@@ -181,6 +181,7 @@
     },
     "paymentMethod": {
       "CARD": "Card",
+      "WOMPI": "Card",
       "CASH": "Cash"
     },
     "workerType": {
