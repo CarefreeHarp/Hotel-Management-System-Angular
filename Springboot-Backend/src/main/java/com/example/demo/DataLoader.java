@@ -123,6 +123,7 @@ public class DataLoader implements CommandLineRunner {
                     .getSingleResult() > 0) {
             migrateRoomInventory();
             seedDecemberFloorExamples();
+            seedJanuaryFloorExamples();
             return;
         }
 
@@ -138,6 +139,14 @@ public class DataLoader implements CommandLineRunner {
         seedGuestOriginExamples();
         seedChatExamples();
         seedDevicersSubscriptionExample();
+        seedJanuaryFloorExamples();
+        // Solo una base nueva recibe estos estados para conservar las tareas ya cerradas al reiniciar.
+        for (int roomNumber : List.of(4401, 4501)) {
+            roomRepository
+                .findByNumber(roomNumber)
+                .orElseThrow()
+                .setStatus(RoomStatus.MAINTENANCE);
+        }
     }
 
     private void seedRoomInventory() {
@@ -869,8 +878,6 @@ public class DataLoader implements CommandLineRunner {
         int roomNumber
     ) {}
 
-    // Esta tanda también se agrega a una base existente. Sus códigos sirven
-    // de marca para no recrear ejemplos ni volver a desactivar habitaciones al reiniciar.
     private void seedDecemberFloorExamples() {
         List<FloorReservationExample> examples = List.of(
             new FloorReservationExample(
@@ -889,16 +896,81 @@ public class DataLoader implements CommandLineRunner {
                 4102
             )
         );
+        boolean seeded = seedFloorReservations(
+            examples,
+            LocalDate.of(
+                2026,
+                12,
+                8
+            ),
+            LocalDate.of(
+                2026,
+                12,
+                10
+            )
+        );
+        if (seeded) {
+            deactivateDecemberFloorExamples();
+        }
+    }
+
+    private void seedJanuaryFloorExamples() {
+        List<FloorReservationExample> examples = List.of(
+            new FloorReservationExample(
+                "ATL-2027-MAP-01",
+                "olivia.martinez@example.com",
+                4002
+            ),
+            new FloorReservationExample(
+                "ATL-2027-MAP-02",
+                "ava.robinson@example.com",
+                4003
+            ),
+            new FloorReservationExample(
+                "ATL-2027-MAP-03",
+                "ethan.walker@example.com",
+                4004
+            ),
+            new FloorReservationExample(
+                "ATL-2027-MAP-04",
+                "sophia.harris@example.com",
+                4102
+            ),
+            new FloorReservationExample(
+                "ATL-2027-MAP-05",
+                "lucas.clark@example.com",
+                4105
+            )
+        );
+        seedFloorReservations(
+            examples,
+            LocalDate.of(
+                2027,
+                1,
+                5
+            ),
+            LocalDate.of(
+                2027,
+                1,
+                7
+            )
+        );
+    }
+
+    // Los códigos identifican una tanda ya aplicada y evitan recrearla en una base persistente.
+    private boolean seedFloorReservations(
+        List<FloorReservationExample> examples,
+        LocalDate checkIn,
+        LocalDate checkOut
+    ) {
         List<String> codes = examples
             .stream()
             .map(FloorReservationExample::code)
             .toList();
         if (reservationRepository.existsByReservationCodeIn(codes)) {
-            return;
+            return false;
         }
 
-        LocalDate checkIn = LocalDate.of(2026, 12, 8);
-        LocalDate checkOut = LocalDate.of(2026, 12, 10);
         int guests = 2;
         List<Integer> availableRoomNumbers = roomRepository
             .findAvailableForBooking(
@@ -932,9 +1004,7 @@ public class DataLoader implements CommandLineRunner {
             seeded = true;
         }
 
-        if (seeded) {
-            deactivateDecemberFloorExamples();
-        }
+        return seeded;
     }
 
     // Se aplica la misma protección de Recepción para conservar estancias
