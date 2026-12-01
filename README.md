@@ -1,6 +1,6 @@
 # Atlan Suites - 🏆 **1st Place - Best Project in Web Development**
 
-A hotel management platform from Pontificia Universidad Javeriana for guest reservations, payments, and staff operations.
+A hotel management platform for guest reservations, payments, and staff operations.
 
 Our team built Atlan Suites over six months and won for its functionality, UI/UX, fit with client requirements, and business value. [Watch the demo](https://youtu.be/BN3Ca2IR-vU?si=yGs2OH4mgUh-AN8R)
 
