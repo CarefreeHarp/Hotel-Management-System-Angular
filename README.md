@@ -1,6 +1,8 @@
-# Atlan Suites
+# Atlan Suites - 🏆 **1st Place - Best Project in Web Development**
 
-Hotel management platform for guest reservations, payments, and staff operations.
+A hotel management platform from Pontificia Universidad Javeriana for guest reservations, payments, and staff operations.
+
+Our team built Atlan Suites over six months and won for its functionality, UI/UX, fit with client requirements, and business value. [Watch the demo](https://youtu.be/BN3Ca2IR-vU?si=yGs2OH4mgUh-AN8R)
 
 ## Technologies
 
@@ -12,8 +14,6 @@ Hotel management platform for guest reservations, payments, and staff operations
 | Reservations and payments | The booking flow checks dates and availability, lets guests select rooms and services, and supports partial or full payments. **Wompi** handles online payments, refunds, and recurring **AtlanPlus+** subscriptions. The backend verifies webhooks before applying payment results. |
 | AI and reporting | **Gemini** uses booking tools to check availability and quote stays. Staff can manage reservations and room status. The admin dashboard shows financial and booking trends and exports a PDF report. |
 | CI/CD and testing | **GitHub Actions** runs Spring Boot unit and integration tests and deploys Angular to **Firebase Hosting**. **Render** deploys the Dockerized backend after the checks pass. The project also has **Selenium** end-to-end tests for the booking flow. |
-
-🏆 **1st Place - Best Project in Web Development - Pontificia Universidad Javeriana.** Our team built Atlan Suites over six months and won for its functionality, UI/UX, fit with client requirements, and business value. [Watch the demo](https://youtu.be/BN3Ca2IR-vU?si=yGs2OH4mgUh-AN8R)
 
 The backend runs on a free hosting plan and may take a moment to start. [Open atlansuites.com](https://atlansuites.com)
 
