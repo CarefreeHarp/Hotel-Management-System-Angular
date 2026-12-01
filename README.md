@@ -21,11 +21,27 @@ The backend runs on a free hosting plan and may take a moment to start. [Open at
 
 | Home | Room details |
 | --- | --- |
-| <img src="readme-assets/screenshots-en/home.webp" width="540" alt="Atlan Suites home page" /> | <img src="readme-assets/screenshots-en/room-detail.webp" width="540" alt="Standard Room details with photo and rate" /> |
+| <img src="readme-assets/screenshots-en/home.webp" width="540" alt="Home" /> | <img src="readme-assets/screenshots-en/room-detail.webp" width="540" alt="Room details" /> |
 
-| Booking | Accounting dashboard |
+| Choose your dates | Available room types |
 | --- | --- |
-| <img src="readme-assets/screenshots-en/room-selection.webp" width="540" alt="Room selection in the reservation flow" /> | <img src="readme-assets/screenshots-en/accounting.webp" width="540" alt="Accounting dashboard with financial metrics and charts" /> |
+| <img src="readme-assets/screenshots-en/booking-dates.webp" width="540" alt="Choose your dates" /> | <img src="readme-assets/screenshots-en/room-selection.webp" width="540" alt="Available room types" /> |
+
+| Floor plan | Selected room |
+| --- | --- |
+| <img src="readme-assets/screenshots-en/booking-floor.webp" width="540" alt="Floor plan" /> | <img src="readme-assets/screenshots-en/booking-room-preview.webp" width="540" alt="Selected room" /> |
+
+| Optional services | Payment options |
+| --- | --- |
+| <img src="readme-assets/screenshots-en/booking-services.webp" width="540" alt="Optional services" /> | <img src="readme-assets/screenshots-en/booking-checkout.webp" width="540" alt="Payment options" /> |
+
+| Guest reservations | AtlanPlus+ |
+| --- | --- |
+| <img src="readme-assets/screenshots-en/guest-reservations.webp" width="540" alt="Guest reservations" /> | <img src="readme-assets/screenshots-en/membership-payments.webp" width="540" alt="AtlanPlus+" /> |
+
+| Hotel services | Accounting dashboard |
+| --- | --- |
+| <img src="readme-assets/screenshots-en/service-catalog.webp" width="540" alt="Hotel services" /> | <img src="readme-assets/screenshots-en/accounting.webp" width="540" alt="Accounting dashboard" /> |
 
 ## Run locally
 
